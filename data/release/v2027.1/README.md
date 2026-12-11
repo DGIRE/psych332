@@ -28,7 +28,7 @@ Every table uses the **62 course regions**, named exactly as in `metadata.json` 
 
 - `gene-repository/`: 20,736 genes (six-donor mean z × 1000, sharded by first letter) for "add any gene" and the genome rank.
 - `gene_structure_anchors.csv`: 100 hidden reference genes used only for region structure (PCA, UMAP, clustering of brain areas).
-- `gene-maps/`, `fmri-maps/`, `dti-maps/`, `area-selection/`: map images used by the Data Explorer (ported from the 2026 site). New datasets are drawn in the browser instead.
+- `gene-maps/`, `fmri-maps/`, `area-selection/`: map images used by the Data Explorer (ported from the 2026 site). New datasets are drawn in the browser instead. `dti-maps/` is kept for reference and download: since December 2026 the DTI explorer draws its own map, so that the seed region can be shown in violet rather than grey.
 - `pilot-analyses/`: results from the Module 1 experimental approaches report (reference for answer keys and teaching notes).
 - `MANIFEST.csv`: every file with its size and SHA-256 checksum. `python tools/validate.py` checks it.
 

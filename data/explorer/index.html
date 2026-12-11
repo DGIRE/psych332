@@ -1111,7 +1111,11 @@
       margin-top: 16px;
     }
 
-  </style>
+  
+        .dti-map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; font-size: 13px; color: #8aacc8; }
+        .key-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.5); margin-right: 6px; vertical-align: -2px; }
+        .key-nodata { background: #d9d9d9; }
+    </style>
 
   <script type="module" src="../../assets/js/site.js"></script>
 <style>#cgDistAC1,#cgDistAC2{max-height:280px;overflow-y:auto}</style>
@@ -1485,7 +1489,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>DTI Connectivity Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Structural connectivity of the chosen region with each of the other 42 DTI regions (log streamline density, HCP group connectome). The region itself is left out of the plots. The 19 course regions that the connectome does not cover (brainstem, cerebellum and cerebellar nuclei, hypothalamus, epithalamus, small midbrain nuclei, and basal-forebrain and olfactory areas such as the septal nuclei, substantia innominata, piriform cortex and claustrum) have no DTI data and are shown in light grey on the maps; the chosen region is dark grey.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Structural connectivity of the chosen region with each of the other 42 DTI regions (log streamline density, HCP group connectome). The region itself is left out of the plots. The 19 course regions that the connectome does not cover (brainstem, cerebellum and cerebellar nuclei, hypothalamus, epithalamus, small midbrain nuclei, and basal-forebrain and olfactory areas such as the septal nuclei, substantia innominata, piriform cortex and claustrum) have no DTI data and are shown in light grey on the maps; the chosen seed region is violet, because a region&rsquo;s connection with itself is not measured.</p>
                 <div class="control-group">
                     <label for="dtiTargetSelect">Select Target Region:</label>
                     <select id="dtiTargetSelect"></select>
@@ -4708,34 +4712,21 @@
             html += `<div id="dtiBarPlot" class="chart-container"></div><p id="dtiMarkHint" class="mark-hint"></p>`;
             html += `<div class="export-group"><button class="export-btn" onclick="savePlotlyAsPNG('dtiBarPlot', 'dti_barplot_${safeName}')">&#128190; Save as PNG</button><button class="export-btn" onclick="savePlotlyAsJPG('dtiBarPlot', 'dti_barplot_${safeName}')">&#128247; Save as JPG</button></div>`;
             html += `<div class="map-with-actions"><div class="map-main">
-                <img id="dtiBrainImg"
-                     src="../../data/release/v2027.1/dti-maps/${safeName}_expression_map.png"
-                     alt="DTI connectivity map: ${targetRegion}"
-                     style="width: 100%; max-width: 800px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #fff;"
-                     onerror="this.style.display='none'; document.getElementById('dtiBrainMapFallback').style.display='block';">
-                <div id="dtiBrainMapFallback" style="display:none;">
-                    <canvas id="dtiBrainMap" style="width: 100%; max-width: 800px;"></canvas>
-                </div>
+                <canvas id="dtiBrainMap" aria-label="DTI connectivity map: ${targetRegion}" style="width: 100%; max-width: 800px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #fff;"></canvas>
+                <p class="dti-map-key"><span class="key-swatch" style="background:rgb(157, 78, 221)"></span>seed: ${targetRegion} &mdash; a region&rsquo;s connection with itself is not measured
+                   <span class="key-swatch key-nodata"></span>region not in the HCP connectome</p>
             </div><div class="map-actions" id="dtiMapActions"></div></div>`;
-            html += `<div class="export-group"><button class="export-btn" onclick="saveCanvasAsPNG('dtiBrainMap', 'dti_map_${safeName}')">&#128190; Save Brain Map as PNG</button><button class="export-btn" onclick="saveImageAsJPG('dtiBrainImg', 'dti_map_${safeName}')">&#128247; Save as JPG</button></div>`;
+            html += `<div class="export-group"><button class="export-btn" onclick="saveCanvasAsPNG('dtiBrainMap', 'dti_map_${safeName}')">&#128190; Save Brain Map as PNG</button></div>`;
 
             document.getElementById('dtiContent').innerHTML = html;
 
             Plotly.newPlot('dtiHistogram', [trace1], layout1, PLOTLY_CONFIG);
             Plotly.newPlot('dtiBarPlot', [trace2], layout2, PLOTLY_CONFIG);
 
-            attachMapHover(document.getElementById('dtiBrainImg'), withMarkNote('dti', dtiHoverInfo(targetRegion)), { clickable: true });
+            drawDTIOnBrainMap('dtiBrainMap', targetRegion);
             attachMapHover(document.getElementById('dtiBrainMap'), withMarkNote('dti', dtiHoverInfo(targetRegion)), { clickable: true });
             setupRegionMarking('dti');
-            // Draw canvas fallback in case PNG is missing
-            const dtiImg = document.getElementById('dtiBrainImg');
-            if (dtiImg) {
-                dtiImg.addEventListener('error', function() {
-                    document.getElementById('dtiBrainMapFallback').style.display = 'block';
-                    drawDTIOnBrainMap('dtiBrainMap', targetRegion);
-                    refreshMapMarks('dti');
-                });
-            }
+            refreshMapMarks('dti');
         }
 
         // ========== fMRI EXPLORER ==========
@@ -5535,7 +5526,7 @@
         const markedRegion = { gene: null, dti: null, fmri: null };
         const MARK_SECTIONS = {
             gene: { bar: 'geneBarPlot', maps: ['geneBrainImg', 'geneBrainMap'], hint: 'geneMarkHint' },
-            dti:  { bar: 'dtiBarPlot',  maps: ['dtiBrainImg',  'dtiBrainMap'],  hint: 'dtiMarkHint' },
+            dti:  { bar: 'dtiBarPlot',  maps: ['dtiBrainMap'],  hint: 'dtiMarkHint' },
             fmri: { bar: 'fmriBarPlot', maps: ['fmriBrainImg', 'fmriBrainMap'], hint: 'fmriMarkHint' }
         };
         let regionIndexMap = null, regionIndexNames = null, regionBoxes = null, hitMap = null;
@@ -6058,7 +6049,7 @@
                 centerAtZero: false,
                 minOverride: 0
             });
-            // Match the pre-drawn maps: the seed region dark grey, regions not in the connectome light grey
+            // The seed region in violet (it has no value of its own), regions outside the connectome light grey
             const inDTI = new Set(metadata.dti_regions);
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
@@ -6073,7 +6064,7 @@
                     const name = PIXEL_TO_REGION[effectivePixelId(row[x], x, y)];
                     if (!name) continue;
                     let c = null;
-                    if (name === targetRegion) c = [51, 51, 51];
+                    if (name === targetRegion) c = [157, 78, 221];
                     else if (!inDTI.has(name)) c = [217, 217, 217];
                     if (!c) continue;
                     const ci = ((y + offY) * canvas.width + x) * 4;

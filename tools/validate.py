@@ -4,7 +4,8 @@
 1. Every region table lists only the 62 course regions, by the names in metadata.json.
 2. Gene and fMRI tables have all 62 regions, in metadata.json order, with no missing values.
 3. The JSON built by tools/build_data.py matches the source tables (rebuilt and compared).
-4. Every file matches its SHA-256 checksum in MANIFEST.csv, and no file is missing from it.
+4. Every file matches its SHA-256 checksum in MANIFEST.csv, and no file is missing from it,
+   and every text file uses LF, so Git stores the same bytes the checksums cover.
 
 Run from the repository root: python tools/validate.py   (exit code 1 on any problem)
 SPDX-License-Identifier: MIT
@@ -74,7 +75,12 @@ for dirpath, _, files in os.walk(REL):
             continue
         if rel not in listed:
             problems.append(f'{rel} is not in MANIFEST.csv (run python tools/build_data.py)'); continue
-        h = hashlib.sha256(open(os.path.join(dirpath, f), 'rb').read()).hexdigest()
+        raw = open(os.path.join(dirpath, f), 'rb').read()
+        # The release is LF-only. A CRLF file passes here but is rewritten to LF when Git
+        # commits it (.gitattributes: text=auto eol=lf), and its checksum then fails in CI.
+        if rel.rsplit('.', 1)[-1] in ('csv', 'json', 'md', 'txt') and b'\r\n' in raw:
+            problems.append(f'{rel}: Windows line endings; write it with LF (newline="\\n") and rebuild MANIFEST.csv')
+        h = hashlib.sha256(raw).hexdigest()
         if h != listed.pop(rel):
             problems.append(f'{rel}: checksum differs from MANIFEST.csv')
 for rel in listed:

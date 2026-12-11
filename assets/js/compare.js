@@ -71,7 +71,9 @@ async function setMap(s, name) {
   if (!vals) { st.textContent = `No map called “${name}” in ${ds.title}.`; return false; }
   side[s].name = name; side[s].values = vals;
   pickers[s].set(name);
-  await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: ds.unit });
+  // On a connectivity map the seed region has no value of its own; show it in violet, not as no data.
+  const seed = (ds.id === 'wiring' || ds.id === 'connectivity') ? index.regions.indexOf(name) : -1;
+  await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: ds.unit, seed: seed >= 0 ? seed : null });
   return true;
 }
 function keepFn() {

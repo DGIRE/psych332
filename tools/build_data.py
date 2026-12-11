@@ -218,7 +218,7 @@ def main():
             h = hashlib.sha256(open(p, 'rb').read()).hexdigest()
             rows.append([rel, os.path.getsize(p), h])
     rows.sort()
-    with open(os.path.join(REL, 'MANIFEST.csv'), 'w', newline='', encoding='utf-8') as fh:
+    with open(os.path.join(REL, 'MANIFEST.csv'), 'w', newline='\n', encoding='utf-8') as fh:   # LF, so Git never rewrites the bytes the checksums cover
         w = csv.writer(fh, lineterminator='\n')
         w.writerow(['file', 'bytes', 'sha256'])
         w.writerows(rows)

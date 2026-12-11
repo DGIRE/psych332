@@ -50,6 +50,10 @@ const SCALES = {
   diverging: ['#2166ac', '#4393c3', '#92c5de', '#d1e5f0', '#f7f7f7', '#fddbc7', '#f4a582', '#d6604d', '#b2182b'],
   sequential: ['#ffffd9', '#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#253494', '#081d58'],
 };
+// The seed region of a connectivity map (its own connection is not measured). Violet keeps it
+// clear of both scales and of the grey used for regions with no data, and it is outlined as well,
+// so it does not depend on colour vision.
+export const SEED_COLOR = '#9d4edd';
 function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 export function colorFor(t, scale = 'sequential') {
   const stops = SCALES[scale].map(hex);
@@ -70,7 +74,8 @@ export function range(values, scale) {
 
 /**
  * Draw `values` (62, in metadata order, null = no data) into `canvas`.
- * opts: { scale, vmin, vmax, marked: Set<regionIndex>, onHover(regionIndex|null, ev), onClick(regionIndex) }
+ * opts: { scale, vmin, vmax, marked: Set<regionIndex>, seed: regionIndex|null,
+ *         onHover(regionIndex|null, ev), onClick(regionIndex) }
  */
 export async function drawMap(canvas, values, opts = {}) {
   const b = await loadBase();
@@ -81,30 +86,33 @@ export async function drawMap(canvas, values, opts = {}) {
   const out = ctx.createImageData(b.W, b.H);
   const colors = values.map(v => v == null || Number.isNaN(v) ? [205, 205, 205] : colorFor((v - vmin) / (vmax - vmin || 1), scale));
   const marked = opts.marked || new Set();
+  const seed = opts.seed == null ? -1 : opts.seed;
+  const seedRGB = hex(SEED_COLOR);
   const o = b.outline, d = out.data, L = b.label;
   for (let i = 0, j = 0; i < L.length; i++, j += 4) {
     const g = o[j];
     const k = L[i];
     if (g < 170) { d[j] = d[j + 1] = d[j + 2] = g; }
     else if (k >= 1 && k <= 62) {
-      const c = colors[k - 1];
-      if (marked.size && !marked.has(k - 1)) { d[j] = (c[0] + 2 * 235) / 3; d[j + 1] = (c[1] + 2 * 235) / 3; d[j + 2] = (c[2] + 2 * 235) / 3; }
+      const c = k - 1 === seed ? seedRGB : colors[k - 1];
+      if (marked.size && !marked.has(k - 1) && k - 1 !== seed) { d[j] = (c[0] + 2 * 235) / 3; d[j + 1] = (c[1] + 2 * 235) / 3; d[j + 2] = (c[2] + 2 * 235) / 3; }
       else { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; }
     } else { d[j] = d[j + 1] = d[j + 2] = 255; }
     d[j + 3] = 255;
   }
   ctx.putImageData(out, 0, 0);
-  if (marked.size) { // outline marked regions in black for colour-independent marking
+  const ringed = new Set(marked); if (seed >= 0) ringed.add(seed);
+  if (ringed.size) { // outline marked and seed regions in black, so neither depends on colour alone
     ctx.fillStyle = '#000';
     for (let y = 1; y < b.H - 1; y++) for (let x = 1; x < b.W - 1; x++) {
       const k = L[y * b.W + x];
-      if (k >= 1 && k <= 62 && marked.has(k - 1)) {
+      if (k >= 1 && k <= 62 && ringed.has(k - 1)) {
         const n = [L[y * b.W + x - 1], L[y * b.W + x + 1], L[(y - 1) * b.W + x], L[(y + 1) * b.W + x]];
         if (n.some(z => z !== k && z !== 255)) ctx.fillRect(x - 1, y - 1, 3, 3);
       }
     }
   }
-  canvas._map = { values, vmin, vmax, scale };
+  canvas._map = { values, vmin, vmax, scale, seed };
   if (!canvas._wired) {
     canvas._wired = true;
     const pick = ev => {
@@ -142,12 +150,12 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
   const canvas = container.querySelector('canvas');
   let tip = document.querySelector('.map-tip');
   if (!tip) { tip = document.createElement('div'); tip.className = 'map-tip'; document.body.appendChild(tip); }
-  let current = { values: [], scale, label, unit };
+  let current = { values: [], scale, label, unit, seed: null };
   const fmtv = v => v == null || Number.isNaN(v) ? 'no data' : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(3);
   async function update(values, o = {}) {
     current = { ...current, ...o, values };
     const { vmin, vmax } = await drawMap(canvas, values, {
-      scale: current.scale, vmin: o.vmin, vmax: o.vmax, marked: o.marked,
+      scale: current.scale, vmin: o.vmin, vmax: o.vmax, marked: o.marked, seed: current.seed,
       onHover: (k, ev) => {
         if (k == null) { tip.style.display = 'none'; return; }
         tip.textContent = `${regions[k]}: ${fmtv(current.values[k])}`;
@@ -163,7 +171,10 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     const top = shown.slice(0, 3).map(([, i]) => regions[i]).join(', ');
     const bottom = shown.slice(-3).reverse().map(([, i]) => regions[i]).join(', ');
     canvas.setAttribute('aria-label', `Brain map of ${current.label}. Highest: ${top}. Lowest: ${bottom}. The full values are in the table below the map.`);
-    container.querySelector('figcaption').textContent = current.label ? `${current.label}. Grey: no data. Hover for values; click a region to mark it.` : '';
+    const seedName = current.seed != null && current.seed >= 0 ? regions[current.seed] : null;
+    container.querySelector('figcaption').textContent = current.label
+      ? `${current.label}. Grey: no data.${seedName ? ` Violet: ${seedName}, the seed region — its connection with itself is not measured.` : ''} Hover for values; click a region to mark it.`
+      : '';
   }
   function exportPNG(filename, caption) {
     const W = canvas.width, H = canvas.height, pad = 90;

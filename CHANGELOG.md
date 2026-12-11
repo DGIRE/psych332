@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Site update — 11 December 2026 (seed regions, and a fix for the deploy check)
+
+- **Connectivity maps now show the seed region in violet** instead of the grey that means "no data": on the DTI wiring and HCP connectivity pages, on both sides of Compare two maps, and in the Data Explorer's DTI tool. The region is outlined as well, so it does not depend on colour vision, and the caption and the key under the map say why it has no value of its own (nothing is measured between a region and itself).
+- The DTI explorer draws its map in the browser rather than showing the pre-drawn picture, which is what allows the seed colour; the pre-drawn `dti-maps/` pictures stay in the release for reference and download.
+- **Deploy fix.** The pharmacology tables of 11 December were written with Windows line endings, so Git rewrote them to LF on commit and their checksums no longer matched `MANIFEST.csv`; `tools/validate.py` failed and the Pages deployment stopped before publishing. The tables are now LF, `tools/build_data.py` writes `MANIFEST.csv` as LF, `.gitattributes` keeps `data/release/**` byte-for-byte on every platform, and `tools/validate.py` now reports a text file with Windows line endings by name instead of only as a checksum mismatch.
+- The browser smoke test ignores console messages from the embedded Google Drive viewers on the references page, which come and go between runs.
+
 ## Site update — 11 December 2026 (target maps on the drug pages)
 
 - Under every drug map there is now a **Target maps** panel: for each target gene, the Allen mRNA map of that gene beside the PET map of the protein it makes, where the release has a tracer atlas for it (19 of them). Targets with a PET map come first, and each row links to the gene page, the PET page and a ready-made Compare.

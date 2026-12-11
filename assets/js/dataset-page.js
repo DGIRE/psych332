@@ -22,6 +22,9 @@ const LICENSE_TEXT = {
 const BADGE = { ported: '<span class="badge ported">Ported</span>', new: '<span class="badge new">New</span>',
   'report-only': '<span class="badge report">Report only</span>', 'module-2': '<span class="badge m2">Module 2</span>' };
 const EXPLORER = { genes: 'gene', functions: 'func', wiring: 'dti' };
+// Connectivity maps are seeded by a region: that region has no value (nothing is measured
+// between a region and itself), so it is shown in violet rather than the grey used for no data.
+const SEEDED = new Set(['wiring', 'connectivity']);
 
 export async function mountDatasetPage(app) {
   const ids = app.dataset.datasets.split(',');
@@ -110,7 +113,8 @@ export async function mountDatasetPage(app) {
   async function render() {
     const v = values();
     if (!v) return;
-    await widget.update(v, { scale: ds.scale, label: label(mapName), unit: ds.unit, marked });
+    const seed = SEEDED.has(dsId) ? index.regions.indexOf(mapName) : -1;
+    await widget.update(v, { scale: ds.scale, label: label(mapName), unit: ds.unit, marked, seed: seed >= 0 ? seed : null });
     renderBars(v); renderHist(v); renderTable(v); renderInfo(); renderTargets();
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));
@@ -132,6 +136,7 @@ export async function mountDatasetPage(app) {
     else if (info && info.top_targets) t = `Strongest targets within 100-fold of the best affinity: ${info.top_targets.split(';').join(', ')}${info.n_targets ? ` (of ${info.n_targets} in the weighting window)` : ''}.`;
     else if (info && info.targets) t = `Target genes averaged: ${info.targets}.` + (info.note ? (info.note.startsWith('Caution only') ? ' ' + info.note.replace('Caution only, map unchanged: ', 'Caution (the map is unchanged): ') : ` Course correction: ${info.note}.`) : '');
     if (ds.map_groups && ds.map_groups[mapName]) t = `${ds.map_groups[mapName]}. ` + t;
+    if (SEEDED.has(dsId) && index.regions.includes(mapName)) t += ` ${mapName} is the seed region, shown in violet: a region's connection with itself is not measured, so it has no value of its own.`;
     const it = picker.item(mapName); if (dsId === 'receptors' && it) t = `${it.category}: ${it.label}.`;
     st.textContent = t;
   }
