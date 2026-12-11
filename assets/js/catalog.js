@@ -68,6 +68,14 @@ export function itemsFor(ds, index) {
 }
 export function petGene(n) { return PET[n] ? PET[n][2].split(' ')[0] : null; }
 
+// Gene -> the PET maps whose tracer binds the protein that gene makes
+const PET_BY_GENE = {};
+for (const [key, row] of Object.entries(PET)) for (const g of row[2].split(' ')) (PET_BY_GENE[g] = PET_BY_GENE[g] || []).push(key);
+/** PET map keys for a gene symbol, or an empty array when no tracer map covers it. */
+export function petForGene(sym) { return (PET_BY_GENE[String(sym).trim().toUpperCase()] || []).slice(); }
+/** [protein, system, genes, tracer and study] for a PET map key. */
+export function petInfo(key) { const r = PET[key]; return r ? { protein: r[0], system: r[1], genes: r[2].split(' '), source: r[3] } : null; }
+
 /**
  * A category drop-down, an item drop-down and a filter box.
  * Typing any part of a name, protein, gene, drug class or target narrows both lists.

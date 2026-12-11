@@ -31,6 +31,17 @@ READY = {
 }
 
 
+THIRD_PARTY = ('drive.google.com', 'docs.google.com', 'youtube.com', 'youtube-nocookie.com')
+
+
+def external(msg):
+    """True for a console message raised by an embedded third-party frame, or about one."""
+    if 'Permissions policy violation' in msg.text:
+        return True
+    url = (msg.location or {}).get('url', '') or ''
+    return any(h in url for h in THIRD_PARTY) or any(h in msg.text for h in THIRD_PARTY)
+
+
 def pages():
     out = []
     for dirpath, dirs, files in os.walk(ROOT):
@@ -53,7 +64,9 @@ def main():
             page = browser.new_page(viewport={'width': 1280, 'height': 900})
             errors = []
             page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
-            page.on('console', lambda m: m.type == 'error' and 'Permissions policy violation' not in m.text and errors.append('console: ' + m.text))
+            # Messages from embedded third-party viewers (the Drive PDF previews on the references page)
+            # are theirs, not ours, and come and go between runs.
+            page.on('console', lambda m: m.type == 'error' and not external(m) and errors.append('console: ' + m.text))
             page.on('response', lambda r: r.status >= 400 and r.url.startswith(args.base) and errors.append(f'HTTP {r.status}: {r.url}'))
             page.goto(args.base + path + ('?date=2027-01-20' if path in ('', 'this-week/', 'info/calendar/') else ''), wait_until='load')
             if path in READY:

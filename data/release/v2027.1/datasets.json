@@ -599,7 +599,7 @@
    "citation": "Zdrazil, B., et al. (2024). The ChEMBL Database in 2023. Nucleic Acids Research, 52, D1180–D1192 (ChEMBL 37). Cannon, M., et al. (2024). DGIdb 5.0. Nucleic Acids Research, 52, D1227–D1235. Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
    "status": "new",
    "what": "For each nervous-system drug, the average expression map of the genes for its curated targets (ChEMBL mechanisms).",
-   "caution": "A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps."
+   "caution": "A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps. Group targets (receptor families, channel complexes) list every member gene, including subunits the drug does not act on in the brain; where a drug was corrected in December 2026, the page says so under the map."
   },
   {
    "id": "drug-classes",

@@ -142,3 +142,17 @@ select, input[type="search"], input[type="text"] { max-width: 100%; }
 .panel a, .panel code { overflow-wrap: anywhere; }
 button.step { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
 .controls > div, .picker > div { max-width: 100%; }
+
+/* Target maps on the drug pages: the gene beside the PET map of its protein */
+.target-row { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.target-row:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.target-row h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.target-row h3 .muted { font-weight: 400; color: var(--muted); }
+.target-maps { display: flex; flex-wrap: wrap; gap: 16px; }
+.target-maps figure { flex: 1 1 340px; min-width: 0; margin: 0; }
+.target-maps figcaption { font-size: .85rem; color: var(--muted); margin-bottom: 5px; }
+.target-maps canvas { width: 100%; height: auto; background: #fff; border-radius: 8px; display: block; }
+.target-maps .range { margin: 4px 0 0; }
+.target-none { flex: 1 1 340px; min-width: 0; display: flex; align-items: center; }
+.target-none p { margin: 0; }
+.target-links { margin: 8px 0 0; }

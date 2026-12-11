@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MIT
 import { ROOT, DATA, RELEASE } from './site.js';
 import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt } from './data.js';
-import { mapWidget } from './brainmap.js';
-import { itemsFor, makePicker, petGene } from './catalog.js';
+import { mapWidget, drawMap } from './brainmap.js';
+import { itemsFor, makePicker, petGene, petForGene, petInfo } from './catalog.js';
 
 const GROUP_COLORS = {};
 const PALETTE = ['#3aa0e6', '#f2c14e', '#5cc98a', '#ff8a7a', '#b084ff', '#4dd0c8', '#ffb36b', '#9fb8d1', '#e57cc5', '#c3d96b', '#7aa2ff', '#d9a066'];
@@ -53,6 +53,12 @@ export async function mountDatasetPage(app) {
       </div>
       <p class="small muted" id="markNote"></p>
     </div>
+    <div class="panel" id="targetPanel" hidden>
+      <h2>Target maps</h2>
+      <p class="small muted" id="targetNote"></p>
+      <div id="targetMaps"></div>
+      <div class="controls no-print"><button id="moreTargets" class="secondary" hidden></button></div>
+    </div>
     <div class="grid-2">
       <div class="panel"><h2>Ranked regions</h2><div id="bars" class="plot" style="min-height:900px"></div></div>
       <div>
@@ -66,7 +72,7 @@ export async function mountDatasetPage(app) {
   const st = app.querySelector('#status');
   const widget = mapWidget(app.querySelector('#map'), { regions: index.regions, onClick: k => {
     marked.has(k) ? marked.delete(k) : marked.add(k); render(); } });
-  let ds = null, mapName = null, extra = null;
+  let ds = null, mapName = null, extra = null, showAllTargets = false, targetJob = 0;
   const picker = makePicker(app.querySelector('#picker'), { id: 'mapPick', label: 'Map', onChange: n => { extra = null; selectMap(n); } });
 
   async function selectDataset(id, wantMap) {
@@ -95,6 +101,7 @@ export async function mountDatasetPage(app) {
   function label(n) { const it = picker.item(n); return it ? (it.short || it.label) : (ds.map_labels && ds.map_labels[n]) || n; }
   async function selectMap(name) {
     mapName = name;
+    showAllTargets = false;
     picker.set(name);
     st.textContent = '';
     await render();
@@ -104,7 +111,7 @@ export async function mountDatasetPage(app) {
     const v = values();
     if (!v) return;
     await widget.update(v, { scale: ds.scale, label: label(mapName), unit: ds.unit, marked });
-    renderBars(v); renderHist(v); renderTable(v); renderInfo();
+    renderBars(v); renderHist(v); renderTable(v); renderInfo(); renderTargets();
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));
     history.replaceState(null, '', '?' + q.toString() + location.hash);
@@ -122,10 +129,93 @@ export async function mountDatasetPage(app) {
     let t = '';
     if (extra && extra.symbol === mapName) t = `${extra.symbol}${extra.name ? ' — ' + extra.name : ''} (from the gene repository). Stability ${fmt(extra.stability, 2)}, detected in ${Math.round(extra.detected * 100)}% of samples.${extra.stability < 0.2 || extra.detected < 0.5 ? ' Weak data: the pattern may be mostly noise.' : ''}`;
     else if (info && info.stability != null) t = `Stability across donors ${fmt(info.stability, 2)}; detected in ${Math.round(info.detected * 100)}% of samples.${info.stability < 0.2 || info.detected < 0.5 ? ' Weak data: the pattern may be mostly noise.' : ''}`;
-    else if (info && info.targets) t = `Target genes averaged: ${info.targets}.`;
+    else if (info && info.top_targets) t = `Strongest targets within 100-fold of the best affinity: ${info.top_targets.split(';').join(', ')}${info.n_targets ? ` (of ${info.n_targets} in the weighting window)` : ''}.`;
+    else if (info && info.targets) t = `Target genes averaged: ${info.targets}.` + (info.note ? (info.note.startsWith('Caution only') ? ' ' + info.note.replace('Caution only, map unchanged: ', 'Caution (the map is unchanged): ') : ` Course correction: ${info.note}.`) : '');
     if (ds.map_groups && ds.map_groups[mapName]) t = `${ds.map_groups[mapName]}. ` + t;
     const it = picker.item(mapName); if (dsId === 'receptors' && it) t = `${it.category}: ${it.label}.`;
     st.textContent = t;
+  }
+  // ---------- Target maps: the gene the drug acts on, and the PET map of the protein ----------
+  const TARGET_LIMIT = 6;
+  const scratch = document.createElement('canvas');   // one full-size canvas, copied down into each thumbnail
+  async function thumb(canvas, values, scale, wide = true) {
+    const r = await drawMap(scratch, values, { scale });
+    const W = wide ? 900 : 620, H = Math.round(scratch.height * W / scratch.width);   // smaller when a long target list is open, to keep memory down
+    canvas.width = W; canvas.height = H;
+    canvas.getContext('2d').drawImage(scratch, 0, 0, W, H);
+    return r;
+  }
+  function targetList() {
+    const info = (ds.map_info && ds.map_info[mapName]) || {};
+    const raw = info.targets || info.top_targets || '';
+    return { genes: raw.split(';').map(x => x.trim()).filter(Boolean), weighted: !info.targets && !!info.top_targets, n: info.n_targets };
+  }
+  function renderTargets() {
+    const panel = app.querySelector('#targetPanel');
+    const { genes, weighted, n } = targetList();
+    panel.hidden = !genes.length || (extra && extra.symbol === mapName);
+    if (panel.hidden) return;
+    const job = ++targetJob;
+    // Targets with a PET tracer first: mRNA against PET is the comparison the course asks for.
+    const ordered = genes.slice().sort((a, b) => (petForGene(b).length ? 1 : 0) - (petForGene(a).length ? 1 : 0));
+    const shown = showAllTargets ? ordered : ordered.slice(0, TARGET_LIMIT);
+    const withPet = ordered.filter(g => petForGene(g).length).length;
+    app.querySelector('#targetNote').innerHTML =
+      (weighted ? `The ${genes.length} strongest targets of ${escapeHTML(label(mapName))}${n ? ` (of ${escapeHTML(n)} within 100-fold of its best affinity)` : ''}`
+                : `${genes.length === 1 ? 'The target gene' : `The ${genes.length} target genes`} averaged into the map above`)
+      + `: where each gene is made, from the Allen mRNA maps, and — for ${withPet === 0 ? 'none of them' : withPet === ordered.length ? 'all of them' : withPet + ' of them'} — where the protein itself binds a PET tracer in the living brain.`
+      + (withPet ? ' mRNA and PET often disagree: the message is made in the cell bodies and the protein sits where the axons end.' : '');
+    const grid = app.querySelector('#targetMaps');
+    grid.innerHTML = shown.map(g => {
+      const keys = petForGene(g), pet = keys.length ? petInfo(keys[0]) : null;
+      const cmp = ROOT + 'data/compare/?a=' + encodeURIComponent('genes:' + g) + (pet ? '&b=' + encodeURIComponent('receptors:' + keys[0]) : '');
+      return `<div class="target-row" data-target="${escapeHTML(g)}">
+        <h3>${escapeHTML(g)}${pet ? ` <span class="muted">— ${escapeHTML(pet.protein)}</span>` : ''}</h3>
+        <div class="target-maps">
+          <figure class="gene-side"><figcaption>${escapeHTML(g)} mRNA (Allen, z)</figcaption>
+            <canvas class="gene-map" role="img" aria-label="Loading the ${escapeHTML(g)} expression map"></canvas>
+            <p class="small muted range"></p></figure>
+          ${pet ? `<figure class="pet-side"><figcaption>PET: ${escapeHTML(pet.protein)} (${escapeHTML(pet.source)})</figcaption>
+            <canvas class="pet-map" role="img" aria-label="Loading the ${escapeHTML(pet.protein)} PET map"></canvas>
+            <p class="small muted range"></p></figure>`
+          : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 19 PET maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
+        </div>
+        <p class="target-links small"><a href="${ROOT}data/genes/?map=${encodeURIComponent(g)}">Open the ${escapeHTML(g)} gene page</a>${
+          pet ? ` · <a href="${ROOT}data/receptors/?map=${encodeURIComponent(keys[0])}">Open the PET page</a> · <a href="${cmp}#chance">Compare mRNA with PET</a>` : ` · <a href="${cmp}">Compare this gene with another map</a>`}</p>
+      </div>`;
+    }).join('');
+    const more = app.querySelector('#moreTargets');
+    more.hidden = ordered.length <= TARGET_LIMIT;
+    more.textContent = showAllTargets ? `Show the first ${TARGET_LIMIT} targets` : `Show all ${ordered.length} targets`;
+    drawTargets(job, shown);
+  }
+  async function drawTargets(job, genes) {
+    const genesDs = await loadDataset('genes');
+    const petDs = genes.some(g => petForGene(g).length) ? await loadDataset('receptors') : null;
+    for (const g of genes) {
+      if (job !== targetJob) return;
+      const row = app.querySelector(`.target-row[data-target="${CSS.escape(g)}"]`);
+      if (!row) continue;
+      let vals = genesDs.maps[g], source = '';
+      if (!vals) { const r = await repoGene(g); if (r) { vals = r.values; source = ` · gene repository, stability ${fmt(r.stability, 2)}`; } }
+      if (job !== targetJob) return;
+      const gc = row.querySelector('canvas.gene-map');
+      if (vals && gc) {
+        const { vmin, vmax } = await thumb(gc, vals, genesDs.scale, genes.length <= TARGET_LIMIT);
+        gc.setAttribute('aria-label', `Where ${g} messenger RNA is made across the brain`);
+        row.querySelector('.gene-side .range').textContent = `${fmt(vmin, 2)} to ${fmt(vmax, 2)} ${genesDs.unit}${source}`;
+      } else if (gc) {
+        row.querySelector('.gene-side').innerHTML = `<figcaption>${g} mRNA</figcaption><p class="small muted">${g} is not in the Allen repository, so it has no expression map.</p>`;
+      }
+      const keys = petForGene(g);
+      const pc = row.querySelector('canvas.pet-map');
+      if (keys.length && pc && petDs) {
+        if (job !== targetJob) return;
+        const { vmin, vmax } = await thumb(pc, petDs.maps[keys[0]], petDs.scale, genes.length <= TARGET_LIMIT);
+        pc.setAttribute('aria-label', `PET map of ${petInfo(keys[0]).protein} across the brain`);
+        row.querySelector('.pet-side .range').textContent = `${fmt(vmin, 2)} to ${fmt(vmax, 2)} ${petDs.unit}`;
+      }
+    }
   }
   function sortedRows(v) { return v.map((x, i) => [x, i]).filter(r => r[0] != null).sort((a, b) => b[0] - a[0]); }
   function renderBars(v) {
@@ -178,6 +268,7 @@ export async function mountDatasetPage(app) {
     values().map((x, i) => [index.regions[i], index.abbr[index.regions[i]], index.groups[index.regions[i]], x])));
   app.querySelector('#linkBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); st.textContent = 'Link copied.'; } catch { st.textContent = location.href; } });
   app.querySelector('#clearBtn').addEventListener('click', () => { marked.clear(); render(); });
+  app.querySelector('#moreTargets').addEventListener('click', () => { showAllTargets = !showAllTargets; renderTargets(); });
 
   const wantMap = params.get('map') || params.get('gene');
   await selectDataset(dsId, wantMap);

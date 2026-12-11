@@ -148,17 +148,25 @@ def main():
     for r in read_csv(os.path.join(REL, 'pharmacology', 'cns_drugs_atc.csv'))[1:]:
         drug_class[r[1]] = r[3]
     genes_used = {r[0]: r[2] for r in read_csv(os.path.join(REL, 'pharmacology', 'drug_target_maps_genes_used.csv'))[1:]}
+    # Course corrections of December 2026: the note is shown on the drug page under the map.
+    corr = {r[0]: r[3] for r in read_csv(os.path.join(REL, 'pharmacology', 'course_corrections_2026-12-11.csv'))[1:]}
     add('drugs', 'Drug target maps (curated targets)', 'pharmacology/drug_target_maps_by_course_region.csv', drugs,
-        map_groups={d: drug_class.get(d, '') for d in drugs}, map_info={d: {'targets': genes_used.get(d, '')} for d in drugs},
+        map_groups={d: drug_class.get(d, '') for d in drugs},
+        map_info={d: {'targets': genes_used.get(d, ''), **({'note': corr[d]} if d in corr else {})} for d in drugs},
         page='data/drugs/', unit='mean target-gene z', scale='diverging', license='CC-BY-SA-4.0',
         citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
         what='For each nervous-system drug, the average expression map of the genes for its curated targets (ChEMBL mechanisms).',
-        caution='A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps.')
+        caution='A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps. Group targets (receptor families, channel complexes) list every member gene, including subunits the drug does not act on in the brain; where a drug was corrected in December 2026, the page says so under the map.')
     add('drug-classes', 'Drug-class target maps (12 classes)', 'pharmacology/drug_class_target_maps_by_course_region.csv', classes,
         page='data/drugs/', unit='mean target-gene z', scale='diverging', license='CC-BY-SA-4.0',
         citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
         what='Each ATC drug class, averaged over its drugs’ target maps.')
+    # Top targets within the affinity window, so the antipsychotic tab can show the same target maps as the drug tab.
+    sel = {r[0]: r for r in read_csv(os.path.join(REL, 'pharmacology', 'antipsychotic_selectivity_index.csv'))[1:]}
+    ap_info = {d: {'top_targets': ';'.join(x.strip() for x in sel[d][2].split(',') if x.strip()), 'n_targets': sel[d][1]}
+               for d in ap if d in sel}
     add('antipsychotics', 'Antipsychotics weighted by binding affinity', 'pharmacology/antipsychotic_affinity_weighted_maps.csv', ap,
+        map_info=ap_info,
         page='data/drugs/', unit='affinity-weighted target z', scale='diverging', license='CC-BY-SA-4.0',
         citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
         what='Antipsychotic target maps with each target weighted by the drug’s measured binding affinity (pChEMBL).')

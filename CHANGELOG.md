@@ -2,6 +2,25 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Site update — 11 December 2026 (target maps on the drug pages)
+
+- Under every drug map there is now a **Target maps** panel: for each target gene, the Allen mRNA map of that gene beside the PET map of the protein it makes, where the release has a tracer atlas for it (19 of them). Targets with a PET map come first, and each row links to the gene page, the PET page and a ready-made Compare.
+- The panel also works on the **Antipsychotics weighted by binding affinity** tab, showing the strongest targets within 100-fold of each drug's best affinity (from the selectivity index); the line under the map now names them.
+- Long target lists show the first six with a "Show all" button, so topiramate's 37 targets do not load at once.
+- The pairs make the mRNA-versus-protein lesson concrete: fluoxetine's SERT message sits in the brainstem while the DASB PET signal sits in the cortex and striatum.
+
+## Data correction — 11 December 2026 (drug targets)
+
+Every one of the 273 drug maps was checked against its US label (openFDA) and the primary literature. Five faults were found and corrected; `data/release/v2027.1/pharmacology/course_corrections_2026-12-11.csv` lists all 48 drugs affected, and the drug page now shows the correction under the map.
+
+- **Group targets were being dropped (19 drugs).** A drug's map used its curated group targets (receptor families, channel complexes) only when the drug had no single-protein target, so haloperidol — whose D2-like entry is a group — was mapped on 5-HT2A alone. All curated targets are now averaged together: haloperidol is HTR2A, DRD2, DRD3, DRD4; chlorpromazine, olanzapine, loxapine, thioridazine, trifluoperazine, promazine, droperidol, pimozide, amoxapine, sertindole, mirtazapine, ergotamine, topiramate and orphenadrine also change.
+- **Benzodiazepines (21 drugs).** The GABA-A group listed all 16 subunits, including α4, α6 and δ, which classical benzodiazepines do not act on. Benzodiazepine and benzodiazepine-related drugs now use GABRA1/2/3/5, GABRB1/2/3 and GABRG2. Barbiturates and neurosteroids keep the full list.
+- **Amisulpride → DRD2, DRD3, HTR7; zimelidine → SLC6A4.** Both carried ChEMBL's pan-serotonin group of 17 genes.
+- **Ezogabine → KCNQ2–5** (KCNQ1 dropped).
+- **Levodopa → DRD1–DRD5**, replacing a single D3 entry: it is a precursor that acts after conversion to dopamine.
+- Cannabidiol, valproic acid, tetrabenazine and proxibarbal keep their maps but carry a caution on the page.
+- The drug-class maps and the dataset JSON were rebuilt; the affinity-weighted antipsychotic maps were unaffected. `pilot-analyses/pharm_class_vs_disorder_tests.csv` predates the correction and now carries a note with the recomputed correlations.
+
 ## Site update — 11 December 2026 (easier map selection)
 - Every dataset page and both sides of Compare two maps now choose maps from dropdowns instead of typed names: a **Category** dropdown next to a **Map** dropdown, ‹ › buttons to step through, and a **Find** box that matches any part of a name (Enter picks the first match).
 - PET receptors: grouped by neurotransmitter system and labelled by protein, gene and tracer (e.g. “D2 dopamine receptor — DRD2”); Find matches protein, gene or system (“D2”, “dopamine”, “HTR2A”). Each receptor page has a **Compare with its gene** button.
