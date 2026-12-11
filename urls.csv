@@ -1,0 +1,63 @@
+section,address,purpose,first_needed
+Home,,Front door: six sections and this week at a glance,2027-01-04
+This Week,this-week/,Current week from schedule.json,2027-01-04
+Quizzes,quizzes/,Quiz index,2027-01-05
+Quizzes,quizzes/practice/,Practice quiz workspace,2027-01-05
+Quizzes,quizzes/1/,Quiz 1 workspace,2027-01-19
+Quizzes,quizzes/2/,Quiz 2 workspace,2027-01-26
+Quizzes,quizzes/3/,Quiz 3 workspace,2027-02-02
+Quizzes,quizzes/warm-up/,Module 2 warm-up workspace,2027-02-09
+Quizzes,quizzes/4/,Quiz 4 workspace,2027-02-09
+Quizzes,quizzes/5/,Quiz 5 workspace,2027-02-16
+Quizzes,quizzes/6/,Quiz 6 workspace,2027-02-23
+Quizzes,quizzes/7/,Quiz 7 workspace,2027-03-02
+Quizzes,quizzes/8/,Quiz 8 workspace,2027-03-09
+Labs,labs/,Lab index,2027-01-14
+Labs,labs/safety-and-consent/,Safety and consent,2027-01-14
+Labs,labs/files-and-naming/,File naming and logs,2027-01-21
+Labs,labs/lab-1/,Lab 1: Neuroanatomy with human brains,2027-01-14
+Labs,labs/lab-2/,Lab 2: EKG,2027-01-21
+Labs,labs/lab-2/explorer/,EKG explorer (ported),2027-01-21
+Labs,labs/lab-3/,Lab 3: EOG,2027-01-28
+Labs,labs/lab-3/guide/,EOG guide (ported),2027-01-28
+Labs,labs/lab-4/,Lab 4: Arm and face EMG,2027-02-04
+Labs,labs/lab-5/,Lab 5: The forehead,2027-02-11
+Labs,labs/lab-5/guide/,Forehead recording guide (ported),2027-02-11
+Labs,labs/lab-6/,Lab 6: Noise lab,2027-02-18
+Labs,labs/lab-7/,Lab 7: Task EMG day 1,2027-02-25
+Labs,labs/lab-8/,Lab 8: Task EMG day 2,2027-03-04
+Labs,labs/lab-9/,Lab 9: Analysis clinic,2027-03-11
+Data,data/,Data index,2027-01-04
+Data,data/regions/,Course regions,2027-01-04
+Data,data/genes/,Genes,2027-01-04
+Data,data/functions/,fMRI functions,2027-01-26
+Data,data/wiring/,DTI wiring,2027-02-02
+Data,data/receptors/,PET receptors,2027-02-02
+Data,data/drugs/,Drugs,2027-02-02
+Data,data/disorders/,Disorders,2027-02-04
+Data,data/connectivity/,Resting-state connectivity (report only),2027-02-04
+Data,data/rhythms/,Rhythm maps,2027-02-09
+Data,data/maze/,MAZE session,2027-02-23
+Data,data/your-recordings/,Spectrum viewer,2027-02-09
+Data,data/your-emg/,Your EMG,2027-02-04
+Data,data/compare/,Compare two maps,2027-01-19
+Data,data/patterns/,Patterns,2027-01-26
+Data,data/explorer/,Data Explorer (ported),2027-01-04
+Data,data/downloads/,Downloads and licenses,2027-01-04
+Reports,reports/,Report index,2027-01-28
+Reports,reports/module-1/,Module 1 report hub,2027-01-28
+Reports,reports/module-2/,Module 2 report hub,2027-02-11
+Reports,reports/topic-finder/,Topic Finder (ported Brain Explorer),2027-01-12
+Course info,info/,Course info index,2027-01-04
+Course info,info/syllabus/,Syllabus overview,2027-01-04
+Course info,info/calendar/,Calendar,2027-01-04
+Course info,info/references/,References and reading (ported),2027-01-04
+Course info,info/help/,Getting help,2027-01-04
+Course info,info/about/,About this site,2027-01-04
+Learn,learn/,Learn index,2027-01-04
+Learn,learn/z-scores/,Z-scores explainer (ported),2027-01-14
+Learn,learn/pca/,PCA explainer (ported),2027-01-26
+Learn,learn/umap/,UMAP explainer (ported),2027-01-26
+Learn,learn/clustering/,Clustering explainer (ported),2027-01-26
+Learn,learn/signal-processing/,Signal processing (ported),2027-02-09
+Learn,learn/glossary/,Glossary,2027-01-04

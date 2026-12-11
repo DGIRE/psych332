@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your recordings: spectrum viewer · PSYCH 332</title>
+  <meta name="description" content="PSYCH 332 Neurobehavioral Lab, University of Washington.">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Site nav bar ─────────────────────────────── */
+.site-nav {
+  width: 100%;
+  background: rgba(10,18,35,0.97);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 0.78rem;
+  position: sticky;
+  top: 0;
+  z-index: 500;
+}
+.site-nav a {
+  color: #5a7d9e;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.site-nav a:hover { color: #0779be; }
+.site-nav .bc-sep { color: rgba(255,255,255,0.15); font-size: 0.7rem; }
+.site-nav .bc-current { color: #b0c4de; font-weight: 600; }
+
+body {
+  background: #0a0c14;
+  color: #c8d8f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  text-align: center;
+  margin: 28px 0 24px;
+  padding: 0 20px;
+}
+.header h1 {
+  font-size: 1.6rem; font-weight: 300; letter-spacing: 3px;
+  color: #90b8e8; text-transform: uppercase; margin-bottom: 5px;
+  font-family: -apple-system, sans-serif;
+}
+.header .subtitle { font-size: 0.8rem; color: #4060a0; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* ── Upload zone ─────────────────────────────── */
+#upload-zone {
+  width: 560px; max-width: calc(100vw - 40px);
+  border: 2px dashed #1e3460; border-radius: 16px;
+  padding: 52px 30px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: rgba(20,40,90,0.12); user-select: none;
+  margin-bottom: 40px;
+}
+#upload-zone:hover, #upload-zone.drag-over {
+  border-color: #3a6ab8; background: rgba(40,80,180,0.12);
+}
+#upload-zone .upload-icon { margin-bottom: 14px; opacity: 0.5; }
+#upload-zone p { font-size: 1rem; color: #7090c0; margin-bottom: 6px; }
+#upload-zone .hint { font-size: 0.78rem; color: #3a5070; margin-top: 10px; }
+#file-input { display: none; }
+
+/* ── Viz container ───────────────────────────── */
+#viz-container {
+  display: none; flex-direction: column; align-items: center;
+  width: 100%; max-width: 1100px; padding: 0 20px 40px;
+}
+.file-info {
+  font-size: 0.73rem; color: #406080; letter-spacing: 0.4px;
+  margin-bottom: 10px; font-family: 'Courier New', monospace;
+}
+
+/* ── Spectrogram layout ──────────────────────── */
+.specto-layout {
+  display: flex; align-items: stretch; width: 100%;
+  border-radius: 10px 10px 0 0; overflow: hidden;
+}
+#freq-axis-canvas { flex-shrink: 0; background: #080b14; display: block; }
+#band-axis-canvas { flex-shrink: 0; background: #080b14; display: block; }
+
+.specto-wrap {
+  position: relative; flex: 1; min-width: 0; background: #04050e;
+  cursor: crosshair;
+}
+#spectrogram-canvas { display: block; width: 100%; height: 100%; background: #04050e; }
+#overlay-canvas {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%; pointer-events: none;
+}
+
+/* Loading overlay */
+#loading-overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(4,5,14,0.88);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 14px; z-index: 10;
+}
+#loading-overlay.visible { display: flex; }
+.loading-text { font-size: 0.95rem; color: #6090c8; letter-spacing: 2px; }
+.loading-bar { width: 220px; height: 3px; background: #141e36; border-radius: 2px; overflow: hidden; }
+#loading-fill { height: 100%; background: #3a6ab8; border-radius: 2px; width: 0%; transition: width 0.15s; }
+
+/* ── Time axis ───────────────────────────────── */
+.time-axis-row {
+  display: none; width: 100%; align-items: stretch;
+}
+.time-axis-row.visible { display: flex; }
+.time-axis-spacer { background: #080b14; flex-shrink: 0; }
+.time-axis-spacer-right { background: #080b14; flex-shrink: 0; }
+#time-axis-canvas { flex: 1; display: block; background: #080b14; }
+
+/* ── Controls bar ────────────────────────────── */
+.controls-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; background: #080b18;
+  border-top: 1px solid #141e36; width: 100%; flex-wrap: wrap;
+}
+.btn {
+  border: 1px solid #1e3460; background: none; color: #6090c8;
+  border-radius: 7px; padding: 6px 14px; font-size: 0.76rem;
+  letter-spacing: 1px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn:hover { border-color: #3a6ab8; color: #90c0f0; background: rgba(40,80,180,0.1); }
+.btn.active { border-color: #3a6ab8; color: #a0d0ff; background: rgba(40,80,180,0.18); }
+.btn.viewall { border-color: #244834; color: #48886a; }
+.btn.viewall:hover { border-color: #347858; color: #60c890; background: rgba(40,120,80,0.1); }
+.btn.viewall.active { border-color: #347858; color: #60c890; background: rgba(40,120,80,0.18); }
+.btn.zoom-reset { border-color: #4a3010; color: #a07040; }
+.btn.zoom-reset:hover { border-color: #7a5020; color: #d09050; background: rgba(120,80,20,0.1); }
+.btn.export { border-color: #1e3820; color: #50886a; }
+.btn.export:hover { border-color: #2e5830; color: #70b890; background: rgba(40,100,60,0.1); }
+.btn.events { border-color: #302045; color: #7060a0; }
+.btn.events:hover { border-color: #503080; color: #9080d0; background: rgba(80,50,150,0.1); }
+.btn.events.loaded { border-color: #503080; color: #9080d0; background: rgba(80,50,150,0.15); }
+
+.ctrl-div { width: 1px; height: 22px; background: #141e36; flex-shrink: 0; margin: 0 2px; }
+
+.ctrl-grp {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.73rem; color: #3a5070;
+}
+.ctrl-grp select {
+  background: #0c1220; border: 1px solid #1e3460; color: #6090c8;
+  border-radius: 5px; padding: 4px 6px; font-size: 0.73rem;
+}
+.ctrl-grp input[type=number] {
+  background: #0c1220; border: 1px solid #1e3460; color: #6090c8;
+  border-radius: 5px; padding: 4px 6px; font-size: 0.73rem; width: 54px;
+}
+.ctrl-grp input[type=checkbox] { accent-color: #3a6ab8; cursor: pointer; width: 13px; height: 13px; }
+.ctrl-grp label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+.time-display {
+  margin-left: auto; font-family: 'Courier New', monospace;
+  font-size: 0.8rem; color: #3a5a8a;
+}
+
+/* ── Info strip ──────────────────────────────── */
+.info-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 7px 14px; background: #06080f;
+  border-top: 1px solid #0e1628;
+  border-radius: 0 0 10px 10px; flex-wrap: wrap; gap: 8px;
+}
+.cursor-info {
+  font-size: 0.73rem; color: #4a6a9a;
+  font-family: 'Courier New', monospace; min-height: 1.1em; min-width: 240px;
+}
+.zoom-info {
+  font-size: 0.72rem; color: #a07040;
+  font-family: 'Courier New', monospace; display: none;
+}
+.zoom-info.visible { display: block; }
+.events-info {
+  font-size: 0.72rem; color: #7060a0;
+  font-family: 'Courier New', monospace; display: none;
+}
+.events-info.visible { display: block; }
+.color-scale-wrap { display: flex; align-items: center; gap: 7px; font-size: 0.69rem; color: #344a70; }
+#color-scale-canvas { width: 130px; height: 9px; border-radius: 4px; display: block; }
+
+/* ── Band legend ─────────────────────────────── */
+.band-legend {
+  display: flex; gap: 10px; margin-top: 14px;
+  flex-wrap: wrap; justify-content: center;
+}
+.band-item { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: #5070a0; }
+.band-swatch { width: 20px; height: 8px; border-radius: 3px; opacity: 0.75; }
+
+.reset-link {
+  margin-top: 12px; font-size: 0.69rem; color: #2e4060;
+  background: none; border: none; cursor: pointer; text-decoration: underline;
+}
+.reset-link:hover { color: #5070a0; }
+
+/* Hidden file inputs */
+#events-file-input { display: none; }
+
+/* Zoom hint */
+.zoom-hint {
+  display: none;
+  font-size: 0.69rem; color: #3a5030; letter-spacing: 0.3px;
+  margin-top: 5px; text-align: center;
+}
+.zoom-hint.visible { display: block; }
+</style>
+
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+
+<!-- Site nav -->
+<nav class="site-nav">
+  <a href="../../">Home</a>
+  <span class="bc-sep">›</span>
+  <a href="../../reports/module-2/">Module 2 Practicum</a>
+  <span class="bc-sep">›</span>
+  <a href="../../learn/signal-processing/">Step 2: Signal Processing</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">EEG Data Preview</span>
+</nav>
+
+<div class="header">
+  <h1>EEG Data Preview</h1>
+  <p class="subtitle">Spectrogram &nbsp;·&nbsp; 0 – 100 Hz &nbsp;·&nbsp; WAV Upload</p>
+</div>
+
+<div id="upload-zone" role="button" tabindex="0">
+  <div class="upload-icon">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4a7abf"
+         stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16 16 12 12 8 16"/>
+      <line x1="12" y1="12" x2="12" y2="21"/>
+      <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+    </svg>
+  </div>
+  <p>Drop a .wav EEG recording here</p>
+  <p style="font-size:0.85rem;color:#4060a0;">or click to browse</p>
+  <p class="hint">Supports any sample rate &nbsp;·&nbsp; mono or multi-channel &nbsp;·&nbsp; shows 0–100 Hz</p>
+  <input type="file" id="file-input" accept=".wav,audio/wav,audio/wave">
+</div>
+
+<div id="viz-container">
+  <div class="file-info" id="file-info"></div>
+
+  <div class="specto-layout">
+    <canvas id="freq-axis-canvas" width="68" height="500"></canvas>
+    <div class="specto-wrap" id="specto-wrap">
+      <canvas id="spectrogram-canvas" height="500"></canvas>
+      <canvas id="overlay-canvas"     height="500"></canvas>
+      <div id="loading-overlay">
+        <span class="loading-text" id="loading-text">Processing…</span>
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+      </div>
+    </div>
+    <canvas id="band-axis-canvas" width="76" height="500"></canvas>
+  </div>
+
+  <!-- Time axis — only visible in View All mode -->
+  <div class="time-axis-row" id="time-axis-row">
+    <div class="time-axis-spacer" style="width:68px;"></div>
+    <canvas id="time-axis-canvas" height="24"></canvas>
+    <div class="time-axis-spacer-right" style="width:76px;"></div>
+  </div>
+
+  <div class="controls-bar">
+    <button class="btn" id="play-btn">&#9654; PLAY</button>
+    <button class="btn" id="stop-btn">&#9632; STOP</button>
+    <button class="btn viewall" id="viewall-btn">&#9635; VIEW ALL</button>
+    <button class="btn zoom-reset" id="zoom-reset-btn" style="display:none;">&#8635; RESET ZOOM</button>
+
+    <div class="ctrl-div"></div>
+
+    <div class="ctrl-grp">
+      <span>Scroll:</span>
+      <select id="speed-select">
+        <option value="1">1×</option>
+        <option value="2" selected>2×</option>
+        <option value="3">3×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+
+    <div class="ctrl-div"></div>
+
+    <div class="ctrl-grp">
+      <span>Time smooth:</span>
+      <input type="number" id="time-smooth" value="0" min="0" max="30" step="0.1">
+      <span>s</span>
+    </div>
+
+    <div class="ctrl-grp">
+      <span>Freq smooth:</span>
+      <input type="number" id="freq-smooth" value="0" min="0" max="20" step="0.5">
+      <span>Hz</span>
+    </div>
+
+    <div class="ctrl-div"></div>
+
+    <div class="ctrl-grp">
+      <label>
+        <input type="checkbox" id="zscore-cb">
+        <span>Z-score / band</span>
+      </label>
+    </div>
+
+    <div class="ctrl-div"></div>
+
+    <button class="btn events" id="events-btn">&#9875; LOAD EVENTS</button>
+    <input type="file" id="events-file-input" accept=".txt">
+
+    <div class="ctrl-div"></div>
+
+    <button class="btn export" id="export-btn">&#8681; EXPORT JPG</button>
+
+    <div class="time-display" id="time-display">0:00.000 / 0:00.000</div>
+  </div>
+
+  <div class="info-strip">
+    <div class="cursor-info" id="cursor-info"></div>
+    <div class="zoom-info" id="zoom-info"></div>
+    <div class="events-info" id="events-info"></div>
+    <div class="color-scale-wrap">
+      <span>Low</span>
+      <canvas id="color-scale-canvas" width="130" height="9"></canvas>
+      <span>High power</span>
+    </div>
+  </div>
+
+  <p class="zoom-hint" id="zoom-hint">In VIEW ALL mode: click and drag on the spectrogram to zoom into a time range</p>
+
+  <div class="band-legend">
+    <div class="band-item"><div class="band-swatch" style="background:#3050c0"></div><span>&delta; Delta (0.5–4 Hz)</span></div>
+    <div class="band-item"><div class="band-swatch" style="background:#10a0c0"></div><span>&theta; Theta (4–8 Hz)</span></div>
+    <div class="band-item"><div class="band-swatch" style="background:#10b860"></div><span>&alpha; Alpha (8–13 Hz)</span></div>
+    <div class="band-item"><div class="band-swatch" style="background:#b8b800"></div><span>&beta; Beta (13–30 Hz)</span></div>
+    <div class="band-item"><div class="band-swatch" style="background:#c86010"></div><span>&gamma; Low Gamma (30–70 Hz)</span></div>
+    <div class="band-item"><div class="band-swatch" style="background:#c02020"></div><span>&gamma; High Gamma (70–100 Hz)</span></div>
+  </div>
+
+  <button class="reset-link" id="reset-btn">Upload a different file</button>
+</div>
+
+<script>
+'use strict';
+
+// ── Constants & Bands ─────────────────────────────────────────────────────────
+const MAX_FREQ     = 100;
+const FFT_SIZE     = 32768;
+const SMOOTH_CONST = 0.25;
+
+const BANDS = [
+  { lo:0.5, hi:4,   color:'rgba(48,80,220,0.17)',  border:'rgba(70,110,255,0.55)',  label:'\u03b4',  name:'\u03b4 Delta'     },
+  { lo:4,   hi:8,   color:'rgba(10,155,195,0.16)', border:'rgba(20,195,230,0.50)',  label:'\u03b8',  name:'\u03b8 Theta'     },
+  { lo:8,   hi:13,  color:'rgba(10,175,80,0.15)',  border:'rgba(20,220,100,0.50)',  label:'\u03b1',  name:'\u03b1 Alpha'     },
+  { lo:13,  hi:30,  color:'rgba(195,205,0,0.14)',  border:'rgba(230,240,20,0.50)',  label:'\u03b2',  name:'\u03b2 Beta'      },
+  { lo:30,  hi:70,  color:'rgba(215,95,10,0.13)',  border:'rgba(250,130,20,0.50)',  label:'\u03b3L', name:'\u03b3 Low Gamma' },
+  { lo:70,  hi:100, color:'rgba(195,20,20,0.12)',  border:'rgba(240,45,45,0.50)',   label:'\u03b3H', name:'\u03b3 High Gamma'},
+];
+
+// ── Color LUT ─────────────────────────────────────────────────────────────────
+const COLOR_LUT = (() => {
+  const stops = [
+    [0.00,[4,4,16]],[0.12,[14,0,70]],[0.26,[0,28,150]],[0.42,[0,140,210]],
+    [0.57,[0,210,100]],[0.71,[185,230,0]],[0.85,[255,120,0]],[1.00,[255,25,25]],
+  ];
+  const lut = new Array(256);
+  for (let i=0;i<256;i++){
+    const t=i/255;
+    for (let s=0;s<stops.length-1;s++){
+      const [t0,c0]=stops[s],[t1,c1]=stops[s+1];
+      if(t<=t1){
+        const f=(t-t0)/(t1-t0);
+        lut[i]=[Math.round(c0[0]+f*(c1[0]-c0[0])),Math.round(c0[1]+f*(c1[1]-c0[1])),Math.round(c0[2]+f*(c1[2]-c0[2]))];
+        break;
+      }
+    }
+    if(!lut[i]) lut[i]=[255,25,25];
+  }
+  return lut;
+})();
+
+// ── JS FFT ────────────────────────────────────────────────────────────────────
+function jsFft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len,ca=Math.cos(ang),sa=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let wr=1,wi=0;
+      for(let j=0,half=len>>1;j<half;j++){
+        const a=i+j,b=i+j+half;
+        const ur=re[a],ui=im[a];
+        const vr=re[b]*wr-im[b]*wi,vi=re[b]*wi+im[b]*wr;
+        re[a]=ur+vr;im[a]=ui+vi;re[b]=ur-vr;im[b]=ui-vi;
+        const nwr=wr*ca-wi*sa;wi=wr*sa+wi*ca;wr=nwr;
+      }
+    }
+  }
+}
+
+// ── View All computation ──────────────────────────────────────────────────────
+const VIEW_TARGET_SR=256, VIEW_FFT_N=256, VIEW_HOP=64;
+
+function computeAllFrames(audioBuffer){
+  const origSR=audioBuffer.sampleRate;
+  let samples=new Float32Array(audioBuffer.getChannelData(0));
+  const ratio=Math.max(1,Math.round(origSR/VIEW_TARGET_SR));
+  const effectiveSR=origSR/ratio;
+  if(ratio>1){
+    const n=Math.floor(samples.length/ratio);
+    const ds=new Float32Array(n);
+    for(let i=0;i<n;i++){let s=0;for(let j=0;j<ratio;j++)s+=samples[i*ratio+j];ds[i]=s/ratio;}
+    samples=ds;
+  }
+  const win=new Float32Array(VIEW_FFT_N);
+  for(let i=0;i<VIEW_FFT_N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(VIEW_FFT_N-1));
+  const numFrames=Math.max(1,Math.floor((samples.length-VIEW_FFT_N)/VIEW_HOP)+1);
+  const halfN=VIEW_FFT_N>>1;
+  const frames=new Float32Array(numFrames*halfN);
+  const re=new Float32Array(VIEW_FFT_N),im=new Float32Array(VIEW_FFT_N);
+  for(let f=0;f<numFrames;f++){
+    const off=f*VIEW_HOP;
+    for(let i=0;i<VIEW_FFT_N;i++){re[i]=(off+i<samples.length?samples[off+i]:0)*win[i];im[i]=0;}
+    jsFft(re,im);
+    for(let b=0;b<halfN;b++) frames[f*halfN+b]=Math.sqrt(re[b]*re[b]+im[b]*im[b]);
+  }
+  return{frames,numFrames,halfN,effectiveSR,hopSec:VIEW_HOP/effectiveSR};
+}
+
+function applySmoothing(frames,numFrames,halfN,timeSec,freqHz,effectiveSR){
+  let res=frames;
+  const hopSec=VIEW_HOP/effectiveSR;
+  const tK=Math.max(1,timeSec>0?Math.round(timeSec/hopSec):1);
+  if(tK>1){
+    const out=new Float32Array(numFrames*halfN);
+    const half=tK>>1;
+    for(let f=0;f<numFrames;f++){
+      const f0=Math.max(0,f-half),f1=Math.min(numFrames-1,f+half),cnt=f1-f0+1;
+      for(let b=0;b<halfN;b++){let s=0;for(let ff=f0;ff<=f1;ff++)s+=res[ff*halfN+b];out[f*halfN+b]=s/cnt;}
+    }
+    res=out;
+  }
+  const freqPerBinV=(effectiveSR/2)/halfN;
+  const fK=Math.max(1,freqHz>0?Math.round(freqHz/freqPerBinV):1);
+  if(fK>1){
+    const out=new Float32Array(numFrames*halfN);
+    const half=fK>>1;
+    for(let f=0;f<numFrames;f++){
+      for(let b=0;b<halfN;b++){
+        const b0=Math.max(0,b-half),b1=Math.min(halfN-1,b+half),cnt=b1-b0+1;
+        let s=0;for(let bb=b0;bb<=b1;bb++)s+=res[f*halfN+bb];
+        out[f*halfN+b]=s/cnt;
+      }
+    }
+    res=out;
+  }
+  return res;
+}
+
+function applyZScore(frames,numFrames,halfN){
+  const out=new Float32Array(numFrames*halfN);
+  for(let b=0;b<halfN;b++){
+    let sum=0,sum2=0;
+    for(let f=0;f<numFrames;f++){const v=frames[f*halfN+b];sum+=v;sum2+=v*v;}
+    const mean=sum/numFrames;
+    const std=Math.sqrt(Math.max(0,sum2/numFrames-mean*mean));
+    for(let f=0;f<numFrames;f++){
+      const z=std<1e-10?0:(frames[f*halfN+b]-mean)/std;
+      out[f*halfN+b]=Math.max(-3,Math.min(3,z));
+    }
+  }
+  return out;
+}
+
+// ── DOM refs ──────────────────────────────────────────────────────────────────
+const uploadZone      = document.getElementById('upload-zone');
+const fileInput       = document.getElementById('file-input');
+const eventsFileInput = document.getElementById('events-file-input');
+const vizContainer    = document.getElementById('viz-container');
+const fileInfoEl      = document.getElementById('file-info');
+const playBtn         = document.getElementById('play-btn');
+const stopBtn         = document.getElementById('stop-btn');
+const viewAllBtn      = document.getElementById('viewall-btn');
+const zoomResetBtn    = document.getElementById('zoom-reset-btn');
+const exportBtn       = document.getElementById('export-btn');
+const eventsBtn       = document.getElementById('events-btn');
+const speedSelect     = document.getElementById('speed-select');
+const timeSmoothEl    = document.getElementById('time-smooth');
+const freqSmoothEl    = document.getElementById('freq-smooth');
+const zscoreCb        = document.getElementById('zscore-cb');
+const timeDisplay     = document.getElementById('time-display');
+const cursorInfoEl    = document.getElementById('cursor-info');
+const zoomInfoEl      = document.getElementById('zoom-info');
+const eventsInfoEl    = document.getElementById('events-info');
+const zoomHintEl      = document.getElementById('zoom-hint');
+const resetBtn        = document.getElementById('reset-btn');
+
+const spectroCanvas   = document.getElementById('spectrogram-canvas');
+const spectroCtx      = spectroCanvas.getContext('2d');
+const overlayCanvas   = document.getElementById('overlay-canvas');
+const overlayCtx      = overlayCanvas.getContext('2d');
+const freqAxisCanvas  = document.getElementById('freq-axis-canvas');
+const freqAxisCtx     = freqAxisCanvas.getContext('2d');
+const bandAxisCanvas  = document.getElementById('band-axis-canvas');
+const bandAxisCtx     = bandAxisCanvas.getContext('2d');
+const colorScaleCanvas= document.getElementById('color-scale-canvas');
+const colorScaleCtx   = colorScaleCanvas.getContext('2d');
+const loadingOverlay  = document.getElementById('loading-overlay');
+const loadingFill     = document.getElementById('loading-fill');
+const loadingTextEl   = document.getElementById('loading-text');
+const timeAxisRow     = document.getElementById('time-axis-row');
+const timeAxisCanvas  = document.getElementById('time-axis-canvas');
+const timeAxisCtx     = timeAxisCanvas.getContext('2d');
+const timeAxisSpacerL = document.querySelector('.time-axis-spacer');
+const timeAxisSpacerR = document.querySelector('.time-axis-spacer-right');
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let audioCtx=null, analyser=null, source=null;
+let audioBuffer=null, freqData=null;
+let freqPerBin=1, maxBin=0, colBuffer=null;
+let isPlaying=false, startTime=0, pauseOffset=0, animFrame=null;
+let isViewAll=false;
+
+// Real-time smoothing
+let ringBuf=[], ringPtr=0, ringLen=0, ringSize=0;
+let zsEma=null, zsVar=null, zsN=0;
+
+// View All data (stored for zoom)
+let viewAllData = null;
+// { renderedFrames, numFrames, halfN, effectiveSR, hopSec, totalDur, isZScore }
+
+// Zoom state
+let zoomState = null;  // { startSec, endSec } | null
+
+// Drag state (for zoom selection)
+let dragState = null;  // { startPx, currentPx } | null
+
+// Key press events
+let keypressTimes = [];  // [{ id, time }]
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function freqToY(freq,h){ return Math.round((1-Math.max(0,Math.min(freq,MAX_FREQ))/MAX_FREQ)*h); }
+function formatTime(s){ const m=Math.floor(s/60),ss=Math.floor(s%60),ms=Math.floor((s%1)*1000); return `${m}:${String(ss).padStart(2,'0')}.${String(ms).padStart(3,'0')}`; }
+function tick(ms=30){ return new Promise(r=>setTimeout(r,ms)); }
+function updateTimeDisplay(c,t){ timeDisplay.textContent=`${formatTime(c)} / ${formatTime(t)}`; }
+
+// ── Canvas sizing ─────────────────────────────────────────────────────────────
+function resizeCanvases(){
+  const axW=freqAxisCanvas.width, bandW=bandAxisCanvas.width;
+  const W=Math.max(300,document.querySelector('.specto-layout').clientWidth-axW-bandW);
+  const H=spectroCanvas.height;
+  spectroCanvas.width=W;
+  overlayCanvas.width=W; overlayCanvas.height=H;
+  freqAxisCanvas.height=H; bandAxisCanvas.height=H;
+  timeAxisSpacerL.style.width=axW+'px';
+  timeAxisSpacerR.style.width=bandW+'px';
+  timeAxisCanvas.width=W;
+  colBuffer=new ImageData(1,H);
+}
+
+// ── Color scale ───────────────────────────────────────────────────────────────
+function drawColorScale(){
+  const w=colorScaleCanvas.width,h=colorScaleCanvas.height;
+  const img=colorScaleCtx.createImageData(w,h);
+  for(let x=0;x<w;x++){
+    const [r,g,b]=COLOR_LUT[Math.round((x/w)*255)];
+    for(let y=0;y<h;y++){const i=(y*w+x)*4;img.data[i]=r;img.data[i+1]=g;img.data[i+2]=b;img.data[i+3]=255;}
+  }
+  colorScaleCtx.putImageData(img,0,0);
+}
+
+// ── Frequency axis ────────────────────────────────────────────────────────────
+function drawFreqAxis(){
+  const c=freqAxisCtx,w=freqAxisCanvas.width,h=freqAxisCanvas.height;
+  c.fillStyle='#080b14';c.fillRect(0,0,w,h);
+  for(const b of BANDS){const y1=freqToY(b.hi,h),y2=freqToY(b.lo,h);c.fillStyle=b.color;c.fillRect(0,y1,w,y2-y1);}
+  c.font='10px -apple-system,Roboto,sans-serif';c.textAlign='right';
+  for(let f=0;f<=MAX_FREQ;f+=10){
+    const y=freqToY(f,h),maj=(f%20===0);
+    c.fillStyle=maj?'#5070a0':'#283850';c.fillRect(w-(maj?10:5),y,(maj?10:5),1);
+    if(maj){c.fillStyle='#5070a0';c.fillText(f+' Hz',w-12,y+4);}
+  }
+  c.save();c.translate(11,h/2);c.rotate(-Math.PI/2);
+  c.font='10px -apple-system,Roboto,sans-serif';c.fillStyle='#304060';c.textAlign='center';
+  c.fillText('Frequency (Hz)',0,0);c.restore();
+  c.fillStyle='#141e36';c.fillRect(w-1,0,1,h);
+}
+
+// ── Band axis ─────────────────────────────────────────────────────────────────
+function drawBandAxis(){
+  const c=bandAxisCtx,w=bandAxisCanvas.width,h=bandAxisCanvas.height;
+  c.fillStyle='#080b14';c.fillRect(0,0,w,h);
+  c.fillStyle='#141e36';c.fillRect(0,0,1,h);
+  for(const b of BANDS){
+    const y1=freqToY(b.hi,h),y2=freqToY(b.lo,h),bh=y2-y1;
+    c.fillStyle=b.color;c.fillRect(1,y1,w-1,bh);
+    c.fillStyle=b.border;c.fillRect(1,y1,w-1,1);
+    if(bh>=14){
+      const midY=y1+bh/2;
+      c.font='bold 11px -apple-system,Roboto,sans-serif';
+      c.fillStyle='rgba(185,215,255,0.7)';c.textAlign='left';
+      c.fillText(b.label,6,midY+4);
+      if(bh>=34){
+        c.font='9px -apple-system,Roboto,sans-serif';
+        c.fillStyle='rgba(120,160,210,0.5)';
+        c.fillText(`${b.lo}–${b.hi}`,6,midY+16);
+      }
+    }
+  }
+}
+
+// ── Overlay: band lines, cursor, drag highlight, keypress markers ─────────────
+function drawOverlay(cursorFrac){
+  const c=overlayCtx,w=overlayCanvas.width,h=overlayCanvas.height;
+  c.clearRect(0,0,w,h);
+
+  // Band boundary dashed lines
+  c.lineWidth=1;
+  for(let i=0;i<BANDS.length;i++){
+    const b=BANDS[i];
+    const y=freqToY(b.hi,h);
+    if(b.hi>=MAX_FREQ) continue;
+    c.setLineDash([9,7]);c.strokeStyle=b.border;c.globalAlpha=0.62;
+    c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();
+    const bh=freqToY(b.lo,h)-y;
+    if(bh>16){
+      c.setLineDash([]);c.globalAlpha=0.5;
+      c.font='bold 10px -apple-system,Roboto,sans-serif';
+      c.fillStyle=b.border;c.textAlign='left';
+      c.fillText(b.label,5,y+Math.min(bh-4,13));
+    }
+  }
+  c.globalAlpha=1;c.setLineDash([]);
+
+  // Playback cursor
+  if(cursorFrac!=null){
+    const cx=cursorFrac*w;
+    c.globalAlpha=0.85;c.strokeStyle='rgba(255,255,255,0.9)';
+    c.lineWidth=1.5;c.setLineDash([]);
+    c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.stroke();
+    c.globalAlpha=1;
+  }
+
+  // Zoom drag highlight
+  if(dragState && isViewAll){
+    const x1=Math.min(dragState.startPx,dragState.currentPx);
+    const x2=Math.max(dragState.startPx,dragState.currentPx);
+    if(x2-x1>2){
+      c.globalAlpha=1;
+      c.fillStyle='rgba(220,210,120,0.10)';
+      c.fillRect(x1,0,x2-x1,h);
+      c.strokeStyle='rgba(220,210,100,0.55)';
+      c.lineWidth=1.5;c.setLineDash([]);
+      c.strokeRect(x1,0,x2-x1,h);
+    }
+  }
+
+  // Keypress marker lines (View All only)
+  if(isViewAll && keypressTimes.length>0 && audioBuffer){
+    const dispStart = zoomState ? zoomState.startSec : 0;
+    const dispEnd   = zoomState ? zoomState.endSec   : audioBuffer.duration;
+    const dispDur   = dispEnd - dispStart;
+
+    c.save();
+    for(const kp of keypressTimes){
+      if(kp.time < dispStart - 0.001 || kp.time > dispEnd + 0.001) continue;
+      const frac = (kp.time - dispStart) / dispDur;
+      const cx   = Math.round(frac * w);
+
+      // White shadow for visibility on any background
+      c.lineWidth=3.5;c.setLineDash([8,5]);
+      c.strokeStyle='rgba(255,255,255,0.25)';c.globalAlpha=1;
+      c.beginPath();c.moveTo(cx+1,0);c.lineTo(cx+1,h);c.stroke();
+
+      // Solid black dashed line
+      c.lineWidth=2;c.setLineDash([8,5]);
+      c.strokeStyle='#000000';c.globalAlpha=0.92;
+      c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.stroke();
+      c.setLineDash([]);
+
+      // Label pill
+      const label=String(kp.id);
+      c.font='bold 11px -apple-system,Roboto,sans-serif';
+      const tw=c.measureText(label).width;
+      const lx=Math.max(2,Math.min(w-tw-10,cx-tw/2-4));
+      c.globalAlpha=0.88;
+      c.fillStyle='rgba(0,0,0,0.78)';
+      const pillR=3;
+      c.beginPath();
+      c.roundRect(lx,4,tw+8,17,pillR);
+      c.fill();
+      c.fillStyle='#ffffff';c.globalAlpha=1;
+      c.textAlign='left';
+      c.fillText(label,lx+4,16);
+    }
+    c.restore();
+    c.globalAlpha=1;c.setLineDash([]);
+  }
+}
+
+// ── Time axis ─────────────────────────────────────────────────────────────────
+function drawTimeAxisRange(startSec, endSec){
+  const c=timeAxisCtx,w=timeAxisCanvas.width,h=timeAxisCanvas.height;
+  c.fillStyle='#080b14';c.fillRect(0,0,w,h);
+  const dur=endSec-startSec;
+  let tick=1;
+  if(dur>600) tick=60;
+  else if(dur>120) tick=30;
+  else if(dur>60)  tick=10;
+  else if(dur>20)  tick=5;
+  else if(dur>10)  tick=2;
+  else if(dur>4)   tick=1;
+  else if(dur>2)   tick=0.5;
+  else             tick=0.1;
+  c.font='10px -apple-system,Roboto,sans-serif';
+  const firstTick=Math.ceil(startSec/tick)*tick;
+  for(let t=firstTick;t<=endSec+0.001;t+=tick){
+    const x=((t-startSec)/dur)*w;
+    c.fillStyle='#3a5070';c.fillRect(x,0,1,5);
+    c.fillStyle='#4a6a9a';c.textAlign='center';
+    c.fillText(formatTime(t),x,17);
+  }
+}
+
+// ── Clear spectrogram ─────────────────────────────────────────────────────────
+function clearSpectrogram(){
+  spectroCtx.fillStyle='#04050e';
+  spectroCtx.fillRect(0,0,spectroCanvas.width,spectroCanvas.height);
+}
+
+// ── Events file loader ────────────────────────────────────────────────────────
+function loadEventsFile(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n');
+    keypressTimes=[];
+    for(const line of lines){
+      const trimmed=line.trim();
+      if(!trimmed||trimmed.startsWith('#')) continue;
+      const parts=trimmed.split(',');
+      if(parts.length<2) continue;
+      const id=parts[0].trim();
+      const time=parseFloat(parts[1].trim());
+      if(!isNaN(time)) keypressTimes.push({id,time});
+    }
+    if(keypressTimes.length===0){
+      eventsInfoEl.textContent='No valid markers found in file.';
+    } else {
+      eventsInfoEl.textContent=`${keypressTimes.length} marker${keypressTimes.length!==1?'s':''} loaded`
+        +` · IDs: ${keypressTimes.map(k=>k.id).join(', ')}`;
+    }
+    eventsInfoEl.classList.add('visible');
+    eventsBtn.classList.add('loaded');
+    eventsBtn.textContent='\u2713 EVENTS LOADED';
+    // Redraw overlay if in View All mode
+    if(isViewAll) drawOverlay(null);
+  };
+  reader.readAsText(file);
+}
+
+// ── File loading ──────────────────────────────────────────────────────────────
+async function loadFile(file){
+  if(!file) return;
+  if(!file.name.toLowerCase().endsWith('.wav')){alert('Please upload a .wav file.');return;}
+  stopPlayback();
+  if(audioCtx){try{audioCtx.close();}catch(e){}}
+
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  analyser=audioCtx.createAnalyser();
+  analyser.fftSize=FFT_SIZE;
+  analyser.smoothingTimeConstant=SMOOTH_CONST;
+  analyser.connect(audioCtx.destination);
+  freqData=new Uint8Array(analyser.frequencyBinCount);
+
+  try{
+    const ab=await file.arrayBuffer();
+    audioBuffer=await audioCtx.decodeAudioData(ab);
+  }catch(e){alert('Could not decode. Make sure this is a valid WAV file.');return;}
+
+  freqPerBin=(audioCtx.sampleRate/2)/analyser.frequencyBinCount;
+  maxBin=Math.min(Math.ceil(MAX_FREQ/freqPerBin),analyser.frequencyBinCount-1);
+
+  ringBuf=[];ringPtr=0;ringLen=0;ringSize=0;
+  zsEma=null;zsVar=null;zsN=0;
+  isViewAll=false;
+  viewAllData=null;
+  zoomState=null;
+  dragState=null;
+
+  uploadZone.style.display='none';
+  vizContainer.style.display='flex';
+  timeAxisRow.classList.remove('visible');
+  viewAllBtn.textContent='\u2635 VIEW ALL';
+  viewAllBtn.classList.remove('active');
+  zoomResetBtn.style.display='none';
+  zoomInfoEl.classList.remove('visible');
+  zoomHintEl.classList.remove('visible');
+
+  setTimeout(()=>{
+    resizeCanvases();
+    clearSpectrogram();
+    drawFreqAxis();drawBandAxis();drawOverlay();drawColorScale();
+  },0);
+
+  const dur=audioBuffer.duration;
+  fileInfoEl.textContent=
+    `${file.name}  ·  ${audioBuffer.sampleRate.toLocaleString()} Hz  ·  `+
+    `${audioBuffer.numberOfChannels}ch  ·  ${formatTime(dur)}  ·  FFT res ${freqPerBin.toFixed(3)} Hz/bin`;
+  pauseOffset=0;updateTimeDisplay(0,dur);
+}
+
+// ── Playback ──────────────────────────────────────────────────────────────────
+function startPlayback(){
+  if(!audioBuffer||isPlaying) return;
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  source=audioCtx.createBufferSource();
+  source.buffer=audioBuffer;
+  source.connect(analyser);
+  source.start(0,pauseOffset);
+  startTime=audioCtx.currentTime-pauseOffset;
+  isPlaying=true;
+  source.onended=()=>{
+    if(isPlaying){
+      isPlaying=false;pauseOffset=0;
+      cancelAnimationFrame(animFrame);
+      playBtn.textContent='\u25b6 PLAY';playBtn.classList.remove('active');
+      updateTimeDisplay(audioBuffer.duration,audioBuffer.duration);
+      if(isViewAll) drawOverlay(null);
+    }
+  };
+  playBtn.textContent='\u23f8 PAUSE';playBtn.classList.add('active');
+  isViewAll?viewAllLoop():renderLoop();
+}
+
+function pausePlayback(){
+  if(!isPlaying) return;
+  pauseOffset=audioCtx.currentTime-startTime;
+  source.stop();isPlaying=false;
+  cancelAnimationFrame(animFrame);
+  playBtn.textContent='\u25b6 PLAY';playBtn.classList.remove('active');
+  if(isViewAll) drawOverlay(pauseOffset/audioBuffer.duration);
+}
+
+function stopPlayback(){
+  if(source){try{source.stop();}catch(e){}}
+  isPlaying=false;pauseOffset=0;
+  cancelAnimationFrame(animFrame);
+  playBtn.textContent='\u25b6 PLAY';playBtn.classList.remove('active');
+  if(!isViewAll&&audioBuffer){clearSpectrogram();drawOverlay();}
+  if(isViewAll) drawOverlay(null);
+  if(audioBuffer) updateTimeDisplay(0,audioBuffer.duration);
+}
+
+// ── Real-time smoothing ───────────────────────────────────────────────────────
+function getSmoothed(rawData){
+  const timeSec=parseFloat(timeSmoothEl.value)||0;
+  const freqHz =parseFloat(freqSmoothEl.value)||0;
+  const nBins=maxBin+1;
+  const fps=60;
+  const newSize=Math.max(1,timeSec>0?Math.round(timeSec*fps):1);
+  if(newSize!==ringSize){
+    ringBuf=Array.from({length:newSize},()=>new Float32Array(nBins));
+    ringPtr=0;ringLen=0;ringSize=newSize;
+  }
+  const slot=ringBuf[ringPtr%ringSize];
+  for(let b=0;b<nBins;b++) slot[b]=rawData[b];
+  ringPtr=(ringPtr+1)%ringSize;ringLen=Math.min(ringLen+1,ringSize);
+  let res=new Float32Array(nBins);
+  if(timeSec>0&&ringLen>1){
+    for(let i=0;i<ringLen;i++){const fr=ringBuf[i];for(let b=0;b<nBins;b++)res[b]+=fr[b];}
+    for(let b=0;b<nBins;b++) res[b]/=ringLen;
+  } else {
+    for(let b=0;b<nBins;b++) res[b]=rawData[b];
+  }
+  if(freqHz>0){
+    const kH=Math.max(1,Math.round((freqHz/freqPerBin)/2));
+    const sm=new Float32Array(nBins);
+    for(let b=0;b<nBins;b++){
+      const b0=Math.max(0,b-kH),b1=Math.min(nBins-1,b+kH),cnt=b1-b0+1;
+      let s=0;for(let bb=b0;bb<=b1;bb++)s+=res[bb];
+      sm[b]=s/cnt;
+    }
+    res=sm;
+  }
+  return res;
+}
+
+function applyRealtimeZScore(data,nBins){
+  if(!zsEma){zsEma=new Float32Array(nBins);zsVar=new Float32Array(nBins).fill(100);zsN=0;}
+  zsN++;
+  const alpha=Math.min(0.05,2/(zsN+1));
+  const out=new Float32Array(nBins);
+  for(let b=0;b<nBins;b++){
+    const v=data[b],delta=v-zsEma[b];
+    zsEma[b]+=alpha*delta;
+    zsVar[b]=(1-alpha)*(zsVar[b]+alpha*delta*delta);
+    const std=Math.sqrt(Math.max(1e-8,zsVar[b]));
+    const z=Math.max(-3,Math.min(3,(v-zsEma[b])/std));
+    out[b]=((z+3)/6)*255;
+  }
+  return out;
+}
+
+// ── Real-time render loop ─────────────────────────────────────────────────────
+function renderLoop(){
+  animFrame=requestAnimationFrame(renderLoop);
+  if(!isPlaying) return;
+  updateTimeDisplay(audioCtx.currentTime-startTime,audioBuffer.duration);
+  analyser.getByteFrequencyData(freqData);
+  let smoothed=getSmoothed(freqData);
+  let useZScore=zscoreCb.checked;
+  let zData=null;
+  if(useZScore) zData=applyRealtimeZScore(smoothed,maxBin+1);
+  const speed=parseInt(speedSelect.value,10);
+  const w=spectroCanvas.width,h=spectroCanvas.height;
+  spectroCtx.drawImage(spectroCanvas,-speed,0);
+  for(let px=0;px<speed;px++){
+    const d=colBuffer.data;
+    for(let y=0;y<h;y++){
+      const freq=MAX_FREQ*(1-y/h);
+      const bin=Math.min(Math.round(freq/freqPerBin),maxBin);
+      let idx;
+      if(useZScore&&zData) idx=Math.round(Math.max(0,Math.min(255,zData[bin])));
+      else idx=Math.round(Math.max(0,Math.min(255,smoothed[bin])));
+      const [r,g,b]=COLOR_LUT[idx];
+      const i=y*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+    }
+    spectroCtx.putImageData(colBuffer,w-speed+px,0);
+  }
+}
+
+// ── View All rendering ────────────────────────────────────────────────────────
+function renderViewAllCanvas(frames,numFrames,halfN,effectiveSR,isZScore){
+  const w=spectroCanvas.width,h=spectroCanvas.height;
+  const fpbV=(effectiveSR/2)/halfN;
+  const img=spectroCtx.createImageData(w,h);
+  const d=img.data;
+  let gMin=Infinity,gMax=-Infinity;
+  if(!isZScore){
+    const maxBinV=Math.min(Math.ceil(MAX_FREQ/fpbV),halfN-1);
+    for(let f=0;f<numFrames;f++) for(let b=0;b<=maxBinV;b++){
+      const v=frames[f*halfN+b];if(v<gMin)gMin=v;if(v>gMax)gMax=v;
+    }
+  }
+  const gRange=Math.max(1e-10,gMax-gMin);
+  for(let px=0;px<w;px++){
+    const fIdx=Math.round((px/w)*(numFrames-1));
+    for(let y=0;y<h;y++){
+      const freq=MAX_FREQ*(1-y/h);
+      const bin=Math.min(Math.round(freq/fpbV),halfN-1);
+      const v=frames[fIdx*halfN+bin];
+      let amp;
+      if(isZScore) amp=(v+3)/6;
+      else amp=(v-gMin)/gRange;
+      amp=Math.max(0,Math.min(1,amp));
+      const [r,g,b]=COLOR_LUT[Math.round(amp*255)];
+      const i=(y*w+px)*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+    }
+  }
+  spectroCtx.putImageData(img,0,0);
+  drawOverlay(null);
+}
+
+// ── Zoom ──────────────────────────────────────────────────────────────────────
+function applyZoom(startSec, endSec){
+  if(!viewAllData) return;
+  zoomState={startSec,endSec};
+
+  const {renderedFrames,numFrames,halfN,effectiveSR,isZScore}=viewAllData;
+  const hopSec=viewAllData.hopSec;
+  const startFrame=Math.max(0,Math.floor(startSec/hopSec));
+  const endFrame  =Math.min(numFrames-1,Math.ceil(endSec/hopSec));
+  const subCount  =Math.max(1,endFrame-startFrame+1);
+
+  const sub=new Float32Array(subCount*halfN);
+  for(let f=0;f<subCount;f++)
+    for(let b=0;b<halfN;b++)
+      sub[f*halfN+b]=renderedFrames[(startFrame+f)*halfN+b];
+
+  renderViewAllCanvas(sub,subCount,halfN,effectiveSR,isZScore);
+
+  timeAxisCanvas.width=spectroCanvas.width;
+  drawTimeAxisRange(startSec,endSec);
+
+  zoomResetBtn.style.display='';
+  zoomInfoEl.textContent=`Zoom: ${formatTime(startSec)} – ${formatTime(endSec)}`;
+  zoomInfoEl.classList.add('visible');
+}
+
+function resetZoom(){
+  if(!viewAllData) return;
+  zoomState=null;
+  const {renderedFrames,numFrames,halfN,effectiveSR,totalDur,isZScore}=viewAllData;
+  renderViewAllCanvas(renderedFrames,numFrames,halfN,effectiveSR,isZScore);
+  timeAxisCanvas.width=spectroCanvas.width;
+  drawTimeAxisRange(0,totalDur);
+  zoomResetBtn.style.display='none';
+  zoomInfoEl.classList.remove('visible');
+  drawOverlay(null);
+}
+
+// ── View All trigger ──────────────────────────────────────────────────────────
+async function triggerViewAll(){
+  if(!audioBuffer) return;
+
+  if(isViewAll){
+    isViewAll=false;
+    viewAllData=null;zoomState=null;dragState=null;
+    viewAllBtn.textContent='\u2635 VIEW ALL';viewAllBtn.classList.remove('active');
+    timeAxisRow.classList.remove('visible');
+    zoomResetBtn.style.display='none';
+    zoomInfoEl.classList.remove('visible');
+    zoomHintEl.classList.remove('visible');
+    clearSpectrogram();drawOverlay();
+    return;
+  }
+
+  const wasPlaying=isPlaying;
+  if(isPlaying) pausePlayback();
+
+  loadingOverlay.classList.add('visible');
+  loadingTextEl.textContent='Processing audio…';loadingFill.style.width='0%';
+  await tick();
+
+  try{
+    const result=computeAllFrames(audioBuffer);
+    loadingFill.style.width='35%';loadingTextEl.textContent='Smoothing…';await tick();
+
+    const tSec=parseFloat(timeSmoothEl.value)||0;
+    const fHz =parseFloat(freqSmoothEl.value)||0;
+    let frames=applySmoothing(result.frames,result.numFrames,result.halfN,tSec,fHz,result.effectiveSR);
+    loadingFill.style.width='60%';
+
+    if(zscoreCb.checked){
+      loadingTextEl.textContent='Z-scoring…';await tick();
+      frames=applyZScore(frames,result.numFrames,result.halfN);
+    }
+    loadingFill.style.width='80%';loadingTextEl.textContent='Rendering…';await tick();
+
+    // Store for zoom
+    viewAllData={
+      renderedFrames: frames,
+      numFrames: result.numFrames,
+      halfN: result.halfN,
+      effectiveSR: result.effectiveSR,
+      hopSec: result.hopSec,
+      totalDur: audioBuffer.duration,
+      isZScore: zscoreCb.checked
+    };
+
+    renderViewAllCanvas(frames,result.numFrames,result.halfN,result.effectiveSR,zscoreCb.checked);
+    loadingFill.style.width='100%';
+
+    isViewAll=true;
+    viewAllBtn.textContent='\u21a9 LIVE VIEW';viewAllBtn.classList.add('active');
+
+    timeAxisCanvas.width=spectroCanvas.width;
+    drawTimeAxisRange(0,audioBuffer.duration);
+    timeAxisRow.classList.add('visible');
+    zoomHintEl.classList.add('visible');
+
+    await tick(80);
+  } finally {
+    loadingOverlay.classList.remove('visible');
+  }
+}
+
+// View All playback cursor loop
+function viewAllLoop(){
+  animFrame=requestAnimationFrame(viewAllLoop);
+  if(!isPlaying||!isViewAll) return;
+  const now=audioCtx.currentTime-startTime;
+  updateTimeDisplay(now,audioBuffer.duration);
+  drawOverlay(now/audioBuffer.duration);
+}
+
+// ── Drag-to-zoom handlers ─────────────────────────────────────────────────────
+function spectroXToSec(clientX){
+  const rect=spectroCanvas.getBoundingClientRect();
+  const px=(clientX-rect.left)*(spectroCanvas.width/rect.width);
+  const frac=Math.max(0,Math.min(1,px/spectroCanvas.width));
+  if(zoomState){
+    return zoomState.startSec + frac*(zoomState.endSec-zoomState.startSec);
+  }
+  return frac*(audioBuffer?audioBuffer.duration:0);
+}
+
+spectroCanvas.addEventListener('mousedown',e=>{
+  if(!isViewAll||!viewAllData) return;
+  const rect=spectroCanvas.getBoundingClientRect();
+  const px=(e.clientX-rect.left)*(spectroCanvas.width/rect.width);
+  dragState={startPx:px,currentPx:px,startSec:spectroXToSec(e.clientX)};
+});
+
+spectroCanvas.addEventListener('mousemove',e=>{
+  // Cursor readout
+  const rect=spectroCanvas.getBoundingClientRect();
+  const y=(e.clientY-rect.top)*(spectroCanvas.height/rect.height);
+  const freq=MAX_FREQ*(1-y/spectroCanvas.height);
+  const band=BANDS.find(b=>freq>=b.lo&&freq<b.hi);
+  let txt=`${freq.toFixed(1)} Hz`+(band?`  ·  ${band.name}`:'');
+  if(isViewAll&&audioBuffer){
+    const tSec=spectroXToSec(e.clientX);
+    txt+=`  ·  t = ${formatTime(tSec)}`;
+  }
+  cursorInfoEl.textContent=txt;
+
+  // Drag update
+  if(dragState&&isViewAll){
+    const px=(e.clientX-rect.left)*(spectroCanvas.width/rect.width);
+    dragState.currentPx=px;
+    const cursorFrac=isPlaying?(audioCtx.currentTime-startTime)/audioBuffer.duration:null;
+    drawOverlay(cursorFrac);
+  }
+});
+
+spectroCanvas.addEventListener('mouseup',e=>{
+  if(!dragState||!isViewAll||!viewAllData) return;
+  const rect=spectroCanvas.getBoundingClientRect();
+  const endPx=(e.clientX-rect.left)*(spectroCanvas.width/rect.width);
+  const endSec=spectroXToSec(e.clientX);
+  const startSec=dragState.startSec;
+  dragState=null;
+
+  const minDragPx=8;
+  if(Math.abs(endPx-(endSec===startSec?0:endPx))<minDragPx&&
+     Math.abs(endSec-startSec)<0.1){
+    drawOverlay(null);
+    return;
+  }
+
+  const s=Math.min(startSec,endSec);
+  const en=Math.max(startSec,endSec);
+  if(en-s<0.05){ drawOverlay(null); return; }
+  applyZoom(s,en);
+});
+
+spectroCanvas.addEventListener('mouseleave',()=>{
+  cursorInfoEl.textContent='';
+  if(dragState){ dragState=null; drawOverlay(null); }
+});
+
+// ── JPG Export ────────────────────────────────────────────────────────────────
+function exportJpg(){
+  const freqW=freqAxisCanvas.width;
+  const bandW=bandAxisCanvas.width;
+  const specW=spectroCanvas.width;
+  const specH=spectroCanvas.height;
+  const timeH=isViewAll?24:0;
+  const settingsH=54;
+
+  const totalW=freqW+specW+bandW;
+  const totalH=specH+timeH+settingsH;
+
+  const off=document.createElement('canvas');
+  off.width=totalW; off.height=totalH;
+  const ctx=off.getContext('2d');
+
+  // Background
+  ctx.fillStyle='#04050e';
+  ctx.fillRect(0,0,totalW,totalH);
+
+  // Frequency axis
+  ctx.drawImage(freqAxisCanvas,0,0);
+
+  // Spectrogram + overlay (band lines + keypress markers)
+  ctx.drawImage(spectroCanvas,freqW,0);
+  ctx.drawImage(overlayCanvas,freqW,0);
+
+  // Band axis
+  ctx.drawImage(bandAxisCanvas,freqW+specW,0);
+
+  // Time axis row
+  if(isViewAll){
+    ctx.fillStyle='#080b14';
+    ctx.fillRect(0,specH,freqW,timeH);
+    ctx.fillRect(freqW+specW,specH,bandW,timeH);
+    ctx.drawImage(timeAxisCanvas,freqW,specH);
+  }
+
+  // Settings bar
+  const sy=specH+timeH;
+  ctx.fillStyle='#06080f';
+  ctx.fillRect(0,sy,totalW,settingsH);
+  ctx.fillStyle='#141e36';
+  ctx.fillRect(0,sy,totalW,1);
+
+  const timeSm=parseFloat(timeSmoothEl.value)||0;
+  const freqSm=parseFloat(freqSmoothEl.value)||0;
+  const zscore=zscoreCb.checked;
+
+  ctx.font='11px "Courier New",monospace';
+  ctx.fillStyle='#4a6a9a';
+  ctx.textAlign='left';
+
+  // Line 1: filter settings
+  let settingsLine=`Freq: 0–${MAX_FREQ} Hz  ·  Time smooth: ${timeSm}s  ·  Freq smooth: ${freqSm} Hz  ·  Z-score: ${zscore?'on':'off'}`;
+  if(zoomState){
+    settingsLine+=`  ·  Zoom: ${formatTime(zoomState.startSec)} – ${formatTime(zoomState.endSec)}`;
+  }
+  ctx.fillText(settingsLine,10,sy+16);
+
+  // Line 2: file info + events
+  ctx.fillStyle='#2a4060';
+  let infoLine=fileInfoEl.textContent||'';
+  if(keypressTimes.length>0){
+    infoLine+=`  ·  Key events: ${keypressTimes.length} marker${keypressTimes.length!==1?'s':''}`;
+  }
+  if(infoLine.length>120) infoLine=infoLine.slice(0,117)+'…';
+  ctx.fillText(infoLine,10,sy+34);
+
+  // Color scale (right side)
+  const scaleW=120;
+  const scaleX=totalW-scaleW-90;
+  ctx.drawImage(colorScaleCanvas,scaleX,sy+20,scaleW,9);
+  ctx.font='10px -apple-system,Roboto,sans-serif';
+  ctx.fillStyle='#344a70';
+  ctx.textAlign='right';
+  ctx.fillText('Low',scaleX-4,sy+28);
+  ctx.textAlign='left';
+  ctx.fillText('High power',scaleX+scaleW+4,sy+28);
+  ctx.textAlign='left';
+
+  // PSYCH 332 label
+  ctx.font='bold 10px -apple-system,Roboto,sans-serif';
+  ctx.fillStyle='#1a3050';
+  ctx.textAlign='right';
+  ctx.fillText('PSYCH 332  ·  EEG Data Preview',totalW-8,sy+48);
+
+  // Download
+  off.toBlob(blob=>{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    const ts=new Date().toISOString().slice(0,19).replace(/[T:-]/g,'').replace(' ','_');
+    a.download=`EEG_Spectrogram_${ts}.jpg`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  },'image/jpeg',0.93);
+}
+
+// ── Upload ────────────────────────────────────────────────────────────────────
+uploadZone.addEventListener('click',()=>fileInput.click());
+uploadZone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')fileInput.click();});
+fileInput.addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0]);});
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag-over');});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault();uploadZone.classList.remove('drag-over');
+  if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);
+});
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+playBtn.addEventListener('click',()=>{isPlaying?pausePlayback():startPlayback();});
+stopBtn.addEventListener('click',stopPlayback);
+viewAllBtn.addEventListener('click',triggerViewAll);
+zoomResetBtn.addEventListener('click',resetZoom);
+exportBtn.addEventListener('click',()=>{if(audioBuffer)exportJpg();});
+eventsBtn.addEventListener('click',()=>eventsFileInput.click());
+eventsFileInput.addEventListener('change',e=>{if(e.target.files[0])loadEventsFile(e.target.files[0]);});
+resetBtn.addEventListener('click',()=>{
+  stopPlayback();audioBuffer=null;isViewAll=false;
+  viewAllData=null;zoomState=null;dragState=null;
+  keypressTimes=[];
+  vizContainer.style.display='none';uploadZone.style.display='';
+  fileInput.value='';eventsFileInput.value='';fileInfoEl.textContent='';
+  timeAxisRow.classList.remove('visible');
+  zoomResetBtn.style.display='none';
+  zoomInfoEl.classList.remove('visible');
+  zoomHintEl.classList.remove('visible');
+  eventsInfoEl.classList.remove('visible');
+  eventsBtn.classList.remove('loaded');
+  eventsBtn.textContent='\u2693 LOAD EVENTS';
+});
+
+// ── Resize ────────────────────────────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  if(vizContainer.style.display!=='none'){
+    resizeCanvases();
+    if(!isViewAll){clearSpectrogram();drawOverlay();}
+    else if(viewAllData){
+      const {renderedFrames,numFrames,halfN,effectiveSR,totalDur,isZScore}=viewAllData;
+      if(zoomState){
+        applyZoom(zoomState.startSec,zoomState.endSec);
+      } else {
+        renderViewAllCanvas(renderedFrames,numFrames,halfN,effectiveSR,isZScore);
+        timeAxisCanvas.width=spectroCanvas.width;
+        drawTimeAxisRange(0,totalDur);
+        drawOverlay(null);
+      }
+    }
+    drawFreqAxis();drawBandAxis();
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+drawColorScale();
+</script>
+
+<script>
+// (offline service worker removed in the new site)
+</script>
+</body>
+</html>

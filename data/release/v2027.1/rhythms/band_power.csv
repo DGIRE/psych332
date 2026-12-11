@@ -1,0 +1,63 @@
+Name,structure_abbreviation,top_level_structure_name,atlas_source_region,match,n_participants,status,class,delta,delta_sd,delta_z,theta,theta_sd,theta_z,alpha,alpha_sd,alpha_z,beta,beta_sd,beta_z,gamma,gamma_sd,gamma_z
+amygdala,amg,amygdala,Amygdala,direct,81,mapped,deep,0.3027,0.039,2.127,0.2406,0.0248,1.644,0.184,0.0199,-1.746,0.1678,0.0267,-2.48,0.1049,0.0356,-1.073
+angular gyrus,AnG,parietal lobe,inferiorparietal,approximate,137,mapped,neocortex,0.2517,0.0372,-0.75,0.2242,0.0196,-0.98,0.2095,0.019,1.527,0.1935,0.0205,0.416,0.1211,0.0355,0.333
+basal part of pons,bpons,basal part of pons,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+caudate,Cd,striatum,Caudate,direct,37,mapped,deep,0.2894,0.0572,1.381,0.2465,0.0322,2.583,0.1962,0.0228,-0.177,0.1799,0.0362,-1.115,0.0879,0.0469,-2.554
+cerebellar cortex,cb-ctx,cerebellar cortex,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+cingulate gyrus frontal part,CgGf,cingulate gyrus,caudalanteriorcingulate+rostralanteriorcingulate,direct,117,mapped,neocortex,0.2754,0.0453,0.591,0.2431,0.0259,2.033,0.1902,0.0194,-0.942,0.1875,0.0271,-0.263,0.1037,0.0393,-1.177
+cingulate gyrus parietal part,CgGp,cingulate gyrus,posteriorcingulate,direct,74,mapped,neocortex,0.2477,0.0393,-0.972,0.2323,0.0262,0.309,0.201,0.0159,0.435,0.1976,0.026,0.873,0.1214,0.0366,0.361
+cingulate gyrus retrosplenial part,CgGr,cingulate gyrus,isthmuscingulate,direct,70,mapped,neocortex,0.2437,0.0285,-1.198,0.2251,0.0211,-0.849,0.2052,0.0196,0.973,0.1933,0.0197,0.392,0.1327,0.0309,1.347
+claustrum,Cl,claustrum,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+cuneus,Cun,occipital lobe,cuneus,direct,15,mapped,neocortex,0.2504,0.0366,-0.82,0.2247,0.0173,-0.898,0.2079,0.0205,1.329,0.1927,0.0198,0.326,0.1241,0.0336,0.6
+dentate nucleus,Dt,cerebellar nuclei,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+epithalamus,epi,epithalamus,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+fastigial nucleus,Fas,cerebellar nuclei,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+frontal operculum,fro,frontal lobe,parsopercularis,approximate,127,mapped,neocortex,0.2486,0.0368,-0.921,0.2253,0.022,-0.805,0.198,0.0179,0.048,0.2054,0.0252,1.75,0.1227,0.0331,0.473
+frontal pole,FP,frontal lobe,frontalpole,direct,31,mapped,neocortex,0.2628,0.0453,-0.125,0.2316,0.0215,0.19,0.1872,0.0175,-1.334,0.1867,0.0219,-0.359,0.1319,0.0422,1.272
+fusiform gyrus,FuG,temporal lobe,fusiform,direct,252,mapped,neocortex,0.2748,0.0353,0.557,0.2333,0.02,0.47,0.1971,0.0192,-0.057,0.1811,0.0199,-0.978,0.1136,0.0335,-0.319
+globus pallidus,GP,globus pallidus,Pallidum,direct,10,mapped,deep,0.3025,0.0506,2.118,0.2322,0.0328,0.296,0.1812,0.0289,-2.098,0.1848,0.0491,-0.571,0.0993,0.0399,-1.563
+gyrus rectus,GRe,frontal lobe,medialorbitofrontal,approximate,102,mapped,neocortex,0.2729,0.0375,0.446,0.2318,0.022,0.233,0.1868,0.0184,-1.378,0.186,0.0229,-0.428,0.1225,0.0385,0.452
+hippocampus,HPC,hippocampal formation,Hippocampus,direct,208,mapped,deep,0.2826,0.0318,0.995,0.2321,0.0173,0.273,0.1891,0.016,-1.082,0.1769,0.0174,-1.457,0.1193,0.0297,0.177
+hypothalamus,hyp,hypothalamus,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+inferior frontal gyrus,IFG,frontal lobe,parsopercularis+parstriangularis+parsorbitalis,direct,436,mapped,neocortex,0.2554,0.0357,-0.541,0.2262,0.0218,-0.668,0.1934,0.0176,-0.534,0.2006,0.0234,1.208,0.1245,0.0356,0.626
+inferior occipital gyrus,IOG,occipital lobe,lateraloccipital,approximate,90,mapped,neocortex,0.2477,0.032,-0.976,0.2209,0.0164,-1.518,0.2061,0.0153,1.097,0.1929,0.0171,0.345,0.1324,0.0313,1.321
+inferior temporal gyrus,ITG,temporal lobe,inferiortemporal,direct,268,mapped,neocortex,0.2729,0.0381,0.447,0.2339,0.0207,0.562,0.2039,0.0207,0.816,0.1819,0.0211,-0.893,0.1074,0.0356,-0.859
+insula,IG,insula,insula,direct,124,mapped,neocortex,0.2777,0.0396,0.716,0.232,0.0255,0.269,0.1942,0.0221,-0.435,0.1875,0.0257,-0.267,0.1086,0.0413,-0.75
+interposed nucleus,IntNuc,cerebellar nuclei,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+lingual gyrus,LiG,occipital lobe,lingual,direct,52,mapped,neocortex,0.2509,0.0362,-0.794,0.223,0.0183,-1.17,0.2059,0.0166,1.064,0.1933,0.0184,0.389,0.1269,0.0335,0.839
+mesencephalon,,mesencephalon,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+middle frontal gyrus,MFG,frontal lobe,caudalmiddlefrontal+rostralmiddlefrontal,direct,336,mapped,neocortex,0.2523,0.0352,-0.717,0.2267,0.0228,-0.584,0.1925,0.0172,-0.657,0.2039,0.0241,1.585,0.1247,0.035,0.644
+middle temporal gyrus,MTG,temporal lobe,middletemporal,direct,283,mapped,neocortex,0.2735,0.037,0.484,0.2315,0.0192,0.179,0.2035,0.0194,0.758,0.1834,0.0198,-0.722,0.1081,0.0318,-0.801
+myelencephalon,myn,myelencephalon,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+nucleus accumbens,Acb,striatum,Accumbens-area,direct,1,excluded (n<5),,,,,,,,,,,,,,,,
+occipital pole,OP,occipital lobe,pericalcarine+lateraloccipital,approximate,107,mapped,neocortex,0.2465,0.0313,-1.042,0.2217,0.0171,-1.388,0.2065,0.0154,1.141,0.1931,0.0168,0.372,0.1322,0.0304,1.301
+occipito-temporal gyrus,OTG,occipital lobe,fusiform,approximate,252,mapped,neocortex,0.2748,0.0353,0.557,0.2333,0.02,0.47,0.1971,0.0192,-0.057,0.1811,0.0199,-0.978,0.1136,0.0335,-0.319
+orbital gyrus,OG,frontal lobe,lateralorbitofrontal,approximate,170,mapped,neocortex,0.2718,0.0376,0.388,0.2327,0.0212,0.379,0.191,0.0181,-0.849,0.1885,0.0219,-0.147,0.1159,0.0367,-0.116
+paracentral lobule,PCL,frontal lobe,paracentral,direct,48,mapped,neocortex,0.2431,0.0346,-1.231,0.2272,0.0215,-0.498,0.2054,0.0175,1.005,0.2043,0.0231,1.626,0.1199,0.0338,0.23
+parahippocampal gyrus,PHG,parahippocampal gyrus,parahippocampal+entorhinal,direct,269,mapped,neocortex,0.2788,0.036,0.782,0.2287,0.0192,-0.261,0.1886,0.0176,-1.148,0.1801,0.0188,-1.091,0.1237,0.0336,0.559
+paraterminal gyrus,PTG,frontal lobe,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+parolfactory gyri,PaOG,frontal lobe,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+piriform cortex,Pir,brain,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+planum polare,PLP,temporal lobe,superiortemporal,approximate,233,mapped,neocortex,0.2702,0.037,0.298,0.2314,0.0212,0.161,0.2008,0.0196,0.412,0.1867,0.0207,-0.352,0.1109,0.0328,-0.555
+planum temporale,PLT,temporal lobe,superiortemporal,approximate,233,mapped,neocortex,0.2702,0.037,0.298,0.2314,0.0212,0.161,0.2008,0.0196,0.412,0.1867,0.0207,-0.352,0.1109,0.0328,-0.555
+pontine tegmentum,pteg,pontine tegmentum,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+postcentral gyrus,PoG,parietal lobe,postcentral,direct,164,mapped,neocortex,0.2431,0.0399,-1.236,0.2232,0.0234,-1.152,0.2056,0.0209,1.034,0.2028,0.0221,1.453,0.1254,0.0334,0.708
+posterior orbital gyrus,POrG,frontal lobe,lateralorbitofrontal,approximate,170,mapped,neocortex,0.2718,0.0376,0.388,0.2327,0.0212,0.379,0.191,0.0181,-0.849,0.1885,0.0219,-0.147,0.1159,0.0367,-0.116
+precentral gyrus,PrG,frontal lobe,precentral,direct,184,mapped,neocortex,0.2374,0.0339,-1.556,0.2232,0.0221,-1.145,0.1997,0.0168,0.277,0.2077,0.0234,2.012,0.1319,0.0297,1.278
+precuneus,PCu,parietal lobe,precuneus,direct,97,mapped,neocortex,0.2504,0.0404,-0.82,0.226,0.0198,-0.701,0.2063,0.0189,1.121,0.1931,0.0203,0.363,0.1242,0.0373,0.605
+putamen,Pu,striatum,Putamen,direct,54,mapped,deep,0.2951,0.0457,1.702,0.2393,0.028,1.428,0.1924,0.0283,-0.661,0.1807,0.0357,-1.024,0.0924,0.0388,-2.162
+red nucleus,RN,mesencephalon,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+septal nuclei,SptN,basal forebrain,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+subcallosal cingulate gyrus,SCG,cingulate gyrus,rostralanteriorcingulate,approximate,54,mapped,neocortex,0.2872,0.0466,1.257,0.243,0.0272,2.017,0.1879,0.0229,-1.24,0.184,0.0295,-0.657,0.0979,0.0396,-1.687
+substantia innominata,SI,basal forebrain,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+substantia nigra,SN,mesencephalon,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+subthalamic nucleus,sthal,subthalamus,,no iEEG coverage,0,no data,,,,,,,,,,,,,,,,
+superior frontal gyrus,SFG,frontal lobe,superiorfrontal,direct,165,mapped,neocortex,0.2591,0.0381,-0.33,0.2343,0.0237,0.626,0.1925,0.0183,-0.649,0.1977,0.0247,0.89,0.1164,0.035,-0.078
+superior occipital gyrus,SOG,occipital lobe,lateraloccipital,approximate,90,mapped,neocortex,0.2477,0.032,-0.976,0.2209,0.0164,-1.518,0.2061,0.0153,1.097,0.1929,0.0171,0.345,0.1324,0.0313,1.321
+superior parietal lobule,SPL,parietal lobe,superiorparietal,direct,122,mapped,neocortex,0.2444,0.034,-1.159,0.2234,0.019,-1.11,0.2094,0.019,1.517,0.1979,0.0185,0.903,0.1249,0.0358,0.664
+superior rostral gyrus,SRoG,frontal lobe,superiorfrontal,approximate,165,mapped,neocortex,0.2591,0.0381,-0.33,0.2343,0.0237,0.626,0.1925,0.0183,-0.649,0.1977,0.0247,0.89,0.1164,0.035,-0.078
+superior temporal gyrus,STG,temporal lobe,superiortemporal,direct,233,mapped,neocortex,0.2702,0.037,0.298,0.2314,0.0212,0.161,0.2008,0.0196,0.412,0.1867,0.0207,-0.352,0.1109,0.0328,-0.555
+supramarginal gyrus,SMG,parietal lobe,supramarginal,direct,195,mapped,neocortex,0.2481,0.036,-0.953,0.2284,0.0217,-0.306,0.2089,0.0199,1.45,0.197,0.0217,0.808,0.1176,0.0314,0.028
+temporal pole,TP,temporal lobe,temporalpole,direct,60,mapped,neocortex,0.2777,0.0407,0.721,0.23,0.019,-0.057,0.1896,0.0181,-1.028,0.179,0.0193,-1.216,0.1237,0.0355,0.558
+thalamus,thal,thalamus,Thalamus-Proper,direct,22,mapped,deep,0.2942,0.0538,1.647,0.2377,0.0283,1.178,0.1922,0.0266,-0.694,0.1771,0.0297,-1.434,0.0989,0.0363,-1.602
+transverse gyri,TG,temporal lobe,transversetemporal,direct,44,mapped,neocortex,0.2516,0.033,-0.753,0.224,0.0197,-1.018,0.2002,0.0169,0.341,0.1928,0.0193,0.337,0.1313,0.0334,1.223

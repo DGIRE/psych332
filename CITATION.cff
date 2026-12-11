@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "PSYCH 332 Neurobehavioral Lab: course website and data release"
+message: "If you use these tools or this data release, please cite it as below, and cite each dataset's source (see data/downloads/)."
+type: software
+authors:
+  - name: "DGIRE"
+    affiliation: "University of Washington, Department of Psychology"
+version: "v2027.1"
+date-released: "2026-12-11"
+url: "https://dgire.github.io/psych332/"
+repository-code: "https://github.com/DGIRE/psych332"
+license: MIT

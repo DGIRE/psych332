@@ -1,0 +1,9 @@
+ENIGMA disorder maps: no data license stated
+
+The cortical-thickness effect sizes in disorders/ come from ENIGMA
+working-group meta-analyses, distributed with the ENIGMA Toolbox
+(https://github.com/MICA-MNI/ENIGMA; code under BSD 3-Clause). The Toolbox does
+not state a license for these data. Permission to show them on this course site
+has been requested from the ENIGMA Toolbox team (December 2026); their reply is
+kept in docs/permissions/. Cite the ENIGMA Toolbox (Larivière et al., 2021,
+Nature Methods 18:698-700) and the working-group paper for each disorder.

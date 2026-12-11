@@ -1,0 +1,683 @@
+{
+ "release": "v2027.1",
+ "regions": [
+  "amygdala",
+  "angular gyrus",
+  "basal part of pons",
+  "caudate",
+  "cerebellar cortex",
+  "cingulate gyrus frontal part",
+  "cingulate gyrus parietal part",
+  "cingulate gyrus retrosplenial part",
+  "claustrum",
+  "cuneus",
+  "dentate nucleus",
+  "epithalamus",
+  "fastigial nucleus",
+  "frontal operculum",
+  "frontal pole",
+  "fusiform gyrus",
+  "globus pallidus",
+  "gyrus rectus",
+  "hippocampus",
+  "hypothalamus",
+  "inferior frontal gyrus",
+  "inferior occipital gyrus",
+  "inferior temporal gyrus",
+  "insula",
+  "interposed nucleus",
+  "lingual gyrus",
+  "mesencephalon",
+  "middle frontal gyrus",
+  "middle temporal gyrus",
+  "myelencephalon",
+  "nucleus accumbens",
+  "occipital pole",
+  "occipito-temporal gyrus",
+  "orbital gyrus",
+  "paracentral lobule",
+  "parahippocampal gyrus",
+  "paraterminal gyrus",
+  "parolfactory gyri",
+  "piriform cortex",
+  "planum polare",
+  "planum temporale",
+  "pontine tegmentum",
+  "postcentral gyrus",
+  "posterior orbital gyrus",
+  "precentral gyrus",
+  "precuneus",
+  "putamen",
+  "red nucleus",
+  "septal nuclei",
+  "subcallosal cingulate gyrus",
+  "substantia innominata",
+  "substantia nigra",
+  "subthalamic nucleus",
+  "superior frontal gyrus",
+  "superior occipital gyrus",
+  "superior parietal lobule",
+  "superior rostral gyrus",
+  "superior temporal gyrus",
+  "supramarginal gyrus",
+  "temporal pole",
+  "thalamus",
+  "transverse gyri"
+ ],
+ "groups": {
+  "amygdala": "amygdala",
+  "angular gyrus": "parietal lobe",
+  "basal part of pons": "basal part of pons",
+  "caudate": "striatum",
+  "cerebellar cortex": "cerebellar cortex",
+  "cingulate gyrus frontal part": "cingulate gyrus",
+  "cingulate gyrus parietal part": "cingulate gyrus",
+  "cingulate gyrus retrosplenial part": "cingulate gyrus",
+  "claustrum": "claustrum",
+  "cuneus": "occipital lobe",
+  "dentate nucleus": "cerebellar nuclei",
+  "epithalamus": "epithalamus",
+  "fastigial nucleus": "cerebellar nuclei",
+  "frontal operculum": "frontal lobe",
+  "frontal pole": "frontal lobe",
+  "fusiform gyrus": "temporal lobe",
+  "globus pallidus": "globus pallidus",
+  "gyrus rectus": "frontal lobe",
+  "hippocampus": "hippocampal formation",
+  "hypothalamus": "hypothalamus",
+  "inferior frontal gyrus": "frontal lobe",
+  "inferior occipital gyrus": "occipital lobe",
+  "inferior temporal gyrus": "temporal lobe",
+  "insula": "insula",
+  "interposed nucleus": "cerebellar nuclei",
+  "lingual gyrus": "occipital lobe",
+  "mesencephalon": "mesencephalon",
+  "middle frontal gyrus": "frontal lobe",
+  "middle temporal gyrus": "temporal lobe",
+  "myelencephalon": "myelencephalon",
+  "nucleus accumbens": "striatum",
+  "occipital pole": "occipital lobe",
+  "occipito-temporal gyrus": "occipital lobe",
+  "orbital gyrus": "frontal lobe",
+  "paracentral lobule": "frontal lobe",
+  "parahippocampal gyrus": "parahippocampal gyrus",
+  "paraterminal gyrus": "frontal lobe",
+  "parolfactory gyri": "frontal lobe",
+  "piriform cortex": "temporal lobe",
+  "planum polare": "temporal lobe",
+  "planum temporale": "temporal lobe",
+  "pontine tegmentum": "pontine tegmentum",
+  "postcentral gyrus": "parietal lobe",
+  "posterior orbital gyrus": "frontal lobe",
+  "precentral gyrus": "frontal lobe",
+  "precuneus": "parietal lobe",
+  "putamen": "striatum",
+  "red nucleus": "mesencephalon",
+  "septal nuclei": "basal forebrain",
+  "subcallosal cingulate gyrus": "cingulate gyrus",
+  "substantia innominata": "basal forebrain",
+  "substantia nigra": "mesencephalon",
+  "subthalamic nucleus": "subthalamus",
+  "superior frontal gyrus": "frontal lobe",
+  "superior occipital gyrus": "occipital lobe",
+  "superior parietal lobule": "parietal lobe",
+  "superior rostral gyrus": "frontal lobe",
+  "superior temporal gyrus": "temporal lobe",
+  "supramarginal gyrus": "parietal lobe",
+  "temporal pole": "temporal lobe",
+  "thalamus": "thalamus",
+  "transverse gyri": "temporal lobe"
+ },
+ "abbr": {
+  "amygdala": "amg",
+  "angular gyrus": "AnG",
+  "basal part of pons": "bpons",
+  "caudate": "Cd",
+  "cerebellar cortex": "cb-ctx",
+  "cingulate gyrus frontal part": "CgGf",
+  "cingulate gyrus parietal part": "CgGp",
+  "cingulate gyrus retrosplenial part": "CgGr",
+  "claustrum": "Cl",
+  "cuneus": "Cun",
+  "dentate nucleus": "Dt",
+  "epithalamus": "epi",
+  "fastigial nucleus": "Fas",
+  "frontal operculum": "fro",
+  "frontal pole": "FP",
+  "fusiform gyrus": "FuG",
+  "globus pallidus": "GP",
+  "gyrus rectus": "GRe",
+  "hippocampus": "HPC",
+  "hypothalamus": "hyp",
+  "inferior frontal gyrus": "IFG",
+  "inferior occipital gyrus": "IOG",
+  "inferior temporal gyrus": "ITG",
+  "insula": "IG",
+  "interposed nucleus": "IntNuc",
+  "lingual gyrus": "LiG",
+  "mesencephalon": "MES",
+  "middle frontal gyrus": "MFG",
+  "middle temporal gyrus": "MTG",
+  "myelencephalon": "myn",
+  "nucleus accumbens": "Acb",
+  "occipital pole": "OP",
+  "occipito-temporal gyrus": "OTG",
+  "orbital gyrus": "OG",
+  "paracentral lobule": "PCL",
+  "parahippocampal gyrus": "PHG",
+  "paraterminal gyrus": "PTG",
+  "parolfactory gyri": "PaOG",
+  "piriform cortex": "Pir",
+  "planum polare": "PLP",
+  "planum temporale": "PLT",
+  "pontine tegmentum": "pteg",
+  "postcentral gyrus": "PoG",
+  "posterior orbital gyrus": "POrG",
+  "precentral gyrus": "PrG",
+  "precuneus": "PCu",
+  "putamen": "Pu",
+  "red nucleus": "RN",
+  "septal nuclei": "SptN",
+  "subcallosal cingulate gyrus": "SCG",
+  "substantia innominata": "SI",
+  "substantia nigra": "SN",
+  "subthalamic nucleus": "sthal",
+  "superior frontal gyrus": "SFG",
+  "superior occipital gyrus": "SOG",
+  "superior parietal lobule": "SPL",
+  "superior rostral gyrus": "SRoG",
+  "superior temporal gyrus": "STG",
+  "supramarginal gyrus": "SMG",
+  "temporal pole": "TP",
+  "thalamus": "thal",
+  "transverse gyri": "TG"
+ },
+ "datasets": [
+  {
+   "id": "regions",
+   "title": "Course regions (Allen atlas)",
+   "json": "json/regions.json",
+   "source": "metadata.json",
+   "n_maps": 2,
+   "n_regions": 62,
+   "page": "data/regions/",
+   "unit": "count",
+   "scale": "sequential",
+   "license": "LicenseRef-Allen-Institute-Terms-of-Use",
+   "citation": "Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
+   "status": "ported",
+   "what": "The 62 course regions, their Allen Brain Map structures, groups and how many tissue samples each rests on.",
+   "region_info": {
+    "amygdala": {
+     "abbr": "amg",
+     "group": "amygdala",
+     "allen_ids": "96,100,103,104"
+    },
+    "angular gyrus": {
+     "abbr": "AnG",
+     "group": "parietal lobe",
+     "allen_ids": "33"
+    },
+    "basal part of pons": {
+     "abbr": "bpons",
+     "group": "basal part of pons",
+     "allen_ids": "167"
+    },
+    "caudate": {
+     "abbr": "Cd",
+     "group": "striatum",
+     "allen_ids": "84"
+    },
+    "cerebellar cortex": {
+     "abbr": "cb-ctx",
+     "group": "cerebellar cortex",
+     "allen_ids": "223"
+    },
+    "cingulate gyrus frontal part": {
+     "abbr": "CgGf",
+     "group": "cingulate gyrus",
+     "allen_ids": "59"
+    },
+    "cingulate gyrus parietal part": {
+     "abbr": "CgGp",
+     "group": "cingulate gyrus",
+     "allen_ids": "50"
+    },
+    "cingulate gyrus retrosplenial part": {
+     "abbr": "CgGr",
+     "group": "cingulate gyrus",
+     "allen_ids": "52"
+    },
+    "claustrum": {
+     "abbr": "Cl",
+     "group": "claustrum",
+     "allen_ids": "109"
+    },
+    "cuneus": {
+     "abbr": "Cun",
+     "group": "occipital lobe",
+     "allen_ids": "44"
+    },
+    "dentate nucleus": {
+     "abbr": "Dt",
+     "group": "cerebellar nuclei",
+     "allen_ids": "243"
+    },
+    "epithalamus": {
+     "abbr": "epi",
+     "group": "epithalamus",
+     "allen_ids": "144"
+    },
+    "fastigial nucleus": {
+     "abbr": "Fas",
+     "group": "cerebellar nuclei",
+     "allen_ids": "243"
+    },
+    "frontal operculum": {
+     "abbr": "fro",
+     "group": "frontal lobe",
+     "allen_ids": "20"
+    },
+    "frontal pole": {
+     "abbr": "FP",
+     "group": "frontal lobe",
+     "allen_ids": "4"
+    },
+    "fusiform gyrus": {
+     "abbr": "FuG",
+     "group": "temporal lobe",
+     "allen_ids": "55"
+    },
+    "globus pallidus": {
+     "abbr": "GP",
+     "group": "globus pallidus",
+     "allen_ids": "87,90"
+    },
+    "gyrus rectus": {
+     "abbr": "GRe",
+     "group": "frontal lobe",
+     "allen_ids": "70,71"
+    },
+    "hippocampus": {
+     "abbr": "HPC",
+     "group": "hippocampal formation",
+     "allen_ids": "98,110,117,123,125,128"
+    },
+    "hypothalamus": {
+     "abbr": "hyp",
+     "group": "hypothalamus",
+     "allen_ids": "134,136,137,138,139,141,142,145,146,149,151,157"
+    },
+    "inferior frontal gyrus": {
+     "abbr": "IFG",
+     "group": "frontal lobe",
+     "allen_ids": "14,16,23"
+    },
+    "inferior occipital gyrus": {
+     "abbr": "IOG",
+     "group": "occipital lobe",
+     "allen_ids": "36"
+    },
+    "inferior temporal gyrus": {
+     "abbr": "ITG",
+     "group": "temporal lobe",
+     "allen_ids": "24"
+    },
+    "insula": {
+     "abbr": "IG",
+     "group": "insula",
+     "allen_ids": "18,26"
+    },
+    "interposed nucleus": {
+     "abbr": "IntNuc",
+     "group": "cerebellar nuclei",
+     "allen_ids": "243"
+    },
+    "lingual gyrus": {
+     "abbr": "LiG",
+     "group": "occipital lobe",
+     "allen_ids": "43"
+    },
+    "mesencephalon": {
+     "abbr": "MES",
+     "group": "mesencephalon",
+     "allen_ids": "180,183,201,218"
+    },
+    "middle frontal gyrus": {
+     "abbr": "MFG",
+     "group": "frontal lobe",
+     "allen_ids": "10"
+    },
+    "middle temporal gyrus": {
+     "abbr": "MTG",
+     "group": "temporal lobe",
+     "allen_ids": "22"
+    },
+    "myelencephalon": {
+     "abbr": "myn",
+     "group": "myelencephalon",
+     "allen_ids": "190,210,213,219"
+    },
+    "nucleus accumbens": {
+     "abbr": "Acb",
+     "group": "striatum",
+     "allen_ids": "81"
+    },
+    "occipital pole": {
+     "abbr": "OP",
+     "group": "occipital lobe",
+     "allen_ids": "39"
+    },
+    "occipito-temporal gyrus": {
+     "abbr": "OTG",
+     "group": "occipital lobe",
+     "allen_ids": "35"
+    },
+    "orbital gyrus": {
+     "abbr": "OG",
+     "group": "frontal lobe",
+     "allen_ids": "11,12,13"
+    },
+    "paracentral lobule": {
+     "abbr": "PCL",
+     "group": "frontal lobe",
+     "allen_ids": "53,58"
+    },
+    "parahippocampal gyrus": {
+     "abbr": "PHG",
+     "group": "parahippocampal gyrus",
+     "allen_ids": "56"
+    },
+    "paraterminal gyrus": {
+     "abbr": "PTG",
+     "group": "frontal lobe",
+     "allen_ids": "64"
+    },
+    "parolfactory gyri": {
+     "abbr": "PaOG",
+     "group": "frontal lobe",
+     "allen_ids": "66"
+    },
+    "piriform cortex": {
+     "abbr": "Pir",
+     "group": "temporal lobe",
+     "allen_ids": "67"
+    },
+    "planum polare": {
+     "abbr": "PLP",
+     "group": "temporal lobe",
+     "allen_ids": "19"
+    },
+    "planum temporale": {
+     "abbr": "PLT",
+     "group": "temporal lobe",
+     "allen_ids": "30"
+    },
+    "pontine tegmentum": {
+     "abbr": "pteg",
+     "group": "pontine tegmentum",
+     "allen_ids": "182,187,216"
+    },
+    "postcentral gyrus": {
+     "abbr": "PoG",
+     "group": "parietal lobe",
+     "allen_ids": "28"
+    },
+    "posterior orbital gyrus": {
+     "abbr": "POrG",
+     "group": "frontal lobe",
+     "allen_ids": "15"
+    },
+    "precentral gyrus": {
+     "abbr": "PrG",
+     "group": "frontal lobe",
+     "allen_ids": "25"
+    },
+    "precuneus": {
+     "abbr": "PCu",
+     "group": "parietal lobe",
+     "allen_ids": "47"
+    },
+    "putamen": {
+     "abbr": "Pu",
+     "group": "striatum",
+     "allen_ids": "94"
+    },
+    "red nucleus": {
+     "abbr": "RN",
+     "group": "mesencephalon",
+     "allen_ids": "168"
+    },
+    "septal nuclei": {
+     "abbr": "SptN",
+     "group": "basal forebrain",
+     "allen_ids": "77"
+    },
+    "subcallosal cingulate gyrus": {
+     "abbr": "SCG",
+     "group": "cingulate gyrus",
+     "allen_ids": "68"
+    },
+    "substantia innominata": {
+     "abbr": "SI",
+     "group": "basal forebrain",
+     "allen_ids": "80"
+    },
+    "substantia nigra": {
+     "abbr": "SN",
+     "group": "mesencephalon",
+     "allen_ids": "173"
+    },
+    "subthalamic nucleus": {
+     "abbr": "sthal",
+     "group": "subthalamus",
+     "allen_ids": "174"
+    },
+    "superior frontal gyrus": {
+     "abbr": "SFG",
+     "group": "frontal lobe",
+     "allen_ids": "9"
+    },
+    "superior occipital gyrus": {
+     "abbr": "SOG",
+     "group": "occipital lobe",
+     "allen_ids": "38"
+    },
+    "superior parietal lobule": {
+     "abbr": "SPL",
+     "group": "parietal lobe",
+     "allen_ids": "32"
+    },
+    "superior rostral gyrus": {
+     "abbr": "SRoG",
+     "group": "frontal lobe",
+     "allen_ids": "69"
+    },
+    "superior temporal gyrus": {
+     "abbr": "STG",
+     "group": "temporal lobe",
+     "allen_ids": "21"
+    },
+    "supramarginal gyrus": {
+     "abbr": "SMG",
+     "group": "parietal lobe",
+     "allen_ids": "31"
+    },
+    "temporal pole": {
+     "abbr": "TP",
+     "group": "temporal lobe",
+     "allen_ids": "17"
+    },
+    "thalamus": {
+     "abbr": "thal",
+     "group": "thalamus",
+     "allen_ids": "147,153,162,165,166,177,195,204"
+    },
+    "transverse gyri": {
+     "abbr": "TG",
+     "group": "temporal lobe",
+     "allen_ids": "27,29"
+    }
+   }
+  },
+  {
+   "id": "genes",
+   "title": "Gene expression (150 course genes)",
+   "json": "json/genes.json",
+   "source": "gene_expression.csv",
+   "n_maps": 150,
+   "n_regions": 62,
+   "page": "data/genes/",
+   "unit": "z (six-donor mean)",
+   "scale": "diverging",
+   "license": "LicenseRef-Allen-Institute-Terms-of-Use",
+   "citation": "Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
+   "status": "ported",
+   "repository": "gene-repository/",
+   "what": "Allen Human Brain Atlas microarray expression: how far above (+) or below (−) its own whole-brain average each gene is in each region.",
+   "caution": "mRNA marks where a protein is made, not where it acts. Values compare regions within a gene, not genes with each other. Check stability: below about 0.2 the pattern is mostly noise."
+  },
+  {
+   "id": "functions",
+   "title": "fMRI functions (Neurosynth, 50 terms)",
+   "json": "json/functions.json",
+   "source": "fmri_functions.csv",
+   "n_maps": 50,
+   "n_regions": 62,
+   "page": "data/functions/",
+   "unit": "association z",
+   "scale": "sequential",
+   "license": "ODbL-1.0",
+   "citation": "Yarkoni, T., et al. (2011). Large-scale automated synthesis of human functional neuroimaging data. Nature Methods, 8, 665–670.",
+   "status": "ported",
+   "what": "Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies.",
+   "caution": "Neurosynth links words in papers to reported coordinates automatically. A high value says the region is reported with the term, not that it causes the function."
+  },
+  {
+   "id": "wiring",
+   "title": "DTI wiring (HCP structural connectivity)",
+   "json": "json/wiring.json",
+   "source": "dti_connections.csv",
+   "n_maps": 43,
+   "n_regions": 43,
+   "page": "data/wiring/",
+   "unit": "log streamline density",
+   "scale": "sequential",
+   "license": "LicenseRef-HCP-Open-Access-Data-Use-Terms",
+   "citation": "Larivière, S., et al. (2021). The ENIGMA Toolbox: multiscale neural contextualization of multisite neuroimaging datasets. Nature Methods, 18, 698–700. Van Essen, D. C., et al. (2013). The WU-Minn Human Connectome Project: an overview. NeuroImage, 80, 62–79. Data were provided by the Human Connectome Project, WU-Minn Consortium (1U54MH091657).",
+   "status": "ported",
+   "what": "Group structural connectivity from 207 HCP adults (ENIGMA Toolbox): each map shows how strongly one seed region is wired to every other region.",
+   "caution": "Tractography misses some real tracts and reports some false ones; treat values as rankings. Nearby regions are better connected, so control for distance. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before reusing this file."
+  },
+  {
+   "id": "receptors",
+   "title": "PET receptors and transporters (19 maps)",
+   "json": "json/receptors.json",
+   "source": "receptors/pet_receptor_by_course_region.csv",
+   "n_maps": 19,
+   "n_regions": 62,
+   "page": "data/receptors/",
+   "unit": "tracer binding (map units)",
+   "scale": "sequential",
+   "license": "CC-BY-NC-SA-4.0",
+   "citation": "Hansen, J. Y., et al. (2022). Mapping neurotransmitter systems to the structural and functional organization of the human neocortex. Nature Neuroscience, 25, 1569–1581. Cite the original PET studies listed in its Table S3.",
+   "status": "new",
+   "what": "Where receptor and transporter proteins actually are: PET tracer binding averaged into the course regions.",
+   "caution": "Units differ between maps, so compare regions within a map (or use ranks). Several maps come from small groups of healthy adults."
+  },
+  {
+   "id": "drugs",
+   "title": "Drug target maps (curated targets)",
+   "json": "json/drugs.json",
+   "source": "pharmacology/drug_target_maps_by_course_region.csv",
+   "n_maps": 273,
+   "n_regions": 62,
+   "page": "data/drugs/",
+   "unit": "mean target-gene z",
+   "scale": "diverging",
+   "license": "CC-BY-SA-4.0",
+   "citation": "Zdrazil, B., et al. (2024). The ChEMBL Database in 2023. Nucleic Acids Research, 52, D1180–D1192 (ChEMBL 37). Cannon, M., et al. (2024). DGIdb 5.0. Nucleic Acids Research, 52, D1227–D1235. Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
+   "status": "new",
+   "what": "For each nervous-system drug, the average expression map of the genes for its curated targets (ChEMBL mechanisms).",
+   "caution": "A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps."
+  },
+  {
+   "id": "drug-classes",
+   "title": "Drug-class target maps (12 classes)",
+   "json": "json/drug-classes.json",
+   "source": "pharmacology/drug_class_target_maps_by_course_region.csv",
+   "n_maps": 12,
+   "n_regions": 62,
+   "page": "data/drugs/",
+   "unit": "mean target-gene z",
+   "scale": "diverging",
+   "license": "CC-BY-SA-4.0",
+   "citation": "Zdrazil, B., et al. (2024). The ChEMBL Database in 2023. Nucleic Acids Research, 52, D1180–D1192 (ChEMBL 37). Cannon, M., et al. (2024). DGIdb 5.0. Nucleic Acids Research, 52, D1227–D1235. Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
+   "status": "new",
+   "what": "Each ATC drug class, averaged over its drugs’ target maps."
+  },
+  {
+   "id": "antipsychotics",
+   "title": "Antipsychotics weighted by binding affinity",
+   "json": "json/antipsychotics.json",
+   "source": "pharmacology/antipsychotic_affinity_weighted_maps.csv",
+   "n_maps": 43,
+   "n_regions": 62,
+   "page": "data/drugs/",
+   "unit": "affinity-weighted target z",
+   "scale": "diverging",
+   "license": "CC-BY-SA-4.0",
+   "citation": "Zdrazil, B., et al. (2024). The ChEMBL Database in 2023. Nucleic Acids Research, 52, D1180–D1192 (ChEMBL 37). Cannon, M., et al. (2024). DGIdb 5.0. Nucleic Acids Research, 52, D1227–D1235. Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.",
+   "status": "new",
+   "what": "Antipsychotic target maps with each target weighted by the drug’s measured binding affinity (pChEMBL)."
+  },
+  {
+   "id": "disorders",
+   "title": "Disorders: cortical thickness (ENIGMA, 8 disorders)",
+   "json": "json/disorders.json",
+   "source": "disorders/enigma_thickness_by_course_region.csv",
+   "n_maps": 8,
+   "n_regions": 36,
+   "page": "data/disorders/",
+   "unit": "Cohen's d (patients − controls)",
+   "scale": "diverging",
+   "license": "LicenseRef-ENIGMA-permission-requested",
+   "citation": "Larivière, S., et al. (2021). The ENIGMA Toolbox: multiscale neural contextualization of multisite neuroimaging datasets. Nature Methods, 18, 698–700. Cite the ENIGMA working-group paper for each disorder.",
+   "status": "new",
+   "what": "How much thinner (−) or thicker (+) the cortex is in people with each disorder than in controls, from ENIGMA case–control meta-analyses.",
+   "caution": "Cortex only (36 course regions from 30 independent atlas regions). Effects are small group averages and include medication and illness effects. Permission to publish is being confirmed with the ENIGMA Toolbox team."
+  },
+  {
+   "id": "connectivity",
+   "title": "Resting-state connectivity (HCP)",
+   "json": "json/connectivity.json",
+   "source": "connectivity/hcp_functional_connectivity_course43.csv",
+   "n_maps": 43,
+   "n_regions": 43,
+   "page": "data/connectivity/",
+   "unit": "correlation (z)",
+   "scale": "sequential",
+   "license": "LicenseRef-HCP-Open-Access-Data-Use-Terms",
+   "citation": "Larivière, S., et al. (2021). The ENIGMA Toolbox: multiscale neural contextualization of multisite neuroimaging datasets. Nature Methods, 18, 698–700. Van Essen, D. C., et al. (2013). The WU-Minn Human Connectome Project: an overview. NeuroImage, 80, 62–79. Data were provided by the Human Connectome Project, WU-Minn Consortium (1U54MH091657).",
+   "status": "report-only",
+   "what": "Group resting-state functional connectivity (HCP): how closely each region’s slow fMRI signal rises and falls with a seed region’s.",
+   "caution": "For report topics only. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before using this file."
+  },
+  {
+   "id": "rhythms",
+   "title": "Rhythm maps (normative intracranial EEG, 5 bands)",
+   "json": "json/rhythms.json",
+   "source": "rhythms/band_power.csv",
+   "n_maps": 10,
+   "n_regions": 42,
+   "page": "data/rhythms/",
+   "unit": "relative band power",
+   "scale": "sequential",
+   "license": "LicenseRef-see-rhythms-README",
+   "citation": "Taylor, P. N., et al. (2022). Normative brain mapping of interictal intracranial EEG to localize epileptogenic tissue. Brain, 145, 939–949.",
+   "status": "module-2",
+   "what": "Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.",
+   "caution": "Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (grey)."
+  }
+ ]
+}

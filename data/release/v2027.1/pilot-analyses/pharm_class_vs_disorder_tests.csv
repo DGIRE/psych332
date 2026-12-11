@@ -1,0 +1,7 @@
+drug_class,disorder,units,genes_in_random_sets,rho,p_parametric,p_spatial,pct_random_sets_weaker
+Antipsychotics,Schizophrenia,30,10,-0.54661,0.00178,0.002,99.8
+Antiepileptics,Bipolar (adult),30,10,-0.35573,0.0537,0.03596,90.5
+Antidepressants,Major depression,30,10,-0.60465,0.0004,0.001,91.2
+Antidepressants,OCD (adult),30,10,-0.16511,0.38325,0.37063,69.6
+Psychostimulants & ADHD,ADHD (adult),30,8,-0.11975,0.52851,0.6963,17.7
+Antiepileptics,Epilepsy (all),30,10,0.26566,0.15593,0.22278,53.3

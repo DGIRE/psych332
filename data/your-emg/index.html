@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your EMG · PSYCH 332</title>
+  <meta name="description" content="Load your own EMG recording: filter it, get its envelope, mark task and rest blocks, and compute the tension index.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
+<h1>Your EMG</h1>
+<p class="lede">Load your own EMG recording: filter it, get its envelope, mark task and rest blocks, and compute the tension index.</p>
+
+<div class="panel">
+ <div class="controls">
+  <div><label for="file">Recording (WAV from Spike Recorder, or CSV with time and voltage)</label><input id="file" type="file" accept=".wav,.csv,.txt"></div>
+  <div><label for="chan">Channel</label><select id="chan"><option value="0">1</option></select></div>
+  <div><label for="band">EMG band (Hz)</label><span style="display:flex;gap:6px"><input id="lo" type="number" value="20" min="1" style="width:80px" aria-label="Low cutoff (Hz)"><input id="hi" type="number" value="450" min="10" style="width:80px" aria-label="High cutoff (Hz)"></span></div>
+  <div><label for="notch">Mains notch</label><select id="notch"><option value="60">60 Hz (US)</option><option value="50">50 Hz</option><option value="0">Off</option></select></div>
+  <div><label for="win">Envelope window (ms)</label><input id="win" type="number" value="100" min="10" style="width:90px"></div>
+  <button id="demo" class="secondary">Try a sample file</button>
+ </div>
+ <p class="status" id="status" role="status">Nothing is uploaded: your file is read and analyzed in this browser tab.</p>
+</div>
+<div class="panel"><h2>Signal and envelope</h2><div id="trace" class="plot"></div>
+ <p class="small muted">Drag across the plot to zoom. Grey: band-passed EMG. Gold: RMS envelope.</p></div>
+<div class="panel"><h2>Blocks and the tension index</h2>
+ <p>Mark task and rest blocks by their start and end times (seconds). The tension index is the mean envelope during task blocks divided by the mean during rest blocks: 1 means no change, 1.5 means 50% more muscle activity during the task.</p>
+ <div class="controls"><div><label for="blocks">Blocks (one per line: <code>task 10 40</code> or <code>rest 40 70</code>)</label><textarea id="blocks" rows="6" cols="34" style="background:#0d2236;color:#e8eef5;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px;font:inherit"></textarea></div>
+ <button id="calc">Compute</button><button id="csv" class="secondary">Download results (CSV)</button></div>
+ <div id="results"></div></div>
+<div class="grid-2"><div class="panel"><h2>Spectrum</h2><div id="spec" class="plot"></div><p class="small muted">Look for peaks at 60, 120 and 180 Hz (mains) before trusting the envelope.</p></div>
+<div class="panel"><h2>How to report it</h2><ol class="small"><li>Use the same band, notch and window for every file.</li><li>Report the tension index per participant, and the task-versus-rest difference across participants (paired test).</li><li>Show one example trace with blocks shaded, and the spectrum before and after the notch.</li></ol></div></div>
+</main>
+<script type="module" src="../../assets/js/emg.js"></script>
+</body>
+</html>

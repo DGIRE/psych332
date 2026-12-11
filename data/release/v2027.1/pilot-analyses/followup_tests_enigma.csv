@@ -1,0 +1,4 @@
+test,units,rho,p_parametric,p_spatial,pct_genes_weaker
+PVALB vs pediatric ADHD thickness,30,-0.14878,0.43266,0.4985,56.4348
+Microglial marker score vs epilepsy thickness,30,0.42118,0.02046,0.04096,74.25016
+AIF1 (Iba1) vs epilepsy thickness,30,0.47792,0.00756,0.01598,82.92916

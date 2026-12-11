@@ -1,0 +1,8 @@
+test,rho,p_parametric,p_spatial,pct_genes_weaker,n
+"PVALB mRNA vs ""vision"" (cortex)",0.73072,0.0,0.07293,91.087,39
+"OXTR mRNA vs ""social"" (cortex)",0.55635,0.00024,0.00999,84.6522,39
+"DRD2 mRNA vs ""reward"" (all 62)",0.57404,0.0,0.06593,92.60796,62
+HTR2A mRNA vs 5-HT2A PET (all 62),0.81438,0.0,0.001,98.27696,62
+OPRM1 mRNA vs MOR PET (all 62),0.63589,0.0,0.01199,98.85131,62
+PVALB mRNA vs depression thinning (30 units),0.73907,0.0,0.001,99.77664,30
+PVALB mRNA vs epilepsy thinning (30 units),-0.61571,0.00029,0.001,97.62816,30

@@ -1,0 +1,37 @@
+atlas_source_region,class,course_regions,n_participants,delta,theta,alpha,beta,gamma
+Amygdala,deep,amygdala,81,0.3027,0.2406,0.184,0.1678,0.1049
+Caudate,deep,caudate,37,0.2894,0.2465,0.1962,0.1799,0.0879
+Hippocampus,deep,hippocampus,208,0.2826,0.2321,0.1891,0.1769,0.1193
+Pallidum,deep,globus pallidus,10,0.3025,0.2322,0.1812,0.1848,0.0993
+Putamen,deep,putamen,54,0.2951,0.2393,0.1924,0.1807,0.0924
+Thalamus-Proper,deep,thalamus,22,0.2942,0.2377,0.1922,0.1771,0.0989
+caudalanteriorcingulate+rostralanteriorcingulate,neocortex,cingulate gyrus frontal part,117,0.2754,0.2431,0.1902,0.1875,0.1037
+caudalmiddlefrontal+rostralmiddlefrontal,neocortex,middle frontal gyrus,336,0.2523,0.2267,0.1925,0.2039,0.1247
+cuneus,neocortex,cuneus,15,0.2504,0.2247,0.2079,0.1927,0.1241
+frontalpole,neocortex,frontal pole,31,0.2628,0.2316,0.1872,0.1867,0.1319
+fusiform,neocortex,fusiform gyrus; occipito-temporal gyrus,252,0.2748,0.2333,0.1971,0.1811,0.1136
+inferiorparietal,neocortex,angular gyrus,137,0.2517,0.2242,0.2095,0.1935,0.1211
+inferiortemporal,neocortex,inferior temporal gyrus,268,0.2729,0.2339,0.2039,0.1819,0.1074
+insula,neocortex,insula,124,0.2777,0.232,0.1942,0.1875,0.1086
+isthmuscingulate,neocortex,cingulate gyrus retrosplenial part,70,0.2437,0.2251,0.2052,0.1933,0.1327
+lateraloccipital,neocortex,inferior occipital gyrus; superior occipital gyrus,90,0.2477,0.2209,0.2061,0.1929,0.1324
+lateralorbitofrontal,neocortex,orbital gyrus; posterior orbital gyrus,170,0.2718,0.2327,0.191,0.1885,0.1159
+lingual,neocortex,lingual gyrus,52,0.2509,0.223,0.2059,0.1933,0.1269
+medialorbitofrontal,neocortex,gyrus rectus,102,0.2729,0.2318,0.1868,0.186,0.1225
+middletemporal,neocortex,middle temporal gyrus,283,0.2735,0.2315,0.2035,0.1834,0.1081
+paracentral,neocortex,paracentral lobule,48,0.2431,0.2272,0.2054,0.2043,0.1199
+parahippocampal+entorhinal,neocortex,parahippocampal gyrus,269,0.2788,0.2287,0.1886,0.1801,0.1237
+parsopercularis,neocortex,frontal operculum,127,0.2486,0.2253,0.198,0.2054,0.1227
+parsopercularis+parstriangularis+parsorbitalis,neocortex,inferior frontal gyrus,436,0.2554,0.2262,0.1934,0.2006,0.1245
+pericalcarine+lateraloccipital,neocortex,occipital pole,107,0.2465,0.2217,0.2065,0.1931,0.1322
+postcentral,neocortex,postcentral gyrus,164,0.2431,0.2232,0.2056,0.2028,0.1254
+posteriorcingulate,neocortex,cingulate gyrus parietal part,74,0.2477,0.2323,0.201,0.1976,0.1214
+precentral,neocortex,precentral gyrus,184,0.2374,0.2232,0.1997,0.2077,0.1319
+precuneus,neocortex,precuneus,97,0.2504,0.226,0.2063,0.1931,0.1242
+rostralanteriorcingulate,neocortex,subcallosal cingulate gyrus,54,0.2872,0.243,0.1879,0.184,0.0979
+superiorfrontal,neocortex,superior frontal gyrus; superior rostral gyrus,165,0.2591,0.2343,0.1925,0.1977,0.1164
+superiorparietal,neocortex,superior parietal lobule,122,0.2444,0.2234,0.2094,0.1979,0.1249
+superiortemporal,neocortex,planum polare; planum temporale; superior temporal gyrus,233,0.2702,0.2314,0.2008,0.1867,0.1109
+supramarginal,neocortex,supramarginal gyrus,195,0.2481,0.2284,0.2089,0.197,0.1176
+temporalpole,neocortex,temporal pole,60,0.2777,0.23,0.1896,0.179,0.1237
+transversetemporal,neocortex,transverse gyri,44,0.2516,0.224,0.2002,0.1928,0.1313

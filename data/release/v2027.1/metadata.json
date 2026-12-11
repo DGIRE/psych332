@@ -1,0 +1,2021 @@
+{
+  "gene_names": [
+    "DRD4",
+    "KCNQ1OT1",
+    "CACNA1H",
+    "HCN4",
+    "CHRNA5",
+    "KCNH6",
+    "CHRM2",
+    "SCN1A",
+    "KCNA6",
+    "HCN2",
+    "KCNH8",
+    "CHRM4",
+    "ADRB2",
+    "CHRFAM7A",
+    "CHRM1",
+    "CHRNA7",
+    "CHRNA9",
+    "SCN9A",
+    "CACNA1I",
+    "HTR2C",
+    "ENTHD1",
+    "DRD5",
+    "HTR1B",
+    "HTR3C",
+    "KCNQ1DN",
+    "HCN3",
+    "CHRNB2",
+    "ADRB3",
+    "KCNQ1",
+    "CHRM5",
+    "CHRNA1",
+    "HTR7",
+    "KCNA5",
+    "CHRNB1",
+    "ADRA2B",
+    "DRD2",
+    "DRD3",
+    "HTR1D",
+    "HTR1E",
+    "KCNH4",
+    "ADRB1",
+    "DRD1",
+    "ADRA2C",
+    "HTR4",
+    "HTR3A",
+    "CACNA1E",
+    "CACNA1S",
+    "ADRA2A",
+    "KCNH5",
+    "ADRA1D",
+    "KCNA4",
+    "KCNQ3",
+    "CACNA1C",
+    "KCNQ4",
+    "HTR1A",
+    "ADRA1B",
+    "KCNB2",
+    "CHRM3",
+    "HTR2A",
+    "HTR1F",
+    "HTR3B",
+    "KCNB1",
+    "KCNH3",
+    "CACNA1F",
+    "KCNQ5",
+    "HCN1",
+    "SCN8A",
+    "CACNA1D",
+    "KCNH1",
+    "SCN2A",
+    "KCNQ2",
+    "KCNA1",
+    "CACNA1B",
+    "KCNH2",
+    "KCNAB3",
+    "KCND3",
+    "CACNA1A",
+    "CHRNE",
+    "CHRNA10",
+    "CHRNB3",
+    "CHRNB4",
+    "CHRNG",
+    "KCNA2",
+    "KCNA10",
+    "KCNA3",
+    "KCNC3",
+    "KCNC4",
+    "CACNA1G",
+    "KCNH7",
+    "HTR5A",
+    "HTR6",
+    "SCN3A",
+    "SCN5A",
+    "ADRA1A",
+    "HTR2B",
+    "HTR3D",
+    "HTR3E",
+    "KCNA7",
+    "CHRND",
+    "KCND1",
+    "CHRNA6",
+    "CHRNA2",
+    "CHRNA3",
+    "CHRNA4",
+    "KCND2",
+    "TH",
+    "MAOA",
+    "MAOB",
+    "GAD1",
+    "GAD2",
+    "SLC17A7",
+    "SLC17A6",
+    "GABRA1",
+    "GABRA2",
+    "GRIN1",
+    "GRIN2A",
+    "GRIN2B",
+    "GRIA1",
+    "ACHE",
+    "OXT",
+    "OXTR",
+    "NPY",
+    "CRH",
+    "POMC",
+    "SST",
+    "VIP",
+    "PENK",
+    "TAC1",
+    "CCK",
+    "NR3C1",
+    "FKBP5",
+    "OPRM1",
+    "CNR1",
+    "BDNF",
+    "CREB1",
+    "ARC",
+    "FOS",
+    "DISC1",
+    "NRG1",
+    "FOXP2",
+    "CNTNAP2",
+    "SHANK3",
+    "APOE",
+    "SNCA",
+    "MAPT",
+    "HTT",
+    "PVALB",
+    "GFAP",
+    "SNAP25",
+    "CLOCK"
+  ],
+  "region_names": [
+    "amygdala",
+    "angular gyrus",
+    "basal part of pons",
+    "caudate",
+    "cerebellar cortex",
+    "cingulate gyrus frontal part",
+    "cingulate gyrus parietal part",
+    "cingulate gyrus retrosplenial part",
+    "claustrum",
+    "cuneus",
+    "dentate nucleus",
+    "epithalamus",
+    "fastigial nucleus",
+    "frontal operculum",
+    "frontal pole",
+    "fusiform gyrus",
+    "globus pallidus",
+    "gyrus rectus",
+    "hippocampus",
+    "hypothalamus",
+    "inferior frontal gyrus",
+    "inferior occipital gyrus",
+    "inferior temporal gyrus",
+    "insula",
+    "interposed nucleus",
+    "lingual gyrus",
+    "mesencephalon",
+    "middle frontal gyrus",
+    "middle temporal gyrus",
+    "myelencephalon",
+    "nucleus accumbens",
+    "occipital pole",
+    "occipito-temporal gyrus",
+    "orbital gyrus",
+    "paracentral lobule",
+    "parahippocampal gyrus",
+    "paraterminal gyrus",
+    "parolfactory gyri",
+    "piriform cortex",
+    "planum polare",
+    "planum temporale",
+    "pontine tegmentum",
+    "postcentral gyrus",
+    "posterior orbital gyrus",
+    "precentral gyrus",
+    "precuneus",
+    "putamen",
+    "red nucleus",
+    "septal nuclei",
+    "subcallosal cingulate gyrus",
+    "substantia innominata",
+    "substantia nigra",
+    "subthalamic nucleus",
+    "superior frontal gyrus",
+    "superior occipital gyrus",
+    "superior parietal lobule",
+    "superior rostral gyrus",
+    "superior temporal gyrus",
+    "supramarginal gyrus",
+    "temporal pole",
+    "thalamus",
+    "transverse gyri"
+  ],
+  "region_metadata": [
+    {
+      "Name": "amygdala",
+      "structure_abbreviation": "amg",
+      "top_level_structure_name": "amygdala",
+      "Brain Map ID-1": "96,100,103,104",
+      "n_allen_samples": 47,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "angular gyrus",
+      "structure_abbreviation": "AnG",
+      "top_level_structure_name": "parietal lobe",
+      "Brain Map ID-1": "33",
+      "n_allen_samples": 47,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "basal part of pons",
+      "structure_abbreviation": "bpons",
+      "top_level_structure_name": "basal part of pons",
+      "Brain Map ID-1": "167",
+      "n_allen_samples": 48,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "caudate",
+      "structure_abbreviation": "Cd",
+      "top_level_structure_name": "striatum",
+      "Brain Map ID-1": "84",
+      "n_allen_samples": 91,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "cerebellar cortex",
+      "structure_abbreviation": "cb-ctx",
+      "top_level_structure_name": "cerebellar cortex",
+      "Brain Map ID-1": "223",
+      "n_allen_samples": 337,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "cingulate gyrus frontal part",
+      "structure_abbreviation": "CgGf",
+      "top_level_structure_name": "cingulate gyrus",
+      "Brain Map ID-1": "59",
+      "n_allen_samples": 83,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "cingulate gyrus parietal part",
+      "structure_abbreviation": "CgGp",
+      "top_level_structure_name": "cingulate gyrus",
+      "Brain Map ID-1": "50",
+      "n_allen_samples": 42,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "cingulate gyrus retrosplenial part",
+      "structure_abbreviation": "CgGr",
+      "top_level_structure_name": "cingulate gyrus",
+      "Brain Map ID-1": "52",
+      "n_allen_samples": 15,
+      "n_allen_donors": 4
+    },
+    {
+      "Name": "claustrum",
+      "structure_abbreviation": "Cl",
+      "top_level_structure_name": "claustrum",
+      "Brain Map ID-1": "109",
+      "n_allen_samples": 47,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "cuneus",
+      "structure_abbreviation": "Cun",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "44",
+      "n_allen_samples": 40,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "dentate nucleus",
+      "structure_abbreviation": "Dt",
+      "top_level_structure_name": "cerebellar nuclei",
+      "Brain Map ID-1": "243",
+      "n_allen_samples": 31,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "epithalamus",
+      "structure_abbreviation": "epi",
+      "top_level_structure_name": "epithalamus",
+      "Brain Map ID-1": "144",
+      "n_allen_samples": 14,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "fastigial nucleus",
+      "structure_abbreviation": "Fas",
+      "top_level_structure_name": "cerebellar nuclei",
+      "Brain Map ID-1": "243",
+      "n_allen_samples": 31,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "frontal operculum",
+      "structure_abbreviation": "fro",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "20",
+      "n_allen_samples": 17,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "frontal pole",
+      "structure_abbreviation": "FP",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "4",
+      "n_allen_samples": 12,
+      "n_allen_donors": 2
+    },
+    {
+      "Name": "fusiform gyrus",
+      "structure_abbreviation": "FuG",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "55",
+      "n_allen_samples": 76,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "globus pallidus",
+      "structure_abbreviation": "GP",
+      "top_level_structure_name": "globus pallidus",
+      "Brain Map ID-1": "87,90",
+      "n_allen_samples": 39,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "gyrus rectus",
+      "structure_abbreviation": "GRe",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "70,71",
+      "n_allen_samples": 44,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "hippocampus",
+      "structure_abbreviation": "HPC",
+      "top_level_structure_name": "hippocampal formation",
+      "Brain Map ID-1": "98,110,117,123,125,128",
+      "n_allen_samples": 188,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "hypothalamus",
+      "structure_abbreviation": "hyp",
+      "top_level_structure_name": "hypothalamus",
+      "Brain Map ID-1": "134,136,137,138,139,141,142,145,146,149,151,157",
+      "n_allen_samples": 80,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "inferior frontal gyrus",
+      "structure_abbreviation": "IFG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "14,16,23",
+      "n_allen_samples": 52,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "inferior occipital gyrus",
+      "structure_abbreviation": "IOG",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "36",
+      "n_allen_samples": 32,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "inferior temporal gyrus",
+      "structure_abbreviation": "ITG",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "24",
+      "n_allen_samples": 125,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "insula",
+      "structure_abbreviation": "IG",
+      "top_level_structure_name": "insula",
+      "Brain Map ID-1": "18,26",
+      "n_allen_samples": 44,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "interposed nucleus",
+      "structure_abbreviation": "IntNuc",
+      "top_level_structure_name": "cerebellar nuclei",
+      "Brain Map ID-1": "243",
+      "n_allen_samples": 31,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "lingual gyrus",
+      "structure_abbreviation": "LiG",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "43",
+      "n_allen_samples": 91,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "mesencephalon",
+      "structure_abbreviation": "MES",
+      "top_level_structure_name": "mesencephalon",
+      "Brain Map ID-1": "180,183,201,218",
+      "n_allen_samples": 48,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "middle frontal gyrus",
+      "structure_abbreviation": "MFG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "10",
+      "n_allen_samples": 97,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "middle temporal gyrus",
+      "structure_abbreviation": "MTG",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "22",
+      "n_allen_samples": 110,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "myelencephalon",
+      "structure_abbreviation": "myn",
+      "top_level_structure_name": "myelencephalon",
+      "Brain Map ID-1": "190,210,213,219",
+      "n_allen_samples": 160,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "nucleus accumbens",
+      "structure_abbreviation": "Acb",
+      "top_level_structure_name": "striatum",
+      "Brain Map ID-1": "81",
+      "n_allen_samples": 17,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "occipital pole",
+      "structure_abbreviation": "OP",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "39",
+      "n_allen_samples": 3,
+      "n_allen_donors": 1
+    },
+    {
+      "Name": "occipito-temporal gyrus",
+      "structure_abbreviation": "OTG",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "35",
+      "n_allen_samples": 40,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "orbital gyrus",
+      "structure_abbreviation": "OG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "11,12,13",
+      "n_allen_samples": 53,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "paracentral lobule",
+      "structure_abbreviation": "PCL",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "53,58",
+      "n_allen_samples": 45,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "parahippocampal gyrus",
+      "structure_abbreviation": "PHG",
+      "top_level_structure_name": "parahippocampal gyrus",
+      "Brain Map ID-1": "56",
+      "n_allen_samples": 58,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "paraterminal gyrus",
+      "structure_abbreviation": "PTG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "64",
+      "n_allen_samples": 1,
+      "n_allen_donors": 1
+    },
+    {
+      "Name": "parolfactory gyri",
+      "structure_abbreviation": "PaOG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "66",
+      "n_allen_samples": 8,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "piriform cortex",
+      "structure_abbreviation": "Pir",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "67",
+      "n_allen_samples": 3,
+      "n_allen_donors": 3
+    },
+    {
+      "Name": "planum polare",
+      "structure_abbreviation": "PLP",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "19",
+      "n_allen_samples": 21,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "planum temporale",
+      "structure_abbreviation": "PLT",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "30",
+      "n_allen_samples": 12,
+      "n_allen_donors": 4
+    },
+    {
+      "Name": "pontine tegmentum",
+      "structure_abbreviation": "pteg",
+      "top_level_structure_name": "pontine tegmentum",
+      "Brain Map ID-1": "182,187,216",
+      "n_allen_samples": 44,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "postcentral gyrus",
+      "structure_abbreviation": "PoG",
+      "top_level_structure_name": "parietal lobe",
+      "Brain Map ID-1": "28",
+      "n_allen_samples": 89,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "posterior orbital gyrus",
+      "structure_abbreviation": "POrG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "15",
+      "n_allen_samples": 8,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "precentral gyrus",
+      "structure_abbreviation": "PrG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "25",
+      "n_allen_samples": 82,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "precuneus",
+      "structure_abbreviation": "PCu",
+      "top_level_structure_name": "parietal lobe",
+      "Brain Map ID-1": "47",
+      "n_allen_samples": 52,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "putamen",
+      "structure_abbreviation": "Pu",
+      "top_level_structure_name": "striatum",
+      "Brain Map ID-1": "94",
+      "n_allen_samples": 62,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "red nucleus",
+      "structure_abbreviation": "RN",
+      "top_level_structure_name": "mesencephalon",
+      "Brain Map ID-1": "168",
+      "n_allen_samples": 16,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "septal nuclei",
+      "structure_abbreviation": "SptN",
+      "top_level_structure_name": "basal forebrain",
+      "Brain Map ID-1": "77",
+      "n_allen_samples": 14,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "subcallosal cingulate gyrus",
+      "structure_abbreviation": "SCG",
+      "top_level_structure_name": "cingulate gyrus",
+      "Brain Map ID-1": "68",
+      "n_allen_samples": 8,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "substantia innominata",
+      "structure_abbreviation": "SI",
+      "top_level_structure_name": "basal forebrain",
+      "Brain Map ID-1": "80",
+      "n_allen_samples": 37,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "substantia nigra",
+      "structure_abbreviation": "SN",
+      "top_level_structure_name": "mesencephalon",
+      "Brain Map ID-1": "173",
+      "n_allen_samples": 52,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "subthalamic nucleus",
+      "structure_abbreviation": "sthal",
+      "top_level_structure_name": "subthalamus",
+      "Brain Map ID-1": "174",
+      "n_allen_samples": 14,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "superior frontal gyrus",
+      "structure_abbreviation": "SFG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "9",
+      "n_allen_samples": 115,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "superior occipital gyrus",
+      "structure_abbreviation": "SOG",
+      "top_level_structure_name": "occipital lobe",
+      "Brain Map ID-1": "38",
+      "n_allen_samples": 28,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "superior parietal lobule",
+      "structure_abbreviation": "SPL",
+      "top_level_structure_name": "parietal lobe",
+      "Brain Map ID-1": "32",
+      "n_allen_samples": 52,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "superior rostral gyrus",
+      "structure_abbreviation": "SRoG",
+      "top_level_structure_name": "frontal lobe",
+      "Brain Map ID-1": "69",
+      "n_allen_samples": 9,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "superior temporal gyrus",
+      "structure_abbreviation": "STG",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "21",
+      "n_allen_samples": 69,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "supramarginal gyrus",
+      "structure_abbreviation": "SMG",
+      "top_level_structure_name": "parietal lobe",
+      "Brain Map ID-1": "31",
+      "n_allen_samples": 44,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "temporal pole",
+      "structure_abbreviation": "TP",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "17",
+      "n_allen_samples": 30,
+      "n_allen_donors": 5
+    },
+    {
+      "Name": "thalamus",
+      "structure_abbreviation": "thal",
+      "top_level_structure_name": "thalamus",
+      "Brain Map ID-1": "147,153,162,165,166,177,195,204",
+      "n_allen_samples": 176,
+      "n_allen_donors": 6
+    },
+    {
+      "Name": "transverse gyri",
+      "structure_abbreviation": "TG",
+      "top_level_structure_name": "temporal lobe",
+      "Brain Map ID-1": "27,29",
+      "n_allen_samples": 27,
+      "n_allen_donors": 6
+    }
+  ],
+  "dti_regions": [
+    "amygdala",
+    "angular gyrus",
+    "caudate",
+    "cingulate gyrus frontal part",
+    "cingulate gyrus parietal part",
+    "cingulate gyrus retrosplenial part",
+    "cuneus",
+    "frontal operculum",
+    "frontal pole",
+    "fusiform gyrus",
+    "globus pallidus",
+    "gyrus rectus",
+    "hippocampus",
+    "inferior frontal gyrus",
+    "inferior occipital gyrus",
+    "inferior temporal gyrus",
+    "insula",
+    "lingual gyrus",
+    "middle frontal gyrus",
+    "middle temporal gyrus",
+    "nucleus accumbens",
+    "occipital pole",
+    "occipito-temporal gyrus",
+    "orbital gyrus",
+    "paracentral lobule",
+    "parahippocampal gyrus",
+    "planum polare",
+    "planum temporale",
+    "postcentral gyrus",
+    "posterior orbital gyrus",
+    "precentral gyrus",
+    "precuneus",
+    "putamen",
+    "subcallosal cingulate gyrus",
+    "superior frontal gyrus",
+    "superior occipital gyrus",
+    "superior parietal lobule",
+    "superior rostral gyrus",
+    "superior temporal gyrus",
+    "supramarginal gyrus",
+    "temporal pole",
+    "thalamus",
+    "transverse gyri"
+  ],
+  "fmri_functions": [
+    "addiction",
+    "arithmetic",
+    "arousal",
+    "attention",
+    "aversive",
+    "decisionMaking",
+    "defaultMode",
+    "emotions",
+    "eyeMovements",
+    "face",
+    "food",
+    "hearing",
+    "heartRate",
+    "imagery",
+    "language",
+    "memory",
+    "movement",
+    "navigation",
+    "pain",
+    "planning",
+    "pleasant",
+    "reading",
+    "reward",
+    "sleep",
+    "sound",
+    "spatial",
+    "tapping",
+    "theoryMind",
+    "touch",
+    "vision",
+    "social",
+    "learning",
+    "workingMemory",
+    "semantic",
+    "action",
+    "encoding",
+    "object",
+    "speech",
+    "motion",
+    "anxiety",
+    "loss",
+    "episodicMemory",
+    "sentence",
+    "emotionRegulation",
+    "selfReferential",
+    "music",
+    "sad",
+    "conditioning",
+    "autobiographical",
+    "disgust"
+  ],
+  "structure_groups": [
+    "amygdala",
+    "basal forebrain",
+    "basal part of pons",
+    "brain",
+    "cerebellar cortex",
+    "cerebellar nuclei",
+    "cingulate gyrus",
+    "claustrum",
+    "epithalamus",
+    "frontal lobe",
+    "globus pallidus",
+    "hippocampal formation",
+    "hypothalamus",
+    "insula",
+    "mesencephalon",
+    "myelencephalon",
+    "occipital lobe",
+    "parahippocampal gyrus",
+    "parietal lobe",
+    "pontine tegmentum",
+    "striatum",
+    "subthalamus",
+    "temporal lobe",
+    "thalamus"
+  ],
+  "gene_info": {
+    "DRD4": {
+      "probe": "A_23_P150162",
+      "differential_stability": 0.138,
+      "fraction_detected": 1.0,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ1OT1": {
+      "probe": "A_32_P41924",
+      "differential_stability": 0.577,
+      "fraction_detected": 0.98,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1H": {
+      "probe": "A_23_P3483",
+      "differential_stability": 0.819,
+      "fraction_detected": 0.97,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HCN4": {
+      "probe": "CUST_1155_PI416379584",
+      "differential_stability": 0.856,
+      "fraction_detected": 0.908,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA5": {
+      "probe": "A_23_P88691",
+      "differential_stability": 0.317,
+      "fraction_detected": 0.28,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH6": {
+      "probe": "A_23_P170541",
+      "differential_stability": 0.873,
+      "fraction_detected": 0.841,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRM2": {
+      "probe": "A_23_P145606",
+      "differential_stability": 0.811,
+      "fraction_detected": 0.81,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN1A": {
+      "probe": "A_23_P28224",
+      "differential_stability": 0.856,
+      "fraction_detected": 0.997,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA6": {
+      "probe": "A_32_P78164",
+      "differential_stability": 0.323,
+      "fraction_detected": 0.998,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HCN2": {
+      "probe": "CUST_907_PI416573500",
+      "differential_stability": 0.735,
+      "fraction_detected": 0.906,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH8": {
+      "probe": "CUST_380_PI416408490",
+      "differential_stability": 0.553,
+      "fraction_detected": 0.565,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRM4": {
+      "probe": "CUST_10874_PI416261804",
+      "differential_stability": 0.668,
+      "fraction_detected": 0.823,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRB2": {
+      "probe": "A_23_P145024",
+      "differential_stability": 0.519,
+      "fraction_detected": 0.965,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRFAM7A": {
+      "probe": "CUST_11360_PI416261804",
+      "differential_stability": 0.642,
+      "fraction_detected": 0.99,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRM1": {
+      "probe": "CUST_161_PI416408490",
+      "differential_stability": 0.729,
+      "fraction_detected": 0.875,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA7": {
+      "probe": "CUST_9_PI416558205",
+      "differential_stability": 0.663,
+      "fraction_detected": 0.947,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA9": {
+      "probe": "CUST_13078_PI416261804",
+      "differential_stability": 0.122,
+      "fraction_detected": 0.003,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN9A": {
+      "probe": "A_23_P112726",
+      "differential_stability": 0.868,
+      "fraction_detected": 0.708,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1I": {
+      "probe": "A_24_P945096",
+      "differential_stability": 0.687,
+      "fraction_detected": 0.898,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR2C": {
+      "probe": "CUST_1858_PI417557136",
+      "differential_stability": 0.923,
+      "fraction_detected": 0.813,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ENTHD1": {
+      "probe": "A_23_P410115",
+      "differential_stability": 0.406,
+      "fraction_detected": 0.025,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "DRD5": {
+      "probe": "A_23_P252892",
+      "differential_stability": 0.824,
+      "fraction_detected": 0.931,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR1B": {
+      "probe": "CUST_16052_PI416261804",
+      "differential_stability": 0.178,
+      "fraction_detected": 0.006,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR3C": {
+      "probe": "CUST_1295_PI417557136",
+      "differential_stability": 0.211,
+      "fraction_detected": 0.52,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ1DN": {
+      "probe": "A_23_P150648",
+      "differential_stability": 0.704,
+      "fraction_detected": 0.776,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HCN3": {
+      "probe": "CUST_2167_PI416261804",
+      "differential_stability": 0.379,
+      "fraction_detected": 0.999,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNB2": {
+      "probe": "A_23_P368624",
+      "differential_stability": 0.511,
+      "fraction_detected": 0.999,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRB3": {
+      "probe": "A_23_P168993",
+      "differential_stability": 0.17,
+      "fraction_detected": 0.263,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ1": {
+      "probe": "A_23_P429977",
+      "differential_stability": 0.522,
+      "fraction_detected": 0.713,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRM5": {
+      "probe": "A_23_P117873",
+      "differential_stability": 0.472,
+      "fraction_detected": 0.82,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA1": {
+      "probe": "A_23_P90888",
+      "differential_stability": 0.269,
+      "fraction_detected": 0.059,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR7": {
+      "probe": "A_23_P500381",
+      "differential_stability": 0.628,
+      "fraction_detected": 0.975,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA5": {
+      "probe": "A_23_P417173",
+      "differential_stability": 0.866,
+      "fraction_detected": 0.877,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNB1": {
+      "probe": "A_23_P207106",
+      "differential_stability": 0.295,
+      "fraction_detected": 0.908,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA2B": {
+      "probe": "A_23_P378926",
+      "differential_stability": 0.412,
+      "fraction_detected": 0.073,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "DRD2": {
+      "probe": "CUST_240_PI416408490",
+      "differential_stability": 0.773,
+      "fraction_detected": 0.986,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "DRD3": {
+      "probe": "A_23_P57733",
+      "differential_stability": 0.557,
+      "fraction_detected": 0.481,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR1D": {
+      "probe": "CUST_919_PI417557136",
+      "differential_stability": 0.642,
+      "fraction_detected": 0.17,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR1E": {
+      "probe": "A_23_P70648",
+      "differential_stability": 0.724,
+      "fraction_detected": 0.932,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH4": {
+      "probe": "A_23_P124988",
+      "differential_stability": 0.905,
+      "fraction_detected": 0.547,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRB1": {
+      "probe": "A_23_P52240",
+      "differential_stability": 0.815,
+      "fraction_detected": 0.71,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "DRD1": {
+      "probe": "CUST_1376_PI417557136",
+      "differential_stability": 0.786,
+      "fraction_detected": 0.583,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA2C": {
+      "probe": "A_23_P256158",
+      "differential_stability": 0.694,
+      "fraction_detected": 0.999,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR4": {
+      "probe": "CUST_1486_PI417557136",
+      "differential_stability": 0.87,
+      "fraction_detected": 0.736,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR3A": {
+      "probe": "CUST_723_PI417557136",
+      "differential_stability": 0.84,
+      "fraction_detected": 0.253,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1E": {
+      "probe": "CUST_125_PI416408490",
+      "differential_stability": 0.731,
+      "fraction_detected": 0.821,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1S": {
+      "probe": "CUST_15226_PI416261804",
+      "differential_stability": 0.496,
+      "fraction_detected": 0.023,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA2A": {
+      "probe": "A_23_P138706",
+      "differential_stability": 0.692,
+      "fraction_detected": 0.968,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH5": {
+      "probe": "A_24_P99145",
+      "differential_stability": 0.852,
+      "fraction_detected": 0.699,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA1D": {
+      "probe": "CUST_9838_PI416261804",
+      "differential_stability": 0.812,
+      "fraction_detected": 0.66,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA4": {
+      "probe": "A_24_P150023",
+      "differential_stability": 0.843,
+      "fraction_detected": 0.912,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ3": {
+      "probe": "CUST_401_PI416408490",
+      "differential_stability": 0.691,
+      "fraction_detected": 0.981,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1C": {
+      "probe": "CUST_123_PI416408490",
+      "differential_stability": 0.784,
+      "fraction_detected": 0.996,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ4": {
+      "probe": "CUST_11987_PI416261804",
+      "differential_stability": 0.251,
+      "fraction_detected": 0.016,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR1A": {
+      "probe": "A_24_P97687",
+      "differential_stability": 0.896,
+      "fraction_detected": 0.654,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA1B": {
+      "probe": "A_23_P33326",
+      "differential_stability": 0.912,
+      "fraction_detected": 0.99,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNB2": {
+      "probe": "A_32_P305500",
+      "differential_stability": 0.839,
+      "fraction_detected": 0.818,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRM3": {
+      "probe": "A_23_P401472",
+      "differential_stability": 0.862,
+      "fraction_detected": 0.846,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR2A": {
+      "probe": "CUST_1607_PI417557136",
+      "differential_stability": 0.879,
+      "fraction_detected": 0.827,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR1F": {
+      "probe": "CUST_1657_PI417557136",
+      "differential_stability": 0.93,
+      "fraction_detected": 0.925,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR3B": {
+      "probe": "CUST_3_PI417511553",
+      "differential_stability": 0.453,
+      "fraction_detected": 0.836,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNB1": {
+      "probe": "CUST_367_PI416408490",
+      "differential_stability": 0.852,
+      "fraction_detected": 0.565,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH3": {
+      "probe": "A_23_P87917",
+      "differential_stability": 0.751,
+      "fraction_detected": 0.965,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1F": {
+      "probe": "A_23_P148327",
+      "differential_stability": 0.499,
+      "fraction_detected": 0.667,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ5": {
+      "probe": "CUST_16984_PI416261804",
+      "differential_stability": 0.891,
+      "fraction_detected": 0.866,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HCN1": {
+      "probe": "A_32_P123143",
+      "differential_stability": 0.87,
+      "fraction_detected": 0.988,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN8A": {
+      "probe": "A_23_P76245",
+      "differential_stability": 0.627,
+      "fraction_detected": 0.998,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1D": {
+      "probe": "A_23_P365767",
+      "differential_stability": 0.571,
+      "fraction_detected": 0.669,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH1": {
+      "probe": "A_23_P74943",
+      "differential_stability": 0.816,
+      "fraction_detected": 0.722,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN2A": {
+      "probe": "CUST_548_PI416408490",
+      "differential_stability": 0.778,
+      "fraction_detected": 0.998,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNQ2": {
+      "probe": "A_23_P210400",
+      "differential_stability": 0.756,
+      "fraction_detected": 0.979,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA1": {
+      "probe": "A_23_P48229",
+      "differential_stability": 0.865,
+      "fraction_detected": 0.975,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1B": {
+      "probe": "A_32_P153773",
+      "differential_stability": 0.736,
+      "fraction_detected": 0.996,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH2": {
+      "probe": "A_23_P168403",
+      "differential_stability": 0.63,
+      "fraction_detected": 0.994,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNAB3": {
+      "probe": "CUST_353_PI416379584",
+      "differential_stability": 0.865,
+      "fraction_detected": 0.8,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCND3": {
+      "probe": "A_23_P697",
+      "differential_stability": 0.723,
+      "fraction_detected": 0.808,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1A": {
+      "probe": "CUST_16845_PI416261804",
+      "differential_stability": 0.754,
+      "fraction_detected": 0.606,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNE": {
+      "probe": "A_23_P304279",
+      "differential_stability": 0.24,
+      "fraction_detected": 0.416,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA10": {
+      "probe": "A_23_P411188",
+      "differential_stability": 0.393,
+      "fraction_detected": 0.7,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNB3": {
+      "probe": "CUST_170_PI416408490",
+      "differential_stability": 0.601,
+      "fraction_detected": 0.234,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNB4": {
+      "probe": "A_23_P332789",
+      "differential_stability": 0.074,
+      "fraction_detected": 0.029,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNG": {
+      "probe": "CUST_173_PI416408490",
+      "differential_stability": 0.071,
+      "fraction_detected": 0.006,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA2": {
+      "probe": "A_23_P137923",
+      "differential_stability": 0.679,
+      "fraction_detected": 0.934,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA10": {
+      "probe": "A_23_P126528",
+      "differential_stability": 0.223,
+      "fraction_detected": 0.053,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA3": {
+      "probe": "CUST_361_PI416408490",
+      "differential_stability": 0.746,
+      "fraction_detected": 0.983,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNC3": {
+      "probe": "A_23_P101516",
+      "differential_stability": 0.856,
+      "fraction_detected": 1.0,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNC4": {
+      "probe": "A_23_P12079",
+      "differential_stability": 0.775,
+      "fraction_detected": 0.981,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CACNA1G": {
+      "probe": "A_23_P107247",
+      "differential_stability": 0.78,
+      "fraction_detected": 0.979,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNH7": {
+      "probe": "CUST_11225_PI416261804",
+      "differential_stability": 0.802,
+      "fraction_detected": 0.689,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR5A": {
+      "probe": "CUST_1718_PI417557136",
+      "differential_stability": 0.795,
+      "fraction_detected": 0.965,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR6": {
+      "probe": "CUST_13371_PI416261804",
+      "differential_stability": 0.351,
+      "fraction_detected": 0.417,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN3A": {
+      "probe": "CUST_550_PI416408490",
+      "differential_stability": 0.72,
+      "fraction_detected": 0.93,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "SCN5A": {
+      "probe": "A_23_P21063",
+      "differential_stability": 0.766,
+      "fraction_detected": 0.172,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "ADRA1A": {
+      "probe": "CUST_63_PI416408490",
+      "differential_stability": 0.429,
+      "fraction_detected": 0.833,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR2B": {
+      "probe": "CUST_342_PI416408490",
+      "differential_stability": 0.104,
+      "fraction_detected": 0.068,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR3D": {
+      "probe": "CUST_10750_PI416261804",
+      "differential_stability": 0.014,
+      "fraction_detected": 0.006,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "HTR3E": {
+      "probe": "A_24_P32139",
+      "differential_stability": 0.036,
+      "fraction_detected": 0.015,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCNA7": {
+      "probe": "A_23_P164897",
+      "differential_stability": 0.17,
+      "fraction_detected": 0.01,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRND": {
+      "probe": "A_23_P430558",
+      "differential_stability": -0.003,
+      "fraction_detected": 0.16,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCND1": {
+      "probe": "CUST_369_PI416408490",
+      "differential_stability": 0.418,
+      "fraction_detected": 0.796,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA6": {
+      "probe": "A_23_P157593",
+      "differential_stability": 0.559,
+      "fraction_detected": 0.549,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA2": {
+      "probe": "CUST_1_PI417511553",
+      "differential_stability": 0.794,
+      "fraction_detected": 0.76,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA3": {
+      "probe": "A_23_P253911",
+      "differential_stability": 0.907,
+      "fraction_detected": 0.846,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "CHRNA4": {
+      "probe": "CUST_166_PI416408490",
+      "differential_stability": 0.615,
+      "fraction_detected": 0.917,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "KCND2": {
+      "probe": "A_23_P112564",
+      "differential_stability": 0.641,
+      "fraction_detected": 0.997,
+      "added": "original",
+      "group": "Original course set (receptors and ion channels)"
+    },
+    "TH": {
+      "probe": "A_24_P924602",
+      "differential_stability": 0.532,
+      "fraction_detected": 0.988,
+      "added": "Dec 2026",
+      "group": "Monoamine synthesis and breakdown"
+    },
+    "MAOA": {
+      "probe": "CUST_215_PI417557136",
+      "differential_stability": 0.734,
+      "fraction_detected": 0.99,
+      "added": "Dec 2026",
+      "group": "Monoamine synthesis and breakdown"
+    },
+    "MAOB": {
+      "probe": "CUST_1189_PI417557136",
+      "differential_stability": 0.79,
+      "fraction_detected": 0.985,
+      "added": "Dec 2026",
+      "group": "Monoamine synthesis and breakdown"
+    },
+    "GAD1": {
+      "probe": "A_24_P319711",
+      "differential_stability": 0.632,
+      "fraction_detected": 0.992,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GAD2": {
+      "probe": "CUST_1916_PI417557136",
+      "differential_stability": 0.693,
+      "fraction_detected": 0.957,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "SLC17A7": {
+      "probe": "CUST_329_PI417557136",
+      "differential_stability": 0.825,
+      "fraction_detected": 0.977,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "SLC17A6": {
+      "probe": "CUST_1988_PI417557136",
+      "differential_stability": 0.947,
+      "fraction_detected": 0.755,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GABRA1": {
+      "probe": "CUST_686_PI417557136",
+      "differential_stability": 0.852,
+      "fraction_detected": 0.952,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GABRA2": {
+      "probe": "A_23_P167121",
+      "differential_stability": 0.841,
+      "fraction_detected": 0.991,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GRIN1": {
+      "probe": "CUST_311_PI416408490",
+      "differential_stability": 0.705,
+      "fraction_detected": 0.726,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GRIN2A": {
+      "probe": "A_32_P169114",
+      "differential_stability": 0.949,
+      "fraction_detected": 0.983,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GRIN2B": {
+      "probe": "A_23_P151264",
+      "differential_stability": 0.746,
+      "fraction_detected": 0.943,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "GRIA1": {
+      "probe": "A_23_P303072",
+      "differential_stability": 0.884,
+      "fraction_detected": 0.955,
+      "added": "Dec 2026",
+      "group": "GABA and glutamate"
+    },
+    "ACHE": {
+      "probe": "A_24_P60845",
+      "differential_stability": 0.87,
+      "fraction_detected": 0.997,
+      "added": "Dec 2026",
+      "group": "Acetylcholine"
+    },
+    "OXT": {
+      "probe": "A_24_P382579",
+      "differential_stability": 0.684,
+      "fraction_detected": 0.997,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "OXTR": {
+      "probe": "A_23_P132619",
+      "differential_stability": 0.782,
+      "fraction_detected": 0.998,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "NPY": {
+      "probe": "CUST_16166_PI416261804",
+      "differential_stability": 0.898,
+      "fraction_detected": 0.796,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "CRH": {
+      "probe": "A_23_P31755",
+      "differential_stability": 0.805,
+      "fraction_detected": 0.82,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "POMC": {
+      "probe": "A_23_P5875",
+      "differential_stability": 0.768,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "SST": {
+      "probe": "A_23_P252817",
+      "differential_stability": 0.799,
+      "fraction_detected": 0.84,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "VIP": {
+      "probe": "CUST_14716_PI416261804",
+      "differential_stability": 0.815,
+      "fraction_detected": 0.676,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "PENK": {
+      "probe": "A_23_P417918",
+      "differential_stability": 0.838,
+      "fraction_detected": 0.903,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "TAC1": {
+      "probe": "CUST_2035_PI417557136",
+      "differential_stability": 0.784,
+      "fraction_detected": 0.864,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "CCK": {
+      "probe": "A_23_P425681",
+      "differential_stability": 0.892,
+      "fraction_detected": 0.927,
+      "added": "Dec 2026",
+      "group": "Neuropeptides and hormones"
+    },
+    "NR3C1": {
+      "probe": "A_23_P214059",
+      "differential_stability": 0.807,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Stress hormone signalling"
+    },
+    "FKBP5": {
+      "probe": "A_23_P111206",
+      "differential_stability": 0.867,
+      "fraction_detected": 0.991,
+      "added": "Dec 2026",
+      "group": "Stress hormone signalling"
+    },
+    "OPRM1": {
+      "probe": "A_24_P397613",
+      "differential_stability": 0.81,
+      "fraction_detected": 0.736,
+      "added": "Dec 2026",
+      "group": "Opioid and cannabinoid"
+    },
+    "CNR1": {
+      "probe": "CUST_1136_PI417557136",
+      "differential_stability": 0.874,
+      "fraction_detected": 0.931,
+      "added": "Dec 2026",
+      "group": "Opioid and cannabinoid"
+    },
+    "BDNF": {
+      "probe": "A_23_P127891",
+      "differential_stability": 0.791,
+      "fraction_detected": 0.858,
+      "added": "Dec 2026",
+      "group": "Plasticity and learning"
+    },
+    "CREB1": {
+      "probe": "A_23_P79231",
+      "differential_stability": 0.61,
+      "fraction_detected": 0.968,
+      "added": "Dec 2026",
+      "group": "Plasticity and learning"
+    },
+    "ARC": {
+      "probe": "A_23_P365738",
+      "differential_stability": 0.837,
+      "fraction_detected": 0.83,
+      "added": "Dec 2026",
+      "group": "Plasticity and learning"
+    },
+    "FOS": {
+      "probe": "CUST_15705_PI416261804",
+      "differential_stability": 0.649,
+      "fraction_detected": 0.997,
+      "added": "Dec 2026",
+      "group": "Plasticity and learning"
+    },
+    "DISC1": {
+      "probe": "A_24_P83787",
+      "differential_stability": 0.808,
+      "fraction_detected": 0.968,
+      "added": "Dec 2026",
+      "group": "Psychiatric and developmental risk"
+    },
+    "NRG1": {
+      "probe": "A_23_P360777",
+      "differential_stability": 0.911,
+      "fraction_detected": 0.994,
+      "added": "Dec 2026",
+      "group": "Psychiatric and developmental risk"
+    },
+    "FOXP2": {
+      "probe": "A_24_P921683",
+      "differential_stability": 0.729,
+      "fraction_detected": 0.678,
+      "added": "Dec 2026",
+      "group": "Psychiatric and developmental risk"
+    },
+    "CNTNAP2": {
+      "probe": "A_23_P95802",
+      "differential_stability": 0.724,
+      "fraction_detected": 0.896,
+      "added": "Dec 2026",
+      "group": "Psychiatric and developmental risk"
+    },
+    "SHANK3": {
+      "probe": "A_24_P194881",
+      "differential_stability": 0.696,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Psychiatric and developmental risk"
+    },
+    "APOE": {
+      "probe": "A_23_P164650",
+      "differential_stability": 0.632,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Neurodegeneration"
+    },
+    "SNCA": {
+      "probe": "A_23_P29939",
+      "differential_stability": 0.899,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Neurodegeneration"
+    },
+    "MAPT": {
+      "probe": "A_23_P207699",
+      "differential_stability": 0.685,
+      "fraction_detected": 0.972,
+      "added": "Dec 2026",
+      "group": "Neurodegeneration"
+    },
+    "HTT": {
+      "probe": "A_23_P212749",
+      "differential_stability": 0.618,
+      "fraction_detected": 0.999,
+      "added": "Dec 2026",
+      "group": "Neurodegeneration"
+    },
+    "PVALB": {
+      "probe": "A_23_P17844",
+      "differential_stability": 0.915,
+      "fraction_detected": 0.971,
+      "added": "Dec 2026",
+      "group": "Cell-type markers"
+    },
+    "GFAP": {
+      "probe": "A_24_P31165",
+      "differential_stability": 0.74,
+      "fraction_detected": 1.0,
+      "added": "Dec 2026",
+      "group": "Cell-type markers"
+    },
+    "SNAP25": {
+      "probe": "CUST_15476_PI416261804",
+      "differential_stability": 0.907,
+      "fraction_detected": 0.984,
+      "added": "Dec 2026",
+      "group": "Cell-type markers"
+    },
+    "CLOCK": {
+      "probe": "A_23_P419038",
+      "differential_stability": 0.732,
+      "fraction_detected": 0.909,
+      "added": "Dec 2026",
+      "group": "Circadian"
+    }
+  },
+  "anchor_genes": [
+    "CNOT1",
+    "LOC400590",
+    "ZNF174",
+    "RPL23A",
+    "ADIPOR1",
+    "TPT1",
+    "CALM2",
+    "RPL13A",
+    "ZNF397OS",
+    "OSBP",
+    "CNBP",
+    "PPP1R8",
+    "C19orf24",
+    "POLR3K",
+    "MMGT1",
+    "LRRC68",
+    "LPIN1",
+    "UBE2E3",
+    "NCK1",
+    "AP4S1",
+    "C7orf73",
+    "RAB2B",
+    "CSRP2BP",
+    "PHKA1",
+    "ZNF184",
+    "LEPR",
+    "MARCH9",
+    "GMNN",
+    "DAGLB",
+    "C18orf51",
+    "UBE3A",
+    "OSBPL9",
+    "POLR2H",
+    "C15orf38",
+    "LMO4",
+    "SERPINB6",
+    "ZNF346",
+    "VASP",
+    "RTF1",
+    "ANKFY1",
+    "C11orf95",
+    "STK4",
+    "PELI2",
+    "IL6ST",
+    "NUPL2",
+    "C20orf82",
+    "CCKBR",
+    "SAV1",
+    "BRK1",
+    "RBPMS",
+    "CDC123",
+    "JOSD2",
+    "ADM",
+    "MTR",
+    "CENPN",
+    "H2AFV",
+    "ZNF839",
+    "FADS3",
+    "WDR19",
+    "CLGN",
+    "COL9A3",
+    "HIST2H2AC",
+    "BCLAF1",
+    "SUZ12",
+    "INPP5F",
+    "C18orf1",
+    "NEIL1",
+    "HIST2H2AB",
+    "MTCH1",
+    "SEC61A2",
+    "VIPR1",
+    "ATOH7",
+    "FHL1",
+    "C1orf54",
+    "TMEM106C",
+    "APPL2",
+    "LOC100289230",
+    "HBQ1",
+    "MAPK1IP1L",
+    "SGMS1",
+    "EXTL2",
+    "C1orf144",
+    "RABL2A",
+    "RILPL1",
+    "ERLIN2",
+    "DPY19L2P2",
+    "TNFRSF12A",
+    "CAPNS1",
+    "KIAA1712",
+    "ZFP36L1",
+    "DBNDD2",
+    "WDR46",
+    "BCAT1",
+    "CPNE3",
+    "ATP8A2",
+    "RTN1",
+    "CRIP2",
+    "IFITM1",
+    "DDHD2",
+    "USP38"
+  ],
+  "anchor_info": {
+    "purpose": "Hidden reference genes used only to compute region-level structure (PCA, UMAP and clustergram of brain areas) from gene data; not shown to students. See gene_expression_README.md.",
+    "n": 100,
+    "file": "gene_structure_anchors.csv",
+    "check_vs_other_stable_genes": {
+      "course 150": {
+        "mantel": 0.985,
+        "rv3": 0.947,
+        "ari4": 0.848,
+        "ari6": 0.886,
+        "ari8": 0.81
+      },
+      "course 150 + 100 anchors": {
+        "mantel": 0.998,
+        "rv3": 0.991,
+        "ari4": 0.933,
+        "ari6": 1.0,
+        "ari8": 1.0
+      },
+      "anchors alone": {
+        "mantel": 0.986,
+        "rv3": 0.967,
+        "ari4": 0.953,
+        "ari6": 0.957,
+        "ari8": 0.912
+      }
+    }
+  }
+}

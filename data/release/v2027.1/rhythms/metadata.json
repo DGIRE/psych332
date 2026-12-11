@@ -1,0 +1,409 @@
+{
+ "name": "PSYCH 332 Module 2 Rhythm Explorer data",
+ "version": "2026-12-06",
+ "bands": {
+  "delta": {
+   "label": "Delta",
+   "hz": [
+    1,
+    4
+   ],
+   "column": "delta"
+  },
+  "theta": {
+   "label": "Theta",
+   "hz": [
+    4,
+    8
+   ],
+   "column": "theta"
+  },
+  "alpha": {
+   "label": "Alpha",
+   "hz": [
+    8,
+    13
+   ],
+   "column": "alpha"
+  },
+  "beta": {
+   "label": "Beta",
+   "hz": [
+    13,
+    30
+   ],
+   "column": "beta"
+  },
+  "gamma": {
+   "label": "Gamma",
+   "hz": [
+    30,
+    80
+   ],
+   "column": "gamma"
+  }
+ },
+ "value": "relative band power: power in the band divided by total power from 1 to 80 Hz, so the five values of a region sum to 1",
+ "region_names": [
+  "amygdala",
+  "angular gyrus",
+  "basal part of pons",
+  "caudate",
+  "cerebellar cortex",
+  "cingulate gyrus frontal part",
+  "cingulate gyrus parietal part",
+  "cingulate gyrus retrosplenial part",
+  "claustrum",
+  "cuneus",
+  "dentate nucleus",
+  "epithalamus",
+  "fastigial nucleus",
+  "frontal operculum",
+  "frontal pole",
+  "fusiform gyrus",
+  "globus pallidus",
+  "gyrus rectus",
+  "hippocampus",
+  "hypothalamus",
+  "inferior frontal gyrus",
+  "inferior occipital gyrus",
+  "inferior temporal gyrus",
+  "insula",
+  "interposed nucleus",
+  "lingual gyrus",
+  "mesencephalon",
+  "middle frontal gyrus",
+  "middle temporal gyrus",
+  "myelencephalon",
+  "nucleus accumbens",
+  "occipital pole",
+  "occipito-temporal gyrus",
+  "orbital gyrus",
+  "paracentral lobule",
+  "parahippocampal gyrus",
+  "paraterminal gyrus",
+  "parolfactory gyri",
+  "piriform cortex",
+  "planum polare",
+  "planum temporale",
+  "pontine tegmentum",
+  "postcentral gyrus",
+  "posterior orbital gyrus",
+  "precentral gyrus",
+  "precuneus",
+  "putamen",
+  "red nucleus",
+  "septal nuclei",
+  "subcallosal cingulate gyrus",
+  "substantia innominata",
+  "substantia nigra",
+  "subthalamic nucleus",
+  "superior frontal gyrus",
+  "superior occipital gyrus",
+  "superior parietal lobule",
+  "superior rostral gyrus",
+  "superior temporal gyrus",
+  "supramarginal gyrus",
+  "temporal pole",
+  "thalamus",
+  "transverse gyri"
+ ],
+ "mapped_regions": [
+  "amygdala",
+  "angular gyrus",
+  "caudate",
+  "cingulate gyrus frontal part",
+  "cingulate gyrus parietal part",
+  "cingulate gyrus retrosplenial part",
+  "cuneus",
+  "frontal operculum",
+  "frontal pole",
+  "fusiform gyrus",
+  "globus pallidus",
+  "gyrus rectus",
+  "hippocampus",
+  "inferior frontal gyrus",
+  "inferior occipital gyrus",
+  "inferior temporal gyrus",
+  "insula",
+  "lingual gyrus",
+  "middle frontal gyrus",
+  "middle temporal gyrus",
+  "occipital pole",
+  "occipito-temporal gyrus",
+  "orbital gyrus",
+  "paracentral lobule",
+  "parahippocampal gyrus",
+  "planum polare",
+  "planum temporale",
+  "postcentral gyrus",
+  "posterior orbital gyrus",
+  "precentral gyrus",
+  "precuneus",
+  "putamen",
+  "subcallosal cingulate gyrus",
+  "superior frontal gyrus",
+  "superior occipital gyrus",
+  "superior parietal lobule",
+  "superior rostral gyrus",
+  "superior temporal gyrus",
+  "supramarginal gyrus",
+  "temporal pole",
+  "thalamus",
+  "transverse gyri"
+ ],
+ "no_data_regions": [
+  "basal part of pons",
+  "cerebellar cortex",
+  "claustrum",
+  "dentate nucleus",
+  "epithalamus",
+  "fastigial nucleus",
+  "hypothalamus",
+  "interposed nucleus",
+  "mesencephalon",
+  "myelencephalon",
+  "paraterminal gyrus",
+  "parolfactory gyri",
+  "piriform cortex",
+  "pontine tegmentum",
+  "red nucleus",
+  "septal nuclei",
+  "substantia innominata",
+  "substantia nigra",
+  "subthalamic nucleus"
+ ],
+ "excluded_regions": {
+  "nucleus accumbens": "fewer than 5 participants"
+ },
+ "status_values": [
+  "excluded (n<5)",
+  "mapped",
+  "no data"
+ ],
+ "source_regions": {
+  "Amygdala": [
+   "amygdala"
+  ],
+  "Caudate": [
+   "caudate"
+  ],
+  "Hippocampus": [
+   "hippocampus"
+  ],
+  "Pallidum": [
+   "globus pallidus"
+  ],
+  "Putamen": [
+   "putamen"
+  ],
+  "Thalamus-Proper": [
+   "thalamus"
+  ],
+  "caudalanteriorcingulate+rostralanteriorcingulate": [
+   "cingulate gyrus frontal part"
+  ],
+  "caudalmiddlefrontal+rostralmiddlefrontal": [
+   "middle frontal gyrus"
+  ],
+  "cuneus": [
+   "cuneus"
+  ],
+  "frontalpole": [
+   "frontal pole"
+  ],
+  "fusiform": [
+   "fusiform gyrus",
+   "occipito-temporal gyrus"
+  ],
+  "inferiorparietal": [
+   "angular gyrus"
+  ],
+  "inferiortemporal": [
+   "inferior temporal gyrus"
+  ],
+  "insula": [
+   "insula"
+  ],
+  "isthmuscingulate": [
+   "cingulate gyrus retrosplenial part"
+  ],
+  "lateraloccipital": [
+   "inferior occipital gyrus",
+   "superior occipital gyrus"
+  ],
+  "lateralorbitofrontal": [
+   "orbital gyrus",
+   "posterior orbital gyrus"
+  ],
+  "lingual": [
+   "lingual gyrus"
+  ],
+  "medialorbitofrontal": [
+   "gyrus rectus"
+  ],
+  "middletemporal": [
+   "middle temporal gyrus"
+  ],
+  "paracentral": [
+   "paracentral lobule"
+  ],
+  "parahippocampal+entorhinal": [
+   "parahippocampal gyrus"
+  ],
+  "parsopercularis": [
+   "frontal operculum"
+  ],
+  "parsopercularis+parstriangularis+parsorbitalis": [
+   "inferior frontal gyrus"
+  ],
+  "pericalcarine+lateraloccipital": [
+   "occipital pole"
+  ],
+  "postcentral": [
+   "postcentral gyrus"
+  ],
+  "posteriorcingulate": [
+   "cingulate gyrus parietal part"
+  ],
+  "precentral": [
+   "precentral gyrus"
+  ],
+  "precuneus": [
+   "precuneus"
+  ],
+  "rostralanteriorcingulate": [
+   "subcallosal cingulate gyrus"
+  ],
+  "superiorfrontal": [
+   "superior frontal gyrus",
+   "superior rostral gyrus"
+  ],
+  "superiorparietal": [
+   "superior parietal lobule"
+  ],
+  "superiortemporal": [
+   "planum polare",
+   "planum temporale",
+   "superior temporal gyrus"
+  ],
+  "supramarginal": [
+   "supramarginal gyrus"
+  ],
+  "temporalpole": [
+   "temporal pole"
+  ],
+  "transversetemporal": [
+   "transverse gyri"
+  ]
+ },
+ "neocortex_source_regions": [
+  "caudalanteriorcingulate+rostralanteriorcingulate",
+  "caudalmiddlefrontal+rostralmiddlefrontal",
+  "cuneus",
+  "frontalpole",
+  "fusiform",
+  "inferiorparietal",
+  "inferiortemporal",
+  "insula",
+  "isthmuscingulate",
+  "lateraloccipital",
+  "lateralorbitofrontal",
+  "lingual",
+  "medialorbitofrontal",
+  "middletemporal",
+  "paracentral",
+  "parahippocampal+entorhinal",
+  "parsopercularis",
+  "parsopercularis+parstriangularis+parsorbitalis",
+  "pericalcarine+lateraloccipital",
+  "postcentral",
+  "posteriorcingulate",
+  "precentral",
+  "precuneus",
+  "rostralanteriorcingulate",
+  "superiorfrontal",
+  "superiorparietal",
+  "superiortemporal",
+  "supramarginal",
+  "temporalpole",
+  "transversetemporal"
+ ],
+ "deep_source_regions": [
+  "Amygdala",
+  "Caudate",
+  "Hippocampus",
+  "Pallidum",
+  "Putamen",
+  "Thalamus-Proper"
+ ],
+ "map_scales": {
+  "delta": {
+   "min": 0.2374,
+   "max": 0.3027,
+   "colormap": "Blues"
+  },
+  "theta": {
+   "min": 0.2209,
+   "max": 0.2465,
+   "colormap": "Blues"
+  },
+  "alpha": {
+   "min": 0.1812,
+   "max": 0.2095,
+   "colormap": "Blues"
+  },
+  "beta": {
+   "min": 0.1678,
+   "max": 0.2077,
+   "colormap": "Blues"
+  },
+  "gamma": {
+   "min": 0.0879,
+   "max": 0.1327,
+   "colormap": "Blues"
+  }
+ },
+ "map_picture_layout": {
+  "folder": "band-maps",
+  "refHeight": 816,
+  "scale": 1.162,
+  "offsetX": 41,
+  "offsetY": 40,
+  "file_pattern": "band-maps/{band}_expression_map.png",
+  "same_as": "gene-maps and fmri-maps"
+ },
+ "summary_stats": {
+  "n_mapped_regions": 42,
+  "n_source_regions": 36,
+  "n_neocortex_source_regions": 30,
+  "band_pca_explained_variance": [
+   0.7499,
+   0.1236,
+   0.0997,
+   0.0268
+  ],
+  "dti_band_similarity_vs_connectivity": {
+   "rho": 0.132,
+   "permutation_p": 0.0035,
+   "n_regions": 42,
+   "n_pairs": 854,
+   "rho_neocortex": 0.244,
+   "n_pairs_neocortex": 623,
+   "method": "similarity = minus Euclidean distance between z-scored band profiles; pairs sharing an atlas source region removed; Spearman rho with dti_connections.csv; 2,000 label permutations"
+  },
+  "genome_share_abs_rho_gt_0.5": {
+   "delta": 22.2,
+   "theta": 19.5,
+   "alpha": 21.6,
+   "beta": 17.3,
+   "gamma": 12.8
+  }
+ },
+ "citations": {
+  "atlas": "Taylor PN, Papasavvas CA, Owen TW, et al. Normative brain mapping of interictal intracranial EEG to localize epileptogenic tissue. Brain. 2022;145(3):939-949. doi:10.1093/brain/awab380",
+  "atlas_data": "doi:10.5281/zenodo.6090368",
+  "genes": "Hawrylycz MJ, et al. An anatomically comprehensive atlas of the adult human brain transcriptome. Nature. 2012;489:391-399. doi:10.1038/nature11405",
+  "kcns3": "Georgiev D, et al. Selective expression of KCNS3 potassium channel alpha-subunit in parvalbumin-containing GABA neurons in the human prefrontal cortex. PLoS One. 2012;7(8):e43904. doi:10.1371/journal.pone.0043904"
+ }
+}

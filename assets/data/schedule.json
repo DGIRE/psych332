@@ -1,0 +1,741 @@
+{
+ "term": "Winter 2027",
+ "course": "PSYCH 332 Neurobehavioral Lab",
+ "canvas": "https://canvas.uw.edu/courses/1949072",
+ "quarter_start": "2027-01-04",
+ "meets": "Tuesdays (Zoom walkthrough) and Thursdays (in person), 12:30–2:20 PM",
+ "tuesdays": [
+  {
+   "week": 1,
+   "date": "2027-01-05",
+   "title": "Course introduction; tour of the website",
+   "sub": "Practice quiz assigned (not graded)",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-1-tuesday-walkthrough"
+  },
+  {
+   "week": 2,
+   "date": "2027-01-12",
+   "title": "Getting ready for the brain demo: the course atlas regions in 3D",
+   "sub": "No quiz this week",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-2-tuesday-walkthrough"
+  },
+  {
+   "week": 3,
+   "date": "2027-01-19",
+   "title": "Reading and comparing gene maps",
+   "sub": "Quiz 1 assigned",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-3-tuesday-walkthrough"
+  },
+  {
+   "week": 4,
+   "date": "2027-01-26",
+   "title": "Organization and function",
+   "sub": "Quiz 2 assigned",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-4-tuesday-walkthrough"
+  },
+  {
+   "week": 5,
+   "date": "2027-02-02",
+   "title": "Wiring and drugs; proposal feedback",
+   "sub": "Quiz 3 assigned",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-5-tuesday-walkthrough"
+  },
+  {
+   "week": 6,
+   "date": "2027-02-09",
+   "title": "Report figure clinic; Module 2 launch: reading a spectrum and rhythm maps",
+   "sub": "Module 2 warm-up and Quiz 4 assigned",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-6-tuesday-walkthrough"
+  },
+  {
+   "week": 7,
+   "date": "2027-02-16",
+   "title": "Rhythm–gene, rhythm–fMRI and rhythm–DTI bridges; parvalbumin interneurons and fast rhythms",
+   "sub": "Quiz 5 assigned",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-tuesday-walkthrough"
+  },
+  {
+   "week": 8,
+   "date": "2027-02-23",
+   "title": "The MAZE task and session; behavior; mains peaks in your pilot file",
+   "sub": "Quiz 6 assigned",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-tuesday-walkthrough"
+  },
+  {
+   "week": 9,
+   "date": "2027-03-02",
+   "title": "Noise reduction: referencing notebook; the tension index and noise in your day-1 file",
+   "sub": "Quiz 7 assigned",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-tuesday-walkthrough"
+  },
+  {
+   "week": 10,
+   "date": "2027-03-09",
+   "title": "Contacts and task: event-locked averages and decoding; EMG statistics; proposal feedback",
+   "sub": "Quiz 8 assigned",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-tuesday-walkthrough"
+  }
+ ],
+ "thursdays": [
+  {
+   "week": 1,
+   "date": "2027-01-07",
+   "title": "Introductory lecture and course discussion",
+   "sub": "No lab this week",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-1-thursday-class"
+  },
+  {
+   "week": 2,
+   "date": "2027-01-14",
+   "title": "Genes, mRNA and proteins; the Allen atlas; z-scores; interneuron types; correlation",
+   "sub": "Lab 1: Neuroanatomy with human brains",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-2-thursday-class"
+  },
+  {
+   "week": 3,
+   "date": "2027-01-21",
+   "title": "Brain organization and gradients; fMRI and Neurosynth; chance and smooth maps",
+   "sub": "Lab 2: EKG",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-3-thursday-class"
+  },
+  {
+   "week": 4,
+   "date": "2027-01-28",
+   "title": "White matter and DTI; distance as a confound; receptors, transporters, PET and drugs",
+   "sub": "Lab 3: EOG · Module 1 topic menu released",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-4-thursday-class"
+  },
+  {
+   "week": 5,
+   "date": "2027-02-04",
+   "title": "The neural basis of psychiatric and neurological disorders and their treatment",
+   "sub": "Lab 4: Arm and face EMG",
+   "module": 1,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-5-thursday-class"
+  },
+  {
+   "week": 6,
+   "date": "2027-02-11",
+   "title": "Peer-review workshop (bring your main figure and hypothesis); Module 2 task brief",
+   "sub": "Lab 5: The forehead: EEG or EMG?",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-6-thursday-class"
+  },
+  {
+   "week": 7,
+   "date": "2027-02-18",
+   "title": "Intro to human neurophysiology: currents, fields, EEG versus intracranial recording, bands and the 1/f spectrum",
+   "sub": "Lab 6: Noise lab; pilot your task",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-thursday-class"
+  },
+  {
+   "week": 8,
+   "date": "2027-02-25",
+   "title": "Why patients have electrodes, and what consent means; contact noise",
+   "sub": "Lab 7: Task EMG, day 1 · Module 2 topic menu released",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-thursday-class"
+  },
+  {
+   "week": 9,
+   "date": "2027-03-04",
+   "title": "Individual contacts: local, fast and high-dimensional activity; relation to the task",
+   "sub": "Lab 8: Task EMG, day 2 (make-ups at the end)",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-thursday-class"
+  },
+  {
+   "week": 10,
+   "date": "2027-03-11",
+   "title": "Effort, load and time on task; what brow EMG can and cannot say",
+   "sub": "Lab 9: Analysis clinic",
+   "module": 2,
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-thursday-class"
+  }
+ ],
+ "holidays": [
+  {
+   "date": "2027-01-18",
+   "title": "Martin Luther King Jr. Day — no classes"
+  },
+  {
+   "date": "2027-02-15",
+   "title": "Presidents’ Day — no classes"
+  }
+ ],
+ "assignments": [
+  {
+   "date": "2027-01-08",
+   "title": "Practice quiz: finding your way (not graded)",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471120"
+  },
+  {
+   "date": "2027-01-08",
+   "title": "First Class Poll (extra credit)",
+   "type": "survey",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954287"
+  },
+  {
+   "date": "2027-01-19",
+   "title": "Lab 1 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954304"
+  },
+  {
+   "date": "2027-01-22",
+   "title": "Quiz 1: Reading and comparing gene maps",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471121"
+  },
+  {
+   "date": "2027-01-25",
+   "title": "Lab 2 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954305"
+  },
+  {
+   "date": "2027-01-29",
+   "title": "Quiz 2: Organization and function",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471122"
+  },
+  {
+   "date": "2027-02-01",
+   "title": "Module 1 proposal",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954320"
+  },
+  {
+   "date": "2027-02-01",
+   "title": "Lab 3 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954307"
+  },
+  {
+   "date": "2027-02-05",
+   "title": "Quiz 3: Wiring and drugs",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471123"
+  },
+  {
+   "date": "2027-02-08",
+   "title": "Lab 4 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954308"
+  },
+  {
+   "date": "2027-02-12",
+   "title": "Module 2 warm-up (not graded)",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471124"
+  },
+  {
+   "date": "2027-02-12",
+   "title": "Quiz 4: Rhythm maps",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471125"
+  },
+  {
+   "date": "2027-02-16",
+   "title": "Module 1 report",
+   "type": "practicum",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954322"
+  },
+  {
+   "date": "2027-02-16",
+   "title": "Lab 5 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954309"
+  },
+  {
+   "date": "2027-02-19",
+   "title": "Quiz 5: Module 1 and Module 2 connections",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471126"
+  },
+  {
+   "date": "2027-02-19",
+   "title": "Module 2 task protocol",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954324"
+  },
+  {
+   "date": "2027-02-22",
+   "title": "Lab 6 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954310"
+  },
+  {
+   "date": "2027-02-26",
+   "title": "Quiz 6: The MAZE session",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471127"
+  },
+  {
+   "date": "2027-03-01",
+   "title": "Lab 7 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954311"
+  },
+  {
+   "date": "2027-03-05",
+   "title": "Quiz 7: Noise and its removal",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471128"
+  },
+  {
+   "date": "2027-03-08",
+   "title": "Module 2 proposal",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954326"
+  },
+  {
+   "date": "2027-03-08",
+   "title": "Lab 8 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954312"
+  },
+  {
+   "date": "2027-03-10",
+   "title": "Module 2 report draft for peer review (9:00 AM); online peer review through Fri",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954328"
+  },
+  {
+   "date": "2027-03-12",
+   "title": "Quiz 8: Individual contacts and the task",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/quizzes/2471129"
+  },
+  {
+   "date": "2027-03-15",
+   "title": "Module 2 report (Parts A and B)",
+   "type": "practicum",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954330"
+  },
+  {
+   "date": "2027-03-15",
+   "title": "Lab 9 checkpoint",
+   "type": "assignment",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954313"
+  },
+  {
+   "date": "2027-03-15",
+   "title": "AI Questionnaire (extra credit)",
+   "type": "survey",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954286"
+  },
+  {
+   "date": "2027-03-15",
+   "title": "Course Feedback Survey (extra credit)",
+   "type": "survey",
+   "pts": 0,
+   "href": "https://canvas.uw.edu/courses/1949072/assignments/11954285"
+  }
+ ],
+ "quizzes": [
+  {
+   "id": "practice",
+   "title": "Practice quiz: finding your way",
+   "assigned": "2027-01-05",
+   "due": "2027-01-08",
+   "graded": false,
+   "module": 1,
+   "focus": "Find your way around the site: the course regions, a gene map, the calendar and where each tool lives.",
+   "tools": [
+    [
+     "Home and site search",
+     "",
+     ""
+    ],
+    [
+     "Course regions",
+     "data/regions/",
+     ""
+    ],
+    [
+     "Genes",
+     "data/genes/?map=DRD2",
+     ""
+    ],
+    [
+     "This Week",
+     "this-week/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471120"
+  },
+  {
+   "id": "1",
+   "title": "Quiz 1: Reading and comparing gene maps",
+   "assigned": "2027-01-19",
+   "due": "2027-01-22",
+   "module": 1,
+   "focus": "Read a gene map, rank regions, check a gene’s stability, and compare two maps with a scatter plot and a rank correlation.",
+   "tools": [
+    [
+     "Genes (150 course genes, add any gene)",
+     "data/genes/",
+     ""
+    ],
+    [
+     "Compare two maps",
+     "data/compare/?a=genes:PVALB&b=genes:SST",
+     ""
+    ],
+    [
+     "Data Explorer: Gene Explorer",
+     "data/explorer/?view=genes",
+     ""
+    ],
+    [
+     "Explainer: z-scores",
+     "learn/z-scores/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471121",
+   "graded": true
+  },
+  {
+   "id": "2",
+   "title": "Quiz 2: Organization and function",
+   "assigned": "2027-01-26",
+   "due": "2027-01-29",
+   "module": 1,
+   "focus": "Patterns across many maps (heatmap, PCA, UMAP, clustergram), fMRI function maps, and why smooth maps make chance correlations look strong.",
+   "tools": [
+    [
+     "Patterns: heatmap, PCA, UMAP, clustergram",
+     "data/patterns/",
+     ""
+    ],
+    [
+     "fMRI functions",
+     "data/functions/",
+     ""
+    ],
+    [
+     "Compare two maps (genome rank)",
+     "data/compare/?a=genes:PVALB&b=functions:vision",
+     ""
+    ],
+    [
+     "Explainers: PCA, UMAP, clustering",
+     "learn/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471122",
+   "graded": true
+  },
+  {
+   "id": "3",
+   "title": "Quiz 3: Wiring and drugs",
+   "assigned": "2027-02-02",
+   "due": "2027-02-05",
+   "module": 1,
+   "focus": "DTI wiring between regions and distance as a confound; PET receptor maps against their gene maps; where drug targets are expressed.",
+   "tools": [
+    [
+     "DTI wiring",
+     "data/wiring/",
+     ""
+    ],
+    [
+     "PET receptors",
+     "data/receptors/",
+     ""
+    ],
+    [
+     "Drug target maps",
+     "data/drugs/",
+     ""
+    ],
+    [
+     "Compare: receptor protein vs its gene",
+     "data/compare/?a=receptors:5HT2a_cimbi_hc29_beliveau&b=genes:HTR2A",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471123",
+   "graded": true
+  },
+  {
+   "id": "warm-up",
+   "title": "Module 2 warm-up (not graded)",
+   "assigned": "2027-02-09",
+   "due": "2027-02-12",
+   "graded": false,
+   "module": 2,
+   "focus": "Reading a power spectrum: frequency, power, bands and the 1/f slope.",
+   "tools": [
+    [
+     "Learn: signal processing",
+     "learn/signal-processing/",
+     ""
+    ],
+    [
+     "Your recordings: spectrum viewer",
+     "data/your-recordings/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471124"
+  },
+  {
+   "id": "4",
+   "title": "Quiz 4: Rhythm maps",
+   "assigned": "2027-02-09",
+   "due": "2027-02-12",
+   "module": 2,
+   "focus": "Where each frequency band is strongest at rest, from the normative intracranial EEG atlas.",
+   "tools": [
+    [
+     "Rhythm maps",
+     "data/rhythms/",
+     ""
+    ],
+    [
+     "Compare: a band against a gene or fMRI map",
+     "data/compare/?a=rhythms:gamma&b=genes:PVALB",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471125",
+   "graded": true
+  },
+  {
+   "id": "5",
+   "title": "Quiz 5: Module 1 and Module 2 connections",
+   "assigned": "2027-02-16",
+   "due": "2027-02-19",
+   "module": 2,
+   "focus": "Rhythm–gene, rhythm–fMRI and rhythm–DTI bridges; parvalbumin interneurons and fast rhythms.",
+   "tools": [
+    [
+     "Rhythm maps and bridges",
+     "data/rhythms/",
+     ""
+    ],
+    [
+     "Compare two maps",
+     "data/compare/?a=rhythms:gamma&b=genes:PVALB",
+     ""
+    ],
+    [
+     "Genes",
+     "data/genes/?map=PVALB",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471126",
+   "graded": true
+  },
+  {
+   "id": "6",
+   "title": "Quiz 6: The MAZE session",
+   "assigned": "2027-02-23",
+   "due": "2027-02-26",
+   "module": 2,
+   "focus": "The MAZE task and session: behavior, the recording montage, and mains peaks in your own pilot file.",
+   "tools": [
+    [
+     "MAZE session",
+     "data/maze/",
+     ""
+    ],
+    [
+     "Your recordings: spectrum viewer",
+     "data/your-recordings/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471127",
+   "graded": true
+  },
+  {
+   "id": "7",
+   "title": "Quiz 7: Noise and its removal",
+   "assigned": "2027-03-02",
+   "due": "2027-03-05",
+   "module": 2,
+   "focus": "Referencing and noise reduction; the tension index and noise in your day-1 EMG file.",
+   "tools": [
+    [
+     "Your EMG",
+     "data/your-emg/",
+     ""
+    ],
+    [
+     "Learn: signal processing",
+     "learn/signal-processing/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471128",
+   "graded": true
+  },
+  {
+   "id": "8",
+   "title": "Quiz 8: Individual contacts and the task",
+   "assigned": "2027-03-09",
+   "due": "2027-03-12",
+   "module": 2,
+   "focus": "Event-locked averages and decoding at individual contacts; statistics on your EMG.",
+   "tools": [
+    [
+     "MAZE session",
+     "data/maze/",
+     ""
+    ],
+    [
+     "Your EMG",
+     "data/your-emg/",
+     ""
+    ]
+   ],
+   "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471129",
+   "graded": true
+  }
+ ],
+ "labs": [
+  {
+   "id": "lab-1",
+   "n": 1,
+   "date": "2027-01-14",
+   "title": "Neuroanatomy with human brains",
+   "checkpoint": "2027-01-19",
+   "module": 1,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954304"
+  },
+  {
+   "id": "lab-2",
+   "n": 2,
+   "date": "2027-01-21",
+   "title": "EKG: the heart’s electrical signal",
+   "checkpoint": "2027-01-25",
+   "module": 1,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954305"
+  },
+  {
+   "id": "lab-3",
+   "n": 3,
+   "date": "2027-01-28",
+   "title": "EOG: the eye as a battery",
+   "checkpoint": "2027-02-01",
+   "module": 1,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954307"
+  },
+  {
+   "id": "lab-4",
+   "n": 4,
+   "date": "2027-02-04",
+   "title": "Arm and face EMG",
+   "checkpoint": "2027-02-08",
+   "module": 1,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954308"
+  },
+  {
+   "id": "lab-5",
+   "n": 5,
+   "date": "2027-02-11",
+   "title": "The forehead: EEG or EMG?",
+   "checkpoint": "2027-02-16",
+   "module": 2,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954309"
+  },
+  {
+   "id": "lab-6",
+   "n": 6,
+   "date": "2027-02-18",
+   "title": "Noise lab; pilot your task",
+   "checkpoint": "2027-02-22",
+   "module": 2,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954310"
+  },
+  {
+   "id": "lab-7",
+   "n": 7,
+   "date": "2027-02-25",
+   "title": "Task EMG, day 1",
+   "checkpoint": "2027-03-01",
+   "module": 2,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954311"
+  },
+  {
+   "id": "lab-8",
+   "n": 8,
+   "date": "2027-03-04",
+   "title": "Task EMG, day 2 (make-ups at the end)",
+   "checkpoint": "2027-03-08",
+   "module": 2,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954312"
+  },
+  {
+   "id": "lab-9",
+   "n": 9,
+   "date": "2027-03-11",
+   "title": "Analysis clinic",
+   "checkpoint": "2027-03-15",
+   "module": 2,
+   "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954313"
+  }
+ ],
+ "reports": [
+  {
+   "label": "Module 1 report",
+   "due": "2027-02-16T23:59"
+  },
+  {
+   "label": "Module 2 report",
+   "due": "2027-03-15T23:59"
+  }
+ ],
+ "updated": "2026-12-10",
+ "source": "Canvas course 1949072, Winter 2027 schedule revised 10 December 2026"
+}

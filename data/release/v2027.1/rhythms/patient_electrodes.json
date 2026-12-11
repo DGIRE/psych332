@@ -1,0 +1,116 @@
+{
+ "patient": "5d37ff (maze task, 10 Dec 2016); right hemisphere; 62 contacts on 8 electrodes",
+ "source": "channels.csv in maze_full_task_class_406Hz_hp1_with_behavior.zip; region assignments from the Module 2 proposal (4 Dec 2026)",
+ "note": "Frontal electrodes have no course-region assignment until their locations are confirmed. Contact quality flags come from channels.csv.",
+ "electrodes": [
+  {
+   "electrode": "RAFD",
+   "kind": "depth",
+   "description": "right anterior frontal depth",
+   "contacts": 10,
+   "course_regions": [],
+   "status": "location needed",
+   "quality_flags": {}
+  },
+  {
+   "electrode": "RPFD",
+   "kind": "depth",
+   "description": "right posterior frontal depth",
+   "contacts": 10,
+   "course_regions": [],
+   "status": "location needed",
+   "quality_flags": {}
+  },
+  {
+   "electrode": "RAHD",
+   "kind": "depth",
+   "description": "right anterior hippocampal depth",
+   "contacts": 12,
+   "course_regions": [
+    "hippocampus"
+   ],
+   "status": "confirmed",
+   "quality_flags": {
+    "RAHD5": "high-amplitude slow activity",
+    "RAHD6": "high-amplitude slow activity",
+    "RAHD7": "high-amplitude slow activity",
+    "RAHD9": "dominated by 60 Hz mains; excluded"
+   }
+  },
+  {
+   "electrode": "RPHD",
+   "kind": "depth",
+   "description": "right posterior hippocampal depth",
+   "contacts": 8,
+   "course_regions": [
+    "hippocampus"
+   ],
+   "status": "confirmed",
+   "quality_flags": {
+    "RPHD2": "high-amplitude slow activity"
+   }
+  },
+  {
+   "electrode": "RAF",
+   "kind": "strip",
+   "description": "right anterior frontal subdural strip",
+   "contacts": 6,
+   "course_regions": [],
+   "status": "location needed",
+   "quality_flags": {}
+  },
+  {
+   "electrode": "RAT",
+   "kind": "strip",
+   "description": "right anterior temporal lobe subdural strip",
+   "contacts": 6,
+   "course_regions": [
+    "temporal pole"
+   ],
+   "status": "electrode confirmed; region choice to check",
+   "quality_flags": {
+    "RAT2": "recurrent sharp transients",
+    "RAT3": "recurrent sharp transients"
+   }
+  },
+  {
+   "electrode": "RIT",
+   "kind": "strip",
+   "description": "right inferior temporal subdural strip",
+   "contacts": 4,
+   "course_regions": [
+    "inferior temporal gyrus"
+   ],
+   "status": "from the electrode name; to confirm",
+   "quality_flags": {}
+  },
+  {
+   "electrode": "RPT",
+   "kind": "strip",
+   "description": "right posterior temporal strip, extending to the fusiform gyrus",
+   "contacts": 6,
+   "course_regions": [
+    "fusiform gyrus"
+   ],
+   "status": "electrode confirmed; region choice to check",
+   "quality_flags": {
+    "RPT4": "recurrent sharp transients"
+   }
+  }
+ ],
+ "by_course_region": {
+  "hippocampus": [
+   "RAHD",
+   "RPHD"
+  ],
+  "temporal pole": [
+   "RAT"
+  ],
+  "inferior temporal gyrus": [
+   "RIT"
+  ],
+  "fusiform gyrus": [
+   "RPT"
+  ]
+ }
+}

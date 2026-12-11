@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Build the browser-ready JSON for data release v2027.1 and its manifest.
+
+Reads the source tables in data/release/v2027.1/ (CSV, the format the course
+README files document) and writes:
+
+  data/release/v2027.1/json/<dataset>.json   one file per dataset, values in
+                                             metadata.json region order
+  data/release/v2027.1/datasets.json         the data index every page reads
+  data/release/v2027.1/MANIFEST.csv          every file with its size and SHA-256
+
+Run from the repository root:  python tools/build_data.py
+Standard library only, so it runs anywhere Python 3.9+ runs.
+SPDX-License-Identifier: MIT
+"""
+import csv
+import hashlib
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.1')
+OUT = os.path.join(REL, 'json')
+
+ALLEN = 'LicenseRef-Allen-Institute-Terms-of-Use'
+HCP = 'LicenseRef-HCP-Open-Access-Data-Use-Terms'
+ENIGMA = 'LicenseRef-ENIGMA-permission-requested'
+
+CITE = {
+    'allen': 'Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of the adult human brain transcriptome. Nature, 489, 391–399. Allen Human Brain Atlas, © 2010 Allen Institute for Brain Science, human.brain-map.org.',
+    'neurosynth': 'Yarkoni, T., et al. (2011). Large-scale automated synthesis of human functional neuroimaging data. Nature Methods, 8, 665–670.',
+    'enigma': 'Larivière, S., et al. (2021). The ENIGMA Toolbox: multiscale neural contextualization of multisite neuroimaging datasets. Nature Methods, 18, 698–700.',
+    'hcp': 'Van Essen, D. C., et al. (2013). The WU-Minn Human Connectome Project: an overview. NeuroImage, 80, 62–79. Data were provided by the Human Connectome Project, WU-Minn Consortium (1U54MH091657).',
+    'hansen': 'Hansen, J. Y., et al. (2022). Mapping neurotransmitter systems to the structural and functional organization of the human neocortex. Nature Neuroscience, 25, 1569–1581. Cite the original PET studies listed in its Table S3.',
+    'chembl': 'Zdrazil, B., et al. (2024). The ChEMBL Database in 2023. Nucleic Acids Research, 52, D1180–D1192 (ChEMBL 37). Cannon, M., et al. (2024). DGIdb 5.0. Nucleic Acids Research, 52, D1227–D1235.',
+    'taylor': 'Taylor, P. N., et al. (2022). Normative brain mapping of interictal intracranial EEG to localize epileptogenic tissue. Brain, 145, 939–949.',
+}
+
+
+def read_csv(path):
+    with open(path, newline='', encoding='utf-8') as fh:
+        return list(csv.reader(fh))
+
+
+def num(x):
+    x = (x or '').strip()
+    if x == '' or x.lower() in ('nan', 'na'):
+        return None
+    v = float(x)
+    return None if math.isnan(v) else round(v, 5)
+
+
+def region_table(path, regions, skip_cols=()):
+    """CSV with one row per region (first column = region name) -> {column: [values in region order]}."""
+    rows = read_csv(path)
+    head = rows[0]
+    by_name = {r[0].strip(): r for r in rows[1:]}
+    unknown = [n for n in by_name if n not in regions]
+    if unknown:
+        sys.exit(f'{path}: unknown region names {unknown}')
+    cols = {}
+    for j, c in enumerate(head):
+        if j == 0 or c in skip_cols:
+            continue
+        cols[c] = [num(by_name[r][j]) if r in by_name else None for r in regions]
+    return cols
+
+
+def write(name, obj):
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8') as fh:
+        json.dump(obj, fh, separators=(',', ':'), ensure_ascii=False)
+
+
+def main():
+    meta = json.load(open(os.path.join(REL, 'metadata.json'), encoding='utf-8'))
+    regions = meta['region_names']
+    rmeta = {r['Name']: r for r in meta['region_metadata']}
+    datasets = []
+
+    def add(ds_id, title, source_file, maps, **kw):
+        obj = {'id': ds_id, 'title': title, 'regions': regions, 'maps': maps}
+        obj.update({k: v for k, v in kw.items() if k in ('map_labels', 'map_groups', 'map_info')})
+        write(ds_id, obj)
+        n_cov = sum(1 for i in range(len(regions)) if any(m[i] is not None for m in maps.values()))
+        entry = {'id': ds_id, 'title': title, 'json': f'json/{ds_id}.json', 'source': source_file,
+                 'n_maps': len(maps), 'n_regions': n_cov}
+        entry.update({k: v for k, v in kw.items() if k not in ('map_labels', 'map_groups', 'map_info')})
+        datasets.append(entry)
+
+    # Regions: atlas metadata as numeric maps (sample counts), plus group labels
+    add('regions', 'Course regions (Allen atlas)', 'metadata.json', {
+        'Allen samples (six donors)': [rmeta[r]['n_allen_samples'] for r in regions],
+        'Donors with samples': [rmeta[r]['n_allen_donors'] for r in regions],
+    }, page='data/regions/', unit='count', scale='sequential', license=ALLEN, citation=CITE['allen'],
+        status='ported', what='The 62 course regions, their Allen Brain Map structures, groups and how many tissue samples each rests on.',
+        region_info={r: {'abbr': rmeta[r]['structure_abbreviation'], 'group': rmeta[r]['top_level_structure_name'],
+                         'allen_ids': rmeta[r]['Brain Map ID-1']} for r in regions})
+
+    genes = region_table(os.path.join(REL, 'gene_expression.csv'), regions,
+                         skip_cols=('structure_abbreviation', 'top_level_structure_name', 'original_structure_abbreviation', 'Brain Map ID-1'))
+    ginfo = meta.get('gene_info', {})
+    add('genes', 'Gene expression (150 course genes)', 'gene_expression.csv', genes,
+        map_groups={g: ginfo.get(g, {}).get('group', '') for g in genes},
+        map_info={g: {'stability': ginfo.get(g, {}).get('differential_stability'),
+                      'detected': ginfo.get(g, {}).get('fraction_detected')} for g in genes},
+        page='data/genes/', unit='z (six-donor mean)', scale='diverging', license=ALLEN, citation=CITE['allen'],
+        status='ported', repository='gene-repository/',
+        what='Allen Human Brain Atlas microarray expression: how far above (+) or below (−) its own whole-brain average each gene is in each region.',
+        caution='mRNA marks where a protein is made, not where it acts. Values compare regions within a gene, not genes with each other. Check stability: below about 0.2 the pattern is mostly noise.')
+
+    fmri = region_table(os.path.join(REL, 'fmri_functions.csv'), regions)
+    add('functions', 'fMRI functions (Neurosynth, 50 terms)', 'fmri_functions.csv', fmri,
+        page='data/functions/', unit='association z', scale='sequential', license='ODbL-1.0', citation=CITE['neurosynth'],
+        status='ported', what='Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies.',
+        caution='Neurosynth links words in papers to reported coordinates automatically. A high value says the region is reported with the term, not that it causes the function.')
+
+    dti_rows = read_csv(os.path.join(REL, 'dti_connections.csv'))
+    seeds = dti_rows[0][1:]
+    dti = {s: [None] * len(regions) for s in seeds}
+    for r in dti_rows[1:]:
+        for j, s in enumerate(seeds):
+            if r[0] in regions:
+                dti[s][regions.index(r[0])] = num(r[j + 1])
+    add('wiring', 'DTI wiring (HCP structural connectivity)', 'dti_connections.csv', dti,
+        page='data/wiring/', unit='log streamline density', scale='sequential', license=HCP,
+        citation=CITE['enigma'] + ' ' + CITE['hcp'], status='ported',
+        what='Group structural connectivity from 207 HCP adults (ENIGMA Toolbox): each map shows how strongly one seed region is wired to every other region.',
+        caution='Tractography misses some real tracts and reports some false ones; treat values as rankings. Nearby regions are better connected, so control for distance. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before reusing this file.')
+
+    pet = region_table(os.path.join(REL, 'receptors', 'pet_receptor_by_course_region.csv'), regions)
+    labels = {}
+    for k in pet:
+        parts = k.split('_')
+        labels[k] = f'{parts[0]} ({parts[1]}, {parts[-1].capitalize()})' if len(parts) >= 3 else k
+    add('receptors', 'PET receptors and transporters (19 maps)', 'receptors/pet_receptor_by_course_region.csv', pet,
+        map_labels=labels, page='data/receptors/', unit='tracer binding (map units)', scale='sequential',
+        license='CC-BY-NC-SA-4.0', citation=CITE['hansen'], status='new',
+        what='Where receptor and transporter proteins actually are: PET tracer binding averaged into the course regions.',
+        caution='Units differ between maps, so compare regions within a map (or use ranks). Several maps come from small groups of healthy adults.')
+
+    drugs = region_table(os.path.join(REL, 'pharmacology', 'drug_target_maps_by_course_region.csv'), regions)
+    classes = region_table(os.path.join(REL, 'pharmacology', 'drug_class_target_maps_by_course_region.csv'), regions)
+    ap = region_table(os.path.join(REL, 'pharmacology', 'antipsychotic_affinity_weighted_maps.csv'), regions)
+    drug_class = {}
+    for r in read_csv(os.path.join(REL, 'pharmacology', 'cns_drugs_atc.csv'))[1:]:
+        drug_class[r[1]] = r[3]
+    genes_used = {r[0]: r[2] for r in read_csv(os.path.join(REL, 'pharmacology', 'drug_target_maps_genes_used.csv'))[1:]}
+    add('drugs', 'Drug target maps (curated targets)', 'pharmacology/drug_target_maps_by_course_region.csv', drugs,
+        map_groups={d: drug_class.get(d, '') for d in drugs}, map_info={d: {'targets': genes_used.get(d, '')} for d in drugs},
+        page='data/drugs/', unit='mean target-gene z', scale='diverging', license='CC-BY-SA-4.0',
+        citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
+        what='For each nervous-system drug, the average expression map of the genes for its curated targets (ChEMBL mechanisms).',
+        caution='A drug map shows where the genes for its targets are expressed, not where the drug goes or acts. Target expression is mRNA, with the same cautions as the gene maps.')
+    add('drug-classes', 'Drug-class target maps (12 classes)', 'pharmacology/drug_class_target_maps_by_course_region.csv', classes,
+        page='data/drugs/', unit='mean target-gene z', scale='diverging', license='CC-BY-SA-4.0',
+        citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
+        what='Each ATC drug class, averaged over its drugs’ target maps.')
+    add('antipsychotics', 'Antipsychotics weighted by binding affinity', 'pharmacology/antipsychotic_affinity_weighted_maps.csv', ap,
+        page='data/drugs/', unit='affinity-weighted target z', scale='diverging', license='CC-BY-SA-4.0',
+        citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
+        what='Antipsychotic target maps with each target weighted by the drug’s measured binding affinity (pChEMBL).')
+
+    dis = region_table(os.path.join(REL, 'disorders', 'enigma_thickness_by_course_region.csv'), regions)
+    add('disorders', 'Disorders: cortical thickness (ENIGMA, 8 disorders)', 'disorders/enigma_thickness_by_course_region.csv', dis,
+        page='data/disorders/', unit="Cohen's d (patients − controls)", scale='diverging', license=ENIGMA,
+        citation=CITE['enigma'] + ' Cite the ENIGMA working-group paper for each disorder.', status='new',
+        what='How much thinner (−) or thicker (+) the cortex is in people with each disorder than in controls, from ENIGMA case–control meta-analyses.',
+        caution='Cortex only (36 course regions from 30 independent atlas regions). Effects are small group averages and include medication and illness effects. Permission to publish is being confirmed with the ENIGMA Toolbox team.')
+
+    fc_rows = read_csv(os.path.join(REL, 'connectivity', 'hcp_functional_connectivity_course43.csv'))
+    fseeds = fc_rows[0][1:]
+    fc = {s: [None] * len(regions) for s in fseeds}
+    for r in fc_rows[1:]:
+        for j, s in enumerate(fseeds):
+            fc[s][regions.index(r[0])] = num(r[j + 1])
+    add('connectivity', 'Resting-state connectivity (HCP)', 'connectivity/hcp_functional_connectivity_course43.csv', fc,
+        page='data/connectivity/', unit='correlation (z)', scale='sequential', license=HCP,
+        citation=CITE['enigma'] + ' ' + CITE['hcp'], status='report-only',
+        what='Group resting-state functional connectivity (HCP): how closely each region’s slow fMRI signal rises and falls with a seed region’s.',
+        caution='For report topics only. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before using this file.')
+
+    bp = region_table(os.path.join(REL, 'rhythms', 'band_power.csv'), regions,
+                      skip_cols=('structure_abbreviation', 'top_level_structure_name', 'atlas_source_region', 'match',
+                                 'n_participants', 'status', 'class'))
+    bands = {b: bp[b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')}
+    bands.update({b + ' (z across regions)': bp[b + '_z'] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')})
+    add('rhythms', 'Rhythm maps (normative intracranial EEG, 5 bands)', 'rhythms/band_power.csv', bands,
+        page='data/rhythms/', unit='relative band power', scale='sequential', license='LicenseRef-see-rhythms-README',
+        citation=CITE['taylor'], status='module-2',
+        what='Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.',
+        caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (grey).')
+
+    with open(os.path.join(REL, 'datasets.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'release': 'v2027.1', 'regions': regions,
+                   'groups': {r: rmeta[r]['top_level_structure_name'] for r in regions},
+                   'abbr': {r: rmeta[r]['structure_abbreviation'] for r in regions},
+                   'datasets': datasets}, fh, indent=1, ensure_ascii=False)
+
+    # Manifest of every file in the release
+    rows = []
+    for dirpath, _, files in os.walk(REL):
+        for f in sorted(files):
+            p = os.path.join(dirpath, f)
+            rel = os.path.relpath(p, REL).replace(os.sep, '/')
+            if rel == 'MANIFEST.csv':
+                continue
+            h = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+            rows.append([rel, os.path.getsize(p), h])
+    rows.sort()
+    with open(os.path.join(REL, 'MANIFEST.csv'), 'w', newline='', encoding='utf-8') as fh:
+        w = csv.writer(fh, lineterminator='\n')
+        w.writerow(['file', 'bytes', 'sha256'])
+        w.writerows(rows)
+    print(f'{len(datasets)} datasets, {len(rows)} files in manifest')
+
+
+if __name__ == '__main__':
+    main()

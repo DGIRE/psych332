@@ -1,0 +1,341 @@
+{
+ "regions": [
+  "amygdala",
+  "angular gyrus",
+  "caudate",
+  "cingulate gyrus frontal part",
+  "cingulate gyrus parietal part",
+  "cingulate gyrus retrosplenial part",
+  "cuneus",
+  "frontal operculum",
+  "frontal pole",
+  "fusiform gyrus",
+  "globus pallidus",
+  "gyrus rectus",
+  "hippocampus",
+  "inferior frontal gyrus",
+  "inferior occipital gyrus",
+  "inferior temporal gyrus",
+  "insula",
+  "lingual gyrus",
+  "middle frontal gyrus",
+  "middle temporal gyrus",
+  "occipital pole",
+  "occipito-temporal gyrus",
+  "orbital gyrus",
+  "paracentral lobule",
+  "parahippocampal gyrus",
+  "planum polare",
+  "planum temporale",
+  "postcentral gyrus",
+  "posterior orbital gyrus",
+  "precentral gyrus",
+  "precuneus",
+  "putamen",
+  "subcallosal cingulate gyrus",
+  "superior frontal gyrus",
+  "superior occipital gyrus",
+  "superior parietal lobule",
+  "superior rostral gyrus",
+  "superior temporal gyrus",
+  "supramarginal gyrus",
+  "temporal pole",
+  "thalamus",
+  "transverse gyri"
+ ],
+ "features": [
+  "delta",
+  "theta",
+  "alpha",
+  "beta",
+  "gamma"
+ ],
+ "standardised": "z-scored across the 42 mapped regions (ddof=1)",
+ "explained_variance": [
+  0.7499,
+  0.1236,
+  0.0997,
+  0.0268
+ ],
+ "loadings": {
+  "PC1": {
+   "delta": 0.504,
+   "theta": 0.471,
+   "alpha": -0.383,
+   "beta": -0.425,
+   "gamma": -0.444
+  },
+  "PC2": {
+   "delta": 0.075,
+   "theta": -0.217,
+   "alpha": -0.797,
+   "beta": -0.017,
+   "gamma": 0.558
+  },
+  "PC3": {
+   "delta": 0.192,
+   "theta": -0.373,
+   "alpha": 0.338,
+   "beta": -0.791,
+   "gamma": 0.289
+  }
+ },
+ "scores": {
+  "amygdala": [
+   4.045,
+   0.638,
+   0.857
+  ],
+  "angular gyrus": [
+   -1.748,
+   -0.882,
+   0.505
+  ],
+  "caudate": [
+   3.588,
+   -1.723,
+   -0.613
+  ],
+  "cingulate gyrus frontal part": [
+   2.25,
+   -0.299,
+   -1.095
+  ],
+  "cingulate gyrus parietal part": [
+   -1.043,
+   -0.3,
+   -0.741
+  ],
+  "cingulate gyrus retrosplenial part": [
+   -2.14,
+   0.064,
+   0.495
+  ],
+  "cuneus": [
+   -1.75,
+   -0.597,
+   0.542
+  ],
+  "frontal operculum": [
+   -1.816,
+   0.302,
+   -1.108
+  ],
+  "frontal pole": [
+   0.125,
+   1.729,
+   0.105
+  ],
+  "fusiform gyrus": [
+   1.081,
+   -0.176,
+   0.594
+  ],
+  "globus pallidus": [
+   2.946,
+   0.905,
+   -0.414
+  ],
+  "gyrus rectus": [
+   0.842,
+   1.341,
+   0.002
+  ],
+  "hippocampus": [
+   1.585,
+   1.001,
+   0.927
+  ],
+  "inferior frontal gyrus": [
+   -1.175,
+   0.86,
+   -0.811
+  ],
+  "inferior occipital gyrus": [
+   -2.359,
+   0.113,
+   0.859
+  ],
+  "inferior temporal gyrus": [
+   0.939,
+   -1.203,
+   0.611
+  ],
+  "insula": [
+   1.101,
+   -0.071,
+   -0.115
+  ],
+  "lingual gyrus": [
+   -1.896,
+   -0.193,
+   0.579
+  ],
+  "middle frontal gyrus": [
+   -1.345,
+   0.929,
+   -1.21
+  ],
+  "middle temporal gyrus": [
+   0.701,
+   -1.042,
+   0.623
+  ],
+  "occipital pole": [
+   -2.352,
+   0.033,
+   0.786
+  ],
+  "occipito-temporal gyrus": [
+   1.081,
+   -0.176,
+   0.594
+  ],
+  "orbital gyrus": [
+   0.813,
+   0.562,
+   -0.272
+  ],
+  "paracentral lobule": [
+   -2.033,
+   -0.684,
+   -0.931
+  ],
+  "parahippocampal gyrus": [
+   0.926,
+   1.361,
+   0.884
+  ],
+  "planum polare": [
+   0.465,
+   -0.645,
+   0.254
+  ],
+  "planum temporale": [
+   0.465,
+   -0.645,
+   0.254
+  ],
+  "postcentral gyrus": [
+   -2.493,
+   -0.296,
+   -0.403
+  ],
+  "posterior orbital gyrus": [
+   0.813,
+   0.562,
+   -0.272
+  ],
+  "precentral gyrus": [
+   -2.852,
+   0.59,
+   -1.001
+  ],
+  "precuneus": [
+   -1.595,
+   -0.471,
+   0.371
+  ],
+  "putamen": [
+   3.178,
+   -0.844,
+   -0.243
+  ],
+  "subcallosal cingulate gyrus": [
+   3.086,
+   -0.286,
+   -0.898
+  ],
+  "superior frontal gyrus": [
+   0.033,
+   0.298,
+   -1.243
+  ],
+  "superior occipital gyrus": [
+   -2.359,
+   0.113,
+   0.859
+  ],
+  "superior parietal lobule": [
+   -2.366,
+   -0.7,
+   0.182
+  ],
+  "superior rostral gyrus": [
+   0.033,
+   0.298,
+   -1.243
+  ],
+  "superior temporal gyrus": [
+   0.465,
+   -0.645,
+   0.254
+  ],
+  "supramarginal gyrus": [
+   -1.535,
+   -1.159,
+   -0.209
+  ],
+  "temporal pole": [
+   0.999,
+   1.217,
+   0.935
+  ],
+  "thalamus": [
+   2.972,
+   -0.449,
+   0.313
+  ],
+  "transverse gyri": [
+   -1.676,
+   0.57,
+   0.437
+  ]
+ },
+ "cluster_order": [
+  "lingual gyrus",
+  "angular gyrus",
+  "cuneus",
+  "precuneus",
+  "transverse gyri",
+  "cingulate gyrus retrosplenial part",
+  "occipital pole",
+  "inferior occipital gyrus",
+  "superior occipital gyrus",
+  "supramarginal gyrus",
+  "paracentral lobule",
+  "postcentral gyrus",
+  "superior parietal lobule",
+  "cingulate gyrus parietal part",
+  "superior frontal gyrus",
+  "superior rostral gyrus",
+  "precentral gyrus",
+  "frontal operculum",
+  "inferior frontal gyrus",
+  "middle frontal gyrus",
+  "superior temporal gyrus",
+  "planum polare",
+  "planum temporale",
+  "inferior temporal gyrus",
+  "middle temporal gyrus",
+  "insula",
+  "fusiform gyrus",
+  "occipito-temporal gyrus",
+  "frontal pole",
+  "hippocampus",
+  "parahippocampal gyrus",
+  "temporal pole",
+  "gyrus rectus",
+  "orbital gyrus",
+  "posterior orbital gyrus",
+  "globus pallidus",
+  "amygdala",
+  "caudate",
+  "putamen",
+  "thalamus",
+  "cingulate gyrus frontal part",
+  "subcallosal cingulate gyrus"
+ ],
+ "cluster_method": "average linkage, Euclidean distance on z-scored band values",
+ "note": "Relative powers sum to 1 per region, so there are only 4 independent dimensions."
+}

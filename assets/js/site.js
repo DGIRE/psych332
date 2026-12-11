@@ -1,0 +1,146 @@
+// PSYCH 332 site shell: navigation bar, search and footer.
+// Works on every page, including ported pages that carry their own styles:
+// the bar lives in a shadow root, so page CSS cannot change it.
+// SPDX-License-Identifier: MIT
+
+export const ROOT = new URL('../../', import.meta.url).href;
+export const RELEASE = 'v2027.1';
+export const DATA = ROOT + 'data/release/' + RELEASE + '/';
+
+const SECTIONS = [
+  ['this-week/', 'This Week'],
+  ['quizzes/', 'Quizzes'],
+  ['labs/', 'Labs'],
+  ['data/', 'Data'],
+  ['reports/', 'Reports'],
+  ['info/', 'Course info'],
+  ['learn/', 'Learn'],
+];
+
+const NAV_CSS = `
+:host { display: block; position: sticky; top: 0; z-index: 100; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+nav { background: rgba(10, 24, 39, 0.96); border-bottom: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(6px); }
+.inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 4px 6px; padding: 6px 16px; flex-wrap: wrap; }
+a { color: #dbe7f3; text-decoration: none; font-size: 15px; padding: 6px 10px; border-radius: 6px; line-height: 1.2; }
+a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+a[aria-current="page"] { background: rgba(7,121,190,0.35); color: #fff; }
+.brand { font-weight: 700; color: #fff; margin-right: 8px; }
+.brand small { font-weight: 500; color: #9fb8d1; margin-left: 6px; }
+.spacer { flex: 1; }
+button { font: inherit; font-size: 14px; background: transparent; color: #dbe7f3; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover { background: rgba(255,255,255,0.08); }
+:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.menu { display: none; }
+.links { display: flex; flex-wrap: wrap; gap: 2px; }
+@media (max-width: 860px) {
+  .menu { display: inline-block; }
+  .links { display: none; width: 100%; flex-direction: column; }
+  .links.open { display: flex; }
+}
+dialog { width: min(640px, 92vw); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: #0f2236; color: #e8eef5; padding: 16px; }
+dialog::backdrop { background: rgba(0,0,0,0.55); }
+input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #0b1a29; color: #fff; }
+ul { list-style: none; padding: 0; margin: 10px 0 0; max-height: 55vh; overflow-y: auto; }
+li a { display: block; padding: 8px 10px; }
+li small { display: block; color: #9fb8d1; font-size: 13px; }
+.hint { color: #9fb8d1; font-size: 13px; margin-top: 8px; }
+`;
+
+class Psych332Nav extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: 'open' });
+    const here = location.href;
+    const links = SECTIONS.map(([path, label]) => {
+      const href = ROOT + path;
+      const current = here.startsWith(href) ? ' aria-current="page"' : '';
+      return `<a href="${href}"${current}>${label}</a>`;
+    }).join('');
+    root.innerHTML = `<style>${NAV_CSS}</style>
+      <nav aria-label="Site">
+        <div class="inner">
+          <a class="brand" href="${ROOT}">PSYCH 332<small>Neurobehavioral Lab</small></a>
+          <button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
+          <div class="links" id="links">${links}</div>
+          <span class="spacer"></span>
+          <button class="search" aria-haspopup="dialog">Search <span aria-hidden="true">(/)</span></button>
+        </div>
+      </nav>
+      <dialog aria-label="Search the site">
+        <input type="search" placeholder="Search pages, datasets, genes, labs…" aria-label="Search">
+        <ul role="list"></ul>
+        <p class="hint">Enter opens the first result. Esc closes.</p>
+      </dialog>`;
+    const menu = root.querySelector('.menu');
+    const linkBox = root.querySelector('.links');
+    menu.addEventListener('click', () => {
+      const open = linkBox.classList.toggle('open');
+      menu.setAttribute('aria-expanded', String(open));
+    });
+    const dlg = root.querySelector('dialog');
+    const input = root.querySelector('input');
+    const list = root.querySelector('ul');
+    let index = null;
+    const open = async () => {
+      dlg.showModal();
+      input.focus();
+      if (!index) {
+        try { index = await (await fetch(ROOT + 'search.json')).json(); }
+        catch { index = []; }
+      }
+      render();
+    };
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      const words = q.split(/\s+/).filter(Boolean);
+      const hits = (index || []).map(item => {
+        const hay = (item.title + ' ' + (item.keywords || '') + ' ' + (item.section || '')).toLowerCase();
+        let score = 0;
+        for (const w of words) { if (!hay.includes(w)) return null; score += item.title.toLowerCase().includes(w) ? 2 : 1; }
+        return { item, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 30);
+      list.innerHTML = hits.map(({ item }) =>
+        `<li><a href="${ROOT + item.url}">${item.title}<small>${item.section || ''}</small></a></li>`).join('')
+        || (q ? '<li><small>No matches.</small></li>' : '');
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const a = list.querySelector('a'); if (a) location.href = a.href; }
+    });
+    root.querySelector('.search').addEventListener('click', open);
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (e.key === '/' && !['input', 'textarea', 'select'].includes(tag) && !e.target.isContentEditable) { e.preventDefault(); open(); }
+    });
+  }
+}
+if (!customElements.get('psych332-nav')) customElements.define('psych332-nav', Psych332Nav);
+
+function addFooter() {
+  if (document.querySelector('footer.site-footer') || document.body.dataset.noFooter !== undefined) return;
+  const f = document.createElement('footer');
+  f.className = 'site-footer';
+  f.setAttribute('style', 'max-width:1180px;margin:0 auto;padding:18px 20px 40px;font-size:13px;color:#8aa6c2;border-top:1px solid rgba(255,255,255,0.12);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif');
+  f.innerHTML = `PSYCH 332 Neurobehavioral Lab · University of Washington · Winter 2027 ·
+    Data release <a style="color:#9fcbf0" href="${ROOT}data/downloads/">${RELEASE}</a> ·
+    Code MIT, course text CC BY 4.0, data under each source's license (<a style="color:#9fcbf0" href="${ROOT}info/about/">about this site</a>) ·
+    Official dates, grades and policies are in <a style="color:#9fcbf0" href="https://canvas.uw.edu/courses/1949072">Canvas</a>.`;
+  document.body.appendChild(f);
+}
+
+function addNav() {
+  if (!document.querySelector('psych332-nav')) {
+    const nav = document.createElement('psych332-nav');
+    document.body.prepend(nav);
+  }
+  if (!document.querySelector('.skip-link') && document.getElementById('main')) {
+    const a = document.createElement('a');
+    a.className = 'skip-link'; a.href = '#main'; a.textContent = 'Skip to content';
+    a.setAttribute('style', 'position:absolute;left:-9999px');
+    a.addEventListener('focus', () => a.setAttribute('style', 'position:absolute;left:8px;top:8px;z-index:1000;background:#ffd166;color:#000;padding:8px 12px'));
+    a.addEventListener('blur', () => a.setAttribute('style', 'position:absolute;left:-9999px'));
+    document.body.prepend(a);
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { addNav(); addFooter(); });
+else { addNav(); addFooter(); }

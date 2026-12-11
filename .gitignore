@@ -1,0 +1,19 @@
+# Local tools and previews
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+_site/
+tests/screenshots/
+.DS_Store
+Thumbs.db
+desktop.ini
+# Editor and agent settings that may hold local paths or tokens
+.vscode/
+.idea/
+.claude/settings.local.json
+.env
+# Never commit raw recordings or the MAZE archive
+*.tar.gz
+*.edf
+*.mat

@@ -1,0 +1,252 @@
+{
+  "addiction": {
+    "neurosynth_term": "addiction",
+    "n_studies": 135,
+    "url": "https://neurosynth.org/analyses/terms/addiction/"
+  },
+  "arithmetic": {
+    "neurosynth_term": "arithmetic",
+    "n_studies": 96,
+    "url": "https://neurosynth.org/analyses/terms/arithmetic/"
+  },
+  "arousal": {
+    "neurosynth_term": "arousal",
+    "n_studies": 295,
+    "url": "https://neurosynth.org/analyses/terms/arousal/"
+  },
+  "attention": {
+    "neurosynth_term": "attention",
+    "n_studies": 1831,
+    "url": "https://neurosynth.org/analyses/terms/attention/"
+  },
+  "aversive": {
+    "neurosynth_term": "aversive",
+    "n_studies": 238,
+    "url": "https://neurosynth.org/analyses/terms/aversive/"
+  },
+  "decisionMaking": {
+    "neurosynth_term": "decision making",
+    "n_studies": 509,
+    "url": "https://neurosynth.org/analyses/terms/decision%20making/"
+  },
+  "defaultMode": {
+    "neurosynth_term": "default mode",
+    "n_studies": 777,
+    "url": "https://neurosynth.org/analyses/terms/default%20mode/"
+  },
+  "emotions": {
+    "neurosynth_term": "emotions",
+    "n_studies": 444,
+    "url": "https://neurosynth.org/analyses/terms/emotions/"
+  },
+  "eyeMovements": {
+    "neurosynth_term": "eye movements",
+    "n_studies": 116,
+    "url": "https://neurosynth.org/analyses/terms/eye%20movements/"
+  },
+  "face": {
+    "neurosynth_term": "face",
+    "n_studies": 896,
+    "url": "https://neurosynth.org/analyses/terms/face/"
+  },
+  "food": {
+    "neurosynth_term": "food",
+    "n_studies": 171,
+    "url": "https://neurosynth.org/analyses/terms/food/"
+  },
+  "hearing": {
+    "neurosynth_term": "hearing",
+    "n_studies": 124,
+    "url": "https://neurosynth.org/analyses/terms/hearing/"
+  },
+  "heartRate": {
+    "neurosynth_term": "heart rate",
+    "n_studies": 72,
+    "url": "https://neurosynth.org/analyses/terms/heart%20rate/"
+  },
+  "imagery": {
+    "neurosynth_term": "imagery",
+    "n_studies": 312,
+    "url": "https://neurosynth.org/analyses/terms/imagery/"
+  },
+  "language": {
+    "neurosynth_term": "language",
+    "n_studies": 1101,
+    "url": "https://neurosynth.org/analyses/terms/language/"
+  },
+  "memory": {
+    "neurosynth_term": "memory",
+    "n_studies": 2744,
+    "url": "https://neurosynth.org/analyses/terms/memory/"
+  },
+  "movement": {
+    "neurosynth_term": "movement",
+    "n_studies": 670,
+    "url": "https://neurosynth.org/analyses/terms/movement/"
+  },
+  "navigation": {
+    "neurosynth_term": "navigation",
+    "n_studies": 77,
+    "url": "https://neurosynth.org/analyses/terms/navigation/"
+  },
+  "pain": {
+    "neurosynth_term": "pain",
+    "n_studies": 516,
+    "url": "https://neurosynth.org/analyses/terms/pain/"
+  },
+  "planning": {
+    "neurosynth_term": "planning",
+    "n_studies": 258,
+    "url": "https://neurosynth.org/analyses/terms/planning/"
+  },
+  "pleasant": {
+    "neurosynth_term": "pleasant",
+    "n_studies": 120,
+    "url": "https://neurosynth.org/analyses/terms/pleasant/"
+  },
+  "reading": {
+    "neurosynth_term": "reading",
+    "n_studies": 521,
+    "url": "https://neurosynth.org/analyses/terms/reading/"
+  },
+  "reward": {
+    "neurosynth_term": "reward",
+    "n_studies": 922,
+    "url": "https://neurosynth.org/analyses/terms/reward/"
+  },
+  "sleep": {
+    "neurosynth_term": "sleep",
+    "n_studies": 154,
+    "url": "https://neurosynth.org/analyses/terms/sleep/"
+  },
+  "sound": {
+    "neurosynth_term": "sound",
+    "n_studies": 271,
+    "url": "https://neurosynth.org/analyses/terms/sound/"
+  },
+  "spatial": {
+    "neurosynth_term": "spatial",
+    "n_studies": 1424,
+    "url": "https://neurosynth.org/analyses/terms/spatial/"
+  },
+  "tapping": {
+    "neurosynth_term": "tapping",
+    "n_studies": 132,
+    "url": "https://neurosynth.org/analyses/terms/tapping/"
+  },
+  "theoryMind": {
+    "neurosynth_term": "theory mind",
+    "n_studies": 181,
+    "url": "https://neurosynth.org/analyses/terms/theory%20mind/"
+  },
+  "touch": {
+    "neurosynth_term": "touch",
+    "n_studies": 110,
+    "url": "https://neurosynth.org/analyses/terms/touch/"
+  },
+  "vision": {
+    "neurosynth_term": "vision",
+    "n_studies": 137,
+    "url": "https://neurosynth.org/analyses/terms/vision/"
+  },
+  "social": {
+    "neurosynth_term": "social",
+    "n_studies": 1302,
+    "url": "https://neurosynth.org/analyses/terms/social/"
+  },
+  "learning": {
+    "neurosynth_term": "learning",
+    "n_studies": 1144,
+    "url": "https://neurosynth.org/analyses/terms/learning/"
+  },
+  "workingMemory": {
+    "neurosynth_term": "working memory",
+    "n_studies": 1091,
+    "url": "https://neurosynth.org/analyses/terms/working%20memory/"
+  },
+  "semantic": {
+    "neurosynth_term": "semantic",
+    "n_studies": 1031,
+    "url": "https://neurosynth.org/analyses/terms/semantic/"
+  },
+  "action": {
+    "neurosynth_term": "action",
+    "n_studies": 886,
+    "url": "https://neurosynth.org/analyses/terms/action/"
+  },
+  "encoding": {
+    "neurosynth_term": "encoding",
+    "n_studies": 882,
+    "url": "https://neurosynth.org/analyses/terms/encoding/"
+  },
+  "object": {
+    "neurosynth_term": "object",
+    "n_studies": 851,
+    "url": "https://neurosynth.org/analyses/terms/object/"
+  },
+  "speech": {
+    "neurosynth_term": "speech",
+    "n_studies": 642,
+    "url": "https://neurosynth.org/analyses/terms/speech/"
+  },
+  "motion": {
+    "neurosynth_term": "motion",
+    "n_studies": 451,
+    "url": "https://neurosynth.org/analyses/terms/motion/"
+  },
+  "anxiety": {
+    "neurosynth_term": "anxiety",
+    "n_studies": 449,
+    "url": "https://neurosynth.org/analyses/terms/anxiety/"
+  },
+  "loss": {
+    "neurosynth_term": "loss",
+    "n_studies": 396,
+    "url": "https://neurosynth.org/analyses/terms/loss/"
+  },
+  "episodicMemory": {
+    "neurosynth_term": "episodic memory",
+    "n_studies": 332,
+    "url": "https://neurosynth.org/analyses/terms/episodic%20memory/"
+  },
+  "sentence": {
+    "neurosynth_term": "sentence",
+    "n_studies": 307,
+    "url": "https://neurosynth.org/analyses/terms/sentence/"
+  },
+  "emotionRegulation": {
+    "neurosynth_term": "emotion regulation",
+    "n_studies": 247,
+    "url": "https://neurosynth.org/analyses/terms/emotion%20regulation/"
+  },
+  "selfReferential": {
+    "neurosynth_term": "self referential",
+    "n_studies": 166,
+    "url": "https://neurosynth.org/analyses/terms/self%20referential/"
+  },
+  "music": {
+    "neurosynth_term": "music",
+    "n_studies": 163,
+    "url": "https://neurosynth.org/analyses/terms/music/"
+  },
+  "sad": {
+    "neurosynth_term": "sad",
+    "n_studies": 163,
+    "url": "https://neurosynth.org/analyses/terms/sad/"
+  },
+  "conditioning": {
+    "neurosynth_term": "conditioning",
+    "n_studies": 160,
+    "url": "https://neurosynth.org/analyses/terms/conditioning/"
+  },
+  "autobiographical": {
+    "neurosynth_term": "autobiographical",
+    "n_studies": 143,
+    "url": "https://neurosynth.org/analyses/terms/autobiographical/"
+  },
+  "disgust": {
+    "neurosynth_term": "disgust",
+    "n_studies": 103,
+    "url": "https://neurosynth.org/analyses/terms/disgust/"
+  }
+}

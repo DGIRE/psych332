@@ -1,0 +1,4 @@
+threshold_abs_r,n_stable_genes,pct
+0.75,2049,21.79
+0.9,210,2.23
+0.95,25,0.27

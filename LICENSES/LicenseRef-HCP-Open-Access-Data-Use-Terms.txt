@@ -1,0 +1,16 @@
+WU-Minn HCP Consortium Open Access Data Use Terms (notice and link)
+
+The DTI wiring matrix (dti_connections.csv) and the resting-state connectivity
+matrix (connectivity/) are derived from Human Connectome Project data, via the
+ENIGMA Toolbox. Derived HCP data may be redistributed only under the same Open
+Access Data Use Terms. Before using or reusing these files, register at
+ConnectomeDB (https://db.humanconnectome.org) and accept the terms:
+
+https://humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms
+
+Acknowledgment required by the HCP when presenting results:
+"Data were provided [in part] by the Human Connectome Project, WU-Minn
+Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil;
+1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH
+Blueprint for Neuroscience Research; and by the McDonnell Center for Systems
+Neuroscience at Washington University."

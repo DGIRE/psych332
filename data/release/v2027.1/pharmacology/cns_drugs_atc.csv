@@ -1,0 +1,450 @@
+parent_chembl_id,drug_name,atc_codes,drug_class,atc_level4,max_phase,has_curated_mechanism,n_curated_target_genes,n_affinity_targets
+CHEMBL100116,PENTAZOCINE,N02AD01,Opioids,Benzomorphan derivatives,4.0,True,1,5
+CHEMBL1009,LEVODOPA,N04BA01,Anti-Parkinson,Dopa and dopa derivatives,4.0,True,1,7
+CHEMBL1027,TIAGABINE,N03AG06,Antiepileptics,Fatty acid derivatives,4.0,True,1,1
+CHEMBL1065,METHYSERGIDE,N02CA04,Antimigraine,Ergot alkaloids,4.0,True,3,21
+CHEMBL1068,OXCARBAZEPINE,N03AF02,Antiepileptics,Carboxamide derivatives,4.0,True,10,1
+CHEMBL107360,QUINUPRAMINE,N06AA23,Antidepressants,Non-selective monoamine reuptake inhibitors,2.0,False,0,0
+CHEMBL1075733,VALNOCTAMIDE,N05CM13,Hypnotics & sedatives,Other hypnotics and sedatives,3.0,False,0,0
+CHEMBL1076903,VARENICLINE,N07BA03,Addiction,Drugs used in nicotine dependence,4.0,True,2,2
+CHEMBL1079905,PROPENTOFYLLINE,N06BC02,Psychostimulants & ADHD,Xanthine derivatives,2.0,False,0,0
+CHEMBL108,CARBAMAZEPINE,N03AF01,Antiepileptics,Carboxamide derivatives,4.0,True,10,3
+CHEMBL1083659,SUVOREXANT,N05CJ01,Hypnotics & sedatives,Orexin receptor antagonists,4.0,True,2,4
+CHEMBL1085,ACETOPHENAZINE,N05AB07,Antipsychotics,Phenothiazines with piperazine structure,4.0,True,1,10
+CHEMBL10878,AGOMELATINE,N06AX22,Antidepressants,Other antidepressants,4.0,True,3,4
+CHEMBL1088,MESORIDAZINE,N05AC03,Antipsychotics,Phenothiazines with piperidine structure,4.0,True,2,10
+CHEMBL1089,PHENELZINE,N06AF03,Antidepressants,"Monoamine oxidase inhibitors, non-selective",4.0,True,2,14
+CHEMBL1089318,OPICAPONE,N04BX04,Anti-Parkinson,Other dopaminergic agents,4.0,True,1,1
+CHEMBL109,VALPROIC ACID,N03AG01,Antiepileptics,Fatty acid derivatives,4.0,True,1,11
+CHEMBL1094,FELBAMATE,N03AX10,Antiepileptics,Other antiepileptics,4.0,True,7,0
+CHEMBL1095,ETHOTOIN,N03AB01,Antiepileptics,Hydantoin derivatives,4.0,True,10,1
+CHEMBL1095282,CAMAZEPAM,N05BA15,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1096643,PHENGLUTARIMIDE,N04AA09,Anti-Parkinson,Tertiary amines,2.0,False,0,0
+CHEMBL11,IMIPRAMINE,N06AA02,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,33
+CHEMBL1100,PARAMETHADIONE,N03AC01,Antiepileptics,Oxazolidine derivatives,4.0,True,3,0
+CHEMBL110094,MELITRACEN,N06AA14,Antidepressants,Non-selective monoamine reuptake inhibitors,3.0,False,0,0
+CHEMBL1101,BIPERIDEN,N04AA02,Anti-Parkinson,Tertiary amines,4.0,True,1,6
+CHEMBL1102,GLUTETHIMIDE,N05CE01,Hypnotics & sedatives,Piperidinedione derivatives,4.0,True,16,0
+CHEMBL1108,DROPERIDOL,N05AD08,Antipsychotics,Butyrophenone derivatives,4.0,True,4,15
+CHEMBL1112,ARIPIPRAZOLE,N05AX12,Antipsychotics,Other antipsychotics,4.0,True,3,44
+CHEMBL1113,AMOXAPINE,N06AA17,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,7,37
+CHEMBL1118,DESVENLAFAXINE,N06AX23,Antidepressants,Other antidepressants,4.0,True,2,4
+CHEMBL113,CAFFEINE,N06BC01,Psychostimulants & ADHD,Xanthine derivatives,4.0,True,4,12
+CHEMBL116583,CALCIUM CARBIMIDE,N07BB02,Addiction,Drugs used in alcohol dependence,2.0,False,0,0
+CHEMBL1175,DULOXETINE,N06AX21,Antidepressants,Other antidepressants,4.0,True,2,18
+CHEMBL1177,PEMOLINE,N06BA05,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,False,0,1
+CHEMBL117785,TETRABENAZINE,N07XX06;N07XX16,Other nervous system,Other nervous system drugs,4.0,True,1,1
+CHEMBL1185,ZOLMITRIPTAN,N02CC03,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,2,3
+CHEMBL1192517,BIFEMELANE,N06AX08,Antidepressants,Other antidepressants,2.0,False,0,0
+CHEMBL12,DIAZEPAM,N05BA01,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,8
+CHEMBL1200472,QUAZEPAM,N05CD10,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,0
+CHEMBL1200790,METHYPRYLON,N05CE02,Hypnotics & sedatives,Piperidinedione derivatives,4.0,True,16,0
+CHEMBL1200802,TALBUTAL,N05CA07,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,16,0
+CHEMBL1200922,MEBUTAMATE,N05BC04,Anxiolytics,Carbamates,4.0,False,0,0
+CHEMBL1201,THIOTHIXENE,N05AF04,Antipsychotics,Thioxanthene derivatives,4.0,True,2,21
+CHEMBL1201087,CABERGOLINE,N04BC06,Anti-Parkinson,Dopamine agonists,4.0,True,1,13
+CHEMBL1201168,ISOCARBOXAZID,N06AF01,Antidepressants,"Monoamine oxidase inhibitors, non-selective",4.0,True,2,0
+CHEMBL1201192,ARMODAFINIL,N06BA13,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,1,3
+CHEMBL1201201,METHAMPHETAMINE,N06BA03,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,3,1
+CHEMBL1201203,BENZTROPINE,N04AC01,Anti-Parkinson,Ethers of tropine or tropine derivatives,4.0,True,1,26
+CHEMBL1201210,PROPIOMAZINE,N05CM06,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,1,11
+CHEMBL1201222,LISDEXAMFETAMINE,N06BA12,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,3,0
+CHEMBL1201293,ACAMPROSATE,N07BB03,Addiction,Drugs used in alcohol dependence,4.0,True,23,0
+CHEMBL1201317,TRICLOFOS,N05CM07,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,16,0
+CHEMBL1201333,LITHIUM,N05AN01,Antipsychotics,Lithium,3.0,False,0,0
+CHEMBL1201336,FOSPHENYTOIN,N03AB05,Antiepileptics,Hydantoin derivatives,4.0,True,10,0
+CHEMBL1201342,METHIXENE,N04AA03,Anti-Parkinson,Tertiary amines,4.0,True,2,9
+CHEMBL1201754,RUFINAMIDE,N03AF03,Antiepileptics,Carboxamide derivatives,4.0,True,10,1
+CHEMBL1201776,TAPENTADOL,N02AX06,Opioids,Other opioids,4.0,True,2,2
+CHEMBL1206,ETHOPROPAZINE,N04AA05,Anti-Parkinson,Tertiary amines,4.0,True,1,14
+CHEMBL1213252,CLORAZEPATE MONOPOTASSIUM,N05BA05,Anxiolytics,Benzodiazepine derivatives,-1.0,True,16,0
+CHEMBL1213351,PROPOXYPHENE,N02AC04,Opioids,Diphenylpropylamine derivatives,4.0,True,1,7
+CHEMBL1213352,PINAZEPAM,N05BA14,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1213460,ETHYL LOFLAZEPATE,N05BA18,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1214124,PERAMPANEL,N03AX22,Antiepileptics,Other antiepileptics,4.0,True,4,2
+CHEMBL1218,RAMELTEON,N05CH02,Hypnotics & sedatives,Melatonin receptor agonists,4.0,True,2,3
+CHEMBL1231700,CITICOLINE,N06BX06,Psychostimulants & ADHD,Other psychostimulants and nootropics,3.0,False,0,0
+CHEMBL1237021,LURASIDONE,N05AE05,Antipsychotics,Indole derivatives,4.0,True,2,15
+CHEMBL1237044,TRAMADOL,N02AX02,Opioids,Other opioids,4.0,True,1,7
+CHEMBL1256841,NIALAMIDE,N06AF02,Antidepressants,"Monoamine oxidase inhibitors, non-selective",4.0,True,2,1
+CHEMBL126224,IPRINDOLE,N06AA13,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,False,0,0
+CHEMBL12713,SERTINDOLE,N05AE03,Antipsychotics,Indole derivatives,4.0,True,6,27
+CHEMBL1278,NARATRIPTAN,N02CC02,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,2,3
+CHEMBL1279,FROVATRIPTAN,N02CC07,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,2,9
+CHEMBL128,SUMATRIPTAN,N02CC01,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,2,12
+CHEMBL1286,LEVETIRACETAM,N03AX14,Antiepileptics,Other antiepileptics,4.0,True,2,12
+CHEMBL1289110,TIANEPTINE,N06AX14,Antidepressants,Other antidepressants,3.0,False,0,0
+CHEMBL1289779,ETIZOLAM,N05BA19,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1303,ROTIGOTINE,N04BC09,Anti-Parkinson,Dopamine agonists,4.0,True,3,14
+CHEMBL130880,IPIDACRINE,N06DA05,Anti-dementia,Anticholinesterases,2.0,False,0,0
+CHEMBL13209,NITRAZEPAM,N05CD02,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,False,0,0
+CHEMBL1324,TOLCAPONE,N04BX01,Anti-Parkinson,Other dopaminergic agents,4.0,True,1,10
+CHEMBL13280,FLUNITRAZEPAM,N05CD03,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,6
+CHEMBL1328898,MELEVODOPA,N04BA04,Anti-Parkinson,Dopa and dopa derivatives,2.0,False,0,0
+CHEMBL1328913,DIMETACRINE,N06AA18,Antidepressants,Non-selective monoamine reuptake inhibitors,2.0,False,0,0
+CHEMBL13291,FLUDIAZEPAM,N05BA17,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL13341,NIMETAZEPAM,N05CD15,Hypnotics & sedatives,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL134,CLONIDINE,N02CX02,Antimigraine,Other antimigraine preparations,4.0,True,3,15
+CHEMBL1342,SODIUM OXYBATE,N07XX04,Other nervous system,Other nervous system drugs,4.0,True,2,1
+CHEMBL135400,ZOPICLONE,N05CF01,Hypnotics & sedatives,Benzodiazepine related drugs,4.0,True,9,2
+CHEMBL1371770,PIRIBEDIL,N04BC08,Anti-Parkinson,Dopamine agonists,3.0,False,0,0
+CHEMBL1373,MODAFINIL,N06BA07,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,1,6
+CHEMBL1410743,PARALDEHYDE,N05CC05,Hypnotics & sedatives,Aldehydes and derivatives,4.0,False,0,0
+CHEMBL1423,PIMOZIDE,N05AG02,Antipsychotics,Diphenylbutylpiperidine derivatives,4.0,True,6,45
+CHEMBL14370,REBOXETINE,N06AX18,Antidepressants,Other antidepressants,4.0,True,1,8
+CHEMBL14376,ILOPERIDONE,N05AX14,Antipsychotics,Other antipsychotics,4.0,True,2,20
+CHEMBL1442422,DIBENZEPIN,N06AA08,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,13
+CHEMBL1490,TRIHEXYPHENIDYL,N04AA01,Anti-Parkinson,Tertiary amines,4.0,True,1,9
+CHEMBL1492500,DOTHIEPIN,N06AA16,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,13
+CHEMBL15023,TRIFLUPERIDOL,N05AD02,Antipsychotics,Butyrophenone derivatives,4.0,False,0,0
+CHEMBL1505,ALMOTRIPTAN,N02CC05,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,3,2
+CHEMBL1508,ESCITALOPRAM,N06AB10,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,6
+CHEMBL1510,ELETRIPTAN,N02CC06,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,3,8
+CHEMBL1512580,XALIPRODEN,N07XX03,Other nervous system,Other nervous system drugs,3.0,True,1,0
+CHEMBL1514,LEVOMETHADYL ACETATE,N07BC03,Addiction,Drugs used in opioid dependence,4.0,True,1,1
+CHEMBL1515611,BROMISOVALUM,N05CM03,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,False,0,0
+CHEMBL1521,ZALEPLON,N05CF03,Hypnotics & sedatives,Benzodiazepine related drugs,4.0,True,3,0
+CHEMBL1521495,BENTAZEPAM,N05BA24,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1522,ESZOPICLONE,N05CF04,Hypnotics & sedatives,Benzodiazepine related drugs,4.0,True,16,2
+CHEMBL1531134,MELPERONE,N05AD03,Antipsychotics,Butyrophenone derivatives,3.0,False,0,0
+CHEMBL1568698,GANAXOLONE,N03AX27,Antiepileptics,Other antiepileptics,4.0,True,16,0
+CHEMBL157138,LISURIDE,N02CA07,Antimigraine,Ergot alkaloids,3.0,False,0,0
+CHEMBL1595,DIHYDROCODEINE,N02AA08,Opioids,Natural opium alkaloids,4.0,True,1,0
+CHEMBL159659,LEVOMETHADONE,N07BC05,Addiction,Drugs used in opioid dependence,2.0,False,0,0
+CHEMBL159776,PRAMIRACETAM,N06BX16,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL16,PHENYTOIN,N03AB02,Antiepileptics,Hydantoin derivatives,4.0,True,10,4
+CHEMBL1614644,IMIPRAMINOXIDE,N06AA03,Antidepressants,Non-selective monoamine reuptake inhibitors,2.0,False,0,0
+CHEMBL1621,PALIPERIDONE,N05AX13,Antipsychotics,Other antipsychotics,4.0,True,2,16
+CHEMBL1628227,DOXEPIN,N06AA12,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,29
+CHEMBL1630578,TIRILAZAD,N07XX01,Other nervous system,Other nervous system drugs,3.0,False,0,18
+CHEMBL1685,DEZOCINE,N02AX03,Opioids,Other opioids,4.0,True,2,1
+CHEMBL1697733,ACETYLCARNITINE,N06BX12,Psychostimulants & ADHD,Other psychostimulants and nootropics,3.0,False,0,1
+CHEMBL1697737,CLOTIAZEPAM,N05BA21,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,0
+CHEMBL1697766,PERAZINE,N05AB10,Antipsychotics,Phenothiazines with piperazine structure,3.0,False,0,0
+CHEMBL1697826,BUTAPERAZINE,N05AB09,Antipsychotics,Phenothiazines with piperazine structure,2.0,False,0,0
+CHEMBL1697828,CARBROMAL,N05CM04,Hypnotics & sedatives,Other hypnotics and sedatives,2.0,False,0,0
+CHEMBL1697834,DICHLORALPHENAZONE,N05CC04,Hypnotics & sedatives,Aldehydes and derivatives,-1.0,False,0,0
+CHEMBL1697851,THIOPROPAZATE,N05AB05,Antipsychotics,Phenothiazines with piperazine structure,2.0,False,0,0
+CHEMBL1722501,PYRITHYLDIONE,N05CE03,Hypnotics & sedatives,Piperidinedione derivatives,2.0,False,0,0
+CHEMBL1732,DIHYDROERGOTAMINE,N02CA01,Antimigraine,Ergot alkaloids,4.0,True,1,34
+CHEMBL1743259,ETOPERIDONE,N06AB09,Antidepressants,Selective serotonin reuptake inhibitors,2.0,False,0,0
+CHEMBL1743261,MEXAZOLAM,N05BA25,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL1743263,DIHYDROERGOCRYPTINE MESYLATE,N04BC03,Anti-Parkinson,Dopamine agonists,-1.0,False,0,0
+CHEMBL1764,LEVOMEPROMAZINE,N05AA02,Antipsychotics,Phenothiazines with aliphatic side-chain,4.0,True,3,6
+CHEMBL17860,LOFEXIDINE,N07BC04,Addiction,Drugs used in opioid dependence,4.0,True,3,7
+CHEMBL18116,TOLOXATONE,N06AG03,Antidepressants,Monoamine oxidase A inhibitors,4.0,True,1,2
+CHEMBL1870796,PIVAGABINE,N06AX15,Antidepressants,Other antidepressants,2.0,False,0,0
+CHEMBL19019,NALTREXONE,N07BB04,Addiction,Drugs used in alcohol dependence,4.0,True,3,5
+CHEMBL190461,CANNABIDIOL,N03AX24,Antiepileptics,Other antiepileptics,4.0,True,1,30
+CHEMBL1908364,DEXETIMIDE,N04AA08,Anti-Parkinson,Tertiary amines,2.0,False,0,0
+CHEMBL197084,TROFINETIDE,N07XX24,Other nervous system,Other nervous system drugs,4.0,False,0,0
+CHEMBL1983350,STIRIPENTOL,N03AX17,Antiepileptics,Other antiepileptics,4.0,False,0,4
+CHEMBL1988479,ETALLOBARBITAL,N05CA20,Hypnotics & sedatives,"Barbiturates, plain",-1.0,False,0,0
+CHEMBL2028019,CARIPRAZINE,N05AX15,Antipsychotics,Other antipsychotics,4.0,True,2,29
+CHEMBL207538,BREXANOLONE,N06AX29,Antidepressants,Other antidepressants,4.0,True,16,1
+CHEMBL2087003,CARISBAMATE,N03AX19,Antiepileptics,Other antiepileptics,3.0,False,0,0
+CHEMBL2103822,TASIMELTEON,N05CH03,Hypnotics & sedatives,Melatonin receptor agonists,4.0,True,2,1
+CHEMBL2103837,TAFAMIDIS,N07XX08,Other nervous system,Other nervous system drugs,4.0,True,1,3
+CHEMBL2103878,ONDELOPRAN,N07BB06,Addiction,Drugs used in alcohol dependence,2.0,True,3,0
+CHEMBL2104116,CHLORHEXADOL,N05CC02,Hypnotics & sedatives,Aldehydes and derivatives,2.0,False,0,0
+CHEMBL2104149,BEZITRAMIDE,N02AC05,Opioids,Diphenylpropylamine derivatives,2.0,False,0,0
+CHEMBL2104153,CYAMEMAZINE,N05AA06,Antipsychotics,Phenothiazines with aliphatic side-chain,2.0,False,0,0
+CHEMBL2104208,EMYLCAMATE,N05BC03,Anxiolytics,Carbamates,2.0,False,0,0
+CHEMBL2104273,ETHYBENZTROPINE,N04AC30,Anti-Parkinson,Ethers of tropine or tropine derivatives,2.0,False,0,0
+CHEMBL2104292,HEXAPROPYMATE,N05CM10,Hypnotics & sedatives,Other hypnotics and sedatives,2.0,False,0,0
+CHEMBL2104356,KETAZOLAM,N05BA10,Anxiolytics,Benzodiazepine derivatives,4.0,False,0,0
+CHEMBL2104700,MOPERONE,N05AD04,Antipsychotics,Butyrophenone derivatives,2.0,False,0,0
+CHEMBL2104790,MEPHENOXALONE,N05BX01,Anxiolytics,Other anxiolytics,2.0,False,0,0
+CHEMBL2104859,PIRISUDANOL,N06BX08,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL2104907,FENOZOLONE,N06BA08,Psychostimulants & ADHD,Centrally acting sympathomimetics,2.0,False,0,0
+CHEMBL2104926,CINOLAZEPAM,N05CD13,Hypnotics & sedatives,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL2104932,FLUMEDROXONE,N02CB01,Antimigraine,Corticosteroid derivatives,2.0,False,0,0
+CHEMBL2104993,VORTIOXETINE,N06AX26,Antidepressants,Other antidepressants,4.0,True,3,15
+CHEMBL2105080,GEDOCARNIL,N05BX02,Anxiolytics,Other anxiolytics,2.0,False,0,0
+CHEMBL2105141,NIAPRAZINE,N05CM16,Hypnotics & sedatives,Other hypnotics and sedatives,2.0,False,0,0
+CHEMBL2105187,MAZATICOL,N04AA10,Anti-Parkinson,Tertiary amines,2.0,False,0,0
+CHEMBL2105233,PROXIBARBAL,N05CA22,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,2,0
+CHEMBL2105552,VINYLBITAL,N05CA08,Hypnotics & sedatives,"Barbiturates, plain",2.0,False,0,0
+CHEMBL2105581,VERALIPRIDE,N05AL06,Antipsychotics,Benzamides,4.0,True,1,17
+CHEMBL2105760,BREXPIPRAZOLE,N05AX16,Antipsychotics,Other antipsychotics,4.0,True,3,31
+CHEMBL2106227,ETIFOXINE,N05BX03,Anxiolytics,Other anxiolytics,3.0,True,16,0
+CHEMBL2106439,PIPOTIAZINE PALMITATE,N05AC04,Antipsychotics,Phenothiazines with piperidine structure,4.0,False,0,0
+CHEMBL2106650,MOSAPRAMINE,N05AX10,Antipsychotics,Other antipsychotics,2.0,False,0,0
+CHEMBL2106822,NIZOFENONE,N06BX10,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL2106851,NICOMORPHINE,N02AA04,Opioids,Natural opium alkaloids,2.0,False,0,0
+CHEMBL2106996,OXAFLOZANE,N06AX10,Antidepressants,Other antidepressants,2.0,False,0,0
+CHEMBL2107011,OXYPERTINE,N05AE01,Antipsychotics,Indole derivatives,4.0,False,0,0
+CHEMBL2107062,PHENETURIDE,N03AX13,Antiepileptics,Other antiepileptics,2.0,False,0,0
+CHEMBL2107254,CLOXAZOLAM,N05BA22,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL2107294,TROPATEPINE,N04AA12,Anti-Parkinson,Tertiary amines,2.0,False,0,0
+CHEMBL2107448,LOPRAZOLAM,N05CD11,Hypnotics & sedatives,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL2107726,ARIMOCLOMOL,N07XX17,Other nervous system,Other nervous system drugs,4.0,False,0,0
+CHEMBL2107914,OPIUM,N02AA02,Opioids,Natural opium alkaloids,3.0,False,0,0
+CHEMBL2108102,ST. JOHN'S WORT,N06AX25,Antidepressants,Other antidepressants,3.0,False,0,0
+CHEMBL2108210,LAVENDER OIL,N05BX05,Anxiolytics,Other anxiolytics,3.0,False,0,0
+CHEMBL2108466,GINKGO,N06DX02,Anti-dementia,Other anti-dementia drugs,4.0,False,0,0
+CHEMBL2110603,BENZOCTAMINE,N05BD01,Anxiolytics,Dibenzo-bicyclo-octadiene derivatives,2.0,False,0,0
+CHEMBL2110809,CAPTODIAME,N05BB02,Anxiolytics,Diphenylmethane derivatives,2.0,False,0,0
+CHEMBL2110816,BUTRIPTYLINE,N06AA15,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,False,0,6
+CHEMBL2110938,PIPRADROL,N06BX15,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL2111030,PROTHIPENDYL,N05AX07,Antipsychotics,Other antipsychotics,4.0,False,0,0
+CHEMBL2111047,PROLINTANE,N06BX14,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL2111101,PIMAVANSERIN,N05AX17,Antipsychotics,Other antipsychotics,4.0,True,1,9
+CHEMBL2111152,FENETHYLLINE,N06BA10,Psychostimulants & ADHD,Centrally acting sympathomimetics,2.0,False,0,0
+CHEMBL2142890,DEANOL ACEGLUMATE,N06BX04,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL21731,MAPROTILINE,N06AA21,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,1,26
+CHEMBL2178422,RIMEGEPANT,N02CD06,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,1,1
+CHEMBL220492,TOPIRAMATE,N03AX11,Antiepileptics,Other antiepileptics,4.0,True,37,11
+CHEMBL22097,LORMETAZEPAM,N05CD06,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,False,0,0
+CHEMBL2220384,TILIDINE,N02AX01,Opioids,Other opioids,2.0,False,0,0
+CHEMBL22242,REMOXIPRIDE,N05AL04,Antipsychotics,Benzamides,4.0,True,1,8
+CHEMBL2364638,UBROGEPANT,N02CD04,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,1,1
+CHEMBL2364639,VALBENAZINE,N07XX13,Other nervous system,Other nervous system drugs,4.0,True,1,3
+CHEMBL2397415,ZAVEGEPANT,N02CD08,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,2,1
+CHEMBL243712,AMISULPRIDE,N05AL05,Antipsychotics,Benzamides,4.0,True,19,8
+CHEMBL2443262,OLICERIDINE,N02AX07,Opioids,Other opioids,4.0,True,1,8
+CHEMBL251940,PERICIAZINE,N05AC01,Antipsychotics,Phenothiazines with piperidine structure,4.0,False,0,0
+CHEMBL252556,IDEBENONE,N06BX13,Psychostimulants & ADHD,Other psychostimulants and nootropics,4.0,False,0,11
+CHEMBL254857,FIPEXIDE,N06BX05,Psychostimulants & ADHD,Other psychostimulants and nootropics,4.0,False,0,6
+CHEMBL259209,MILNACIPRAN,N06AX17,Antidepressants,Other antidepressants,4.0,True,2,4
+CHEMBL26,SULPIRIDE,N05AL01,Antipsychotics,Benzamides,4.0,True,1,14
+CHEMBL267044,LEVOSULPIRIDE,N05AL07,Antipsychotics,Benzamides,2.0,True,2,6
+CHEMBL267719,ALLOBARBITAL,N05CA21,Hypnotics & sedatives,"Barbiturates, plain",2.0,False,0,0
+CHEMBL267894,AMOBARBITAL,N05CA02,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL268164,CYCLOBARBITAL,N05CA10,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL273575,NOMIFENSINE,N06AX04,Antidepressants,Other antidepressants,4.0,True,3,5
+CHEMBL277062,BROMAZEPAM,N05BA08,Anxiolytics,Benzodiazepine derivatives,4.0,True,1,0
+CHEMBL277945,SULTOPRIDE,N05AL02,Antipsychotics,Benzamides,2.0,False,0,0
+CHEMBL278819,MINAPRINE,N06AX07,Antidepressants,Other antidepressants,4.0,True,8,5
+CHEMBL282052,METHAQUALONE,N05CM01,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,16,0
+CHEMBL28218,BROMPERIDOL,N05AD06,Antipsychotics,Butyrophenone derivatives,4.0,True,1,10
+CHEMBL28333,MEDAZEPAM,N05BA03,Anxiolytics,Benzodiazepine derivatives,4.0,False,0,0
+CHEMBL284092,GEPIRONE,N06AX19,Antidepressants,Other antidepressants,4.0,True,1,3
+CHEMBL284348,DALFAMPRIDINE,N07XX07,Other nervous system,Other nervous system drugs,4.0,True,40,1
+CHEMBL285674,ESTAZOLAM,N05CD04,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,1
+CHEMBL285802,ZOTEPINE,N05AX11,Antipsychotics,Other antipsychotics,2.0,False,0,0
+CHEMBL287631,PROGABIDE,N03AG05,Antiepileptics,Fatty acid derivatives,2.0,False,0,0
+CHEMBL290916,EDARAVONE,N07XX14,Other nervous system,Other nervous system drugs,4.0,False,0,5
+CHEMBL294951,PIZOTYLINE,N02CX01,Antimigraine,Other antimigraine preparations,2.0,False,0,0
+CHEMBL297302,BENPERIDOL,N05AD07,Antipsychotics,Butyrophenone derivatives,4.0,True,1,15
+CHEMBL3,NICOTINE,N07BA01,Addiction,Drugs used in nicotine dependence,4.0,True,2,7
+CHEMBL301265,PRAMIPEXOLE,N04BC05,Anti-Parkinson,Dopamine agonists,4.0,True,3,10
+CHEMBL3039520,LASMIDITAN,N02CC08,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,1,9
+CHEMBL3039540,ADUCANUMAB,N06DX03,Anti-dementia,Other anti-dementia drugs,4.0,True,1,0
+CHEMBL304902,CLOTHIAPINE,N05AH06,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",2.0,True,9,15
+CHEMBL306700,VILOXAZINE,N06AX09,Antidepressants,Other antidepressants,4.0,True,1,7
+CHEMBL314437,MEPTAZINOL,N02AX05,Opioids,Other opioids,4.0,True,1,4
+CHEMBL315795,CLOMETHIAZOLE,N05CM02,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,16,0
+CHEMBL315818,PHENIBUT,N06BX22,Psychostimulants & ADHD,Other psychostimulants and nootropics,-1.0,False,0,0
+CHEMBL315985,ESLICARBAZEPINE,N03AF04,Antiepileptics,Carboxamide derivatives,4.0,True,10,0
+CHEMBL3187365,ASENAPINE,N05AH05,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",4.0,True,2,15
+CHEMBL319111,LINOPIRDINE,N06BX09,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL32479,BROTIZOLAM,N05CD09,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,False,0,0
+CHEMBL3275586,DIXYRAZINE,N05AB01,Antipsychotics,Phenothiazines with piperazine structure,-1.0,False,0,0
+CHEMBL328250,ADINAZOLAM,N05BA07,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL328560,SULTHIAME,N03AX03,Antiepileptics,Other antiepileptics,4.0,True,12,6
+CHEMBL3306803,LUMATEPERONE,N05AD10,Antipsychotics,Butyrophenone derivatives,4.0,True,3,9
+CHEMBL334491,BUDIPINE,N04BX03,Anti-Parkinson,Other dopaminergic agents,2.0,False,0,0
+CHEMBL33986,BUTORPHANOL,N02AF01,Opioids,Morphinan derivatives,4.0,True,2,3
+CHEMBL346977,FONAZINE,N02CX05,Antimigraine,Other antimigraine preparations,2.0,False,0,0
+CHEMBL350221,OXITRIPTAN,N06AX01,Antidepressants,Other antidepressants,3.0,False,0,0
+CHEMBL354077,AMIFAMPRIDINE,N07XX05,Other nervous system,Other nervous system drugs,4.0,True,40,0
+CHEMBL3545367,LEMBOREXANT,N05CJ02,Hypnotics & sedatives,Orexin receptor antagonists,4.0,True,2,3
+CHEMBL36591,ALAPROCLATE,N06AB07,Antidepressants,Selective serotonin reuptake inhibitors,2.0,False,0,0
+CHEMBL36633,OXIRACETAM,N06BX07,Psychostimulants & ADHD,Other psychostimulants and nootropics,3.0,False,0,0
+CHEMBL36715,PIRACETAM,N06BX03,Psychostimulants & ADHD,Other psychostimulants and nootropics,4.0,False,0,0
+CHEMBL36994,ANIRACETAM,N06BX11,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL3707215,ETANAUTINE,N04AB01,Anti-Parkinson,Ethers chemically close to antihistamines,-1.0,False,0,0
+CHEMBL3707307,FABOMOTIZOLE,N05BX04,Anxiolytics,Other anxiolytics,3.0,False,0,0
+CHEMBL3707308,ACETYLGLYCINAMIDE CHLORAL HYDRATE,N05CC03,Hypnotics & sedatives,Aldehydes and derivatives,-1.0,False,0,0
+CHEMBL3707328,GALCANEZUMAB,N02CD02,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,2,0
+CHEMBL3707389,AMINO(DIPHENYLHYDANTOIN) VALERIC ACID,N03AB03,Antiepileptics,Hydantoin derivatives,-1.0,False,0,0
+CHEMBL3707390,MEBICAR,N06BX21,Psychostimulants & ADHD,Other psychostimulants and nootropics,-1.0,False,0,0
+CHEMBL370753,OPIPRAMOL,N06AA05,Antidepressants,Non-selective monoamine reuptake inhibitors,3.0,False,0,0
+CHEMBL37744,ZIMELDINE,N06AB02,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,17,11
+CHEMBL3833301,BARBEXACLONE,N03AA04,Antiepileptics,Barbiturates and derivatives,4.0,False,0,0
+CHEMBL3833320,EPTINEZUMAB,N02CD05,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,2,0
+CHEMBL3833321,LECANEMAB,N06DX04,Anti-dementia,Other anti-dementia drugs,4.0,True,1,0
+CHEMBL3833329,ERENUMAB,N02CD01,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,1,0
+CHEMBL3833346,TOFERSEN,N07XX22,Other nervous system,Other nervous system drugs,4.0,False,0,0
+CHEMBL3833389,DEXTROMORAMIDE,N02AC01,Opioids,Diphenylpropylamine derivatives,4.0,True,3,0
+CHEMBL395091,ESKETAMINE,N06AX27,Antidepressants,Other antidepressants,4.0,True,7,2
+CHEMBL39560,ACEPROMAZINE,N05AA04,Antipsychotics,Phenothiazines with aliphatic side-chain,2.0,False,0,0
+CHEMBL396778,SAFINAMIDE,N04BD03,Anti-Parkinson,Monoamine oxidase B inhibitors,4.0,True,1,3
+CHEMBL398707,HYDROMORPHONE,N02AA03,Opioids,Natural opium alkaloids,4.0,True,1,3
+CHEMBL3989752,OXETORONE,N02CX06,Antimigraine,Other antimigraine preparations,2.0,False,0,0
+CHEMBL3989843,TRANYLCYPROMINE,N06AF04,Antidepressants,"Monoamine oxidase inhibitors, non-selective",4.0,True,2,12
+CHEMBL3989892,CLOPENTHIXOL,N05AF02,Antipsychotics,Thioxanthene derivatives,2.0,False,0,0
+CHEMBL3989949,CENOBAMATE,N03AX25,Antiepileptics,Other antiepileptics,4.0,True,26,0
+CHEMBL3989987,PATISIRAN,N07XX12,Other nervous system,Other nervous system drugs,3.0,False,0,0
+CHEMBL3991065,ATOGEPANT,N02CD07,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,1,1
+CHEMBL40,PHENOBARBITAL,N03AA02,Antiepileptics,Barbiturates and derivatives,4.0,False,0,0
+CHEMBL404216,TOFISOPAM,N05BA23,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL404422,BUTETHAL,N05CA03,Hypnotics & sedatives,"Barbiturates, plain",-1.0,False,0,0
+CHEMBL405,AMPHETAMINE,N06BA01,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,2,3
+CHEMBL41,FLUOXETINE,N06AB03,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,30
+CHEMBL4105630,ZURANOLONE,N06AX31,Antidepressants,Other antidepressants,4.0,True,16,0
+CHEMBL41355,EZOGABINE,N03AX21,Antiepileptics,Other antiepileptics,4.0,True,5,4
+CHEMBL415,CLOMIPRAMINE,N06AA04,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,1,36
+CHEMBL418995,AMINEPTINE,N06AA19,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,2
+CHEMBL42,CLOZAPINE,N05AH02,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",4.0,True,2,41
+CHEMBL422,TRIFLUOPERAZINE,N05AB06,Antipsychotics,Phenothiazines with piperazine structure,4.0,True,5,36
+CHEMBL4297087,BORNAPRINE,N04AA11,Anti-Parkinson,Tertiary amines,2.0,False,0,0
+CHEMBL4297107,IPRAZOCHROME,N02CX03,Antimigraine,Other antimigraine preparations,2.0,False,0,0
+CHEMBL4297245,DONANEMAB,N06DX05,Anti-dementia,Other anti-dementia drugs,4.0,True,1,0
+CHEMBL4297526,REMIMAZOLAM,N05CD14,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,0
+CHEMBL4297586,TRORILUZOLE,N07XX23,Other nervous system,Other nervous system drugs,3.0,False,0,0
+CHEMBL4297590,DARIDOREXANT,N05CJ03,Hypnotics & sedatives,Orexin receptor antagonists,4.0,True,2,2
+CHEMBL4297620,SOLRIAMFETOL,N06BA14,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,False,0,0
+CHEMBL4297756,FREMANEZUMAB,N02CD03,Antimigraine,Calcitonin gene-related peptide (CGRP) antagonists,4.0,True,2,0
+CHEMBL4297770,INOTERSEN,N07XX15,Other nervous system,Other nervous system drugs,4.0,False,0,0
+CHEMBL4303525,OMAVELOXOLONE,N07XX25,Other nervous system,Other nervous system drugs,4.0,True,1,0
+CHEMBL431770,ISTRADEFYLLINE,N04CX01,Anti-Parkinson,Other antiparkinson drugs,4.0,True,1,6
+CHEMBL439849,VILAZODONE,N06AX24,Antidepressants,Other antidepressants,4.0,True,2,22
+CHEMBL440294,PIPAMPERONE,N05AD05,Antipsychotics,Butyrophenone derivatives,3.0,False,0,0
+CHEMBL441,THIOPENTAL,N05CA19,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,16,0
+CHEMBL442,ERGOTAMINE,N02CA02,Antimigraine,Ergot alkaloids,4.0,True,7,20
+CHEMBL444,BARBITAL,N05CA04,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL445,NORTRIPTYLINE,N06AA10,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,30
+CHEMBL447,SECOBARBITAL,N05CA06,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,16,1
+CHEMBL448,PENTOBARBITAL,N05CA01,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,16,2
+CHEMBL45,MELATONIN,N05CH01,Hypnotics & sedatives,Melatonin receptor agonists,4.0,True,2,10
+CHEMBL450,METHARBITAL,N03AA30,Antiepileptics,Barbiturates and derivatives,4.0,True,16,0
+CHEMBL45029,MEPHOBARBITAL,N03AA01,Antiepileptics,Barbiturates and derivatives,4.0,False,0,0
+CHEMBL451,CHLORDIAZEPOXIDE,N05BA02,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,3
+CHEMBL452,CLONAZEPAM,N03AE01,Antiepileptics,Benzodiazepine derivatives,4.0,True,16,1
+CHEMBL455917,CHLORAL HYDRATE,N05CC01,Hypnotics & sedatives,Aldehydes and derivatives,4.0,False,0,0
+CHEMBL459324,DIACETYLMORPHINE HYDROCHLORIDE,N07BC06,Addiction,Drugs used in opioid dependence,-1.0,True,1,0
+CHEMBL4594334,EPLONTERSEN,N07XX21,Other nervous system,Other nervous system drugs,3.0,False,0,0
+CHEMBL4594511,VUTRISIRAN,N07XX18,Other nervous system,Other nervous system drugs,4.0,False,0,0
+CHEMBL460,MOLINDONE,N05AE02,Antipsychotics,Indole derivatives,4.0,True,2,10
+CHEMBL462605,PITOLISANT,N07XX11,Other nervous system,Other nervous system drugs,4.0,True,1,11
+CHEMBL46399,PHENAZOCINE,N02AD02,Opioids,Benzomorphan derivatives,2.0,False,0,0
+CHEMBL46516,FLUSPIRILENE,N05AG01,Antipsychotics,Diphenylbutylpiperidine derivatives,4.0,True,1,32
+CHEMBL468837,HEPTABARBITAL,N05CA11,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL47050,PENFLURIDOL,N05AG03,Antipsychotics,Diphenylbutylpiperidine derivatives,2.0,False,0,0
+CHEMBL47072,KETOBEMIDONE,N02AB01,Opioids,Phenylpiperidine derivatives,2.0,False,0,0
+CHEMBL479,THIORIDAZINE,N05AC02,Antipsychotics,Phenothiazines with piperidine structure,4.0,True,5,47
+CHEMBL488093,PYRITINOL,N06BX02,Psychostimulants & ADHD,Other psychostimulants and nootropics,4.0,False,0,0
+CHEMBL49,BUSPIRONE,N05BE01,Anxiolytics,Azaspirodecanedione derivatives,4.0,True,1,15
+CHEMBL490,PAROXETINE,N06AB05,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,31
+CHEMBL493,BROMOCRIPTINE,N04BC01,Anti-Parkinson,Dopamine agonists,4.0,True,3,28
+CHEMBL497939,CYTISINICLINE,N07BA04,Addiction,Drugs used in nicotine dependence,3.0,True,2,1
+CHEMBL501613,MEPARFYNOL,N05CM15,Hypnotics & sedatives,Other hypnotics and sedatives,2.0,False,0,0
+CHEMBL502,DONEPEZIL,N06DA02,Anti-dementia,Anticholinesterases,4.0,True,1,23
+CHEMBL503565,VINBARBITAL,N05CA09,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL505851,REPOSAL,N05CA12,Hypnotics & sedatives,"Barbiturates, plain",-1.0,False,0,0
+CHEMBL509282,APRONAL,N05CM12,Hypnotics & sedatives,Other hypnotics and sedatives,-1.0,False,0,0
+CHEMBL511142,BUPRENORPHINE,N02AE01;N07BC01,Addiction;Opioids,Drugs used in opioid dependence;Oripavine derivatives,4.0,True,2,5
+CHEMBL52125,CHLORPROETHAZINE,N05AA07,Antipsychotics,Phenothiazines with aliphatic side-chain,2.0,False,0,0
+CHEMBL523,NORDAZEPAM,N05BA16,Anxiolytics,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL53,APOMORPHINE,N04BC07,Anti-Parkinson,Dopamine agonists,4.0,True,3,26
+CHEMBL531,PERGOLIDE,N04BC02,Anti-Parkinson,Dopamine agonists,4.0,True,5,22
+CHEMBL53904,ZUCLOPENTHIXOL,N05AF05,Antipsychotics,Thioxanthene derivatives,3.0,False,0,0
+CHEMBL54,HALOPERIDOL,N05AD01,Antipsychotics,Butyrophenone derivatives,4.0,True,4,41
+CHEMBL549,CITALOPRAM,N06AB04,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,19
+CHEMBL54976,TRYPTOPHAN,N06AX02,Antidepressants,Other antidepressants,4.0,False,0,0
+CHEMBL559288,PIRITRAMIDE,N02AC03,Opioids,Diphenylpropylamine derivatives,3.0,False,0,0
+CHEMBL564,PROMAZINE,N05AA03,Antipsychotics,Phenothiazines with aliphatic side-chain,4.0,True,4,37
+CHEMBL567,PERPHENAZINE,N05AB03,Antipsychotics,Phenothiazines with piperazine structure,4.0,True,1,16
+CHEMBL568,OXAZEPAM,N05BA04,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,0
+CHEMBL569713,SCOPOLAMINE,N05CM05,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,1,5
+CHEMBL570,TRIFLUPROMAZINE,N05AA05,Antipsychotics,Phenothiazines with aliphatic side-chain,4.0,True,1,14
+CHEMBL580,LORAZEPAM,N05BA06,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,1
+CHEMBL58323,LACOSAMIDE,N03AX18,Antiepileptics,Other antiepileptics,4.0,True,10,13
+CHEMBL58792,FLUANISONE,N05AD09,Antipsychotics,Butyrophenone derivatives,2.0,False,0,0
+CHEMBL589,ROPINIROLE,N04BC04,Anti-Parkinson,Dopamine agonists,4.0,True,3,15
+CHEMBL591,ETHCHLORVYNOL,N05CM08,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,16,0
+CHEMBL596,FENTANYL,N02AB03,Opioids,Phenylpiperidine derivatives,4.0,True,1,17
+CHEMBL6066864,FLUPENTIXOL,N05AF01,Antipsychotics,Thioxanthene derivatives,3.0,False,0,0
+CHEMBL6067968,PAPAVERETUM,N02AA10,Opioids,Natural opium alkaloids,-1.0,False,0,0
+CHEMBL607,MEPERIDINE,N02AB02,Opioids,Phenylpiperidine derivatives,4.0,True,1,6
+CHEMBL607400,BRIVARACETAM,N03AX23,Antiepileptics,Other antiepileptics,4.0,True,1,0
+CHEMBL609109,THIOPROPERAZINE,N05AB08,Antipsychotics,Phenothiazines with piperazine structure,2.0,False,0,0
+CHEMBL612,DEXTROAMPHETAMINE,N06BA02,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,3,4
+CHEMBL621,TRAZODONE,N06AX05,Antidepressants,Other antidepressants,4.0,True,3,19
+CHEMBL623,NEFAZODONE,N06AX06,Antidepressants,Other antidepressants,4.0,True,4,37
+CHEMBL629,AMITRIPTYLINE,N06AA09,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,44
+CHEMBL636,RIVASTIGMINE,N06DA03,Anti-dementia,Anticholinesterases,4.0,True,2,4
+CHEMBL637,VENLAFAXINE,N06AX16,Antidepressants,Other antidepressants,4.0,True,2,7
+CHEMBL641,ATOMOXETINE,N06BA09,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,1,11
+CHEMBL64195,BECLAMIDE,N03AX30,Antiepileptics,Other antiepileptics,2.0,False,0,0
+CHEMBL6437,MIANSERIN,N06AX03,Antidepressants,Other antidepressants,4.0,False,0,0
+CHEMBL644,TRIMIPRAMINE,N06AA06,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,8,11
+CHEMBL64545,MECLOFENOXATE,N06BX01,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL646,TRIAZOLAM,N05CD05,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,4
+CHEMBL64677,DOXEFAZEPAM,N05CD12,Hypnotics & sedatives,Benzodiazepine derivatives,2.0,False,0,0
+CHEMBL651,METHADONE,N07BC02,Addiction,Drugs used in opioid dependence,4.0,True,1,6
+CHEMBL654,MIRTAZAPINE,N06AX11,Antidepressants,Other antidepressants,4.0,True,5,11
+CHEMBL655,MIDAZOLAM,N05CD08,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,2
+CHEMBL656,OXYCODONE,N02AA05,Opioids,Natural opium alkaloids,4.0,True,1,2
+CHEMBL659,GALANTAMINE,N06DA04,Anti-dementia,Anticholinesterases,4.0,True,1,3
+CHEMBL660,AMANTADINE,N04BB01,Anti-Parkinson,Adamantane derivatives,4.0,True,7,4
+CHEMBL66092,LAQUINIMOD,N07XX10,Other nervous system,Other nervous system drugs,3.0,False,0,0
+CHEMBL661,ALPRAZOLAM,N05BA12,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,7
+CHEMBL668,PROTRIPTYLINE,N06AA11,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,2,12
+CHEMBL695,TRIMETHADIONE,N03AC02,Antiepileptics,Oxazolidine derivatives,4.0,True,3,0
+CHEMBL696,ETHOSUXIMIDE,N03AD01,Antiepileptics,Succinimide derivatives,4.0,True,3,0
+CHEMBL697,METHSUXIMIDE,N03AD03,Antiepileptics,Succinimide derivatives,4.0,True,3,0
+CHEMBL70,MORPHINE,N02AA01,Opioids,Natural opium alkaloids,4.0,True,1,5
+CHEMBL7010,FENCAMFAMIN,N06BA06,Psychostimulants & ADHD,Centrally acting sympathomimetics,2.0,False,0,0
+CHEMBL70418,CLOBAZAM,N05BA09,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,1
+CHEMBL708,ZIPRASIDONE,N05AE04,Antipsychotics,Indole derivatives,4.0,True,3,27
+CHEMBL71,CHLORPROMAZINE,N05AA01,Antipsychotics,Phenothiazines with aliphatic side-chain,4.0,True,4,52
+CHEMBL715,OLANZAPINE,N05AH03,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",4.0,True,5,33
+CHEMBL716,QUETIAPINE,N05AH04,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",4.0,True,3,27
+CHEMBL71752,VINPOCETINE,N06BX18,Psychostimulants & ADHD,Other psychostimulants and nootropics,4.0,False,0,0
+CHEMBL72,DESIPRAMINE,N06AA01,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,True,1,15
+CHEMBL726,FLUPHENAZINE,N05AB02,Antipsychotics,Phenothiazines with piperazine structure,4.0,True,1,43
+CHEMBL728,PROCHLORPERAZINE,N05AB04,Antipsychotics,Phenothiazines with piperazine structure,4.0,True,1,39
+CHEMBL741,LAMOTRIGINE,N03AX09,Antiepileptics,Other antiepileptics,4.0,True,10,7
+CHEMBL7413,METHOHEXITAL,N05CA15,Hypnotics & sedatives,"Barbiturates, plain",4.0,True,16,0
+CHEMBL744,RILUZOLE,N07XX02,Other nervous system,Other nervous system drugs,4.0,True,10,5
+CHEMBL750,ZONISAMIDE,N03AX15,Antiepileptics,Other antiepileptics,4.0,True,10,12
+CHEMBL7728,HEXOBARBITAL,N05CA16,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL778,DEXMEDETOMIDINE,N05CM18,Hypnotics & sedatives,Other hypnotics and sedatives,4.0,True,3,8
+CHEMBL7863,APROBARBITAL,N05CA05,Hypnotics & sedatives,"Barbiturates, plain",4.0,False,0,0
+CHEMBL796,METHYLPHENIDATE,N06BA04,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,2,4
+CHEMBL797,PHENSUXIMIDE,N03AD02,Antiepileptics,Succinimide derivatives,4.0,True,3,0
+CHEMBL807,MEMANTINE,N06DX01,Anti-dementia,Other anti-dementia drugs,4.0,True,7,5
+CHEMBL809,SERTRALINE,N06AB06,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,35
+CHEMBL814,FLUVOXAMINE,N06AB08,Antidepressants,Selective serotonin reuptake inhibitors,4.0,True,1,6
+CHEMBL827,DEXMETHYLPHENIDATE,N06BA11,Psychostimulants & ADHD,Centrally acting sympathomimetics,4.0,True,2,1
+CHEMBL831,LOXAPINE,N05AH01,Antipsychotics,"Diazepines, oxazepines, thiazepines and oxepines",4.0,True,5,32
+CHEMBL84158,TIAPRIDE,N05AL03,Antipsychotics,Benzamides,3.0,True,2,3
+CHEMBL85,RISPERIDONE,N05AX08,Antipsychotics,Other antipsychotics,4.0,True,3,34
+CHEMBL85231,MEDIFOXAMINE,N06AX13,Antidepressants,Other antidepressants,4.0,False,0,0
+CHEMBL856,PRIMIDONE,N03AA03,Antiepileptics,Barbiturates and derivatives,4.0,True,26,1
+CHEMBL861,MEPHENYTOIN,N03AB04,Antiepileptics,Hydantoin derivatives,4.0,True,10,0
+CHEMBL86304,MOCLOBEMIDE,N06AG02,Antidepressants,Monoamine oxidase A inhibitors,4.0,True,1,5
+CHEMBL86715,PROCYCLIDINE,N04AA04,Anti-Parkinson,Tertiary amines,4.0,True,1,2
+CHEMBL87493,FENFLURAMINE,N03AX26,Antiepileptics,Other antiepileptics,4.0,True,3,6
+CHEMBL87708,LOFEPRAMINE,N06AA07,Antidepressants,Non-selective monoamine reuptake inhibitors,4.0,False,0,0
+CHEMBL887,RASAGILINE,N04BD02,Anti-Parkinson,Monoamine oxidase B inhibitors,4.0,True,1,7
+CHEMBL894,BUPROPION,N06AX12,Antidepressants,Other antidepressants,4.0,True,2,8
+CHEMBL895,NALBUPHINE,N02AF02,Opioids,Morphinan derivatives,4.0,True,3,3
+CHEMBL89598,VIGABATRIN,N03AG04,Antiepileptics,Fatty acid derivatives,4.0,True,1,3
+CHEMBL896,HYDROXYZINE,N05BB01,Anxiolytics,Diphenylmethane derivatives,4.0,True,1,16
+CHEMBL900,ORPHENADRINE HYDROCHLORIDE,N04AB02,Anti-Parkinson,Ethers chemically close to antihistamines,4.0,True,19,22
+CHEMBL905,RIZATRIPTAN,N02CC04,Antimigraine,Selective serotonin (5HT1) agonists,4.0,True,2,7
+CHEMBL908,CHLORPROTHIXENE,N05AF03,Antipsychotics,Thioxanthene derivatives,4.0,True,4,21
+CHEMBL911,ZOLPIDEM,N05CF02,Hypnotics & sedatives,Benzodiazepine related drugs,4.0,True,3,5
+CHEMBL91238,IPROCLOZIDE,N06AF06,Antidepressants,"Monoamine oxidase inhibitors, non-selective",2.0,False,0,0
+CHEMBL918,PHENACEMIDE,N03AX07,Antiepileptics,Other antiepileptics,4.0,True,10,0
+CHEMBL92401,IPRONIAZID,N06AF05,Antidepressants,"Monoamine oxidase inhibitors, non-selective",4.0,True,2,2
+CHEMBL93047,ETHADIONE,N03AC03,Antiepileptics,Oxazolidine derivatives,-1.0,False,0,0
+CHEMBL93077,ADRAFINIL,N06BX17,Psychostimulants & ADHD,Other psychostimulants and nootropics,2.0,False,0,0
+CHEMBL93836,VALPROMIDE,N03AG02,Antiepileptics,Fatty acid derivatives,2.0,False,0,0
+CHEMBL95,TACRINE,N06DA01,Anti-dementia,Anticholinesterases,4.0,True,2,17
+CHEMBL953,ENTACAPONE,N04BX02,Anti-Parkinson,Other dopaminergic agents,4.0,True,1,3
+CHEMBL96,GAMMA-AMINOBUTYRIC ACID,N03AG03,Antiepileptics,Fatty acid derivatives,1.0,False,0,0
+CHEMBL963,OXYMORPHONE,N02AA11,Opioids,Natural opium alkaloids,4.0,True,3,3
+CHEMBL964,DISULFIRAM,N07BB01,Addiction,Drugs used in alcohol dependence,4.0,True,1,36
+CHEMBL967,TEMAZEPAM,N05CD07,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,1
+CHEMBL968,FLURAZEPAM,N05CD01,Hypnotics & sedatives,Benzodiazepine derivatives,4.0,True,16,4
+CHEMBL969,PRAZEPAM,N05BA11,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,0
+CHEMBL970,HALAZEPAM,N05BA13,Anxiolytics,Benzodiazepine derivatives,4.0,True,16,3
+CHEMBL972,SELEGILINE,N04BD01,Anti-Parkinson,Monoamine oxidase B inhibitors,4.0,True,1,7
+CHEMBL979,MEPROBAMATE,N05BC01,Anxiolytics,Carbamates,4.0,True,16,0
+CHEMBL982,NALMEFENE,N07BB05,Addiction,Drugs used in alcohol dependence,4.0,True,3,4
+CHEMBL99946,LEVOMILNACIPRAN,N06AX28,Antidepressants,Other antidepressants,4.0,True,2,3

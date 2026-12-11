@@ -1,0 +1,13 @@
+Allen Institute for Brain Science: Terms of Use (summary and link)
+
+The gene expression data, region definitions and atlas map in this repository
+are derived from the Allen Human Brain Atlas (© 2010 Allen Institute for Brain
+Science; human.brain-map.org). They are used under the Allen Institute Terms of
+Use, which permit copying, distributing and displaying the content for
+noncommercial purposes with citation; redistribution for commercial purposes
+requires written permission. Do not remove copyright notices.
+
+Full terms:      https://alleninstitute.org/terms-of-use/
+Citation policy: https://alleninstitute.org/citation-policy/
+Cite: Hawrylycz, M. J., et al. (2012). An anatomically comprehensive atlas of
+the adult human brain transcriptome. Nature, 489, 391-399.

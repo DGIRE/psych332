@@ -1,0 +1,69 @@
+# Which license covers which files. Checked by `reuse lint` in the checks workflow.
+# Specification: https://reuse.software/spec-3.3/
+version = 1
+
+[[annotations]]
+path = ["**/*.js", "**/*.py", "**/*.css", "**/*.yml", "**/*.toml", "**/*.json", "**/*.svg", "**/*.cff", ".gitignore", ".gitattributes", "*.csv", "tools/src/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 DGIRE"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["**/*.html", "**/*.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 DGIRE"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["assets/vendor/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Plotly, Inc.; Matthew Holt; Meta Platforms, Inc. and affiliates"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["data/release/v2027.1/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010 Allen Institute for Brain Science; 2026 DGIRE (derived tables)"
+SPDX-License-Identifier = "LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["data/release/v2027.1/fmri_functions.csv", "data/release/v2027.1/fmri_term_info.json", "data/release/v2027.1/fmri-maps/**", "data/release/v2027.1/json/functions.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Neurosynth (Yarkoni et al., 2011); 2026 DGIRE (derived tables)"
+SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
+path = ["data/release/v2027.1/dti_connections.csv", "data/release/v2027.1/dti-maps/**", "data/release/v2027.1/connectivity/**", "data/release/v2027.1/json/wiring.json", "data/release/v2027.1/json/connectivity.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "WU-Minn Human Connectome Project; ENIGMA Toolbox"
+SPDX-License-Identifier = "LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["data/release/v2027.1/receptors/**", "data/release/v2027.1/json/receptors.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Hansen et al. (2022) and the original PET studies"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+[[annotations]]
+path = ["data/release/v2027.1/pharmacology/**", "data/release/v2027.1/json/drugs.json", "data/release/v2027.1/json/drug-classes.json", "data/release/v2027.1/json/antipsychotics.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "ChEMBL (EMBL-EBI); DGIdb open sources; 2026 DGIRE (derived tables)"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["data/release/v2027.1/disorders/**", "data/release/v2027.1/json/disorders.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "ENIGMA working groups via the ENIGMA Toolbox"
+SPDX-License-Identifier = "LicenseRef-ENIGMA-permission-requested"
+
+[[annotations]]
+path = ["data/release/v2027.1/rhythms/**", "data/release/v2027.1/json/rhythms.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Taylor et al. (2022); 2026 DGIRE (derived tables)"
+SPDX-License-Identifier = "LicenseRef-see-rhythms-README"
+
+[[annotations]]
+path = ["data/release/v2027.1/pilot-analyses/**", "data/release/v2027.1/README.md", "data/release/v2027.1/MANIFEST.csv", "data/release/v2027.1/datasets.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE"
+SPDX-License-Identifier = "CC-BY-4.0"

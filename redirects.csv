@@ -1,0 +1,26 @@
+old_page,new_address
+index.html,
+this-week.html,this-week/
+calendar.html,info/calendar/
+syllabus.html,info/syllabus/
+general-information.html,info/
+module1-practicum.html,reports/module-1/
+module2-practicum.html,reports/module-2/
+module1-tutorials.html,learn/
+module2-tutorials.html,learn/
+Practicum1-Analysis.html,data/explorer/
+Practicum1-Preparation.html,reports/module-1/
+PSYCH-332-Brain-Explorer_v1-3.html,reports/topic-finder/
+pca-explained.html,learn/pca/
+umap-explained.html,learn/umap/
+hierarchical-clustering-explained.html,learn/clustering/
+zscore-explained.html,learn/z-scores/
+module2-signal-processing.html,learn/signal-processing/
+module2-eeg-preview.html,data/your-recordings/
+module2-ecog-preview.html,data/maze/
+module2-eeg-setup.html,labs/
+ECG experiment.html,labs/lab-2/explorer/
+EOG experiment.html,labs/lab-3/guide/
+EEG experiment.html,labs/lab-5/guide/
+references-and-reading.html,info/references/
+offline.html,
