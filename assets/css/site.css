@@ -86,7 +86,8 @@ button.secondary, .button.secondary { background: transparent; border: 1px solid
 button:hover, .button:hover { filter: brightness(1.12); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 12px 0; }
-.controls > div { display: flex; flex-direction: column; gap: 4px; }
+.controls > div, .picker > div { display: flex; flex-direction: column; gap: 4px; }
+button.step { padding: 6px 10px; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; max-height: 520px; border: 1px solid var(--border); border-radius: 8px; }
@@ -132,3 +133,12 @@ details { margin: 10px 0; }
 summary { cursor: pointer; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { body { background: #fff; color: #000; } psych332-nav, .no-print { display: none !important; } }
+
+/* Narrow screens: keep selection controls and panels inside the page width */
+select, input[type="search"], input[type="text"] { max-width: 100%; }
+.grid-2 > *, .panel { min-width: 0; }
+.map-legend { flex-wrap: wrap; }
+.map-legend .bar { min-width: 80px; flex: 1 1 120px; max-width: 220px; }
+.panel a, .panel code { overflow-wrap: anywhere; }
+button.step { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
+.controls > div, .picker > div { max-width: 100%; }

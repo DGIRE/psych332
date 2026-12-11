@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lab 5: The forehead: EEG or EMG? · PSYCH 332</title>
-  <meta name="description" content="Is the forehead signal brain or muscle? Record from Fp1–Fp2 and test it with eyes closed, blinks, frowning and mental arithmetic.">
+  <meta name="description" content="Is the forehead signal brain or muscle? Channel 1 records forehead to mastoid with an eyes-closed alpha check; channel 2 records the brow pair used in Autumn.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -14,13 +14,14 @@
 <main id="main">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a></p>
 <h1>Lab 5: The forehead: EEG or EMG?</h1>
-<p class="lede">Is the forehead signal brain or muscle? Record from Fp1–Fp2 and test it with eyes closed, blinks, frowning and mental arithmetic.</p>
+<p class="lede">Is the forehead signal brain or muscle? Channel 1 records forehead to mastoid with an eyes-closed alpha check; channel 2 records the brow pair used in Autumn.</p>
 
-<p><span class="badge m2">Module 2</span> Thursday Feb 11 · checkpoint due Tue Feb 16, 11:59 PM · <a href="https://canvas.uw.edu/courses/1949072/assignments/11954309">Checkpoint in Canvas</a></p>
-<div class="panel"><h2>Guide</h2><p>The <a href="../../labs/lab-5/guide/">forehead recording guide</a> covers placement and the simulator. Course recordings use one differential channel spanning Fpz with the ground on the mastoid.</p>
-<h2>In the lab</h2><ol><li>Record 30 s each: eyes open, eyes closed, blinking, frowning, jaw clench, mental arithmetic.</li><li>Look at each in the <a href="../../data/your-recordings/">spectrum viewer</a>: where is the power? Is there an alpha peak with eyes closed?</li></ol>
-<h2>Checkpoint</h2><p>Upload the spectra for eyes open, eyes closed and frowning, and your verdict: how much of this signal is EEG?</p></div>
-<p class="small muted">Before every recording lab: <a href="../../labs/safety-and-consent/">safety and consent</a> · <a href="../../labs/files-and-naming/">files and naming</a>.</p>
+<p><span class="badge m2">Module 2</span> Thursday Feb 11 · <a href="https://canvas.uw.edu/courses/1949072/pages/lab-5-the-forehead-eeg-or-emg">Lab page in Canvas</a> · checkpoint due Tue Feb 16, 11:59 PM: One figure and two sentences. <a href="https://canvas.uw.edu/courses/1949072/assignments/11954309">Submit in Canvas</a></p>
+<div class="panel"><h2>Guide</h2><p>The <a href="../../labs/lab-5/guide/">forehead recording guide</a> covers placement; analyze in the <a href="../../data/your-recordings/">spectrum viewer</a>.</p>
+<h2>Protocol</h2><ol><li>Channel 1: forehead to mastoid. Channel 2: the brow pair.</li><li>Eyes open and eyes closed (the alpha check), then a minute of mental arithmetic.</li>
+<li>Compare the spectra: during arithmetic, beta and gamma rise on the brow channel together with power above 130 Hz, while alpha does not. The forehead signal is mostly brow muscle.</li></ol><p><strong>Settings:</strong> two-channel Human SpikerBox with Spike Recorder; custom filter 20–500 Hz with the notch off, set before recording and not changed during it (crossing 70 Hz with the low-pass filter changes the SpikerBox’s gain about 3.8-fold); laptop on battery.</p><p><strong>New skill:</strong> telling muscle from brain.</p><p><strong>What to save:</strong> one file per recording, named <code>GroupCode_ParticipantCode_LabN_DayN.wav</code>, plus a log with the same name ending <code>_log.txt</code> (electrode sites, settings, marker meanings, anything unusual). See <a href="../../labs/files-and-naming/">Files and naming</a>.</p></div>
+<p class="small"><strong>Used later in:</strong> Quiz 4 lab item: the Autumn “EEG” was muscle.</p>
+<p class="small muted">Before you record: <a href="../../labs/safety-and-consent/">recording safely and with consent</a> · <a href="../../labs/files-and-naming/">files, naming and upload</a>.</p>
 </main>
 
 </body>

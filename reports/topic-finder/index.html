@@ -3747,5 +3747,28 @@
   document.addEventListener('mouseover', (ev) => { if (ev.target && ev.target.classList && ev.target.classList.contains('region-thumb')) load(); });
 })();
 </script>
+
+<datalist id="tfRegionList"></datalist><datalist id="tfFunctionList"></datalist><datalist id="tfGeneList"></datalist>
+<script>
+// Dropdown lists for the three selection boxes: click a box to see every choice, or type to filter.
+(function () {
+  const opt = v => { const o = document.createElement('option'); o.value = v; return o; };
+  const fill = (id, vals) => { const dl = document.getElementById(id); [...new Set(vals)].sort((a, b) => a.localeCompare(b)).forEach(v => dl.appendChild(opt(v))); };
+  fill('tfRegionList', BRAIN_REGIONS.map(r => r.name));
+  fill('tfFunctionList', FUNCTIONS.map(f => f.name));
+  fill('tfGeneList', [...GENE_CATEGORIES.flatMap(c => c.genes), ...COURSE_DATA_GENES]);
+  const boxes = { slotRegion: 'tfRegionList', slotFunction: 'tfFunctionList', slotGene: 'tfGeneList' };
+  for (const [box, list] of Object.entries(boxes)) {
+    const el = document.getElementById(box);
+    el.setAttribute('list', list);
+    el.placeholder = el.placeholder.replace('Type or save', 'Pick, type or save');
+    // choosing an option from the list commits it straight away
+    el.addEventListener('input', () => {
+      const v = el.value.trim();
+      if (v && [...document.getElementById(list).options].some(o => o.value === v)) { commitSlotInput(el); }
+    });
+  }
+})();
+</script>
 </body>
 </html>

@@ -19,6 +19,7 @@
 <div class="panel">
  <div class="controls">
   <div><label for="file">Recording (WAV from Spike Recorder, or CSV with time and voltage)</label><input id="file" type="file" accept=".wav,.csv,.txt"></div>
+  <div><label for="events">Markers (Spike Recorder events file, optional)</label><input id="events" type="file" accept=".txt,.csv"></div>
   <div><label for="chan">Channel</label><select id="chan"><option value="0">1</option></select></div>
   <div><label for="band">EMG band (Hz)</label><span style="display:flex;gap:6px"><input id="lo" type="number" value="20" min="1" style="width:80px" aria-label="Low cutoff (Hz)"><input id="hi" type="number" value="450" min="10" style="width:80px" aria-label="High cutoff (Hz)"></span></div>
   <div><label for="notch">Mains notch</label><select id="notch"><option value="60">60 Hz (US)</option><option value="50">50 Hz</option><option value="0">Off</option></select></div>
@@ -30,12 +31,12 @@
 <div class="panel"><h2>Signal and envelope</h2><div id="trace" class="plot"></div>
  <p class="small muted">Drag across the plot to zoom. Grey: band-passed EMG. Gold: RMS envelope.</p></div>
 <div class="panel"><h2>Blocks and the tension index</h2>
- <p>Mark task and rest blocks by their start and end times (seconds). The tension index is the mean envelope during task blocks divided by the mean during rest blocks: 1 means no change, 1.5 means 50% more muscle activity during the task.</p>
- <div class="controls"><div><label for="blocks">Blocks (one per line: <code>task 10 40</code> or <code>rest 40 70</code>)</label><textarea id="blocks" rows="6" cols="34" style="background:#0d2236;color:#e8eef5;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px;font:inherit"></textarea></div>
+ <p>Load the Spike Recorder events file to fill in the blocks from your markers (0 rest, 9 calibration, 1/2/3 load level), or type them. The tension index is the mean envelope during task blocks divided by the mean during rest blocks (1 = no change); the page also gives it in dB relative to rest (20·log10 of the ratio), overall and for each load level.</p>
+ <div class="controls"><div><label for="blocks">Blocks, one per line: marker or condition, start, end in seconds (<code>0 0 60</code>, <code>1 90 150</code>, <code>rest 150 180</code>)</label><textarea id="blocks" rows="6" cols="34" style="background:#0d2236;color:#e8eef5;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px;font:inherit"></textarea></div>
  <button id="calc">Compute</button><button id="csv" class="secondary">Download results (CSV)</button></div>
  <div id="results"></div></div>
 <div class="grid-2"><div class="panel"><h2>Spectrum</h2><div id="spec" class="plot"></div><p class="small muted">Look for peaks at 60, 120 and 180 Hz (mains) before trusting the envelope.</p></div>
-<div class="panel"><h2>How to report it</h2><ol class="small"><li>Use the same band, notch and window for every file.</li><li>Report the tension index per participant, and the task-versus-rest difference across participants (paired test).</li><li>Show one example trace with blocks shaded, and the spectrum before and after the notch.</li></ol></div></div>
+<div class="panel"><h2>How to report it</h2><ol class="small"><li>Record with the SpikerBox filter at 20–500 Hz and the notch off; the notch here is applied in analysis, the same way for every file.</li><li>Report tension in dB relative to rest by load level, for each participant and day; test across participants.</li><li>Show one example trace with blocks shaded, and the spectrum before and after the notch.</li></ol></div></div>
 </main>
 <script type="module" src="../../assets/js/emg.js"></script>
 </body>

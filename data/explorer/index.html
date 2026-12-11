@@ -1114,6 +1114,7 @@
   </style>
 
   <script type="module" src="../../assets/js/site.js"></script>
+<style>#cgDistAC1,#cgDistAC2{max-height:280px;overflow-y:auto}</style>
 </head>
 <body>
     <div class="container">
@@ -3863,8 +3864,8 @@
             function showSuggestions() {
                 const val = input.value.trim().toLowerCase();
                 list.innerHTML = '';
-                if (!val) { list.classList.remove('open'); return; }
-                const matches = items.filter(it => it.name.toLowerCase().includes(val)).slice(0, 12);
+                // Empty box: list everything (a dropdown); typed text filters it
+                const matches = val ? items.filter(it => it.name.toLowerCase().includes(val) || it.type.includes(val)) : items;
                 if (matches.length === 0) { list.classList.remove('open'); return; }
                 matches.forEach(m => {
                     const div = document.createElement('div');
@@ -6178,6 +6179,13 @@
   var params = new URLSearchParams(location.search);
   var view = params.get('view');
   if (!view && params.get('umap_recipe')) view = 'patterns';
+  var startHash = location.hash;
+  if (startHash) {
+    var tries = 0, timer = setInterval(function () {
+      var c = document.getElementById('content'), t = document.getElementById(startHash.slice(1));
+      if ((c && c.style.display !== 'none' && t) || ++tries > 60) { clearInterval(timer); if (t) setTimeout(function () { t.scrollIntoView(); }, 400); }
+    }, 250);
+  }
   var keep = VIEWS[view];
   var bar = document.getElementById('viewBar');
   var sections = Array.prototype.slice.call(document.querySelectorAll('#content > section.section'));

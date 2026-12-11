@@ -101,7 +101,7 @@ function decimate(arr, fs, maxPts = 6000) {
 const LAYOUT = { paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' } };
 function blockShapes() {
   return parseBlocks().map(b => ({ type: 'rect', xref: 'x', yref: 'paper', x0: b.start, x1: b.end, y0: 0, y1: 1, line: { width: 0 },
-    fillcolor: b.kind === 'task' ? 'rgba(242,193,78,0.15)' : 'rgba(58,160,230,0.12)' }));
+    fillcolor: isTask(b.kind) ? `rgba(242,193,78,${0.08 + 0.06 * (+b.kind.slice(-1) || 1)})` : b.kind === 'calibration' ? 'rgba(255,138,122,0.15)' : 'rgba(58,160,230,0.12)' }));
 }
 function drawTrace() {
   const a = decimate(proc.filtered, proc.fs), e = decimate(proc.env, proc.fs, 3000);
@@ -148,10 +148,25 @@ function drawSpectrum() {
 }
 
 // ---------- Blocks and tension index ----------
+const KIND = { '0': 'rest', '9': 'calibration', '1': 'load 1', '2': 'load 2', '3': 'load 3', rest: 'rest', task: 'task', cal: 'calibration', calibration: 'calibration', easy: 'load 1', medium: 'load 2', hard: 'load 3' };
 function parseBlocks() {
   return $('blocks').value.split(/\n/).map(l => l.trim().split(/[\s,]+/)).filter(p => p.length >= 3)
-    .map(([k, a, b]) => ({ kind: k.toLowerCase().startsWith('t') ? 'task' : 'rest', start: +a, end: +b }))
+    .map(([k, a, b]) => ({ kind: KIND[k.toLowerCase()] || (k.toLowerCase().startsWith('t') ? 'task' : 'rest'), start: +a, end: +b }))
     .filter(b => Number.isFinite(b.start) && Number.isFinite(b.end) && b.end > b.start);
+}
+const isTask = k => k === 'task' || k.startsWith('load');
+// Spike Recorder events file: lines "marker, time (s)". Each marker starts a block that runs to the next marker.
+function eventsToBlocks(text, duration) {
+  const ev = text.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#'))
+    .map(l => l.split(/[,\t;]+/).map(x => x.trim())).filter(p => p.length >= 2 && Number.isFinite(parseFloat(p[1])))
+    .map(p => ({ key: p[0], t: parseFloat(p[1]) })).sort((a, b) => a.t - b.t);
+  const lines = [];
+  ev.forEach((e, i) => {
+    if (!(e.key in KIND)) return;
+    const end = i + 1 < ev.length ? ev[i + 1].t : duration;
+    if (end > e.t) lines.push(`${e.key} ${e.t.toFixed(2)} ${end.toFixed(2)}`);
+  });
+  return lines.join('\n');
 }
 function welchT(a, b) {
   const m = x => x.reduce((s, v) => s + v, 0) / x.length;
@@ -171,20 +186,25 @@ function computeBlocks() {
     let s = 0; for (let i = i0; i < i1; i++) s += proc.env[i];
     return { ...b, mean: i1 > i0 ? s / (i1 - i0) : NaN, ok: i1 > i0 && b.end <= dur + 0.01 };
   });
-  const task = rows.filter(r => r.kind === 'task' && r.ok).map(r => r.mean), rest = rows.filter(r => r.kind === 'rest' && r.ok).map(r => r.mean);
+  const task = rows.filter(r => isTask(r.kind) && r.ok).map(r => r.mean), rest = rows.filter(r => r.kind === 'rest' && r.ok).map(r => r.mean);
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-  const ti = task.length && rest.length ? avg(task) / avg(rest) : NaN;
+  const restMean = avg(rest);
+  const ti = task.length && rest.length ? avg(task) / restMean : NaN;
+  const dB = x => 20 * Math.log10(x);
   const { t, df } = welchT(task, rest);
-  // two-sided p from t with df degrees of freedom, via the correlation p helper (r = t / sqrt(t² + df))
   const p = Number.isFinite(t) ? corrP(t / Math.sqrt(t * t + df), df + 2) : NaN;
-  lastResults = { rows, ti, t, df, p };
+  const levels = [...new Set(rows.filter(r => isTask(r.kind) && r.ok).map(r => r.kind))].sort();
+  const byLevel = levels.map(k => { const v = rows.filter(r => r.kind === k && r.ok).map(r => r.mean); return { k, n: v.length, mean: avg(v), ratio: avg(v) / restMean }; });
+  lastResults = { rows, ti, t, df, p, restMean, byLevel };
   $('results').innerHTML = rows.length ? `
-    <p><strong>Tension index: ${fmt(ti, 2)}</strong> (mean task envelope ${fmt(avg(task), 4)} ÷ mean rest envelope ${fmt(avg(rest), 4)}; ${task.length} task and ${rest.length} rest blocks).
+    <p><strong>Tension index: ${fmt(ti, 2)}</strong> (${fmt(dB(ti), 1)} dB relative to rest; mean task envelope ${fmt(avg(task), 4)} ÷ mean rest envelope ${fmt(restMean, 4)}; ${task.length} task and ${rest.length} rest blocks).
     ${Number.isFinite(t) ? `Task versus rest blocks: Welch t = ${fmt(t, 2)}, df = ${fmt(df, 1)}, ${p < 0.001 ? 'p < 0.001' : 'p = ' + fmt(p, 3)}.` : 'Mark at least two task and two rest blocks for a block-level test.'}</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Mean envelope per block"><table><caption>Mean envelope per block</caption><thead><tr><th>Block</th><th>Condition</th><th class="num">Start (s)</th><th class="num">End (s)</th><th class="num">Mean envelope</th></tr></thead>
-    <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.kind}</td><td class="num">${r.start}</td><td class="num">${r.end}</td><td class="num">${r.ok ? fmt(r.mean, 4) : 'outside the recording'}</td></tr>`).join('')}</tbody></table></div>
-    <p class="small muted">Blocks within one recording are not independent participants: for your report, compute one tension index per participant and test across participants.</p>`
-    : '<p class="muted">Add blocks above, then press Compute.</p>';
+    ${byLevel.length > 1 ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Tension by load level"><table><caption>Tension by load level (dB relative to rest, 20·log10 of the envelope ratio)</caption><thead><tr><th>Condition</th><th class="num">Blocks</th><th class="num">Mean envelope</th><th class="num">Ratio to rest</th><th class="num">dB</th></tr></thead>
+    <tbody>${byLevel.map(l => `<tr><td>${l.k}</td><td class="num">${l.n}</td><td class="num">${fmt(l.mean, 4)}</td><td class="num">${fmt(l.ratio, 2)}</td><td class="num">${fmt(dB(l.ratio), 1)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Mean envelope per block"><table><caption>Mean envelope per block</caption><thead><tr><th>Block</th><th>Condition</th><th class="num">Start (s)</th><th class="num">End (s)</th><th class="num">Mean envelope</th><th class="num">dB vs rest</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.kind}</td><td class="num">${r.start}</td><td class="num">${r.end}</td><td class="num">${r.ok ? fmt(r.mean, 4) : 'outside the recording'}</td><td class="num">${r.ok && rest.length ? fmt(dB(r.mean / restMean), 1) : '—'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="small muted">Calibration blocks (marker 9) are listed but not counted as task or rest. Blocks within one recording are not independent participants: for your report, compute one value per participant and day, then test across participants (Lab 9: Friedman test across load levels, Wilcoxon test for early versus late blocks).</p>`
+    : '<p class="muted">Add blocks above, or load the Spike Recorder events file, then press Compute.</p>';
   if (window.Plotly && document.getElementById('trace').data) window.Plotly.relayout('trace', { shapes: blockShapes() });
 }
 
@@ -207,15 +227,22 @@ function demo() {
   }
   rec = { fs, channels: [x], unit: 'mV (simulated)', name: 'sample (simulated brow EMG, task every other 10 s)' };
   $('chan').innerHTML = '<option value="0">1</option>';
-  $('blocks').value = 'rest 0 10\ntask 10 20\nrest 20 30\ntask 30 40\nrest 40 50\ntask 50 60';
+  $('blocks').value = '0 0 10\n1 10 20\n0 20 30\n2 30 40\n0 40 50\n3 50 60';
   processSignal();
 }
 $('file').addEventListener('change', e => e.target.files[0] && loadFile(e.target.files[0]));
+$('events').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const dur = proc ? proc.env.length / proc.fs : Infinity;
+  const txt = eventsToBlocks(await f.text(), dur);
+  if (!txt) { st.textContent = 'No markers 0, 1, 2, 3 or 9 found in ' + f.name + '.'; return; }
+  $('blocks').value = txt; computeBlocks(); if (proc) drawTrace();
+});
 ['chan', 'lo', 'hi', 'notch', 'win'].forEach(id => $(id).addEventListener('change', processSignal));
 $('calc').addEventListener('click', computeBlocks);
 $('demo').addEventListener('click', demo);
 $('csv').addEventListener('click', () => {
   if (!lastResults) return;
-  downloadCSV('emg_tension_index.csv', ['file', 'block', 'condition', 'start_s', 'end_s', 'mean_envelope', 'band_lo_hz', 'band_hi_hz', 'notch_hz', 'window_ms', 'tension_index'],
-    lastResults.rows.map((r, i) => [rec.name, i + 1, r.kind, r.start, r.end, r.mean, proc.lo, Math.round(proc.hi), proc.mains, +$('win').value, lastResults.ti]));
+  downloadCSV('emg_tension_index.csv', ['file', 'block', 'condition', 'start_s', 'end_s', 'mean_envelope', 'db_vs_rest', 'band_lo_hz', 'band_hi_hz', 'notch_hz', 'window_ms', 'tension_index'],
+    lastResults.rows.map((r, i) => [rec.name, i + 1, r.kind, r.start, r.end, r.mean, 20 * Math.log10(r.mean / lastResults.restMean), proc.lo, Math.round(proc.hi), proc.mains, +$('win').value, lastResults.ti]));
 });

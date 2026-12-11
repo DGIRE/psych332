@@ -5,6 +5,7 @@
 import { ROOT, DATA, RELEASE } from './site.js';
 import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt } from './data.js';
 import { mapWidget } from './brainmap.js';
+import { itemsFor, makePicker, petGene } from './catalog.js';
 
 const GROUP_COLORS = {};
 const PALETTE = ['#3aa0e6', '#f2c14e', '#5cc98a', '#ff8a7a', '#b084ff', '#4dd0c8', '#ffb36b', '#9fb8d1', '#e57cc5', '#c3d96b', '#7aa2ff', '#d9a066'];
@@ -35,10 +36,7 @@ export async function mountDatasetPage(app) {
       return `<button role="tab" class="secondary ds-tab" data-id="${id}">${escapeHTML(e.title)}</button>`; }).join('')}</div>` : ''}
     <div class="panel">
       <div class="controls">
-        <div><label for="mapPick">Map</label>
-          <input id="mapPick" type="search" list="mapList" autocomplete="off" style="min-width:300px">
-          <datalist id="mapList"></datalist></div>
-        <div><label for="groupPick">Show</label><select id="groupPick"></select></div>
+        <div id="picker" style="display:contents"></div>
         <div class="repo-box" hidden><label for="repoPick">Add any gene (20,736 in the Allen repository)</label>
           <span style="display:flex;gap:6px"><input id="repoPick" type="search" list="repoList" placeholder="e.g. PVALB" autocomplete="off"><datalist id="repoList"></datalist><button id="repoAdd" class="secondary">Show</button></span></div>
       </div>
@@ -48,6 +46,7 @@ export async function mountDatasetPage(app) {
         <button id="pngBtn" class="secondary">Download map (PNG)</button>
         <button id="csvBtn" class="secondary">Download this map (CSV)</button>
         <a id="cmpBtn" class="button secondary" href="#">Compare with another map</a>
+        <a id="geneBtn" class="button secondary" href="#" hidden>Compare with its gene</a>
         <a id="expBtn" class="button secondary" href="#" hidden>Open in the Data Explorer</a>
         <button id="linkBtn" class="secondary">Copy link to this view</button>
         <button id="clearBtn" class="secondary" hidden>Clear marked regions</button>
@@ -68,6 +67,7 @@ export async function mountDatasetPage(app) {
   const widget = mapWidget(app.querySelector('#map'), { regions: index.regions, onClick: k => {
     marked.has(k) ? marked.delete(k) : marked.add(k); render(); } });
   let ds = null, mapName = null, extra = null;
+  const picker = makePicker(app.querySelector('#picker'), { id: 'mapPick', label: 'Map', onChange: n => { extra = null; selectMap(n); } });
 
   async function selectDataset(id, wantMap) {
     dsId = id;
@@ -75,11 +75,8 @@ export async function mountDatasetPage(app) {
     st.textContent = 'Loading…';
     ds = await loadDataset(id);
     const names = Object.keys(ds.maps);
-    const groups = ds.map_groups ? [...new Set(Object.values(ds.map_groups).filter(Boolean))].sort() : [];
-    const gp = app.querySelector('#groupPick');
-    gp.innerHTML = `<option value="">All ${names.length} maps</option>` + groups.map(g => `<option>${escapeHTML(g)}</option>`).join('');
-    gp.parentElement.hidden = !groups.length;
-    fillList();
+    const first = wantMap && ds.maps[wantMap] ? wantMap : (app.dataset.default && ds.maps[app.dataset.default] ? app.dataset.default : names[0]);
+    picker.setItems(itemsFor(ds, index), first);
     app.querySelector('.repo-box').hidden = !ds.repository;
     if (ds.repository) loadRepoIndex().then(r => {
       app.querySelector('#repoList').innerHTML = r.genes.slice(0, 0).map(() => '').join('');
@@ -92,18 +89,13 @@ export async function mountDatasetPage(app) {
     const expl = EXPLORER[id];
     app.querySelector('#expBtn').hidden = !expl;
     extra = null;
-    await selectMap(wantMap && ds.maps[wantMap] ? wantMap : (app.dataset.default && ds.maps[app.dataset.default] ? app.dataset.default : names[0]));
+    await selectMap(first);
     renderAbout();
   }
-  function label(n) { return (ds.map_labels && ds.map_labels[n]) || n; }
-  function fillList() {
-    const g = app.querySelector('#groupPick').value;
-    const names = Object.keys(ds.maps).filter(n => !g || (ds.map_groups && ds.map_groups[n] === g));
-    app.querySelector('#mapList').innerHTML = names.map(n => `<option value="${escapeHTML(n)}">${escapeHTML(label(n) !== n ? label(n) : (ds.map_groups && ds.map_groups[n]) || '')}</option>`).join('');
-  }
+  function label(n) { const it = picker.item(n); return it ? (it.short || it.label) : (ds.map_labels && ds.map_labels[n]) || n; }
   async function selectMap(name) {
     mapName = name;
-    app.querySelector('#mapPick').value = name;
+    picker.set(name);
     st.textContent = '';
     await render();
   }
@@ -115,8 +107,11 @@ export async function mountDatasetPage(app) {
     renderBars(v); renderHist(v); renderTable(v); renderInfo();
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));
-    history.replaceState(null, '', '?' + q.toString());
+    history.replaceState(null, '', '?' + q.toString() + location.hash);
     app.querySelector('#cmpBtn').href = ROOT + 'data/compare/?a=' + encodeURIComponent(dsId + ':' + mapName);
+    const gene = dsId === 'receptors' ? petGene(mapName) : null;
+    const gb = app.querySelector('#geneBtn'); gb.hidden = !gene;
+    if (gene) { gb.textContent = `Compare with its gene (${gene})`; gb.href = ROOT + 'data/compare/?a=' + encodeURIComponent('receptors:' + mapName) + '&b=' + encodeURIComponent('genes:' + gene) + '#chance'; }
     const expl = EXPLORER[dsId];
     if (expl) app.querySelector('#expBtn').href = ROOT + 'data/explorer/?' + (expl === 'gene' ? 'gene=' : expl === 'func' ? 'func=' : 'region=') + encodeURIComponent(mapName);
     app.querySelector('#clearBtn').hidden = !marked.size;
@@ -129,6 +124,7 @@ export async function mountDatasetPage(app) {
     else if (info && info.stability != null) t = `Stability across donors ${fmt(info.stability, 2)}; detected in ${Math.round(info.detected * 100)}% of samples.${info.stability < 0.2 || info.detected < 0.5 ? ' Weak data: the pattern may be mostly noise.' : ''}`;
     else if (info && info.targets) t = `Target genes averaged: ${info.targets}.`;
     if (ds.map_groups && ds.map_groups[mapName]) t = `${ds.map_groups[mapName]}. ` + t;
+    const it = picker.item(mapName); if (dsId === 'receptors' && it) t = `${it.category}: ${it.label}.`;
     st.textContent = t;
   }
   function sortedRows(v) { return v.map((x, i) => [x, i]).filter(r => r[0] != null).sort((a, b) => b[0] - a[0]); }
@@ -169,15 +165,13 @@ export async function mountDatasetPage(app) {
   }
 
   app.querySelectorAll('.ds-tab').forEach(b => b.addEventListener('click', () => { delete app.dataset.default; selectDataset(b.dataset.id); }));
-  app.querySelector('#groupPick').addEventListener('change', fillList);
-  app.querySelector('#mapPick').addEventListener('change', e => { const n = e.target.value; if (ds.maps[n]) selectMap(n); else { const hit = Object.keys(ds.maps).find(k => k.toLowerCase() === n.toLowerCase() || label(k).toLowerCase() === n.toLowerCase()); if (hit) selectMap(hit); else st.textContent = `No map called “${n}” here.`; } });
   app.querySelector('#repoAdd').addEventListener('click', async () => {
     const sym = app.querySelector('#repoPick').value.trim(); if (!sym) return;
     if (ds.maps[sym.toUpperCase()]) return selectMap(sym.toUpperCase());
     st.textContent = 'Loading ' + sym + '…';
     const g = await repoGene(sym);
     if (!g) { st.textContent = `${sym} is not in the Allen microarray set. Check the official gene symbol.`; return; }
-    extra = g; mapName = g.symbol; app.querySelector('#mapPick').value = g.symbol; await render();
+    extra = g; mapName = g.symbol; picker.set(g.symbol); await render();
   });
   app.querySelector('#pngBtn').addEventListener('click', () => widget.exportPNG(`${dsId}_${mapName}.png`.replace(/[^\w.-]+/g, '_'), label(mapName)));
   app.querySelector('#csvBtn').addEventListener('click', () => downloadCSV(`${dsId}_${mapName}.csv`.replace(/[^\w.-]+/g, '_'), ['region', 'abbreviation', 'group', mapName],

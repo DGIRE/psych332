@@ -5,6 +5,7 @@ import { ROOT } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
   rng, shuffle, isCortex, downloadCSV, escapeHTML, fmt, fmtP } from './data.js';
 import { mapWidget } from './brainmap.js';
+import { itemsFor, makePicker } from './catalog.js';
 
 const app = document.getElementById('compare');
 const index = await loadIndex();
@@ -16,7 +17,9 @@ app.innerHTML = `
     ${['a', 'b'].map(s => `<div class="panel"><h2>Map ${s.toUpperCase()}</h2>
       <div class="controls">
         <div><label for="ds-${s}">Dataset</label><select id="ds-${s}">${usable.map(d => `<option value="${d.id}">${escapeHTML(d.title)}</option>`).join('')}</select></div>
-        <div><label for="map-${s}">Map (type to search; for genes, any of 20,736)</label><input id="map-${s}" type="search" list="list-${s}" autocomplete="off" style="min-width:240px"><datalist id="list-${s}"></datalist></div>
+      </div>
+      <div class="controls"><div id="pick-${s}" style="display:contents"></div>
+        <div class="repo-${s}" hidden><label for="gene-${s}">Or any gene (20,736)</label><span style="display:flex;gap:6px"><input id="gene-${s}" type="search" list="glist-${s}" autocomplete="off" placeholder="e.g. GRIA2" style="width:130px"><datalist id="glist-${s}"></datalist><button class="secondary" id="geneBtn-${s}">Show</button></span></div>
       </div><div id="mapview-${s}"></div></div>`).join('')}
   </div>
   <div class="panel">
@@ -33,11 +36,11 @@ app.innerHTML = `
       <div id="stats"></div>
     </div>
   </div>
-  <div class="panel">
+  <div class="panel" id="chance">
     <h2>Is this correlation unusual?</h2>
     <p class="muted">Brain maps are smooth: neighbouring regions have similar values, so two unrelated maps often correlate by chance. A p-value assumes each region is independent, which they are not. Two checks help:</p>
     <ol class="muted small">
-      <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions. If map A is a gene that beats 95% of all genes, the link stands out from what any smooth gene map would give.</li>
+      <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions, and count the genes map A beats in its own direction: a positive correlation is compared with how many genes it is higher than, a negative one with how many it is more negative than. Beating 95% of genes means the link stands out from what any smooth gene map would give.</li>
       <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so it is optimistic; treat it as a lower bound on how surprising the result is.</li>
     </ol>
     <div class="controls"><div><label for="pool">Genes to compare against</label><select id="pool"><option value="stable">Well-measured genes (stability ≥ 0.5, detected ≥ 50%)</option><option value="all">All 20,736 genes</option></select></div>
@@ -49,14 +52,17 @@ app.innerHTML = `
 
 const st = app.querySelector('#status');
 const side = { a: { ds: null, name: null, values: null }, b: { ds: null, name: null, values: null } };
+const pickers = {};
+for (const s of ['a', 'b']) pickers[s] = makePicker(app.querySelector('#pick-' + s), { id: 'map-' + s, label: 'Map', onChange: async n => { if (await setMap(s, n)) analyse(); } });
 const widgets = { a: mapWidget(app.querySelector('#mapview-a'), { regions: index.regions }), b: mapWidget(app.querySelector('#mapview-b'), { regions: index.regions }) };
 
 async function setDataset(s, id) {
   app.querySelector('#ds-' + s).value = id;
   side[s].ds = await loadDataset(id);
-  const names = Object.keys(side[s].ds.maps);
-  app.querySelector('#list-' + s).innerHTML = names.map(n => `<option value="${escapeHTML(n)}">${escapeHTML((side[s].ds.map_labels || {})[n] || '')}</option>`).join('');
+  pickers[s].setItems(itemsFor(side[s].ds, index));
+  app.querySelector('.repo-' + s).hidden = !side[s].ds.repository;
 }
+function mapLabel(s, name) { const it = pickers[s].item(name); return it ? (it.short || it.label) : name; }
 async function setMap(s, name) {
   const ds = side[s].ds;
   let vals = ds.maps[name];
@@ -64,8 +70,8 @@ async function setMap(s, name) {
   if (!vals && ds.repository) { const g = await repoGene(name); if (g) { name = g.symbol; vals = g.values; } }
   if (!vals) { st.textContent = `No map called “${name}” in ${ds.title}.`; return false; }
   side[s].name = name; side[s].values = vals;
-  app.querySelector('#map-' + s).value = name;
-  await widgets[s].update(vals, { scale: ds.scale, label: (ds.map_labels || {})[name] || name, unit: ds.unit });
+  pickers[s].set(name);
+  await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: ds.unit });
   return true;
 }
 function keepFn() {
@@ -91,12 +97,12 @@ function analyse() {
   window.Plotly.react('scatter', traces, {
     height: 460, margin: { l: 60, r: 10, t: 30, b: 55 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
     title: { text: `${sym} = ${fmt(r, 2)}, n = ${n}`, font: { size: 15 } },
-    xaxis: { title: `A: ${A.name} (${A.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: `B: ${B.name} (${B.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' },
+    xaxis: { title: `A: ${mapLabel('a', A.name)} (${A.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: `B: ${mapLabel('b', B.name)} (${B.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' },
     legend: { font: { size: 10 } } }, { displaylogo: false, responsive: true, toImageButtonOptions: { filename: `compare_${A.name}_${B.name}` } });
   const pval = corrP(r, n);
   app.querySelector('#stats').innerHTML = `<table><caption>Summary</caption><tbody>
-    <tr><th>Map A</th><td>${escapeHTML(A.ds.title)}: ${escapeHTML(A.name)}</td></tr>
-    <tr><th>Map B</th><td>${escapeHTML(B.ds.title)}: ${escapeHTML(B.name)}</td></tr>
+    <tr><th>Map A</th><td>${escapeHTML(A.ds.title)}: ${escapeHTML(mapLabel('a', A.name))}</td></tr>
+    <tr><th>Map B</th><td>${escapeHTML(B.ds.title)}: ${escapeHTML(mapLabel('b', B.name))}</td></tr>
     <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})</td></tr>
     <tr><th>Spearman ρ</th><td>${fmt(spearman(p.xs, p.ys), 3)}</td></tr>
     <tr><th>Pearson r</th><td>${fmt(pearson(p.xs, p.ys), 3)}</td></tr>
@@ -105,7 +111,7 @@ function analyse() {
   st.textContent = '';
   const q = new URLSearchParams({ a: A.ds.id + ':' + A.name, b: B.ds.id + ':' + B.name });
   if (app.querySelector('#set').value !== 'all') q.set('set', app.querySelector('#set').value);
-  history.replaceState(null, '', '?' + q);
+  history.replaceState(null, '', '?' + q + location.hash);
   app.querySelector('#nullStatus').textContent = ''; window.Plotly.purge('nullPlot');
 }
 
@@ -121,26 +127,39 @@ app.querySelector('#genome').addEventListener('click', async () => {
   ns.textContent = `Correlating map B with ${pool.length.toLocaleString()} genes…`;
   await new Promise(r => setTimeout(r, 20));
   const keep = keepFn();
-  const rs = [];
+  const selfSym = side.a.ds.id === 'genes' ? String(side.a.name).toUpperCase() : null;
+  const res = [];  // [correlation, symbol] for every gene with enough regions (map A's own gene left out)
   for (const g of pool) {
+    if (g.symbol.toUpperCase() === selfSym) continue;
     const p = paired(g.values, side.b.values, keep);
-    if (p.xs.length >= 5) rs.push(corr(p.xs, p.ys));
+    if (p.xs.length >= 5) res.push([corr(p.xs, p.ys), g.symbol]);
   }
-  const ra = Math.abs(current.r);
-  const weaker = rs.filter(x => Math.abs(x) < ra).length / rs.length * 100;
-  const sorted = rs.slice().sort((a, b) => b - a);
-  ns.innerHTML = `Map A’s correlation with map B (|${fmt(current.r, 3)}|) is stronger than that of <strong>${weaker.toFixed(1)}%</strong> of ${rs.length.toLocaleString()} genes. ` +
-    `The genes that follow map B most closely: ${pool.length ? topGenes(pool, rs, sorted) : ''}.`;
-  window.Plotly.react('nullPlot', [{ type: 'histogram', x: rs, nbinsx: 60, marker: { color: '#3aa0e6' }, name: 'genes' }], {
-    height: 300, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
-    xaxis: { title: 'correlation of each gene with map B', gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: 'genes', gridcolor: 'rgba(255,255,255,0.1)' },
-    shapes: [{ type: 'line', x0: current.r, x1: current.r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }],
-    annotations: [{ x: current.r, yref: 'paper', y: 1, text: 'map A', showarrow: false, font: { color: '#f2c14e' }, yanchor: 'bottom' }] }, { displaylogo: false, responsive: true });
+  const rs = res.map(x => x[0]), n = rs.length, r = current.r;
+  // One-sided, in the direction of map A's correlation: a positive r is compared with how many genes it is higher than;
+  // a negative r with how many genes it is more negative than.
+  const pos = r >= 0;
+  const beaten = rs.filter(x => pos ? x < r : x > r).length;
+  const pct = beaten / n * 100;
+  const sorted = res.slice().sort((x, y) => y[0] - x[0]);
+  const sym = app.querySelector('#method').value === 'pearson' ? 'r' : 'ρ';
+  ns.innerHTML = `Map A’s correlation with map B (${sym} = ${fmt(r, 3)}) is <strong>${pos ? 'higher' : 'more negative'} than that of ${pct.toFixed(1)}%</strong> of ${n.toLocaleString()} genes ` +
+    `(${beaten.toLocaleString()} genes${selfSym ? ', not counting ' + selfSym + ' itself' : ''}); ${(100 - pct).toFixed(1)}% are ${pos ? 'as high or higher' : 'as negative or more negative'}. ` +
+    `Genes most positively correlated with map B: ${sorted.slice(0, 5).map(([v, g]) => `${g} (${fmt(v, 2)})`).join(', ')}; most negatively: ${sorted.slice(-3).reverse().map(([v, g]) => `${g} (${fmt(v, 2)})`).join(', ')}.`;
+  // Two histograms on identical bins: genes map A beats (blue) and the rest (grey), so the blue share is the percentage above.
+  // Bins are laid out so that map A's correlation falls exactly on a bin edge: no bar straddles the line.
+  const lo = Math.min(...rs, r), hi = Math.max(...rs, r), size = (hi - lo) / 60 || 0.01;
+  const bins = { start: r - (Math.floor((r - lo) / size) + 1) * size, end: hi + size, size };
+  const beat = rs.filter(x => pos ? x < r : x > r), rest = rs.filter(x => pos ? x >= r : x <= r);
+  window.Plotly.react('nullPlot', [
+    { type: 'histogram', x: beat, xbins: bins, autobinx: false, marker: { color: '#3aa0e6' }, name: `${pos ? 'lower' : 'less negative'} than map A (${pct.toFixed(1)}%)` },
+    { type: 'histogram', x: rest, xbins: bins, autobinx: false, marker: { color: '#8a97a6' }, name: `${pos ? 'as high or higher' : 'as negative or more negative'} (${(100 - pct).toFixed(1)}%)` }], {
+    barmode: 'stack', height: 320, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
+    legend: { orientation: 'h', y: 1.12 },
+    xaxis: { title: 'correlation of each gene with map B', gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999' }, yaxis: { title: 'genes', gridcolor: 'rgba(255,255,255,0.1)' },
+    shapes: [{ type: 'line', x0: r, x1: r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }],
+    annotations: [{ x: r, yref: 'paper', y: 0.95, text: 'map A', showarrow: false, font: { color: '#f2c14e' }, xanchor: pos ? 'left' : 'right' }] }, { displaylogo: false, responsive: true });
+  window.__genomeCheck = { n, beaten, pct, r };
 });
-function topGenes(pool, rs) {
-  const pairs = rs.map((r, i) => [r, pool[i].symbol]).sort((a, b) => b[0] - a[0]);
-  return pairs.slice(0, 5).map(([r, s]) => `${s} (${fmt(r, 2)})`).join(', ') + '; most opposite: ' + pairs.slice(-3).reverse().map(([r, s]) => `${s} (${fmt(r, 2)})`).join(', ');
-}
 app.querySelector('#perm').addEventListener('click', () => {
   if (!current) return;
   const rand = rng(332), N = 5000;
@@ -155,7 +174,15 @@ app.querySelector('#perm').addEventListener('click', () => {
 
 for (const s of ['a', 'b']) {
   app.querySelector('#ds-' + s).addEventListener('change', async e => { await setDataset(s, e.target.value); await setMap(s, Object.keys(side[s].ds.maps)[0]); analyse(); });
-  app.querySelector('#map-' + s).addEventListener('change', async e => { if (await setMap(s, e.target.value)) analyse(); });
+  const gi = app.querySelector('#gene-' + s);
+  gi.addEventListener('input', async () => {
+    const q = gi.value.trim().toUpperCase(); if (q.length < 2) return;
+    const r = await loadRepoIndex();
+    app.querySelector('#glist-' + s).innerHTML = r.genes.filter(e => e[0].startsWith(q)).slice(0, 40).map(e => `<option value="${e[0]}">${escapeHTML(e[1])}</option>`).join('');
+  });
+  const showGene = async () => { if (gi.value.trim() && await setMap(s, gi.value.trim())) analyse(); };
+  app.querySelector('#geneBtn-' + s).addEventListener('click', showGene);
+  gi.addEventListener('keydown', e => { if (e.key === 'Enter') showGene(); });
 }
 app.querySelector('#set').addEventListener('change', analyse);
 app.querySelector('#method').addEventListener('change', analyse);
@@ -175,3 +202,4 @@ await setMap('a', aMap || Object.keys(side.a.ds.maps)[0]) || await setMap('a', O
 await setMap('b', bMap || Object.keys(side.b.ds.maps)[0]) || await setMap('b', Object.keys(side.b.ds.maps)[0]);
 analyse();
 loadRepoIndex();
+if (location.hash === '#chance') document.getElementById('chance').scrollIntoView();

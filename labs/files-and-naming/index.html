@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Files and naming · PSYCH 332</title>
-  <meta name="description" content="How to name, log and save your recordings.">
+  <title>Recording files, naming and upload · PSYCH 332</title>
+  <meta name="description" content="Keep every recording findable, with a log that explains it.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -13,14 +13,14 @@
 <body>
 <main id="main">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a></p>
-<h1>Files and naming</h1>
-<p class="lede">How to name, log and save your recordings.</p>
+<h1>Recording files, naming and upload</h1>
+<p class="lede">Keep every recording findable, with a log that explains it.</p>
 
-<div class="panel"><h2>Name every file the same way</h2><p><code>332_lab{N}_{code}_{condition}_{take}.wav</code>, for example <code>332_lab7_K4_task_2.wav</code>.</p>
-<ul><li><strong>code</strong>: the participant code from your group sheet, never a name.</li><li><strong>condition</strong>: one word (rest, task, grip, frown…).</li><li><strong>take</strong>: 1, 2, 3 for repeats.</li></ul>
-<p>Spike Recorder saves WAV files; also keep its event file if you marked events.</p></div>
-<div class="panel"><h2>Keep a log</h2><p>For each file: date, participant code, electrode sites, condition order, block start times and anything that went wrong. Your Module 2 analysis depends on it.</p></div>
-<div class="panel"><h2>Where to save</h2><p>Save to your group’s course folder (link in Canvas) at the end of each lab, and upload checkpoint files to Canvas. Open files in <a href="../../data/your-emg/">Your EMG</a> or the <a href="../../data/your-recordings/">spectrum viewer</a>: they run in your browser and nothing is uploaded.</p></div>
+<div class="panel"><h2>Name every file the same way</h2><p><code>GroupCode_ParticipantCode_LabN_DayN.wav</code>, for example <code>G3_P2_Lab7_Day1.wav</code>. Use participant codes, never names.</p></div>
+<div class="panel"><h2>Keep a log for every recording</h2><ul><li>Participant code, date, lab and day</li><li>Electrode sites (brow pair, second channel, ground)</li>
+<li>Filter settings (20–500 Hz, notch off, from Lab 4 on)</li><li>Marker keys: 0 rest, 9 calibration, 1/2/3 load level</li><li>Anything unusual: laughing, coughing, scratching, a loose lead</li></ul>
+<p>A plain text file with the same name as the recording (<code>…_log.txt</code>) is enough. Keep Spike Recorder’s events file too: <a href="../../data/your-emg/">Your EMG</a> reads it to find your blocks.</p></div>
+<div class="panel"><h2>Upload</h2><p>Put your group’s files and logs in your group folder in the shared class data folder (link in <a href="https://canvas.uw.edu/courses/1949072/pages/recording-files-naming-and-upload">Canvas</a>). If you would rather your group folder were not labeled with your name, use your group code only.</p></div>
 </main>
 
 </body>
