@@ -21,7 +21,6 @@ const PET = {
   'mGluR5_abp_hc73_smart': ['mGluR5 metabotropic glutamate receptor', 'Glutamate', 'GRM5', 'ABP688 · Smart et al., 2019'],
   'NMDA_ge179_hc29_galovic': ['NMDA receptor', 'Glutamate', 'GRIN1 GRIN2A GRIN2B', 'GE-179 · Galovic et al., 2021'],
   'H3_cban_hc8_gallezot': ['H3 histamine receptor', 'Histamine', 'HRH3', 'GSK189254 · Gallezot et al., 2017'],
-  'NAT_MRB_hc77_ding': ['Norepinephrine transporter (NET)', 'Norepinephrine', 'SLC6A2', 'MRB · Ding et al., 2010'],
   'MU_carfentanil_hc204_kantonen': ['μ-opioid receptor (MOR)', 'Opioid', 'OPRM1', 'carfentanil · Kantonen et al., 2020'],
 };
 const PET_WORDS = { Serotonin: '5-ht 5ht serotonin', Dopamine: 'dopamine da', Acetylcholine: 'acetylcholine cholinergic ach nicotinic muscarinic',

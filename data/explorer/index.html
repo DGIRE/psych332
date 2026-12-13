@@ -6080,10 +6080,9 @@
             drawBrainHeatmap(canvasId, {
                 valueMap: buildPixelValueMap(name => fmriIndex[name]),
                 title: `fMRI Neurosynth Function Map For: ${funcName}`,
-                colorFn: getFMRIBluesColor,
-                colorbarLabel: 'Expression score',
-                centerAtZero: false,
-                minOverride: 0
+                colorFn: getBWRColor,
+                colorbarLabel: 'Association z (red = reported more, blue = less)',
+                centerAtZero: true
             });
         }
 

@@ -2,6 +2,14 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Data release v2027.1 — 13 December 2026 (volumetric re-extraction; one PET map retired)
+
+- **fMRI and PET values are now extracted over three-dimensional region masks** built from the Allen Human Reference Atlas – 3D, 2020, for 53 of the 62 regions. The masks ship with the release as `course_regions_62.nii.gz`. The nine regions the atlas cannot give a clean mask keep their previous point-sampled values; `receptors/extraction_provenance.csv` records which is which.
+- **The fMRI table is a different statistic.** Instead of reading a thresholded Neurosynth map at the Allen sample coordinates, the association test is now computed per region from the Neurosynth v7 database: for each term, a chi-square on whether studies carrying that term report a peak within 10 mm of the region mask more often than other studies. No cell is zero any more (896 of 3,100 were), `attention` has a value in every region, and **values can now be negative** — 37% of them are.
+- **The fMRI maps are drawn on a diverging blue–white–red scale centred on zero**, on the dataset pages and in the Data Explorer, because a zero-to-maximum ramp cannot show a negative association. The pre-drawn `fmri-maps/` pictures are regenerated from the release by the new `tools/render_fmri_maps.py`, so they can no longer drift from the data; `--check` reports any drift without writing.
+- **PET was re-extracted from the same Hansen volumes**, so units and scale are unchanged; old and new agree at a median Spearman of 0.834. `receptors/pet_tracer_coverage.csv` now records what fraction of each region each tracer actually covers — the four Beliveau maps cover cortex far better than deep structures.
+- **`NAT_MRB_hc77_ding` has been retired.** Averaging the Hansen volume of that name over the region masks gives values of the opposite sign to the published column, and the other noradrenaline-transporter volume does not reproduce it either. The column's provenance could not be established, so it was withdrawn rather than shipped untraceable. The PET table now holds 18 maps.
+
 ## Site update — 11 December 2026 (seed regions, and a fix for the deploy check)
 
 - **Connectivity maps now show the seed region in violet** instead of the grey that means "no data": on the DTI wiring and HCP connectivity pages, on both sides of Compare two maps, and in the Data Explorer's DTI tool. The region is outlined as well, so it does not depend on colour vision, and the caption and the key under the map say why it has no value of its own (nothing is measured between a region and itself).

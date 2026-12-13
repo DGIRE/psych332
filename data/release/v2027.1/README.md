@@ -14,7 +14,7 @@ Every table uses the **62 course regions**, named exactly as in `metadata.json` 
 | `gene_expression.csv` | Gene expression (150 course genes) | 150 | 62 | `LicenseRef-Allen-Institute-Terms-of-Use` |
 | `fmri_functions.csv` | fMRI functions (Neurosynth, 50 terms) | 50 | 62 | `ODbL-1.0` |
 | `dti_connections.csv` | DTI wiring (HCP structural connectivity) | 43 | 43 | `LicenseRef-HCP-Open-Access-Data-Use-Terms` |
-| `receptors/pet_receptor_by_course_region.csv` | PET receptors and transporters (19 maps) | 19 | 62 | `CC-BY-NC-SA-4.0` |
+| `receptors/pet_receptor_by_course_region.csv` | PET receptors and transporters (18 maps) | 18 | 62 | `CC-BY-NC-SA-4.0` |
 | `pharmacology/drug_target_maps_by_course_region.csv` | Drug target maps (curated targets) | 273 | 62 | `CC-BY-SA-4.0` |
 | `pharmacology/drug_class_target_maps_by_course_region.csv` | Drug-class target maps (12 classes) | 12 | 62 | `CC-BY-SA-4.0` |
 | `pharmacology/antipsychotic_affinity_weighted_maps.csv` | Antipsychotics weighted by binding affinity | 43 | 62 | `CC-BY-SA-4.0` |

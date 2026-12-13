@@ -3,6 +3,38 @@
 *Replaced December 2026. The previous table covered 51 regions and its processing was not recorded; this one
 covers all 62 course regions and is fully documented below.*
 
+## December 2026 re-extraction — read this before using the numbers
+
+The values in this file changed on 13 December 2026. The method changed with them, and the numbers are
+**not on the same scale as before**.
+
+**Before.** Each region's score was read from the thresholded Neurosynth association map at the MNI
+coordinates of the Allen tissue samples assigned to that region. Because the maps are FDR-thresholded,
+a sample that fell outside a significant cluster returned exactly zero: 896 of the 3,100 cells (28.9%)
+were zero, and `attention` was zero in 43 of 62 regions. Those zeros meant "this point missed the
+threshold", not "this region is not involved".
+
+**Now.** The association test is computed directly for each region. For every one of the 50 terms, studies
+are split into those whose abstract carries the term and those that do not (tf-idf > 0.001, reproducing the
+study counts in `fmri_term_info.json` exactly), and a 2x2 chi-square compares how often each group reports
+a peak within 10 mm of the region's mask. The reported value is the signed z of that chi-square. The region
+masks come from the Allen Human Reference Atlas - 3D, 2020 (see `course_regions_62.nii.gz`).
+
+**What changed in practice.**
+
+- No cell is zero any more. Every region gets a real statistic.
+- **Values can be negative.** A negative z means studies about that term report peaks in that region *less*
+  often than other studies do. 37% of the new values are negative. Anything that renders these maps on a
+  0-to-maximum colour scale needs revisiting.
+- The range widened from 0.00-10.02 to -10.12 to +24.92, because a region-level test pools many more
+  studies than a single voxel does.
+- Across the 50 terms the new and old columns correlate at a median Spearman of 0.716, so the broad pattern
+  survives; `sleep` (0.359) and `music` (0.497) moved most.
+- **53 of the 62 regions were re-extracted.** The other nine have no clean mask in the atlas and keep their
+  previous point-sampled values. They are listed in `receptors/extraction_provenance.csv`.
+
+Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neurosynth-data`.
+
 ## What the file holds
 
 - **Rows:** all 62 course brain regions (column `Row`).

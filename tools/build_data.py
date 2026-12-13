@@ -113,7 +113,7 @@ def main():
 
     fmri = region_table(os.path.join(REL, 'fmri_functions.csv'), regions)
     add('functions', 'fMRI functions (Neurosynth, 50 terms)', 'fmri_functions.csv', fmri,
-        page='data/functions/', unit='association z', scale='sequential', license='ODbL-1.0', citation=CITE['neurosynth'],
+        page='data/functions/', unit='association z', scale='diverging', license='ODbL-1.0', citation=CITE['neurosynth'],
         status='ported', what='Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies.',
         caution='Neurosynth links words in papers to reported coordinates automatically. A high value says the region is reported with the term, not that it causes the function.')
 
@@ -135,7 +135,7 @@ def main():
     for k in pet:
         parts = k.split('_')
         labels[k] = f'{parts[0]} ({parts[1]}, {parts[-1].capitalize()})' if len(parts) >= 3 else k
-    add('receptors', 'PET receptors and transporters (19 maps)', 'receptors/pet_receptor_by_course_region.csv', pet,
+    add('receptors', 'PET receptors and transporters (18 maps)', 'receptors/pet_receptor_by_course_region.csv', pet,
         map_labels=labels, page='data/receptors/', unit='tracer binding (map units)', scale='sequential',
         license='CC-BY-NC-SA-4.0', citation=CITE['hansen'], status='new',
         what='Where receptor and transporter proteins actually are: PET tracer binding averaged into the course regions.',

@@ -183,7 +183,7 @@ export async function mountDatasetPage(app) {
           ${pet ? `<figure class="pet-side"><figcaption>PET: ${escapeHTML(pet.protein)} (${escapeHTML(pet.source)})</figcaption>
             <canvas class="pet-map" role="img" aria-label="Loading the ${escapeHTML(pet.protein)} PET map"></canvas>
             <p class="small muted range"></p></figure>`
-          : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 19 PET maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
+          : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 18 PET maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
         </div>
         <p class="target-links small"><a href="${ROOT}data/genes/?map=${encodeURIComponent(g)}">Open the ${escapeHTML(g)} gene page</a>${
           pet ? ` · <a href="${ROOT}data/receptors/?map=${encodeURIComponent(keys[0])}">Open the PET page</a> · <a href="${cmp}#chance">Compare mRNA with PET</a>` : ` · <a href="${cmp}">Compare this gene with another map</a>`}</p>
