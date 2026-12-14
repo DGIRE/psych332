@@ -1413,13 +1413,6 @@
   <div class="container">
     <nav class="step-nav">
       <a href="../../reports/module-1/" class="step-nav-back">&#8592; Module 1</a>
-      <div class="step-nav-steps">
-        <span class="step-nav-item active">&#128161; Step 1: Explore Ideas</span>
-        <span class="step-nav-arrow">&#8594;</span>
-        <a href="#" class="step-nav-item" id="navToPrepLink" onclick="navigateToPrep(); return false;">&#128196; Step 2: Prepare Report</a>
-        <span class="step-nav-arrow">&#8594;</span>
-        <a href="#" class="step-nav-item" onclick="window.location.href='Practicum1-Analysis.html'+(buildSelectionParams()?'?'+buildSelectionParams():''); return false;">&#128202; Step 3: Analyze Data</a>
-      </div>
     </nav>
     <header>
       <h1>PSYCH 332 Brain Explorer</h1>
@@ -1457,7 +1450,6 @@
           <div id="slotDataNote" class="slot-data-note" style="display:none;"></div>
           <div class="export-section">
             <button class="export-btn" id="exportBtn" disabled>Export Selection</button>
-            <button class="export-btn" id="continueBtn" style="margin-top:8px; background:rgba(7,121,190,0.3); border-color:#0779be;" onclick="navigateToPrep()">Continue to Preparation &#8594;</button>
           </div>
           <div class="drag-hint">Drag cards here or right-click items to save</div>
         </div>
@@ -3620,19 +3612,6 @@
       }
 
       updateSlotUI();
-    }
-
-    function buildSelectionParams() {
-      const params = new URLSearchParams();
-      if (selections.region) params.set('region', selections.region);
-      if (selections.func)   params.set('func', selections.func);
-      if (selections.gene)   params.set('gene', selections.gene);
-      return params.toString();
-    }
-
-    function navigateToPrep() {
-      const qs = buildSelectionParams();
-      window.location.href = 'Practicum1-Preparation.html' + (qs ? '?' + qs : '');
     }
 
     function exportSelection() {
