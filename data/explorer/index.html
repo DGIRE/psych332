@@ -5360,7 +5360,11 @@
         const MAP_PICTURE_LAYOUT = {
             'area-selection': { refHeight: 346, scale: 0.45, offsetX: 16, offsetY: 45 },
             'gene-maps': { refHeight: 816, scale: 1.162, offsetX: 41, offsetY: 40 },
-            'fmri-maps': { refHeight: 816, scale: 1.162, offsetX: 41, offsetY: 40 },
+            // The fMRI pictures are re-rendered by tools/render_fmri_maps.py, which writes the
+            // labelled map 1:1 into the left 2065 x 633 of the picture and puts the legend to its
+            // right, so no scaling or offset applies. They used to share the gene pictures'
+            // geometry; this entry was corrected on 14 Dec 2026, after the re-render.
+            'fmri-maps': { refHeight: 633, scale: 1, offsetX: 0, offsetY: 0 },
             // DTI pictures differ in height (taller titles), so each has its own measured placement below
             'dti-maps': { refHeight: 823, scale: 1.163, offsetX: 39.5, offsetY: 39.5 }
         };
