@@ -156,3 +156,6 @@ button.step { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
 .target-none { flex: 1 1 340px; min-width: 0; display: flex; align-items: center; }
 .target-none p { margin: 0; }
 .target-links { margin: 8px 0 0; }
+
+/* Compare page: a switched-off check reads as gray, not as a dimmed blue button */
+#chance button:disabled { background: #3a4654; border-color: #3a4654; color: #9aa6b2; opacity: 1; filter: none; }

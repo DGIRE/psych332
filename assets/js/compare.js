@@ -74,10 +74,15 @@ app.innerHTML = `
       <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions, and count the genes map A beats in its own direction: a positive correlation is compared with how many genes it is higher than, a negative one with how many it is more negative than. Beating 95% of genes means the link stands out from what any smooth gene map would give.</li>
       <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so it is optimistic; treat it as a lower bound on how surprising the result is.</li>
     </ol>
+    <p class="muted small">Genome rank needs gene expression as map A or map B; for other comparisons its button is switched off.</p>
     <div class="controls"><div><label for="pool">Genes to compare against</label><select id="pool"><option value="stable">Well-measured genes (stability ≥ 0.5, detected ≥ 50%)</option><option value="all">All 20,736 genes</option></select></div>
       <button id="genome">Run genome rank</button><button id="perm" class="secondary">Run shuffled-regions test</button></div>
     <p class="status" id="nullStatus" role="status"></p>
     <div id="nullPlot" class="plot" style="min-height:0"></div>
+    <h3 id="spatial-null">The spatially matched random maps behind the p-value</h3>
+    <p class="muted small">Each random map keeps one map’s values and smoothness but is unrelated to the other map. The histogram shows how strongly each of them correlates with the other map, computed exactly as the summary computes the real correlation; the yellow line is the real one. Bars in orange are at least as strong as the real correlation, in either direction.</p>
+    <p class="status" id="spatialStatus" role="status"></p>
+    <div id="spatialPlot" class="plot" style="min-height:0"></div>
   </div>`;
 
 const st = app.querySelector('#status');
@@ -230,18 +235,23 @@ async function analyze() {
       if (sp) { p = sp.pSpatial; pLabel = '1,000 spatially matched random maps'; }
     } catch { /* fall through */ }
   }
-  if (!Number.isFinite(p)) {
-    st.textContent = 'Testing against spatially matched random maps…';
-    await new Promise(r => setTimeout(r, 0));
-    const ss = await surrogateSide();
+  // The shipped random maps, run through the same pipeline: the summary's p-value where the
+  // precomputed test does not apply, and the histogram under "Is this correlation unusual?".
+  const usePrecomputed = Number.isFinite(p);
+  st.textContent = 'Testing against spatially matched random maps…';
+  await new Promise(r => setTimeout(r, 0));
+  const ss = await surrogateSide();
+  const nulls = [];
+  if (ss) {
+    for (let s = 0; s < ss.sur.n; s++) {
+      const v = ss.sur.get(s);
+      const q = ss.which === 'a' ? pairStats(v, B.values, A.ds.id, B.ds.id, A.name, B.name, keep)
+                                 : pairStats(A.values, v, A.ds.id, B.ds.id, A.name, B.name, keep);
+      nulls.push(q.r);
+    }
+  }
+  if (!usePrecomputed) {
     if (ss) {
-      const nulls = [];
-      for (let s = 0; s < ss.sur.n; s++) {
-        const v = ss.sur.get(s);
-        const q = ss.which === 'a' ? pairStats(v, B.values, A.ds.id, B.ds.id, A.name, B.name, keep)
-                                   : pairStats(A.values, v, A.ds.id, B.ds.id, A.name, B.name, keep);
-        nulls.push(q.r);
-      }
       p = surrogateP(P.r, nulls);
       const asStrong = nulls.filter(v => Number.isFinite(v) && Math.abs(v) >= Math.abs(P.r) - 1e-12).length;
       pLabel = `${ss.sur.n} spatially matched random versions of map ${ss.which.toUpperCase()}`;
@@ -299,8 +309,50 @@ async function analyze() {
   if (setNow !== 'all') q.set('set', setNow);
   history.replaceState(null, '', '?' + q + location.hash);
   app.querySelector('#nullStatus').textContent = ''; window.Plotly.purge('nullPlot');
-  const genomeBtn = app.querySelector('#genome'), why = notOffered('genes', B.ds.id);
-  genomeBtn.disabled = !!why; genomeBtn.title = why ? 'Not offered for this map B: ' + why : '';
+  const genomeBtn = app.querySelector('#genome'), why = genomeBlocked();
+  genomeBtn.disabled = !!why; genomeBtn.title = why;
+  drawSpatialNull(ss, nulls, P.r, sym, adjusted, usePrecomputed);
+}
+
+// Genome rank asks how map A's correlation with map B compares with every gene's, so it is
+// offered only when gene expression is one of the two maps, and never against pharmacology.
+function genomeBlocked() {
+  const a = side.a.ds.id, b = side.b.ds.id;
+  if (a !== 'genes' && b !== 'genes') return 'Genome rank needs gene expression as map A or map B.';
+  const why = notOffered('genes', b);
+  return why ? 'Not offered for this map B: ' + why : '';
+}
+
+// Histogram of the spatially matched random maps' correlations, with the real one marked.
+function drawSpatialNull(ss, nulls, r, sym, adjusted, usePrecomputed) {
+  const ns = app.querySelector('#spatialStatus');
+  const vals = nulls.filter(Number.isFinite);
+  if (!ss || !vals.length) {
+    window.Plotly.purge('spatialPlot');
+    ns.textContent = 'Neither map has spatially matched random versions in the release (genes added from the full repository do not), so there is no histogram here; the p-value in the summary is an approximation from the effective number of independent regions.';
+    return;
+  }
+  const which = ss.which.toUpperCase(), n = vals.length;
+  const strong = vals.filter(v => Math.abs(v) >= Math.abs(r) - 1e-12), weak = vals.filter(v => Math.abs(v) < Math.abs(r) - 1e-12);
+  const med = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(n / 2)];
+  ns.innerHTML = `<strong>${strong.length} of ${n}</strong> random versions of map ${which} correlate with map ${which === 'A' ? 'B' : 'A'} at least as strongly as the real pair (${sym} = ${fmt(r, 3)}); the typical one reaches |${sym}| = ${fmt(med, 2)}. ` +
+    (usePrecomputed ? 'The p-value in the summary comes from 1,000 such maps computed for the release; these are the 200 that ship with the site, so the two can differ slightly.'
+                    : 'These are the maps the p-value in the summary is computed from.');
+  // Bin edges fall exactly on -|r| and +|r|, so no bar mixes weaker and stronger maps.
+  const lo = Math.min(...vals, r, -Math.abs(r)), hi = Math.max(...vals, r, Math.abs(r)), aim = (hi - lo) / 40 || 0.01, ar = Math.abs(r);
+  const size = ar > 1e-9 ? 2 * ar / Math.max(1, Math.round(2 * ar / aim)) : aim;
+  const start = (ar > 1e-9 ? -ar : lo) - Math.ceil(((ar > 1e-9 ? -ar : lo) - lo) / size + 1e-9) * size - size;
+  const bins = { start, end: hi + size, size };
+  window.Plotly.react('spatialPlot', [
+    { type: 'histogram', x: weak, xbins: bins, autobinx: false, marker: { color: '#9fb8d1' }, name: `weaker than the real pair (${weak.length})` },
+    { type: 'histogram', x: strong, xbins: bins, autobinx: false, marker: { color: '#e8743b' }, name: `at least as strong (${strong.length})` }], {
+    barmode: 'stack', height: 300, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
+    showlegend: true, legend: { orientation: 'h', y: 1.14, traceorder: 'normal' },
+    xaxis: { title: `correlation of each random map of ${which}${adjusted ? ', distance from the seed removed' : ''}`, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999' },
+    yaxis: { title: 'random maps', gridcolor: 'rgba(255,255,255,0.1)' },
+    shapes: [{ type: 'line', x0: r, x1: r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }],
+    annotations: [{ x: r, yref: 'paper', y: 0.95, text: 'real pair', showarrow: false, font: { color: '#f2c14e' }, xanchor: r >= 0 ? 'left' : 'right' }] }, { displaylogo: false, responsive: true });
+  window.__spatialNullCheck = { n, strong: strong.length, r };
 }
 
 // ---------- genome rank ----------
@@ -308,8 +360,8 @@ let genome = null;
 app.querySelector('#genome').addEventListener('click', async () => {
   if (!current) return;
   const ns = app.querySelector('#nullStatus');
-  const why = notOffered('genes', side.b.ds.id);
-  if (why) { ns.textContent = `Not offered for this map B: ${why}.`; return; }
+  const why = genomeBlocked();
+  if (why) { ns.textContent = why; return; }
   if (!genome) {
     ns.textContent = 'Loading the gene repository (about 7 MB, once)…';
     genome = await loadAllRepoShards((i, n) => { ns.textContent = `Loading the gene repository… ${i} of ${n} files`; });

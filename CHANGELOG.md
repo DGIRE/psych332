@@ -15,6 +15,8 @@ Following the audit of all 55 dataset pairings (Reports/Background Reading/compr
 - **Identical maps are listed once** (273 drug entries become 95), and the z-scored rhythm copies are hidden.
 - **New maps:** each resting-state connectivity seed map with the average of all seed maps removed (43), and centered log-ratio rhythm maps (5), on the dataset pages and the Compare page.
 - **The strongest-match buttons allow for the search:** they repeat it with spatially matched random versions of map A and report how often chance finds a match as strong.
+- **"Is this correlation unusual?" shows the spatially matched random maps behind the p-value**: a histogram, under the shuffled-regions test, of how strongly each of the 200 shipped random maps correlates with the other map, with the real correlation marked and the ones at least as strong in orange. It appears for every comparison with random maps; where the summary uses the precomputed 1,000-map test, the page says so.
+- **Genome rank is switched off (grayed) unless gene expression is map A or map B.**
 - Fixed four words broken by the 14 December spelling pass ("centerd").
 
 ## Data release v2027.1 — 13 December 2026 (volumetric re-extraction; one PET map retired)
