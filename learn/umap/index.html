@@ -568,7 +568,7 @@
     <div class="section">
       <div class="section-label">Overview</div>
       <h2>What Is UMAP?</h2>
-      <p>UMAP is a dimensionality reduction technique developed by Leland McInnes, John Healy, and James Melville (2018). It takes high-dimensional data &mdash; like the expression levels of 150 genes across the 62 course brain regions (or thousands of genes in larger data sets) &mdash; and projects it into two dimensions so you can see it as a scatter plot. Points that were similar in the original high-dimensional space tend to land near each other in the 2D projection.</p>
+      <p>UMAP is a dimensionality reduction technique developed by Leland McInnes, John Healy, and James Melville (2018). It takes high-dimensional data &mdash; like the expression levels of 150 genes across the 60 course brain regions (or thousands of genes in larger data sets) &mdash; and projects it into two dimensions so you can see it as a scatter plot. Points that were similar in the original high-dimensional space tend to land near each other in the 2D projection.</p>
       <p>UMAP works in two stages. First, it builds a weighted graph of nearest neighbors in the original space, capturing the local relationships around each data point. It models this graph using concepts from topology, treating each neighborhood as a fuzzy simplicial set. Second, it optimizes a low-dimensional layout that preserves those neighborhood relationships as faithfully as possible, using stochastic gradient descent with attractive forces between neighbors and repulsive forces between non-neighbors.</p>
       <p>Compared to earlier methods like t-SNE, UMAP tends to preserve more of the global structure of data (the relative arrangement of clusters), runs faster on large datasets, and offers a more principled mathematical foundation rooted in Riemannian geometry and algebraic topology.</p>
     </div>
@@ -713,7 +713,7 @@
           <span class="recipe-tag">spread = 1.0</span>
           <span class="recipe-tag">n_epochs = 500</span>
         </div>
-        <p>Keep settings constant and switch between Gene Expression, DTI Connectivity, and fMRI Functions using the Data Type dropdown. With identical parameters, consistent differences in clustering can reflect differences in how each modality organizes brain regions &mdash; but remember that the three data sets cover different sets of regions (62 for gene expression, 43 for DTI, 51 for fMRI) and that UMAP is stochastic, so compare only regions present in all three and check that a difference survives several seeds. Brain areas that cluster together across all three modalities are very likely biologically related.</p>
+        <p>Keep settings constant and switch between Gene Expression, DTI Connectivity, and fMRI Functions using the Data Type dropdown. With identical parameters, consistent differences in clustering can reflect differences in how each modality organizes brain regions &mdash; but remember that the three data sets cover different sets of regions (60 for gene expression, 43 for DTI, 51 for fMRI) and that UMAP is stochastic, so compare only regions present in all three and check that a difference survives several seeds. Brain areas that cluster together across all three modalities are very likely biologically related.</p>
         <a class="recipe-try-btn" href="../../data/explorer/?umap_neighbors=15&umap_mindist=0.1&umap_spread=1.0&umap_epochs=500&umap_recipe=modalities">&#9654; Try this recipe</a>
       </div>
 

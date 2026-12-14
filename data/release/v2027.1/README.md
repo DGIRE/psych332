@@ -35,3 +35,29 @@ Every table uses the **62 course regions**, named exactly as in `metadata.json` 
 ## Documentation per dataset
 
 `gene_expression_README.md`, `fmri_functions_README.md`, `dti_connections_README.md`, `pharmacology/README_pharmacology.md`, `rhythms/README.md`, and a `NOTICE.md` in each new folder.
+
+## Displayed regions: 62 released, 60 shown
+
+Every table in this release carries one row per **released** region, all 62 of the Allen
+parcellation, so any value already cited from it stays valid and keeps its row.
+
+The site shows **60**. The dentate, fastigial and interposed nuclei are built from the same
+four Allen structures (12946-12949, `Dt`), so every Allen-derived dataset here gives all three
+the same value: one measurement recorded three times, not three that agree. Counting it three
+times inflates the cerebellum's weight in any average and raises the correlation between any
+two maps. The three are therefore shown and analysed as one region, **cerebellar nuclei**.
+
+The merge is declared in `metadata.json` under `display_merges`, with its members, display
+name and the counts on both sides. `tools/build_data.py` reads it and applies it when building
+`json/*.json` and `datasets.json`, averaging the members' values (exact here, since they are
+identical). `region_distances.json`, `duplicate_regions.json` and `region_resolution_flags.json`
+are indexed to the 60 displayed regions. Delete the `display_merges` entry and rebuild to get
+all 62 back.
+
+Five further sets of regions hold identical values in *some* datasets, because the structural
+connectivity, ENIGMA disorder and iEEG rhythm sources map several course regions onto one
+region of their own atlas: fusiform/occipito-temporal gyrus; inferior/superior occipital gyrus;
+orbital/posterior orbital gyrus; planum polare/planum temporale/transverse gyri; and superior
+frontal/superior rostral gyrus. These hold genuinely different values in the gene and fMRI data,
+so they stay separate regions and are collapsed only inside the datasets where they repeat; the
+groups are listed per dataset in `duplicate_regions.json`.

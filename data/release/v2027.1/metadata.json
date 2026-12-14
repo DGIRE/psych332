@@ -2041,5 +2041,24 @@
       "reason": "abbreviation collision with LiG (lingual gyrus, structure 4191)",
       "effect": "22 insula samples no longer averaged into the lingual gyrus (69 own samples)"
     }
+  ],
+  "display_merges": [
+    {
+      "display": "cerebellar nuclei",
+      "members": [
+        "dentate nucleus",
+        "fastigial nucleus",
+        "interposed nucleus"
+      ],
+      "structure_abbreviation": "CbN",
+      "top_level_structure_name": "cerebellar nuclei",
+      "Brain Map ID-1": "243",
+      "n_allen_samples": 31,
+      "n_allen_donors": 6,
+      "since": "2026-12-14",
+      "reason": "All three draw on the same Allen structures (12946-12949, Dt), so they carry one measurement between them in every Allen-derived dataset: genes, fMRI, PET and the three drug tables. They are shown as one region on the site and counted once in every analysis. The released CSVs keep all three rows so anything already cited stays valid; this entry is what the site reads.",
+      "released_region_count": 62,
+      "displayed_region_count": 60
+    }
   ]
 }

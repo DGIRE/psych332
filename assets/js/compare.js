@@ -125,7 +125,7 @@ async function analyse() {
       spNote = 'measured against 1,000 surrogate maps with the same spatial smoothness';
     } else {
       const { M } = await loadDistances();
-      const idx = p.idx || null;
+      const idx = p0.idx || null;
       if (idx && idx.length > 4) {
         // effectiveN indexes the full 62-region arrays through idx
         const ne = effectiveN(A.values, B.values, M, idx);
@@ -163,6 +163,21 @@ async function analyse() {
   const spRow = sp
     ? `<tr><th>p (allowing for the fact that they are not)</th><td>${fmtP(sp.pSpatial)}${sp.approx ? ' <span class="small muted">approx.</span>' : ''}</td></tr>`
     : '';
+  // How many independent observations the regions are worth, reported on every readout.
+  let neRow = '';
+  if (sp && Number.isFinite(sp.nEffective)) {
+    neRow = `<tr><th>Independent observations they are worth</th><td>about ${sp.nEffective.toFixed(0)} of the ${n}`
+      + `${sp.nEffective < n * 0.85 ? ', because neighbouring regions repeat each other' : ''}</td></tr>`;
+  } else {
+    try {
+      const { M } = await loadDistances();
+      const idx2 = p.idx || null;
+      if (idx2 && idx2.length > 4) {
+        const ne2 = effectiveN(A.values, B.values, M, idx2);
+        neRow = `<tr><th>Independent observations they are worth</th><td>about ${ne2.toFixed(0)} of the ${n}</td></tr>`;
+      }
+    } catch { neRow = ''; }
+  }
   app.querySelector('#stats').innerHTML = `<table><caption>Summary</caption><tbody>
     <tr><th>Map A</th><td>${escapeHTML(A.ds.title)}: ${escapeHTML(mapLabel('a', A.name))}</td></tr>
     <tr><th>Map B</th><td>${escapeHTML(B.ds.title)}: ${escapeHTML(mapLabel('b', B.name))}</td></tr>
@@ -170,7 +185,7 @@ async function analyse() {
     <tr><th>Spearman ρ</th><td>${fmt(rho, 3)}</td></tr>
     <tr><th>Pearson r</th><td>${fmt(pearson(p.xs, p.ys), 3)}</td></tr>
     <tr><th>p (assuming the regions are independent)</th><td>${fmtP(pval)}</td></tr>
-    ${spRow}${otherRow}</tbody></table>
+    ${spRow}${neRow}${otherRow}</tbody></table>
     <p class="small muted">The two p-values differ because the regions are not independent: neighbouring
     regions carry similar values, so the first one is too small.${spNote ? ' The second is ' + spNote + '.' : ''}
     Over the 11,400 gene-against-map pairs the release has tested, 41.2% are significant on the first

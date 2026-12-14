@@ -52,19 +52,35 @@ def num(x):
     return None if math.isnan(v) else round(v, 5)
 
 
-def region_table(path, regions, skip_cols=()):
-    """CSV with one row per region (first column = region name) -> {column: [values in region order]}."""
+def region_table(path, regions, skip_cols=(), members=None):
+    """CSV with one row per region (first column = region name) -> {column: [values in region order]}.
+
+    `regions` is the display list. Where a display region stands for several released rows
+    (see display_merges in metadata.json), their values are averaged, which is exact when the
+    rows are identical and correct when they are not.
+    """
     rows = read_csv(path)
     head = rows[0]
     by_name = {r[0].strip(): r for r in rows[1:]}
-    unknown = [n for n in by_name if n not in regions]
+    members = members or {}
+    known = set(regions) | {m for ms in members.values() for m in ms}
+    unknown = [n for n in by_name if n not in known]
     if unknown:
         sys.exit(f'{path}: unknown region names {unknown}')
+
+    def value(region, j):
+        srcs = members.get(region, [region])
+        vals = [num(by_name[s][j]) for s in srcs if s in by_name]
+        vals = [v for v in vals if v is not None]
+        if not vals:
+            return None
+        return round(sum(vals) / len(vals), 5)
+
     cols = {}
     for j, c in enumerate(head):
         if j == 0 or c in skip_cols:
             continue
-        cols[c] = [num(by_name[r][j]) if r in by_name else None for r in regions]
+        cols[c] = [value(r, j) for r in regions]
     return cols
 
 
@@ -76,8 +92,27 @@ def write(name, obj):
 
 def main():
     meta = json.load(open(os.path.join(REL, 'metadata.json'), encoding='utf-8'))
-    regions = meta['region_names']
+    released = meta['region_names']
     rmeta = {r['Name']: r for r in meta['region_metadata']}
+
+    # Regions the site shows. Where several released regions carry one measurement between
+    # them, they appear here once, under the name in display_merges. The released CSVs keep
+    # every row; this is a display and analysis decision, recorded in metadata.json.
+    merges = meta.get('display_merges', [])
+    members = {m['display']: list(m['members']) for m in merges}
+    hidden = {n for m in merges for n in m['members']}
+    regions = []
+    for r in released:
+        for m in merges:
+            if r == m['members'][0]:
+                regions.append(m['display'])
+        if r not in hidden:
+            regions.append(r)
+    for m in merges:
+        rmeta[m['display']] = {k: m[k] for k in
+                               ('structure_abbreviation', 'top_level_structure_name',
+                                'Brain Map ID-1', 'n_allen_samples', 'n_allen_donors')}
+        rmeta[m['display']]['Name'] = m['display']
     datasets = []
 
     def add(ds_id, title, source_file, maps, **kw):
@@ -95,11 +130,11 @@ def main():
         'Allen samples (six donors)': [rmeta[r]['n_allen_samples'] for r in regions],
         'Donors with samples': [rmeta[r]['n_allen_donors'] for r in regions],
     }, page='data/regions/', unit='count', scale='sequential', license=ALLEN, citation=CITE['allen'],
-        status='ported', what='The 62 course regions, their Allen Brain Map structures, groups and how many tissue samples each rests on.',
+        status='ported', what='The course regions, their Allen Brain Map structures, groups and how many tissue samples each rests on.',
         region_info={r: {'abbr': rmeta[r]['structure_abbreviation'], 'group': rmeta[r]['top_level_structure_name'],
                          'allen_ids': rmeta[r]['Brain Map ID-1']} for r in regions})
 
-    genes = region_table(os.path.join(REL, 'gene_expression.csv'), regions,
+    genes = region_table(os.path.join(REL, 'gene_expression.csv'), regions, members=members,
                          skip_cols=('structure_abbreviation', 'top_level_structure_name', 'original_structure_abbreviation', 'Brain Map ID-1'))
     ginfo = meta.get('gene_info', {})
     add('genes', 'Gene expression (150 course genes)', 'gene_expression.csv', genes,
@@ -111,7 +146,7 @@ def main():
         what='Allen Human Brain Atlas microarray expression: how far above (+) or below (−) its own whole-brain average each gene is in each region.',
         caution='mRNA marks where a protein is made, not where it acts. Values compare regions within a gene, not genes with each other. Check stability: below about 0.2 the pattern is mostly noise.')
 
-    fmri = region_table(os.path.join(REL, 'fmri_functions.csv'), regions)
+    fmri = region_table(os.path.join(REL, 'fmri_functions.csv'), regions, members=members)
     add('functions', 'fMRI functions (Neurosynth, 50 terms)', 'fmri_functions.csv', fmri,
         page='data/functions/', unit='association z', scale='diverging', license='ODbL-1.0', citation=CITE['neurosynth'],
         status='ported', what='Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies.',
@@ -122,15 +157,16 @@ def main():
     dti = {s: [None] * len(regions) for s in seeds}
     for r in dti_rows[1:]:
         for j, s in enumerate(seeds):
-            if r[0] in regions:
-                dti[s][regions.index(r[0])] = num(r[j + 1])
+            name = next((d for d, ms in members.items() if r[0] in ms), r[0])
+            if name in regions:
+                dti[s][regions.index(name)] = num(r[j + 1])
     add('wiring', 'DTI wiring (HCP structural connectivity)', 'dti_connections.csv', dti,
         page='data/wiring/', unit='log streamline density', scale='sequential', license=HCP,
         citation=CITE['enigma'] + ' ' + CITE['hcp'], status='ported',
         what='Group structural connectivity from 207 HCP adults (ENIGMA Toolbox): each map shows how strongly one seed region is wired to every other region.',
         caution='Tractography misses some real tracts and reports some false ones; treat values as rankings. Nearby regions are better connected, so control for distance. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before reusing this file.')
 
-    pet = region_table(os.path.join(REL, 'receptors', 'pet_receptor_by_course_region.csv'), regions)
+    pet = region_table(os.path.join(REL, 'receptors', 'pet_receptor_by_course_region.csv'), regions, members=members)
     labels = {}
     for k in pet:
         parts = k.split('_')
@@ -141,9 +177,9 @@ def main():
         what='Where receptor and transporter proteins actually are: PET tracer binding averaged into the course regions.',
         caution='Units differ between maps, so compare regions within a map (or use ranks). Several maps come from small groups of healthy adults.')
 
-    drugs = region_table(os.path.join(REL, 'pharmacology', 'drug_target_maps_by_course_region.csv'), regions)
-    classes = region_table(os.path.join(REL, 'pharmacology', 'drug_class_target_maps_by_course_region.csv'), regions)
-    ap = region_table(os.path.join(REL, 'pharmacology', 'antipsychotic_affinity_weighted_maps.csv'), regions)
+    drugs = region_table(os.path.join(REL, 'pharmacology', 'drug_target_maps_by_course_region.csv'), regions, members=members)
+    classes = region_table(os.path.join(REL, 'pharmacology', 'drug_class_target_maps_by_course_region.csv'), regions, members=members)
+    ap = region_table(os.path.join(REL, 'pharmacology', 'antipsychotic_affinity_weighted_maps.csv'), regions, members=members)
     drug_class = {}
     for r in read_csv(os.path.join(REL, 'pharmacology', 'cns_drugs_atc.csv'))[1:]:
         drug_class[r[1]] = r[3]
@@ -171,7 +207,7 @@ def main():
         citation=CITE['chembl'] + ' ' + CITE['allen'], status='new',
         what='Antipsychotic target maps with each target weighted by the drug’s measured binding affinity (pChEMBL).')
 
-    dis = region_table(os.path.join(REL, 'disorders', 'enigma_thickness_by_course_region.csv'), regions)
+    dis = region_table(os.path.join(REL, 'disorders', 'enigma_thickness_by_course_region.csv'), regions, members=members)
     add('disorders', 'Disorders: cortical thickness (ENIGMA, 8 disorders)', 'disorders/enigma_thickness_by_course_region.csv', dis,
         page='data/disorders/', unit="Cohen's d (patients − controls)", scale='diverging', license=ENIGMA,
         citation=CITE['enigma'] + ' Cite the ENIGMA working-group paper for each disorder.', status='new',
@@ -183,14 +219,16 @@ def main():
     fc = {s: [None] * len(regions) for s in fseeds}
     for r in fc_rows[1:]:
         for j, s in enumerate(fseeds):
-            fc[s][regions.index(r[0])] = num(r[j + 1])
+            name = next((d for d, ms in members.items() if r[0] in ms), r[0])
+            if name in regions:
+                fc[s][regions.index(name)] = num(r[j + 1])
     add('connectivity', 'Resting-state connectivity (HCP)', 'connectivity/hcp_functional_connectivity_course43.csv', fc,
         page='data/connectivity/', unit='correlation (z)', scale='sequential', license=HCP,
         citation=CITE['enigma'] + ' ' + CITE['hcp'], status='report-only',
         what='Group resting-state functional connectivity (HCP): how closely each region’s slow fMRI signal rises and falls with a seed region’s.',
         caution='For report topics only. HCP data: register at ConnectomeDB and accept the Open Access Data Use Terms before using this file.')
 
-    bp = region_table(os.path.join(REL, 'rhythms', 'band_power.csv'), regions,
+    bp = region_table(os.path.join(REL, 'rhythms', 'band_power.csv'), regions, members=members,
                       skip_cols=('structure_abbreviation', 'top_level_structure_name', 'atlas_source_region', 'match',
                                  'n_participants', 'status', 'class'))
     bands = {b: bp[b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')}
@@ -200,6 +238,26 @@ def main():
         citation=CITE['taylor'], status='module-2',
         what='Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.',
         caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (grey).')
+
+    # The brain map's label grid is numbered in released-region order, but the browser holds
+    # values for the regions the site shows. Write the translation beside the grid so every
+    # consumer (brainmap.js, the null-testing page, the Topic Finder) can map a label id to
+    # the right value and the right name. names/rle_rows are left alone: the Python renderers
+    # read values out of the released CSVs by those names.
+    lookup_path = os.path.join(REL, 'region_pixel_lookup.json')
+    lookup = json.load(open(lookup_path, encoding='utf-8'))
+    pos = {r: i for i, r in enumerate(regions)}
+    disp_for = {}
+    for name in lookup['names']:
+        d = next((m['display'] for m in merges if name in m['members']), name)
+        disp_for[name] = d
+    lookup['display_names'] = [disp_for[n] for n in lookup['names']]
+    lookup['display_index'] = [pos.get(disp_for[n], -1) for n in lookup['names']]
+    lookup['display_note'] = ('display_index[i] is the position of label id i+1 in the region list the '
+                              'site shows; display_names[i] is what that label is called there. Several '
+                              'label ids can share an index where display_merges folds regions together.')
+    with open(lookup_path, 'w', encoding='utf-8') as fh:
+        json.dump(lookup, fh, separators=(',', ':'), ensure_ascii=False)
 
     with open(os.path.join(REL, 'datasets.json'), 'w', encoding='utf-8') as fh:
         json.dump({'release': 'v2027.1', 'regions': regions,

@@ -2615,7 +2615,7 @@
         const isPrimary = PRIMARY_FUNCTIONS.has(item.name);
         titleLink = makeFunctionLink(item.name, isPrimary);
         content = `
-          ${FUNCTION_STUDY_COUNTS[item.name] ? `<div class="card-detail"><span class="detail-label">Neurosynth:</span><span class="detail-value">${FUNCTION_STUDY_COUNTS[item.name]} studies &middot; course fMRI data for all 62 regions</span></div>` : ''}
+          ${FUNCTION_STUDY_COUNTS[item.name] ? `<div class="card-detail"><span class="detail-label">Neurosynth:</span><span class="detail-value">${FUNCTION_STUDY_COUNTS[item.name]} studies &middot; course fMRI data for all 60 regions</span></div>` : ''}
           <div class="card-detail">
             <span class="detail-label">Key Regions:</span>
             <span class="detail-value">${item.keyRegions.slice(0, 3).map(r => makeRegionLink(r)).join(', ')}</span>
@@ -3697,7 +3697,7 @@
       if (!d) return null;
       const W = d.width, H = d.height, px = new Uint8Array(W * H);
       d.rle_rows.forEach((row, y) => { let x = 0; for (let i = 0; i < row.length; i += 2) { px.fill(row[i], y * W + x, y * W + x + row[i + 1]); x += row[i + 1]; } });
-      lookup = { W, H, px, names: d.names };
+      lookup = { W, H, px, names: d.display_names || d.names };
       return lookup;
     }).catch(() => null);
     return loading;

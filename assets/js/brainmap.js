@@ -1,4 +1,6 @@
-// Draws any 62-region map on the labeled Allen brain map, in the browser.
+// Draws a course-region map on the labeled Allen brain map, in the browser.
+// The label grid is numbered in released-region order (62 ids); values come indexed by
+// the regions the site shows, so every lookup goes through display_index (DX / b.dix).
 // Replaces committed map images for the new datasets: one outline image plus
 // one label grid serve every dataset, gene and drug.
 // SPDX-License-Identifier: MIT
@@ -39,7 +41,10 @@ async function loadBase() {
         if (i >= W) stack.push(i - W); if (i < W * (H - 1)) stack.push(i + W);
       }
     }
-    return { W, H, label, outline, names: lk.names };
+    // dix maps a label id (1..62, in released-region order) to its position in the region
+    // list the site shows; several ids share a position where regions are shown as one.
+    const dix = lk.display_index || lk.names.map((_, i) => i);
+    return { W, H, label, outline, names: lk.display_names || lk.names, dix };
   })();
   return base;
 }
@@ -88,14 +93,15 @@ export async function drawMap(canvas, values, opts = {}) {
   const marked = opts.marked || new Set();
   const seed = opts.seed == null ? -1 : opts.seed;
   const seedRGB = hex(SEED_COLOR);
-  const o = b.outline, d = out.data, L = b.label;
+  const o = b.outline, d = out.data, L = b.label, DX = b.dix;
   for (let i = 0, j = 0; i < L.length; i++, j += 4) {
     const g = o[j];
     const k = L[i];
     if (g < 170) { d[j] = d[j + 1] = d[j + 2] = g; }
-    else if (k >= 1 && k <= 62) {
-      const c = k - 1 === seed ? seedRGB : colors[k - 1];
-      if (marked.size && !marked.has(k - 1) && k - 1 !== seed) { d[j] = (c[0] + 2 * 235) / 3; d[j + 1] = (c[1] + 2 * 235) / 3; d[j + 2] = (c[2] + 2 * 235) / 3; }
+    else if (k >= 1 && k <= 62 && DX[k - 1] >= 0) {
+      const ri = DX[k - 1];
+      const c = ri === seed ? seedRGB : colors[ri];
+      if (marked.size && !marked.has(ri) && ri !== seed) { d[j] = (c[0] + 2 * 235) / 3; d[j + 1] = (c[1] + 2 * 235) / 3; d[j + 2] = (c[2] + 2 * 235) / 3; }
       else { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; }
     } else { d[j] = d[j + 1] = d[j + 2] = 255; }
     d[j + 3] = 255;
@@ -106,7 +112,7 @@ export async function drawMap(canvas, values, opts = {}) {
     ctx.fillStyle = '#000';
     for (let y = 1; y < b.H - 1; y++) for (let x = 1; x < b.W - 1; x++) {
       const k = L[y * b.W + x];
-      if (k >= 1 && k <= 62 && ringed.has(k - 1)) {
+      if (k >= 1 && k <= 62 && DX[k - 1] >= 0 && ringed.has(DX[k - 1])) {
         const n = [L[y * b.W + x - 1], L[y * b.W + x + 1], L[(y - 1) * b.W + x], L[(y + 1) * b.W + x]];
         if (n.some(z => z !== k && z !== 255)) ctx.fillRect(x - 1, y - 1, 3, 3);
       }
@@ -131,11 +137,11 @@ export async function drawMap(canvas, values, opts = {}) {
 function regionAt(b, x, y) {
   if (x < 0 || y < 0 || x >= b.W || y >= b.H) return null;
   const k = b.label[y * b.W + x];
-  if (k >= 1 && k <= 62) return k - 1;
+  if (k >= 1 && k <= 62 && b.dix[k - 1] >= 0) return b.dix[k - 1];
   if (k === 255) {
     for (let r = 1; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= b.W || yy >= b.H) continue;
-      const z = b.label[yy * b.W + xx]; if (z >= 1 && z <= 62) return z - 1;
+      const z = b.label[yy * b.W + xx]; if (z >= 1 && z <= 62 && b.dix[z - 1] >= 0) return b.dix[z - 1];
     }
   }
   return null;

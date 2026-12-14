@@ -1480,7 +1480,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>Gene Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 62 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s whole-brain average and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.1/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 60 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s whole-brain average and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.1/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="geneSelect">Select Gene:</label>
                     <select id="geneSelect"></select>
@@ -1517,7 +1517,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>fMRI Functional Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z scores computed for each of the 62 course regions: how much more often studies about the term report activation in that region than other studies do. Positive = reported more; negative = reported less; near zero = no preference either way. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z scores computed for each of the 60 course regions: how much more often studies about the term report activation in that region than other studies do. Positive = reported more; negative = reported less; near zero = no preference either way. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="fmriSelect">Select Function:</label>
                     <select id="fmriSelect"></select>
@@ -1533,7 +1533,7 @@
                     <div class="prov-card"><h3>Gene expression</h3>
                         <p><b>What a value means:</b> mRNA level measured by microarray in post-mortem tissue, as a z-score: each probe is z-scored within each donor, averaged over the donor&rsquo;s samples in the region, then averaged over the six donors. 0 = the gene&rsquo;s whole-brain average.</p>
                         <p><b>Source:</b> Allen Human Brain Atlas (Hawrylycz et al., 2012).</p>
-                        <p><b>Size:</b> 150 course genes &times; 62 regions, plus about 20,700 more genes that can be added one at a time; 1&ndash;337 tissue samples per region from up to six donors (shown in the Structure Selector).</p>
+                        <p><b>Size:</b> 150 course genes &times; 60 regions, plus about 20,700 more genes that can be added one at a time; 1&ndash;337 tissue samples per region from up to six donors (shown in the Structure Selector).</p>
                         <p><b>Region structure:</b> when brain areas are compared on gene data (PCA, UMAP, clustergram), 100 hidden reference genes are added to the course genes so that the structure matches the whole genome; students see and work with the course genes only.</p>
                         <p><b>Limits:</b> regions with fewer than 5 samples (paraterminal gyrus, occipital pole, piriform cortex) are noisy; each gene&rsquo;s data quality (consistency across donors) is shown in the Gene Explorer, and 25 of the original 105 genes have weak data, several because they are expressed mainly outside the brain; genes made in tiny nuclei are diluted by region averaging; mRNA level is not protein or receptor density.</p></div>
                     <div class="prov-card"><h3>DTI connectivity</h3>
@@ -1544,7 +1544,7 @@
                     <div class="prov-card"><h3>fMRI functions</h3>
                         <p><b>What a value means:</b> the signed Neurosynth association-test z for a term and a region: studies are split by whether their abstract carries the term, and a 2 &times; 2 chi-square compares how often each group reports a peak within 10 mm of the region's mask. Positive = that term's studies report the region more often than other studies do; negative = less often. 53 regions were computed this way; the other nine keep older point-sampled values, where 0 still means &ldquo;no specific association&rdquo;.</p>
                         <p><b>Source:</b> Neurosynth automated meta-analysis of published fMRI studies (Yarkoni et al., 2011); 72&ndash;2,744 studies per term (shown in the fMRI Explorer).</p>
-                        <p><b>Size:</b> 50 terms &times; all 62 course regions (20 terms added in December 2026).</p>
+                        <p><b>Size:</b> 50 terms &times; all 60 course regions (20 terms added in December 2026).</p>
                         <p><b>Limits:</b> Neurosynth extracts coordinates and terms automatically and its database is no longer updated; terms with fewer studies give noisier maps; compare regions within a term rather than across terms (see <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the fMRI README</a>).</p></div>
                 </div>
                 <h3 style="margin-top:20px;">How to cite the course data</h3>
@@ -2238,6 +2238,64 @@
             return groups.sort((a, b) => a[0] - b[0]);
         }
 
+        // Regions the site shows as one. metadata.json's display_merges records which released
+        // regions carry a single measurement between them; here their rows become one row under
+        // the merged name, so every menu, map and analysis counts them once. The released CSVs
+        // are untouched: remove the display_merges entry and the three regions come back.
+        function applyDisplayMerges() {
+            const merges = (metadata && metadata.display_merges) || [];
+            if (!merges.length) return;
+            const avg = (rows, key) => {
+                const vals = rows.map(r => r[key]).filter(v => typeof v === 'number' && !isNaN(v));
+                return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+            };
+            const mergeTable = (table, nameKey) => {
+                if (!Array.isArray(table)) return table;
+                const out = [];
+                for (const row of table) {
+                    const m = merges.find(x => x.members[0] === row[nameKey]);
+                    if (m) {
+                        const parts = table.filter(r => m.members.includes(r[nameKey]));
+                        const merged = {};
+                        for (const k of Object.keys(row)) {
+                            merged[k] = (k === nameKey) ? m.display
+                                      : (typeof row[k] === 'number' ? avg(parts, k) : row[k]);
+                        }
+                        out.push(merged);
+                    } else if (!merges.some(x => x.members.includes(row[nameKey]))) {
+                        out.push(row);
+                    }
+                }
+                return out;
+            };
+            geneExpressionData = mergeTable(geneExpressionData, 'Name');
+            fmriData = mergeTable(fmriData, 'Row');
+            if (metadata.region_metadata) {
+                const rm = [];
+                for (const r of metadata.region_metadata) {
+                    const m = merges.find(x => x.members[0] === r.Name);
+                    if (m) {
+                        rm.push(Object.assign({}, r, {
+                            Name: m.display,
+                            structure_abbreviation: m.structure_abbreviation,
+                            top_level_structure_name: m.top_level_structure_name,
+                            n_allen_samples: m.n_allen_samples,
+                            n_allen_donors: m.n_allen_donors
+                        }));
+                    } else if (!merges.some(x => x.members.includes(r.Name))) {
+                        rm.push(r);
+                    }
+                }
+                metadata.region_metadata = rm;
+            }
+            // The brain map draws one blob for the merged group, so it carries the merged name.
+            for (const m of merges) {
+                for (const [pid, name] of Object.entries(PIXEL_TO_REGION)) {
+                    if (m.members.includes(name)) PIXEL_TO_REGION[pid] = m.display;
+                }
+            }
+        }
+
         async function loadAllData() {
             try {
                 // Cache-bust to avoid stale files
@@ -2286,6 +2344,8 @@
                 geneExpressionData = geneParsed.data.filter(row => row.Name);
                 dtiData = dtiParsed.data.filter(row => row.Row);
                 fmriData = fmriParsed.data.filter(row => row.Row);
+
+                applyDisplayMerges();
 
                 // Load brain image
                 const imgResp = await fetch('../../data/release/v2027.1/blank_brain_map.png');
@@ -2803,7 +2863,7 @@
         ];
         const OTHER_GENE_GROUP = 'Other genes';
         // fMRI term groups, taken from the data: the clustergram's own clustering of the 50 terms
-        // (fMRI Functions, default settings: each term z-scored across the 62 regions, Euclidean
+        // (fMRI Functions, default settings: each term z-scored across the 60 regions, Euclidean
         // distance, average linkage), cut into 8 groups. Groups are listed in dendrogram order and
         // named for what their terms share, with the regions that drive them in brackets.
         // If fmri_functions.csv changes, recompute these groups.

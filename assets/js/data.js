@@ -1,5 +1,5 @@
 // Data access and statistics shared by every data page.
-// All datasets use the 62 course regions in metadata.json order.
+// All datasets use the 60 course regions in metadata.json order.
 // SPDX-License-Identifier: MIT
 import { DATA } from './site.js';
 
@@ -197,7 +197,7 @@ export function collapsePair(x, y, groups) {
 
 // ---------- Spatial autocorrelation ----------
 // Two p-values are reported for every correlation between brain maps. The ordinary one
-// assumes the 62 regions are 62 independent observations, which they are not: neighbouring
+// assumes the 60 regions are 60 independent observations, which they are not: neighbouring
 // regions carry similar values in every dataset here, so it is too small. Where the pair is
 // one the release has already tested against variogram-matched surrogate maps, the exact
 // result is used; otherwise an effective sample size is computed from the two maps'
