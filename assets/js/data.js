@@ -369,25 +369,29 @@ export async function loadSurrogateIndex() {
 }
 /**
  * 200 spatially matched random versions of one map, rebuilt from its stored ranks.
- * Returns { n, get(s) } where get(s) gives a 60-region array (NaN where the map has no value),
- * or null when the map has none (genes added from the 20,736-gene repository, or maps too
- * small to model).
+ * which: 'all' (generated over every region the map covers), or 'cortex' / 'sub' (generated
+ * over the map's cortical regions only, or its regions outside the cortex).
+ * Returns { n, get(s), regions, which } where get(s) gives a 60-region array (NaN where the
+ * surrogate has no value) and regions is the Set of region indices it was generated over;
+ * or null when there are none (genes added from the 20,736-gene repository, maps too small
+ * to model, or no such variant).
  */
-export async function surrogatesFor(dsId, name, values) {
+export async function surrogatesFor(dsId, name, values, which = 'all') {
   const idx = await loadSurrogateIndex();
-  const d = idx && idx.datasets[dsId];
+  const top = idx && idx.datasets[dsId];
+  const d = top && (which === 'all' ? top : top.variants && top.variants[which]);
   const rep = d && d.maps[name];
   if (!rep) return null;
   const slot = d.slots[rep];
-  if (!surBins[dsId]) surBins[dsId] = fetch(DATA + 'spatial-nulls/surrogates/' + d.file).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Uint8Array(b));
-  const bin = await surBins[dsId];
+  if (!surBins[d.file]) surBins[d.file] = fetch(DATA + 'spatial-nulls/surrogates/' + d.file).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Uint8Array(b));
+  const bin = await surBins[d.file];
   if (!bin) return null;
   const units = slot.units, k = units.length;
   const uv = units.map(g => g.reduce((s, i) => s + values[i], 0) / g.length);
   if (uv.some(v => !Number.isFinite(v))) return null;
   const sorted = uv.slice().sort((a, b) => a - b);
   return {
-    n: idx.surrogates,
+    n: idx.surrogates, which, regions: new Set(units.flat()),
     get(s) {
       const out = new Float64Array(values.length).fill(NaN);
       const base = slot.offset + s * k;
@@ -395,6 +399,22 @@ export async function surrogatesFor(dsId, name, values) {
       return out;
     },
   };
+}
+/**
+ * Random maps fit for a comparison over the regions in `used`: generated over those regions,
+ * give or take a tenth. Whole-brain random maps cut down to a smaller set (cortex only, or the
+ * regions another map covers) keep the whole-brain smoothness, which is dominated by the
+ * cortex-subcortex contrast, and give p-values that are too small. Tries the variant for the
+ * region filter in use first, then the others. Returns the surrogates or null.
+ */
+export async function surrogatesOver(dsId, name, values, used, regionSet = 'all') {
+  for (const w of [...new Set([regionSet, 'cortex', 'sub', 'all'])]) {
+    const sur = await surrogatesFor(dsId, name, values, w);
+    if (!sur) continue;
+    let inside = 0; for (const i of used) if (sur.regions.has(i)) inside++;
+    if (inside === used.size && used.size >= 0.9 * sur.regions.size) return sur;
+  }
+  return null;
 }
 /** Two-sided surrogate p-value: how often a matched random map does at least as well. */
 export function surrogateP(stat, nullStats) {

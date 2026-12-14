@@ -2,6 +2,23 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Spatial p-values over the regions compared — 14 December 2026
+
+- **Random maps generated over the regions actually compared.** Cutting whole-brain random maps down to cortex, or to the regions another map covers, made p-values too small: D2 PET against schizophrenia went from p = 0.244 to 0.050 that way, and HTR2A against 5-HT2A PET over cortex showed p < 0.005 where the release's own test gives 0.09. Every map now also has random maps generated over its cortical regions and over its regions outside the cortex (`spatial-nulls/surrogates/*.cortex.bin`, `*.sub.bin`, 5.2 MB; `tools/build_surrogates.py --set cortex|sub`), and the Compare page and the dataset-against-dataset panels use only random maps generated over the regions compared.
+- **Both maps are tested; the larger p-value is reported**, so swapping map A and map B no longer changes the answer (haloperidol against D2 PET gave 0.478 one way round and 0.179 the other; it is now 0.478 both ways). The note beside the p-value gives the other test.
+- **The strongest-match buttons do the same**: the search is repeated with random versions of map A and, where every map in the list has them, with each listed map replaced by its own random version; the larger p is reported. Genes from the full repository, which have no random versions, now get this test from the list's random maps instead of the Šidák approximation.
+
+## Dataset against dataset — 14 December 2026
+
+New panels that set one whole dataset against another, each shown on the pages of both datasets and listed on the Patterns page (`assets/js/pairs.js`):
+
+- **DTI wiring against functional connectivity** (DTI and connectivity pages): one seed (raw, and with distance from the seed removed), all 43 seeds, region hubness, and distance decay.
+- **Gene expression against PET** (genes and receptors pages): one PET map against its gene, all 18, and every PET map against every receptor gene. Replaces the "Protein against gene" links on the receptors page.
+- **PET against disorder maps** (receptors and disorders pages): one pair, or all 18 × 8.
+- **Drug target maps against PET** (drugs and receptors pages): one drug, or every drug whose targets include a PET map's protein.
+
+Statistics follow the Compare page (merged units, Spearman's ρ), with spatial p-values from the 200 shipped random maps of the dataset whose region set the comparison uses (FC, PET or the disorder map), so the random maps were generated over exactly those regions. Regions a PET tracer barely covers (under a quarter of the region mask) are drawn hollow. Overviews can be downloaded as CSV.
+
 ## Compare page statistics — 14 December 2026 (correlation-adequacy fixes)
 
 Following the audit of all 55 dataset pairings (Reports/Background Reading/comprehensive/MATH/CORRELATION ADEQUACY):

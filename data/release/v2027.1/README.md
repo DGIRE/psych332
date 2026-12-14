@@ -80,3 +80,20 @@ comparisons: every correlation matched, and the two agreed on p < 0.05 for 88% o
 200-surrogate test being slightly more conservative (27% significant against 32%). Most
 disagreements sit near 0.05, where 200 surrogates resolve p to about ±0.015.
 
+**Random maps over the regions compared (added 14 December 2026).** Whole-brain surrogates cut
+down to a subset of regions keep the whole-brain smoothness, which is dominated by the contrast
+between cortex and the rest, and are too rough within the subset, so they give p-values that are
+too small. Each map therefore also has 200 surrogates generated over its cortical regions only
+(`<dataset>.cortex.bin`) and over its regions outside the cortex (`<dataset>.sub.bin`, where
+there are at least ten), listed under `variants` in `index.json` (5.2 MB more). The Compare page
+and the dataset-against-dataset panels use only surrogates generated over the regions actually
+compared, give or take a tenth; where neither map has such surrogates (DTI, connectivity and
+rhythm maps outside the cortex, which cover six or seven regions there) the p-value falls back to
+the effective-sample-size approximation and says so.
+
+The answer also depends on whose surrogates are used. HTR2A against the 5-HT2A PET map over the
+39 neocortical regions (ρ = 0.49) gives p = 0.005 with surrogates of HTR2A and p = 0.095 with
+surrogates of the PET map, the latter matching the release's own test (0.092,
+`pilot-analyses/mrna_vs_pet_spearman.csv`). Where both maps have surrogates, both are tested and
+the larger p-value is reported, so the result does not depend on which map is A.
+

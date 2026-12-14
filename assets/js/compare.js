@@ -14,7 +14,7 @@
 import { ROOT } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
   loadSpatialNulls, loadDistances, spatialLookup, loadDuplicateGroups, collapseGroups, collapsePair,
-  unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogateP, notOffered,
+  unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogatesOver, surrogateP, notOffered,
   rng, shuffle, isCortex, downloadCSV, escapeHTML, fmt, fmtP } from './data.js';
 import { mapWidget } from './brainmap.js';
 import { itemsFor, makePicker, seedName } from './catalog.js';
@@ -69,7 +69,7 @@ app.innerHTML = `
   </div>
   <div class="panel" id="chance">
     <h2>Is this correlation unusual?</h2>
-    <p class="muted">Brain maps are smooth: neighboring regions have similar values, so two unrelated maps often correlate by chance. The p-value in the summary already allows for this: it asks how often spatially matched random versions of one map, with the same values and the same smoothness, correlate as strongly with the other. Two further checks help:</p>
+    <p class="muted">Brain maps are smooth: neighboring regions have similar values, so two unrelated maps often correlate by chance. The p-value in the summary already allows for this: it asks how often spatially matched random versions of a map, with the same values and the same smoothness, correlate as strongly with the other map. Where both maps have random versions generated over the regions compared, both are tested and the larger p-value is reported. Two further checks help:</p>
     <ol class="muted small">
       <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions, and count the genes map A beats in its own direction: a positive correlation is compared with how many genes it is higher than, a negative one with how many it is more negative than. Beating 95% of genes means the link stands out from what any smooth gene map would give.</li>
       <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so it is optimistic; treat it as a lower bound on how surprising the result is.</li>
@@ -194,13 +194,25 @@ function pairStats(aVals, bVals, aDs, bDs, aName, bName, keep) {
   return { xs: col.xs, ys: col.ys, groups: col.groups, idx0: p0.idx, r: adj.r, rRaw: corr(col.xs, col.ys), covs, px: adj.rx, py: adj.ry };
 }
 
-// Which map's surrogates to use: map A's, unless it has none or is a DTI seed map.
-async function surrogateSide() {
+// Random versions of each map generated over the regions this comparison uses (see
+// surrogatesOver in data.js). Both maps are tested where both have them, and the larger
+// p-value is reported, so the answer does not depend on which map is A. `used` is the Set of
+// region indices in the comparison.
+async function surrogateSides(used) {
+  const set = app.querySelector('#set').value, out = [];
+  for (const [w, M] of [['a', side.a], ['b', side.b]]) {
+    const sur = await surrogatesOver(M.ds.id, M.name, M.values, used, set);
+    if (sur) out.push({ which: w, sur });
+  }
+  return out;
+}
+const overText = sur => sur.which === 'cortex' ? ', generated over the cortex' : sur.which === 'sub' ? ', generated outside the cortex' : '';
+// Why no random maps fit, for the note under the summary.
+async function noSurrogateReason() {
   const A = side.a, B = side.b;
-  const sa = await surrogatesFor(A.ds.id, A.name, A.values);
-  const sb = (!sa || A.ds.id === 'wiring') ? await surrogatesFor(B.ds.id, B.name, B.values) : null;
-  if (sb && (!sa || A.ds.id === 'wiring')) return { which: 'b', sur: sb };
-  return sa ? { which: 'a', sur: sa } : null;
+  const any = (await surrogatesFor(A.ds.id, A.name, A.values)) || (await surrogatesFor(B.ds.id, B.name, B.values));
+  return any ? 'neither map has spatially matched random versions generated over just these regions (too few regions to model their smoothness)'
+             : 'neither map has spatially matched random versions in the release (genes added from the full repository do not)';
 }
 
 let current = null;
@@ -235,32 +247,43 @@ async function analyze() {
       if (sp) { p = sp.pSpatial; pLabel = '1,000 spatially matched random maps'; }
     } catch { /* fall through */ }
   }
-  // The shipped random maps, run through the same pipeline: the summary's p-value where the
-  // precomputed test does not apply, and the histogram under "Is this correlation unusual?".
-  const usePrecomputed = Number.isFinite(p);
+  // The shipped random maps, run through the same pipeline, for each map that has them over
+  // these regions. The summary reports the largest of the available tests (including the
+  // precomputed 1,000-map test where it applies); the histogram shows the maps behind it.
   st.textContent = 'Testing against spatially matched random maps…';
   await new Promise(r => setTimeout(r, 0));
-  const ss = await surrogateSide();
-  const nulls = [];
-  if (ss) {
+  const tests = [];
+  for (const ss of await surrogateSides(new Set(P.groups.flat()))) {
+    const nulls = [];
     for (let s = 0; s < ss.sur.n; s++) {
       const v = ss.sur.get(s);
       const q = ss.which === 'a' ? pairStats(v, B.values, A.ds.id, B.ds.id, A.name, B.name, keep)
                                  : pairStats(A.values, v, A.ds.id, B.ds.id, A.name, B.name, keep);
       nulls.push(q.r);
     }
+    const strong = nulls.filter(v => Number.isFinite(v) && Math.abs(v) >= Math.abs(P.r) - 1e-12).length;
+    tests.push({ kind: 'sur', which: ss.which, sur: ss.sur, nulls, strong, p: surrogateP(P.r, nulls) });
   }
-  if (!usePrecomputed) {
-    if (ss) {
-      p = surrogateP(P.r, nulls);
-      const asStrong = nulls.filter(v => Number.isFinite(v) && Math.abs(v) >= Math.abs(P.r) - 1e-12).length;
-      pLabel = `${ss.sur.n} spatially matched random versions of map ${ss.which.toUpperCase()}`;
-      if (asStrong === 0) { pText = '< ' + (1 / (nulls.length + 1)).toFixed(3); pLabel = `none of ${ss.sur.n} spatially matched random versions of map ${ss.which.toUpperCase()} did as well`; }
-    } else {
-      p = corrP(P.r, dfN);
-      pLabel = 'approximate: from the effective number of independent regions';
-      pNote = ' Neither map has spatially matched random versions in the release (genes added from the full repository do not), so this p-value is an approximation.';
+  if (Number.isFinite(p)) tests.push({ kind: 'pre', p });
+  const noSurWhy = tests.some(t => t.kind === 'sur') ? '' : await noSurrogateReason();
+  const describe = t => t.kind === 'pre' ? `1,000 precomputed random maps: ${pEq(t.p)}`
+    : `random versions of map ${t.which.toUpperCase()}${overText(t.sur)}: ${t.strong === 0 ? 'p < ' + (1 / (t.nulls.length + 1)).toFixed(3) : 'p = ' + fmtP(t.p)}`;
+  const chosen = tests.filter(t => Number.isFinite(t.p)).reduce((a, b) => (!a || b.p > a.p ? b : a), null);
+  const shownTest = chosen && chosen.kind === 'sur' ? chosen : tests.filter(t => t.kind === 'sur').sort((x, y) => y.p - x.p)[0] || null;
+  const usePrecomputed = !!(chosen && chosen.kind === 'pre');
+  if (chosen) {
+    p = chosen.p;
+    if (chosen.kind === 'pre') pLabel = '1,000 spatially matched random maps';
+    else {
+      pLabel = `${chosen.sur.n} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)}`;
+      if (chosen.strong === 0) { pText = '< ' + (1 / (chosen.nulls.length + 1)).toFixed(3); pLabel = `none of ${chosen.sur.n} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)} did as well`; }
     }
+    const others = tests.filter(t => t !== chosen);
+    if (others.length) pLabel += ` — the larger of ${tests.length} tests (${others.map(describe).join('; ')})`;
+  } else {
+    p = corrP(P.r, dfN);
+    pLabel = 'approximate: from the effective number of independent regions';
+    pNote = ` ${noSurWhy.charAt(0).toUpperCase() + noSurWhy.slice(1)}, so this p-value is an approximation.`;
   }
   current = { ...P, n, nEff, p, sym, adjusted, pFloor: !!pText };   // pFloor: p is only known to be below this value
 
@@ -311,7 +334,7 @@ async function analyze() {
   app.querySelector('#nullStatus').textContent = ''; window.Plotly.purge('nullPlot');
   const genomeBtn = app.querySelector('#genome'), why = genomeBlocked();
   genomeBtn.disabled = !!why; genomeBtn.title = why;
-  drawSpatialNull(ss, nulls, P.r, sym, adjusted, usePrecomputed);
+  drawSpatialNull(shownTest, shownTest ? shownTest.nulls : [], P.r, sym, adjusted, usePrecomputed, noSurWhy, shownTest && shownTest !== chosen && !usePrecomputed);
 }
 
 // Genome rank asks how map A's correlation with map B compares with every gene's, so it is
@@ -324,20 +347,20 @@ function genomeBlocked() {
 }
 
 // Histogram of the spatially matched random maps' correlations, with the real one marked.
-function drawSpatialNull(ss, nulls, r, sym, adjusted, usePrecomputed) {
+function drawSpatialNull(ss, nulls, r, sym, adjusted, usePrecomputed, noSurWhy, notTheReported) {
   const ns = app.querySelector('#spatialStatus');
   const vals = nulls.filter(Number.isFinite);
   if (!ss || !vals.length) {
     window.Plotly.purge('spatialPlot');
-    ns.textContent = 'Neither map has spatially matched random versions in the release (genes added from the full repository do not), so there is no histogram here; the p-value in the summary is an approximation from the effective number of independent regions.';
+    ns.textContent = `There is no histogram here: ${noSurWhy}. The p-value in the summary is an approximation from the effective number of independent regions.`;
     return;
   }
   const which = ss.which.toUpperCase(), n = vals.length;
   const strong = vals.filter(v => Math.abs(v) >= Math.abs(r) - 1e-12), weak = vals.filter(v => Math.abs(v) < Math.abs(r) - 1e-12);
   const med = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(n / 2)];
   ns.innerHTML = `<strong>${strong.length} of ${n}</strong> random versions of map ${which} correlate with map ${which === 'A' ? 'B' : 'A'} at least as strongly as the real pair (${sym} = ${fmt(r, 3)}); the typical one reaches |${sym}| = ${fmt(med, 2)}. ` +
-    (usePrecomputed ? 'The p-value in the summary comes from 1,000 such maps computed for the release; these are the 200 that ship with the site, so the two can differ slightly.'
-                    : 'These are the maps the p-value in the summary is computed from.');
+    (usePrecomputed ? 'The p-value in the summary comes from 1,000 such maps computed for the release, the larger of the tests; these are 200 that ship with the site.'
+      : notTheReported ? 'The summary reports a different test, the larger p-value.' : 'These are the maps the p-value in the summary is computed from (where both maps have random versions, the one giving the larger p-value).');
   // Bin edges fall exactly on -|r| and +|r|, so no bar mixes weaker and stronger maps.
   const lo = Math.min(...vals, r, -Math.abs(r)), hi = Math.max(...vals, r, Math.abs(r)), aim = (hi - lo) / 40 || 0.01, ar = Math.abs(r);
   const size = ar > 1e-9 ? 2 * ar / Math.max(1, Math.round(2 * ar / aim)) : aim;
@@ -448,28 +471,59 @@ async function jumpB(sign) {
   if (pool.length < 2) return;
   await new Promise(r => setTimeout(r, 0));
   // Picking the largest of many correlations guarantees a large one. Repeat the whole search
-  // with spatially matched random versions of map A, and see how often chance does as well.
-  const sur = await surrogatesFor(A.ds.id, A.name, A.values);
-  let tail, rowVal, rowLabel, pSel = NaN;
+  // with spatially matched random versions of map A (and, where every map in the list has
+  // them, with each map in the list replaced by its own random version), and see how often
+  // chance does as well. As for the summary, the larger of the two p-values is reported.
+  const setNow = app.querySelector('#set').value;
+  const sur = await surrogatesOver(A.ds.id, A.name, A.values, new Set(current.groups.flat()), setNow);
+  const anySur = sur || await surrogatesFor(A.ds.id, A.name, A.values);
+  const selTests = [];
   if (sur) {
     const bests = [];
     for (let s = 0; s < sur.n; s++) { const b = score(sur.get(s)); if (b) bests.push(sign * b.r); }
-    bests.sort((x, y) => x - y);
-    const med = bests[Math.floor(bests.length / 2)];
-    const atLeast = bests.filter(v => v >= sign * best.r - 1e-12).length;
-    pSel = (1 + atLeast) / (bests.length + 1);
-    rowVal = atLeast === 0 ? '< ' + (1 / (bests.length + 1)).toFixed(3) : fmtP(pSel);
-    rowLabel = atLeast === 0
-      ? `none of ${bests.length} spatially matched random versions of map A, searching the same ${pool.length} maps, found a ${kind} match as strong`
-      : `${atLeast} of ${bests.length} spatially matched random versions of map A, searching the same ${pool.length} maps, found a ${kind} match as strong`;
-    tail = ` Spatially matched random versions of map A find a strongest ${kind} match of ${sym} = ${fmt(sign * med, 2)} on average (median of ${bests.length}), and one as strong as this in ${atLeast} of ${bests.length}: <strong>allowing for the search, ${atLeast === 0 ? 'p ' + rowVal : 'p = ' + rowVal}</strong>. The summary below gives this p-value under the ordinary one, which does not allow for the search.`;
+    selTests.push({ side: 'map A', bests });
+  }
+  const surB = {};
+  for (const it of pool) {
+    const q = pairStats(A.values, bDs.maps[it.value], A.ds.id, bDs.id, A.name, it.value, keep);
+    if (q.xs.length < 5) continue;
+    const sb = await surrogatesOver(bDs.id, it.value, bDs.maps[it.value], new Set(q.groups.flat()), setNow);
+    if (!sb) { for (const k in surB) delete surB[k]; break; }
+    surB[it.value] = sb;
+  }
+  const namesB = Object.keys(surB);
+  if (namesB.length) {
+    const nS = Math.min(...namesB.map(k => surB[k].n)), bests = [];
+    for (let s = 0; s < nS; s++) {
+      let b = -Infinity;
+      for (const k of namesB) { const q = pairStats(A.values, surB[k].get(s), A.ds.id, bDs.id, A.name, k, keep); if (q.xs.length >= 5 && Number.isFinite(q.r)) b = Math.max(b, sign * q.r); }
+      if (b > -Infinity) bests.push(b);
+    }
+    selTests.push({ side: 'the maps in the list', bests });
+  }
+  for (const t of selTests) {
+    t.bests.sort((x, y) => x - y);
+    t.med = t.bests[Math.floor(t.bests.length / 2)];
+    t.atLeast = t.bests.filter(v => v >= sign * best.r - 1e-12).length;
+    t.p = (1 + t.atLeast) / (t.bests.length + 1);
+    t.val = t.atLeast === 0 ? '< ' + (1 / (t.bests.length + 1)).toFixed(3) : fmtP(t.p);
+  }
+  const whyNot = anySur ? 'map A has no spatially matched random versions generated over just these regions' : 'map A has no spatially matched random versions in the release (genes added from the full repository do not)';
+  let tail, rowVal, rowLabel, pSel = NaN;
+  if (selTests.length) {
+    const t = selTests.reduce((a, b) => (b.p > a.p ? b : a));
+    const other = selTests.find(x => x !== t);
+    pSel = t.p; rowVal = t.val;
+    rowLabel = `${t.atLeast === 0 ? 'none' : t.atLeast} of ${t.bests.length} searches with spatially matched random versions of ${t.side}, over the same ${pool.length} maps, found a ${kind} match as strong`
+      + (other ? ` — the larger of 2 tests (random versions of ${other.side}: p ${other.atLeast === 0 ? other.val : '= ' + other.val})` : '');
+    tail = ` Repeating the search with spatially matched random versions of ${t.side} finds a strongest ${kind} match of ${sym} = ${fmt(sign * t.med, 2)} on average (median of ${t.bests.length}), and one as strong as this in ${t.atLeast} of ${t.bests.length}: <strong>allowing for the search, ${t.atLeast === 0 ? 'p ' + rowVal : 'p = ' + rowVal}</strong>${other ? ` (with random versions of ${other.side} instead: p ${other.atLeast === 0 ? other.val : '= ' + other.val}; the larger is reported)` : ''}. The summary below gives this p-value under the ordinary one, which does not allow for the search.`;
   } else {
     const pPair = current.p;
     pSel = Number.isFinite(pPair) ? 1 - Math.pow(1 - pPair, pool.length) : NaN;
     // When the pair's own p-value sits at its floor (no random map did as well), it is an upper bound, and so is this.
     rowVal = /^</.test(fmtP(pSel)) ? fmtP(pSel) : (current.pFloor ? '≤ ' : '≈ ') + fmtP(pSel);
-    rowLabel = `approximate: treats the ${pool.length} maps searched as independent (Šidák), because map A has no spatially matched random versions`;
-    tail = ` Map A has no spatially matched random versions in the release (genes added from the full repository do not), so the search is allowed for approximately, as if the ${pool.length} maps were independent: <strong>p ${rowVal}</strong>. The best of many looks strong partly by chance; the summary below gives this p-value under the ordinary one.`;
+    rowLabel = `approximate: treats the ${pool.length} maps searched as independent (Šidák), because ${whyNot} and not every map in the list has them`;
+    tail = ` ${whyNot.charAt(0).toUpperCase() + whyNot.slice(1)}, so the search is allowed for approximately, as if the ${pool.length} maps were independent: <strong>p ${rowVal}</strong>. The best of many looks strong partly by chance; the summary below gives this p-value under the ordinary one.`;
   }
   // The same p-value as a row of the summary table, right under the ordinary one. analyze()
   // rebuilds the table, so the row disappears as soon as the comparison changes.
