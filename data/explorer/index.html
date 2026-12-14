@@ -2218,6 +2218,26 @@
             }
         }
 
+        // Regions that carry one measurement between them (decision E, December 2026):
+        // three regions sharing one Allen sample set are one observation, not three, so they
+        // are averaged to a single point before PCA, UMAP and the clustergram.
+        let duplicateRegionGroups = null;
+        const DUP_DATASET = { gene: 'genes', fmri: 'functions', dti: 'wiring' };
+
+        function collapseRegionGroups(dataType, labels) {
+            const raw = (duplicateRegionGroups && duplicateRegionGroups.names
+                         && duplicateRegionGroups.names[DUP_DATASET[dataType]]) || [];
+            const pos = new Map(labels.map((l, i) => [l, i]));
+            const used = new Set();
+            const groups = [];
+            for (const names of raw) {
+                const idx = names.map(n => pos.get(n)).filter(i => i !== undefined);
+                if (idx.length > 1) { idx.forEach(i => used.add(i)); groups.push(idx.sort((a, b) => a - b)); }
+            }
+            for (let i = 0; i < labels.length; i++) if (!used.has(i)) groups.push([i]);
+            return groups.sort((a, b) => a[0] - b[0]);
+        }
+
         async function loadAllData() {
             try {
                 // Cache-bust to avoid stale files
@@ -2232,6 +2252,11 @@
                     fetch('../../data/release/v2027.1/labeled_brain_map.json' + cb),
                     fetch('../../data/release/v2027.1/region_id_map.json' + cb)
                 ]);
+                // Not fatal: without it the displays simply do not collapse.
+                fetch('../../data/release/v2027.1/duplicate_regions.json' + cb)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(d => { duplicateRegionGroups = d; })
+                    .catch(() => { duplicateRegionGroups = null; });
 
                 // Check all responses
                 for (const [resp, name] of [
@@ -2714,6 +2739,17 @@
                 matrix = fmriData.map(row => colLabels.map(func => row[func] || 0));
             }
 
+            // Average the rows of regions that share one measurement, so they count once
+            // whether they are the points or the dimensions.
+            const groups = collapseRegionGroups(dataType, rowLabels);
+            if (groups.length < rowLabels.length) {
+                matrix = groups.map(g => matrix[0].map((_, ci) => {
+                    const vals = g.map(i => matrix[i][ci]).filter(v => v != null && !Number.isNaN(v));
+                    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+                }));
+                rowLabels = groups.map(g => g.map(i => rowLabels[i]).join(' + '));
+            }
+
             if (pointsType === 'features') {
                 // Transpose: each column (gene/feature) becomes a point, brain areas are the dimensions.
                 // Hidden reference genes take part in the fit but are not drawn (pointVisible).
@@ -2819,7 +2855,9 @@
             const defs = new Map();
             if (isRegions || dataType === 'dti') {
                 for (const name of labels) {
-                    const meta = metadata.region_metadata.find(r => r.Name === name);
+                    // a merged point is labelled "a + b + c"; take the first for its group
+                    const first = String(name).split(' + ')[0];
+                    const meta = metadata.region_metadata.find(r => r.Name === first);
                     const g = meta ? meta.top_level_structure_name : 'brain';
                     if (!defs.has(g)) defs.set(g, { name: capitalize(g), color: nipySpectralColor(brainScale(g)), symbol: 'circle', rank: -brainScale(g) });
                     groupOf.push(g);
@@ -5359,7 +5397,10 @@
         // (offsetX + scale * x, offsetY + scale * y) in a picture refHeight pixels tall.
         const MAP_PICTURE_LAYOUT = {
             'area-selection': { refHeight: 346, scale: 0.45, offsetX: 16, offsetY: 45 },
-            'gene-maps': { refHeight: 816, scale: 1.162, offsetX: 41, offsetY: 40 },
+            // Gene pictures are now re-rendered by tools/render_gene_maps.py at the same
+            // geometry as the fMRI ones: the labelled map 1:1 in the left 2065 x 633, legend
+            // to its right. Corrected here on 14 Dec 2026 with that re-render.
+            'gene-maps': { refHeight: 633, scale: 1, offsetX: 0, offsetY: 0 },
             // The fMRI pictures are re-rendered by tools/render_fmri_maps.py, which writes the
             // labelled map 1:1 into the left 2065 x 633 of the picture and puts the legend to its
             // right, so no scaling or offset applies. They used to share the gene pictures'

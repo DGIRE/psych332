@@ -149,6 +149,127 @@ export function rng(seed = 332) {
 }
 export function shuffle(a, rand) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
+// ---------- Regions that share a measurement ----------
+// Several course regions can draw on one source measurement: the dentate, fastigial and
+// interposed nuclei share Allen samples, and several regions crosswalk to one ENIGMA or
+// rhythm source region. Three regions carrying one measurement are one observation, not
+// three, so they are averaged to a single point before any correlation, cluster, PCA or
+// UMAP. The groups are built from the released maps themselves.
+
+export async function loadDuplicateGroups() {
+  try { return await getJSON(DATA + 'duplicate_regions.json'); }
+  catch { return null; }
+}
+
+// Groups for one or two datasets, merged, plus a singleton for every other region.
+export function collapseGroups(dupes, nRegions, ...datasetIds) {
+  const raw = [];
+  for (const id of datasetIds) {
+    const g = dupes && dupes.groups && dupes.groups[id];
+    if (g) for (const grp of g) raw.push(grp.slice());
+  }
+  const merged = [];
+  for (const g of raw) {
+    const hit = merged.filter(m => m.some(i => g.includes(i)));
+    for (const h of hit) merged.splice(merged.indexOf(h), 1);
+    const u = new Set(g);
+    for (const h of hit) h.forEach(i => u.add(i));
+    merged.push([...u].sort((a, b) => a - b));
+  }
+  const covered = new Set(merged.flat());
+  for (let i = 0; i < nRegions; i++) if (!covered.has(i)) merged.push([i]);
+  return merged.sort((a, b) => a[0] - b[0]);
+}
+
+// Average x over each group, keeping only groups where every map has a value.
+export function collapsePair(x, y, groups) {
+  const xs = [], ys = [], kept = [];
+  for (const g of groups) {
+    const xv = g.map(i => x[i]).filter(v => v != null && !Number.isNaN(v));
+    const yv = g.map(i => y[i]).filter(v => v != null && !Number.isNaN(v));
+    if (!xv.length || !yv.length) continue;
+    xs.push(xv.reduce((s, v) => s + v, 0) / xv.length);
+    ys.push(yv.reduce((s, v) => s + v, 0) / yv.length);
+    kept.push(g);
+  }
+  return { xs, ys, groups: kept };
+}
+
+// ---------- Spatial autocorrelation ----------
+// Two p-values are reported for every correlation between brain maps. The ordinary one
+// assumes the 62 regions are 62 independent observations, which they are not: neighbouring
+// regions carry similar values in every dataset here, so it is too small. Where the pair is
+// one the release has already tested against variogram-matched surrogate maps, the exact
+// result is used; otherwise an effective sample size is computed from the two maps'
+// correlograms (Clifford, Richardson & Hemon 1989) and the p-value recomputed on it.
+// See /learn/spatial-nulls/ and data/release/<REL>/spatial-nulls/README.md.
+
+const NULL_FAMILY = { functions: 'fmri', receptors: 'pet', disorders: 'disorder' };
+
+export async function loadSpatialNulls() {
+  try { return await getJSON(DATA + 'spatial-nulls/gene_map_null_tests.json'); }
+  catch { return null; }
+}
+
+let distCache = null;
+export async function loadDistances() {
+  if (distCache) return distCache;
+  const d = await getJSON(DATA + 'region_distances.json');
+  const n = d.regions.length, M = Array.from({ length: n }, () => new Float64Array(n));
+  let k = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { M[i][j] = M[j][i] = d.upper[k++]; }
+  distCache = { regions: d.regions, M };
+  return distCache;
+}
+
+// The tested pair, when one side is a gene and the other an fMRI, PET or disorder map.
+export function spatialLookup(nulls, a, b) {
+  if (!nulls || !nulls.lookup) return null;
+  const pick = (x, y) => (x.ds === 'genes' && NULL_FAMILY[y.ds]) ? [x.name, NULL_FAMILY[y.ds], y.name] : null;
+  const k = pick(a, b) || pick(b, a);
+  if (!k) return null;
+  const e = nulls.lookup[k[0]] && nulls.lookup[k[0]][k[1]] && nulls.lookup[k[0]][k[1]][k[2]];
+  return e ? { rho: e[0], pIndependent: e[1], pSpatial: e[2], n: e[3], nEffective: e[4] } : null;
+}
+
+// Correlation matrix implied by a map's own correlogram, in a dozen distance bins.
+function correlogramMatrix(v, D, idx) {
+  const n = idx.length, pairs = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push(D[idx[i]][idx[j]]);
+  const sorted = pairs.slice().sort((p, q) => p - q), NB = 12, edges = [];
+  for (let b = 0; b <= NB; b++) edges.push(sorted[Math.min(sorted.length - 1, Math.round(b * (sorted.length - 1) / NB))]);
+  edges[NB] += 1e-9;
+  const r = ranks(idx.map(i => v[i]));
+  const mu = mean(r), sd = Math.sqrt(r.reduce((s, x) => s + (x - mu) * (x - mu), 0) / r.length) || 1;
+  const z = r.map(x => (x - mu) / sd);
+  const M = Array.from({ length: n }, (_, i) => { const row = new Float64Array(n); row[i] = 1; return row; });
+  for (let b = 0; b < NB; b++) {
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = D[idx[i]][idx[j]];
+      if (d >= edges[b] && d < edges[b + 1]) { sum += z[i] * z[j]; cnt++; }
+    }
+    if (cnt < 3) continue;
+    const c = Math.max(-0.99, Math.min(0.99, sum / cnt));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = D[idx[i]][idx[j]];
+      if (d >= edges[b] && d < edges[b + 1]) { M[i][j] = c; M[j][i] = c; }
+    }
+  }
+  return M;
+}
+
+// Clifford-Dutilleul effective sample size for the correlation of two maps.
+export function effectiveN(x, y, D, idx) {
+  const n = idx.length;
+  if (!(n > 4)) return n;
+  const A = correlogramMatrix(x, D, idx), B = correlogramMatrix(y, D, idx);
+  let tr = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) tr += A[i][j] * B[j][i];
+  if (!(tr > 0)) return n;
+  return Math.max(2, Math.min(n, 1 + (n * n) / tr));
+}
+
 // ---------- Region sets ----------
 const CORTEX_GROUPS = new Set(['frontal lobe', 'parietal lobe', 'temporal lobe', 'occipital lobe', 'insula', 'cingulate gyrus', 'parahippocampal gyrus']);
 export function isCortex(group) { return CORTEX_GROUPS.has(String(group).toLowerCase()); }

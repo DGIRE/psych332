@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binned z-scores: the choice that shapes every gene map &middot; PSYCH 332</title>
+<meta name="description" content="The Allen gene data is z-scored before you ever see it. Which samples go into that z-score is the most consequential decision in the pipeline, and the course changed it in December 2026.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+label{font-size:.85rem;color:#bcd6ef}
+input[type=range]{vertical-align:middle;width:170px}
+canvas{max-width:100%;height:auto;display:block;border-radius:8px}
+svg{max-width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:140px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.twocol{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.twocol{grid-template-columns:1fr 1fr}}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../learn/">Tutorials</a><span class="bc-sep">&#8250;</span><span class="bc-current">Binned z-scores</span></nav>
+
+<div class="hero">
+  <div class="overline">Gene expression &middot; Module 1</div>
+  <h1>Binned z-scores: the choice that shapes every gene map</h1>
+  <p>No gene map on this site shows raw expression. Every value has been z-scored first, and the question of <em>which samples go into that z-score</em> turns out to decide more about what you see than the gene does. The course changed its answer on 14 December 2026. This page explains what changed and why.</p>
+  <div class="subtitle-line"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Start here</div>
+  <h2>A z-score is always relative to a reference group</h2>
+  <p>A z-score says how far a value sits from the mean, in standard deviations: <code>z = (x &minus; &mu;) / &sigma;</code>. The formula looks absolute. It is not. &mu; and &sigma; have to be computed over <em>some set of samples</em>, and that set is a choice. Change it and every z-score changes.</p>
+  <p>Think of exam marks. A score of 70 is &ldquo;above average&rdquo; against the whole school and &ldquo;below average&rdquo; against the top set. Same mark, opposite conclusion, because the reference group moved. The Allen gene data has exactly this problem, and the groups are called <strong>structural classes</strong>.</p>
+  <p>The six Allen donors were sampled unevenly across the brain:</p>
+  <div class="fig">
+    <div class="fig-title">Figure 1 &middot; Where the 3,702 Allen tissue samples come from</div>
+    <svg id="slabSvg" viewBox="0 0 700 150"></svg>
+    <div class="fig-cap">Three quarters of the tissue is cortex. Any statistic computed across all samples at once is mostly a statistic about cortex.</div>
+  </div>
+  <div class="callout">
+    <p>That imbalance is the whole story. If you z-score a gene across all of a donor&rsquo;s samples, &mu; is essentially the <em>cortical</em> mean. Subcortical and cerebellar regions are then scored against a cortical reference, and whatever difference exists between cortex and the rest gets written into every gene at once.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">See it happen</div>
+  <h2>The same data, two reference groups</h2>
+  <p>Below is a simulation. Two tissue classes, like cortex and everything else, sampled in the same 3:1 proportion as the Allen data. Within each class, the gene has no regional pattern at all &mdash; just noise around that class&rsquo;s own level. The only real structure is the gap between the classes, which you control.</p>
+  <p>The left panel z-scores across everything. The right panel z-scores within each class. Watch what the left panel invents.</p>
+
+  <div class="fig">
+    <div class="fig-title">Figure 2 &middot; Z-scoring across all tissue against within class</div>
+    <div class="twocol">
+      <div><svg id="simAll" viewBox="0 0 330 290"></svg></div>
+      <div><svg id="simCls" viewBox="0 0 330 290"></svg></div>
+    </div>
+    <div class="controls">
+      <label>Difference between classes <input type="range" id="gap" min="0" max="25" value="12" step="1"> <span id="gapv" class="muted"></span></label>
+      <button id="resim">New sample</button>
+    </div>
+    <div class="fig-cap" id="simCap"></div>
+  </div>
+
+  <div class="callout warn">
+    <p>Nothing in the simulated gene varies by region. But z-scored across everything, the cortical samples all come out positive and the rest all come out negative &mdash; a clean, convincing, entirely manufactured gradient. Every gene processed this way inherits the same one.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">In the course data</div>
+  <h2>What changed when the course switched</h2>
+  <p>The course used to z-score each probe across all of a donor&rsquo;s samples. It now z-scores within each of the three Allen structural classes &mdash; cortex, subcortex and brainstem, cerebellum &mdash; which is what the Allen processing guide recommends and what the <code>abagen</code> toolbox does with <code>norm_structures=True</code>.</p>
+  <p>Everything else in the pipeline is identical. The rebuild was checked by first reproducing the published table exactly: 100% of the 9,300 values matched to within 0.0005. So every difference below is the binning and nothing else.</p>
+
+  <div class="fig">
+    <div class="fig-title">Figure 3 &middot; The built-in cortex-against-rest gradient, before and after</div>
+    <svg id="gradSvg" viewBox="0 0 700 320"></svg>
+    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other 23. Under the old normalisation the distribution is centred well to the right of zero; under the new one it sits much closer to it. There is no reason a hand-picked set of receptors and ion channels should be higher in cortex on average, and most of the offset that said so was the reference group, not the genes.</div>
+  </div>
+
+  <div class="statrow">
+    <div class="stat"><div class="big" id="gradOld"></div><div class="lab">mean cortex &minus; rest, z across all tissue</div></div>
+    <div class="stat"><div class="big" id="gradNew"></div><div class="lab">mean cortex &minus; rest, z within class</div></div>
+    <div class="stat"><div class="big" id="medR"></div><div class="lab">median correlation between the two versions of a gene map</div></div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-title">Figure 4 &middot; How much each gene map moved</div>
+    <svg id="rhistSvg" viewBox="0 0 700 290"></svg>
+    <div class="fig-cap"><span id="below09"></span> of the 150 genes correlate below 0.9 between the two versions, and the worst is <span id="minR"></span>. These are not rounding differences; they are different maps.</div>
+  </div>
+
+  <h3>One gene, both ways</h3>
+  <p>Take <strong id="exGene"></strong>. Under the old normalisation its cortex-minus-rest difference was <span id="exOld"></span>; under the new one it is <span id="exNew"></span>. The sign reverses. A student who asked &ldquo;is this gene a cortical gene?&rdquo; would have got opposite answers from the same data on two different days, with nothing else changed.</p>
+
+  <div class="fig">
+    <div class="fig-title">Figure 5 &middot; The same gene under both normalisations</div>
+    <svg id="exSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">Each dot is one of the 62 course regions and the diagonal is where a region would sit if nothing changed. Look at the two clouds separately: the 39 neocortical regions (blue) sit in a tight group that has slipped <em>below</em> the diagonal, so every one of them lost value, while the other 23 (orange) are spread wide and sit on or above it. That relative shift of one whole class against the other is the gradient reversing.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">The claim, tested</div>
+  <h2>Why the binning matters more than the other choices</h2>
+  <p>The processing pipeline has several decisions in it. Which probe stands for a gene. Which donors to use. How samples are assigned to regions. And the normalisation. It is often said that the normalisation is the most consequential, and it is worth checking that on our own data rather than taking it on authority &mdash; because measured one obvious way, <em>it is not</em>.</p>
+
+  <div class="fig">
+    <div class="fig-title">Figure 6 &middot; How far each choice moves a single gene&rsquo;s map</div>
+    <svg id="choiceSvg" viewBox="0 0 700 250"></svg>
+    <div class="fig-cap">Median correlation between the map you get under one option and the map you get under the other. Lower means the choice matters more. By this measure the probe choice moves an individual map further than the normalisation does.</div>
+  </div>
+
+  <p>So why is the normalisation still the one to worry about? Because the two choices make <em>different kinds</em> of change. Swap a probe and that one gene&rsquo;s map moves in its own direction, unrelated to what happens to any other gene. Change the normalisation and every gene moves <em>the same way</em>.</p>
+
+  <div class="fig">
+    <div class="fig-title">Figure 7 &middot; Is the change shared between genes, or private to each?</div>
+    <svg id="sharedSvg" viewBox="0 0 700 250"></svg>
+    <div class="fig-cap">Take the difference between the two versions of each gene map and ask how much of that difference is one common pattern. For the normalisation it is <span id="sharedN"></span> of the variance; for the probe choice, <span id="sharedP"></span> &mdash; near what you would get from unrelated noise.</div>
+  </div>
+
+  <div class="callout">
+    <p>A private error makes one gene&rsquo;s map noisier. A shared error puts the same false pattern into all 150 at once, and that pattern then shows up in every correlation, every principal component and every comparison against an fMRI, PET or disorder map that happens to have a cortex-against-rest gradient of its own &mdash; which most of them do. 65% of genes shift the same way along that axis when the normalisation changes, against 55% for the probe, which is a coin toss.</p>
+    <p>That is the precise sense in which binning is the most consequential choice: not the largest change, but the only one that is systematic.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Choosing bins</div>
+  <h2>How to pick the groups, and when not to</h2>
+  <p>The right bins are the ones that separate tissue whose expression is not comparable in the first place, and nothing finer.</p>
+  <table>
+    <thead><tr><th>Binning</th><th>What it assumes</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>No bins (all samples)</td><td>Every region is measured on the same footing</td><td>Rejected: 74% of samples are cortex, so the reference is cortical</td></tr>
+      <tr><td>Three structural classes <span class="muted">(what the course now uses)</span></td><td>Cortex, subcortex and brainstem, and cerebellum are different tissue</td><td>The Allen guide&rsquo;s recommendation, and what <code>abagen</code> implements</td></tr>
+      <tr><td>One bin per course region</td><td>Each region is its own reference</td><td>Rejected: it would set every region&rsquo;s mean to zero and erase the data</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <p>The last row is the trap. Finer bins are not safer. Every bin boundary you add removes the differences <em>across</em> that boundary, so bins drawn around the thing you want to measure will delete your result. Bin by the thing you are not interested in; never by the thing you are.</p>
+  </div>
+  <p>This is also why the values mean what the <a href="../../learn/z-scores/">z-scores page</a> says they mean, and no more. A value of +1 for a gene in the caudate now means <em>one standard deviation above that gene&rsquo;s average across subcortical and brainstem tissue</em> &mdash; not above its whole-brain average, and not a claim about the caudate against the cortex. Comparing a gene&rsquo;s value in a cortical region with its value in a subcortical one is now a comparison across two reference groups, and the course materials say so.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">What to do with this</div>
+  <h2>In your own analyses</h2>
+  <p>Three habits that follow from all of the above:</p>
+  <table>
+    <tbody>
+      <tr><th>Say which normalisation</th><td>&ldquo;Allen microarray z-scored within structural class (cortex / subcortex and brainstem / cerebellum)&rdquo; is one clause and it makes your number reproducible.</td></tr>
+      <tr><th>Be careful comparing across classes</th><td>A cortical region and a cerebellar region were scored against different references. Differences between them are the least trustworthy thing on the map.</td></tr>
+      <tr><th>Check a result against the other normalisation</th><td>If a finding only holds one way, it is a finding about the pipeline. The old values are not on the site, but the rebuild script is, and this is a good project.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-label">Reading</div>
+  <h2>Where this comes from</h2>
+  <p>Markello, R. D., Arnatkevi&#269;i&#363;t&#279;, A., Poline, J.-B., Fulcher, B. D., Fornito, A., &amp; Misic, B. (2021). Standardizing workflows in imaging transcriptomics with the abagen toolbox. <em>eLife</em>, 10, e72129. <a href="https://doi.org/10.7554/eLife.72129">doi:10.7554/eLife.72129</a> &mdash; the study of how pipeline choices change results, and the toolbox whose normalisation the course now follows.</p>
+  <p>Hawrylycz, M. J., et al. (2015). Canonical genetic signatures of the adult human brain. <em>Nature Neuroscience</em>, 18, 1832&ndash;1844. <a href="https://doi.org/10.1038/nn.4171">doi:10.1038/nn.4171</a> &mdash; differential stability, which decides which probe stands for each gene.</p>
+  <p class="muted">The method is documented in <code>data/release/v2027.1/gene_expression_README.md</code>. Every number on this page was computed from release v2027.1.</p>
+</div>
+
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../learn/">more tutorials</a> &middot; <a href="../../learn/spatial-nulls/">why a p-value on a brain map is usually too small</a></p>
+</div>
+</div>
+<script>
+const P2 = {"slabs":{"BS":[586,15.8],"CB":[368,9.9],"CX":[2748,74.2]},"per_gene_r":{"median":0.918,"below09":62,"n":150,"min":0.626,"hist":[0,0,0,0,0,0,0,0,0,0,0,0,1,7,14,8,14,18,50,38]},"choices":{"norm":[0.9175003941295432,41.333333333333336],"probe":[0.8168081194751555,59.375],"donor":[0.9870803636638377,2.4444444444444446]},"struct":{"pc1":[40.54284798552016,39.98941980920747,36.013794880864246],"absr":[0.38483932808518057,0.37782638968554294,0.34436928015121177],"grad":[0.22504753623188406,0.10165213675213675,0.05791671574115753],"struct_r":[0.7599433294087964,0.5033232474180716],"flips":[23.57046979865772,33.92393736017897]},"shared":{"shared_norm":[0.07459795747267907,73.86571681214318],"shared_probe":[0.002670976215920125,49.68057503843612]},"gradient":{"old_mean":0.225,"new_mean":0.102,"old_hist":[0,1,2,6,8,10,7,5,8,6,7,7,6,6,11,7,10,7,13,10,5,6],"new_hist":[3,1,4,7,7,8,8,6,6,9,6,10,10,10,7,7,9,9,9,5,6,2]},"example":{"gene":"HTR4","old":[0.614,0.469,-1.51,1.789,-1.863,0.467,0.455,0.663,0.153,0.293,-0.332,-0.71,-0.332,0.371,0.224,0.618,-0.223,0.71,1.343,-0.27,0.263,0.433,0.568,0.488,-0.332,0.343,-0.196,0.266,0.526,-0.584,1.623,0.315,0.533,0.373,0.352,0.687,0.533,0.58,0.265,0.592,0.399,-0.684,0.388,0.404,0.296,0.485,1.666,-0.803,0.397,0.41,0.974,-0.615,-1.052,0.343,0.476,0.452,0.495,0.529,0.506,0.567,-0.915,0.447],"new":[0.281,0.103,-1.245,1.94,-0.26,0.101,0.086,0.338,-0.329,-0.153,3.138,-1.401,3.138,-0.03,-0.18,0.319,-0.877,0.509,1.306,-0.916,-0.172,0.027,0.244,0.128,3.138,-0.077,0.571,-0.171,0.184,0.16,1.698,-0.301,0.184,-0.024,-0.06,0.411,0.135,0.239,-0.309,0.279,0.007,-0.015,-0.014,-0.009,-0.134,0.118,1.771,-1.284,0.022,0.058,0.776,-0.668,-2.029,-0.064,0.1,0.08,0.124,0.191,0.153,0.269,-1.827,0.071],"old_grad":0.532,"new_grad":-0.237,"r":0.702},"regions":["amygdala","angular gyrus","basal part of pons","caudate","cerebellar cortex","cingulate gyrus frontal part","cingulate gyrus parietal part","cingulate gyrus retrosplenial part","claustrum","cuneus","dentate nucleus","epithalamus","fastigial nucleus","frontal operculum","frontal pole","fusiform gyrus","globus pallidus","gyrus rectus","hippocampus","hypothalamus","inferior frontal gyrus","inferior occipital gyrus","inferior temporal gyrus","insula","interposed nucleus","lingual gyrus","mesencephalon","middle frontal gyrus","middle temporal gyrus","myelencephalon","nucleus accumbens","occipital pole","occipito-temporal gyrus","orbital gyrus","paracentral lobule","parahippocampal gyrus","paraterminal gyrus","parolfactory gyri","piriform cortex","planum polare","planum temporale","pontine tegmentum","postcentral gyrus","posterior orbital gyrus","precentral gyrus","precuneus","putamen","red nucleus","septal nuclei","subcallosal cingulate gyrus","substantia innominata","substantia nigra","subthalamic nucleus","superior frontal gyrus","superior occipital gyrus","superior parietal lobule","superior rostral gyrus","superior temporal gyrus","supramarginal gyrus","temporal pole","thalamus","transverse gyri"],"isneo":[false,true,false,false,false,true,true,true,false,true,false,false,false,true,true,true,false,true,false,false,true,true,true,true,false,true,false,true,true,false,false,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,false,false,false,true,false,false,false,true,true,true,true,true,true,true,false,true]};
+
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n;};
+const txt=(x,y,s,o={})=>{const n=el('text',Object.assign({x,y,fill:o.fill||'#9fb8ce','font-size':o.size||12,'text-anchor':o.anchor||'start','font-family':'Inter,sans-serif'},o.extra||{}));n.textContent=s;return n;};
+const AX='rgba(160,190,220,.35)';
+const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
+
+// Figure 1: sample counts by class
+(function(){
+  const svg=document.getElementById('slabSvg'),W=700,H=150,L=16,R=16,T=34;
+  const lab={CX:'cortex',BS:'subcortex and brainstem',CB:'cerebellum'};
+  const cols={CX:'#4e9ad8',BS:'#e2793f',CB:'#7fcf8f'};
+  const order=['CX','BS','CB'];
+  const tot=order.reduce((s,k)=>s+P2.slabs[k][0],0);
+  let x=L;
+  order.forEach(k=>{
+    const w=(P2.slabs[k][0]/tot)*(W-L-R);
+    svg.appendChild(el('rect',{x,y:T,width:Math.max(2,w-2),height:40,fill:cols[k],rx:3}));
+    svg.appendChild(txt(x+6,T+26,P2.slabs[k][1]+'%',{fill:'#0d1c2c',size:15,extra:{'font-weight':'700'}}));
+    svg.appendChild(txt(x,T+60,lab[k],{fill:'#cfe2f3',size:12.5}));
+    svg.appendChild(txt(x,T+78,P2.slabs[k][0].toLocaleString()+' samples',{size:11.5,fill:'#80a0bd'}));
+    x+=w;
+  });
+  svg.appendChild(txt(L,20,'3,702 Allen tissue samples, six donors',{fill:'#cfe2f3',size:13}));
+})();
+
+// Figure 3: the gradient before and after
+(function(){
+  const svg=document.getElementById('gradSvg'),W=700,H=320,L=56,R=18,T=46,B=58;
+  const o=P2.gradient.old_hist,n=P2.gradient.new_hist,mx=Math.max(...o,...n);
+  const xs=v=>L+(v+1.6)/3.2*(W-L-R), ys=c=>H-B-(c/mx)*(H-T-B);
+  const bw=(W-L-R)/o.length;
+  const step=(h,col,fill)=>{
+    let d='M'+L+' '+ys(0);
+    for(let i=0;i<h.length;i++){ const x0=L+i*bw; d+='L'+x0+' '+ys(h[i])+'L'+(x0+bw)+' '+ys(h[i]); }
+    d+='L'+(W-R)+' '+ys(0);
+    svg.appendChild(el('path',{d,fill,opacity:.22}));
+    svg.appendChild(el('path',{d,fill:'none',stroke:col,'stroke-width':2.1}));
+  };
+  step(o,'#4e9ad8','#4e9ad8'); step(n,'#e2793f','#e2793f');
+  svg.appendChild(el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:AX}));
+  svg.appendChild(el('line',{x1:xs(0),y1:T,x2:xs(0),y2:H-B,stroke:'#cfe2f3','stroke-dasharray':'4 4',opacity:.55}));
+  svg.appendChild(txt(xs(0),T-6,'no gradient',{anchor:'middle',size:11,fill:'#9fb8ce'}));
+  const mk=(v,col,lab,dy)=>{
+    svg.appendChild(el('path',{d:'M'+xs(v)+' '+(T+dy)+'l-5 -8 l10 0 z',fill:col}));
+    svg.appendChild(txt(xs(v)+10,T+dy-1,lab,{fill:col,size:12}));
+  };
+  mk(P2.gradient.old_mean,'#6fc3ff','mean +'+P2.gradient.old_mean.toFixed(3),14);
+  mk(P2.gradient.new_mean,'#f0a06a','mean +'+P2.gradient.new_mean.toFixed(3),34);
+  for(const v of [-1.5,-1,-0.5,0,0.5,1,1.5]) svg.appendChild(txt(xs(v),H-B+18,v.toFixed(1),{anchor:'middle'}));
+  svg.appendChild(txt(W/2,H-14,'cortex mean \u2212 rest mean, in z, for each of the 150 genes',{anchor:'middle',size:12.5}));
+  svg.appendChild(el('rect',{x:L+6,y:8,width:11,height:11,fill:'#4e9ad8'}));
+  svg.appendChild(txt(L+22,18,'z across all tissue',{fill:'#cfe2f3',size:12}));
+  svg.appendChild(el('rect',{x:L+176,y:8,width:11,height:11,fill:'#e2793f'}));
+  svg.appendChild(txt(L+192,18,'z within structural class',{fill:'#cfe2f3',size:12}));
+})();
+
+// Figure 4: per-gene correlation histogram
+(function(){
+  const svg=document.getElementById('rhistSvg'),W=700,H=290,L=54,R=18,T=22,B=52;
+  const h=P2.per_gene_r.hist,mx=Math.max(...h),bw=(W-L-R)/h.length;
+  const ys=c=>H-B-(c/mx)*(H-T-B);
+  for(let i=0;i<h.length;i++) svg.appendChild(el('rect',{x:L+i*bw,y:ys(h[i]),width:bw-1.5,height:(H-B)-ys(h[i]),fill:'#5aa6dd',opacity:.88}));
+  svg.appendChild(el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:AX}));
+  for(const v of [0,0.25,0.5,0.75,1]) svg.appendChild(txt(L+v*(W-L-R),H-B+18,v.toFixed(2),{anchor:'middle'}));
+  svg.appendChild(txt(W/2,H-12,'correlation between a gene’s map under the two normalisations',{anchor:'middle',size:12.5}));
+  const m=P2.per_gene_r.median, xm=L+m*(W-L-R);
+  svg.appendChild(el('line',{x1:xm,y1:T,x2:xm,y2:H-B,stroke:'#ffd47a','stroke-width':1.8,'stroke-dasharray':'5 4'}));
+  svg.appendChild(txt(xm-8,T+14,'median '+m.toFixed(2),{anchor:'end',fill:'#ffd47a',size:12}));
+})();
+
+// Figure 5: one gene both ways
+(function(){
+  const svg=document.getElementById('exSvg'),W=700,H=330,L=62,R=20,T=22,B=56;
+  const e=P2.example,o=e.old,n=e.new;
+  const lo=Math.min(...o,...n)-0.2, hi=Math.max(...o,...n)+0.2;
+  const xs=v=>L+(v-lo)/(hi-lo)*(W-L-R), ys=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+  svg.appendChild(el('line',{x1:xs(lo),y1:ys(lo),x2:xs(hi),y2:ys(hi),stroke:AX,'stroke-dasharray':'5 4'}));
+  svg.appendChild(el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:AX}));
+  svg.appendChild(el('line',{x1:L,y1:T,x2:L,y2:H-B,stroke:AX}));
+  for(let i=0;i<o.length;i++)
+    svg.appendChild(el('circle',{cx:xs(o[i]),cy:ys(n[i]),r:4.2,fill:P2.isneo[i]?'#6fc3ff':'#e2793f',opacity:.85}));
+  for(const v of [-1,0,1,2]){ if(v>lo&&v<hi){ svg.appendChild(txt(xs(v),H-B+18,String(v),{anchor:'middle'})); svg.appendChild(txt(L-8,ys(v)+4,String(v),{anchor:'end'})); } }
+  svg.appendChild(txt(W/2,H-12,e.gene+', z across all tissue',{anchor:'middle',size:12.5}));
+  svg.appendChild(txt(16,(T+H-B)/2,e.gene+', z within class',{anchor:'middle',size:12.5,extra:{transform:`rotate(-90 16 ${(T+H-B)/2})`}}));
+  svg.appendChild(el('circle',{cx:W-R-170,cy:T+6,r:4.2,fill:'#6fc3ff'}));
+  svg.appendChild(txt(W-R-160,T+10,'neocortical (39)',{fill:'#cfe2f3',size:12}));
+  svg.appendChild(el('circle',{cx:W-R-170,cy:T+24,r:4.2,fill:'#e2793f'}));
+  svg.appendChild(txt(W-R-160,T+28,'everything else (23)',{fill:'#cfe2f3',size:12}));
+})();
+
+// Figure 6: how far each choice moves a map
+(function(){
+  const svg=document.getElementById('choiceSvg'),W=700,H=250,L=228,R=64,T=28,B=54;
+  const c=P2.choices, rows=[['Probe: best vs next best',c.probe[0]],['Normalisation: class vs all tissue',c.norm[0]],['Donors: six vs five',c.donor[0]]];
+  const xs=v=>L+((v-0.6)/0.4)*(W-L-R);
+  rows.forEach((r,i)=>{
+    const y=T+i*44;
+    svg.appendChild(txt(L-12,y+16,r[0],{anchor:'end',fill:'#cfe2f3',size:12.5}));
+    svg.appendChild(el('rect',{x:L,y,width:Math.max(2,xs(r[1])-L),height:22,fill:i===1?'#e2793f':'#4e9ad8',rx:3}));
+    svg.appendChild(txt(xs(r[1])+8,y+16,r[1].toFixed(3),{fill:'#cfe2f3',size:12.5}));
+  });
+  svg.appendChild(el('line',{x1:L,y1:H-B+8,x2:W-R,y2:H-B+8,stroke:AX}));
+  for(const v of [0.6,0.7,0.8,0.9,1.0]) svg.appendChild(txt(xs(v),H-B+26,v.toFixed(1),{anchor:'middle'}));
+  svg.appendChild(txt((L+W-R)/2,H-10,'median correlation between the two versions of a gene map',{anchor:'middle',size:12.5}));
+})();
+
+// Figure 7: shared or private
+(function(){
+  const svg=document.getElementById('sharedSvg'),W=700,H=250,L=190,R=90,T=34,B=48;
+  const s=P2.shared, rows=[['Normalisation',s.shared_norm[1],'#e2793f'],['Probe choice',s.shared_probe[1],'#4e9ad8']];
+  const xs=v=>L+(v/100)*(W-L-R);
+  rows.forEach((r,i)=>{
+    const y=T+i*54;
+    svg.appendChild(txt(L-12,y+18,r[0],{anchor:'end',fill:'#cfe2f3',size:13}));
+    svg.appendChild(el('rect',{x:L,y,width:Math.max(2,xs(r[1])-L),height:26,fill:r[2],rx:3}));
+    svg.appendChild(txt(xs(r[1])+8,y+18,r[1].toFixed(1)+'%',{fill:'#cfe2f3',size:13}));
+  });
+  svg.appendChild(el('line',{x1:L,y1:H-B+6,x2:W-R,y2:H-B+6,stroke:AX}));
+  for(const v of [0,25,50,75,100]) svg.appendChild(txt(xs(v),H-B+24,v+'%',{anchor:'middle'}));
+  svg.appendChild(txt((L+W-R)/2,H-8,'share of the change that is one pattern common to all genes',{anchor:'middle',size:12.5}));
+})();
+
+setT('gradOld','+'+P2.gradient.old_mean.toFixed(3)+' z');
+setT('gradNew','+'+P2.gradient.new_mean.toFixed(3)+' z');
+setT('medR',P2.per_gene_r.median.toFixed(3));
+setT('below09',P2.per_gene_r.below09);
+setT('minR',P2.per_gene_r.min.toFixed(2));
+setT('exGene',P2.example.gene);
+setT('exOld',(P2.example.old_grad>0?'+':'')+P2.example.old_grad.toFixed(2)+' z');
+setT('exNew',(P2.example.new_grad>0?'+':'')+P2.example.new_grad.toFixed(2)+' z');
+setT('sharedN',P2.shared.shared_norm[1].toFixed(0)+'%');
+setT('sharedP',P2.shared.shared_probe[1].toFixed(0)+'%');
+
+// ---------- Figure 2: the live binning simulation ----------
+(function () {
+  const N_CX = 45, N_OTHER = 15;             // the Allen 3:1 imbalance, in miniature
+  let g2 = null;
+  function gauss() {
+    if (g2 !== null) { const v = g2; g2 = null; return v; }
+    let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random();
+    const m = Math.sqrt(-2 * Math.log(u)); g2 = m * Math.sin(2 * Math.PI * v); return m * Math.cos(2 * Math.PI * v);
+  }
+  function zs(a) {
+    const m = a.reduce((s, x) => s + x, 0) / a.length;
+    const sd = Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / a.length) || 1;
+    return a.map(x => (x - m) / sd);
+  }
+  function panel(id, cxZ, otZ, title, note) {
+    const svg = document.getElementById(id); svg.innerHTML = '';
+    const W = 330, H = 290, L = 42, R = 14, T = 42, B = 56;
+    const all = cxZ.concat(otZ);
+    const lo = Math.min(-3, Math.min(...all)), hi = Math.max(3, Math.max(...all));
+    const ys = v => H - B - (v - lo) / (hi - lo) * (H - T - B);
+    svg.appendChild(txt(L - 28, 20, title, { fill: '#cfe2f3', size: 13 }));
+    svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+    svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' }));
+    for (const v of [-2, 0, 2]) svg.appendChild(txt(L - 8, ys(v) + 4, String(v), { anchor: 'end', size: 11 }));
+    const col = (x0, x1, vals, fill, lab) => {
+      const w = x1 - x0;
+      vals.forEach((v, i) => svg.appendChild(el('circle', { cx: x0 + 8 + ((i * 37) % Math.max(1, w - 16)), cy: ys(v), r: 3.4, fill, opacity: .8 })));
+      const m = vals.reduce((s, x) => s + x, 0) / vals.length;
+      svg.appendChild(el('line', { x1: x0 + 2, y1: ys(m), x2: x1 - 2, y2: ys(m), stroke: fill, 'stroke-width': 2.6 }));
+      svg.appendChild(txt((x0 + x1) / 2, H - B + 18, lab, { anchor: 'middle', size: 11.5, fill: '#cfe2f3' }));
+      svg.appendChild(txt((x0 + x1) / 2, H - B + 34, 'mean ' + (m >= 0 ? '+' : '') + m.toFixed(2), { anchor: 'middle', size: 11, fill }));
+    };
+    const mid = L + (W - L - R) * 0.56;
+    col(L + 6, mid - 6, cxZ, '#6fc3ff', 'cortex (' + cxZ.length + ')');
+    col(mid + 6, W - R, otZ, '#e2793f', 'rest (' + otZ.length + ')');
+    svg.appendChild(txt(L - 28, 34, note, { fill: '#9fb8ce', size: 11 }));
+  }
+  function run() {
+    const gap = Number(document.getElementById('gap').value) / 10;
+    document.getElementById('gapv').textContent = gap.toFixed(1) + ' units';
+    const cx = Array.from({ length: N_CX }, () => gap + gauss());
+    const ot = Array.from({ length: N_OTHER }, () => gauss());
+    const allZ = zs(cx.concat(ot));
+    panel('simAll', allZ.slice(0, N_CX), allZ.slice(N_CX), 'z across all tissue', 'one mean and SD over all 60 samples');
+    panel('simCls', zs(cx), zs(ot), 'z within class', 'a mean and SD for each class');
+    const mAllCx = allZ.slice(0, N_CX).reduce((s, x) => s + x, 0) / N_CX;
+    const mAllOt = allZ.slice(N_CX).reduce((s, x) => s + x, 0) / N_OTHER;
+    document.getElementById('simCap').innerHTML =
+      `The simulated gene has <strong>no regional pattern inside either class</strong>. Z-scored across everything it still shows a ` +
+      `cortex-minus-rest difference of <strong>${(mAllCx - mAllOt >= 0 ? '+' : '') + (mAllCx - mAllOt).toFixed(2)}&nbsp;z</strong>. ` +
+      `Z-scored within class the difference is <strong>0.00&nbsp;z</strong> by construction, which is the honest answer: ` +
+      `the data cannot tell you how cortex compares with the rest, because that comparison is exactly what the reference group absorbed.`;
+  }
+  document.getElementById('resim').addEventListener('click', run);
+  document.getElementById('gap').addEventListener('input', run);
+  run();
+})();
+</script>
+</body>
+</html>

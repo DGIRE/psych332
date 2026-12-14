@@ -44,6 +44,11 @@ export async function mountDatasetPage(app) {
           <span style="display:flex;gap:6px"><input id="repoPick" type="search" list="repoList" placeholder="e.g. PVALB" autocomplete="off"><datalist id="repoList"></datalist><button id="repoAdd" class="secondary">Show</button></span></div>
       </div>
       <p class="status" id="status" role="status"></p>
+      <div class="controls no-print" id="rankBox" hidden>
+        <label><input type="checkbox" id="rankToggle"> Show as ranks within this map</label>
+        <span class="small muted">The 18 PET maps use four different units and span five orders of magnitude, so a value
+        means nothing outside its own map. Ranking makes two maps comparable by shape; the release keeps the raw values.</span>
+      </div>
       <div id="map"></div>
       <div class="controls no-print">
         <button id="pngBtn" class="secondary">Download map (PNG)</button>
@@ -77,6 +82,7 @@ export async function mountDatasetPage(app) {
     marked.has(k) ? marked.delete(k) : marked.add(k); render(); } });
   let ds = null, mapName = null, extra = null, showAllTargets = false, targetJob = 0;
   const picker = makePicker(app.querySelector('#picker'), { id: 'mapPick', label: 'Map', onChange: n => { extra = null; selectMap(n); } });
+  { const rt = app.querySelector('#rankToggle'); if (rt) rt.addEventListener('change', () => render()); }
 
   async function selectDataset(id, wantMap) {
     dsId = id;
@@ -109,12 +115,34 @@ export async function mountDatasetPage(app) {
     st.textContent = '';
     await render();
   }
-  function values() { return extra && extra.symbol === mapName ? extra.values : ds.maps[mapName]; }
+  // Decision G, December 2026: PET values are not comparable between maps, so the page can
+  // show each map as ranks. The release keeps the raw values; the transform lives here.
+  function asRanks(v) {
+    const idx = v.map((x, i) => [x, i]).filter(([x]) => x != null && !Number.isNaN(x));
+    idx.sort((a, b) => a[0] - b[0]);
+    const out = v.map(() => null);
+    for (let i = 0; i < idx.length;) {
+      let j = i;
+      while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++;
+      const r = ((i + j) / 2 + 1) / idx.length * 100;
+      for (let k = i; k <= j; k++) out[idx[k][1]] = Math.round(r * 10) / 10;
+      i = j + 1;
+    }
+    return out;
+  }
+  function rankMode() { const c = app.querySelector('#rankToggle'); return !!(c && !c.disabled && c.checked); }
+  function values() {
+    const raw = extra && extra.symbol === mapName ? extra.values : ds.maps[mapName];
+    return rankMode() && raw ? asRanks(raw) : raw;
+  }
   async function render() {
     const v = values();
     if (!v) return;
     const seed = SEEDED.has(dsId) ? index.regions.indexOf(mapName) : -1;
-    await widget.update(v, { scale: ds.scale, label: label(mapName), unit: ds.unit, marked, seed: seed >= 0 ? seed : null });
+    const rb = app.querySelector('#rankBox');
+    if (rb) rb.hidden = dsId !== 'receptors';
+    await widget.update(v, { scale: ds.scale, label: label(mapName),
+      unit: rankMode() ? 'percentile within this map' : ds.unit, marked, seed: seed >= 0 ? seed : null });
     renderBars(v); renderHist(v); renderTable(v); renderInfo(); renderTargets();
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));

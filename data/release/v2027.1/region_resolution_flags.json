@@ -1,0 +1,559 @@
+{
+ "note": "Which regions are small or thinly sampled enough that their values are partly their neighbours\u2019. Nothing is excluded anywhere on the site because of this; the flag is shown and the value is kept.",
+ "built": "2026-12-14",
+ "basis": {
+  "search_tolerance_mm": 10.0,
+  "tolerance_source": "fmri_functions_README.md: a peak within 10 mm of the region\u2019s mask is accepted",
+  "volumes": "computed from course_regions_62.nii.gz",
+  "thin_sampling": "fewer than 10 Allen tissue samples, from metadata.json"
+ },
+ "regions": [
+  {
+   "region": "amygdala",
+   "volume_mm3": 939.0,
+   "equivalent_radius_mm": 6.1,
+   "n_allen_samples": 47,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.1 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "angular gyrus",
+   "volume_mm3": 36477.0,
+   "equivalent_radius_mm": 20.6,
+   "n_allen_samples": 47,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "basal part of pons",
+   "volume_mm3": 12763.0,
+   "equivalent_radius_mm": 14.5,
+   "n_allen_samples": 48,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "caudate",
+   "volume_mm3": 10950.0,
+   "equivalent_radius_mm": 13.8,
+   "n_allen_samples": 91,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "cerebellar cortex",
+   "volume_mm3": 137411.0,
+   "equivalent_radius_mm": 32.0,
+   "n_allen_samples": 337,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "cingulate gyrus frontal part",
+   "volume_mm3": 16772.0,
+   "equivalent_radius_mm": 15.9,
+   "n_allen_samples": 83,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "cingulate gyrus parietal part",
+   "volume_mm3": 20203.0,
+   "equivalent_radius_mm": 16.9,
+   "n_allen_samples": 42,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "cingulate gyrus retrosplenial part",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 15,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume"
+   ]
+  },
+  {
+   "region": "claustrum",
+   "volume_mm3": 3174.0,
+   "equivalent_radius_mm": 9.1,
+   "n_allen_samples": 47,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.1 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "cuneus",
+   "volume_mm3": 21455.0,
+   "equivalent_radius_mm": 17.2,
+   "n_allen_samples": 40,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "dentate nucleus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 31,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume"
+   ]
+  },
+  {
+   "region": "epithalamus",
+   "volume_mm3": 247.0,
+   "equivalent_radius_mm": 3.9,
+   "n_allen_samples": 14,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.9 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "fastigial nucleus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 31,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume"
+   ]
+  },
+  {
+   "region": "frontal operculum",
+   "volume_mm3": 3996.0,
+   "equivalent_radius_mm": 9.8,
+   "n_allen_samples": 17,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.8 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "frontal pole",
+   "volume_mm3": 11771.0,
+   "equivalent_radius_mm": 14.1,
+   "n_allen_samples": 12,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "fusiform gyrus",
+   "volume_mm3": 19322.0,
+   "equivalent_radius_mm": 16.6,
+   "n_allen_samples": 76,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "globus pallidus",
+   "volume_mm3": 2952.0,
+   "equivalent_radius_mm": 8.9,
+   "n_allen_samples": 39,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 8.9 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "gyrus rectus",
+   "volume_mm3": 7887.0,
+   "equivalent_radius_mm": 12.3,
+   "n_allen_samples": 44,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "hippocampus",
+   "volume_mm3": 8295.0,
+   "equivalent_radius_mm": 12.6,
+   "n_allen_samples": 188,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "hypothalamus",
+   "volume_mm3": 121.0,
+   "equivalent_radius_mm": 3.1,
+   "n_allen_samples": 80,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.1 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "inferior frontal gyrus",
+   "volume_mm3": 30060.0,
+   "equivalent_radius_mm": 19.3,
+   "n_allen_samples": 52,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "inferior occipital gyrus",
+   "volume_mm3": 27441.0,
+   "equivalent_radius_mm": 18.7,
+   "n_allen_samples": 32,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "inferior temporal gyrus",
+   "volume_mm3": 32847.0,
+   "equivalent_radius_mm": 19.9,
+   "n_allen_samples": 125,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "insula",
+   "volume_mm3": 20052.0,
+   "equivalent_radius_mm": 16.9,
+   "n_allen_samples": 44,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "interposed nucleus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 31,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume"
+   ]
+  },
+  {
+   "region": "lingual gyrus",
+   "volume_mm3": 33120.0,
+   "equivalent_radius_mm": 19.9,
+   "n_allen_samples": 91,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "mesencephalon",
+   "volume_mm3": 10258.0,
+   "equivalent_radius_mm": 13.5,
+   "n_allen_samples": 48,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "middle frontal gyrus",
+   "volume_mm3": 60604.0,
+   "equivalent_radius_mm": 24.4,
+   "n_allen_samples": 97,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "middle temporal gyrus",
+   "volume_mm3": 51926.0,
+   "equivalent_radius_mm": 23.1,
+   "n_allen_samples": 110,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "myelencephalon",
+   "volume_mm3": 5600.0,
+   "equivalent_radius_mm": 11.0,
+   "n_allen_samples": 160,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "nucleus accumbens",
+   "volume_mm3": 1303.0,
+   "equivalent_radius_mm": 6.8,
+   "n_allen_samples": 17,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.8 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "occipital pole",
+   "volume_mm3": 5884.0,
+   "equivalent_radius_mm": 11.2,
+   "n_allen_samples": 3,
+   "flagged": true,
+   "why": [
+    "rests on 3 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "occipito-temporal gyrus",
+   "volume_mm3": 5953.0,
+   "equivalent_radius_mm": 11.2,
+   "n_allen_samples": 40,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "orbital gyrus",
+   "volume_mm3": 26812.0,
+   "equivalent_radius_mm": 18.6,
+   "n_allen_samples": 53,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "paracentral lobule",
+   "volume_mm3": 14870.0,
+   "equivalent_radius_mm": 15.3,
+   "n_allen_samples": 45,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "parahippocampal gyrus",
+   "volume_mm3": 9950.0,
+   "equivalent_radius_mm": 13.3,
+   "n_allen_samples": 58,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "paraterminal gyrus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 1,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume",
+    "rests on 1 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "parolfactory gyri",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 8,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume",
+    "rests on 8 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "piriform cortex",
+   "volume_mm3": 397.0,
+   "equivalent_radius_mm": 4.6,
+   "n_allen_samples": 3,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.6 mm), so part of the value can come from neighbouring tissue",
+    "rests on 3 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "planum polare",
+   "volume_mm3": 7345.0,
+   "equivalent_radius_mm": 12.1,
+   "n_allen_samples": 21,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "planum temporale",
+   "volume_mm3": 6046.0,
+   "equivalent_radius_mm": 11.3,
+   "n_allen_samples": 12,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "pontine tegmentum",
+   "volume_mm3": 5024.0,
+   "equivalent_radius_mm": 10.6,
+   "n_allen_samples": 44,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "postcentral gyrus",
+   "volume_mm3": 36724.0,
+   "equivalent_radius_mm": 20.6,
+   "n_allen_samples": 89,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "posterior orbital gyrus",
+   "volume_mm3": 8256.0,
+   "equivalent_radius_mm": 12.5,
+   "n_allen_samples": 8,
+   "flagged": true,
+   "why": [
+    "rests on 8 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "precentral gyrus",
+   "volume_mm3": 45324.0,
+   "equivalent_radius_mm": 22.1,
+   "n_allen_samples": 82,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "precuneus",
+   "volume_mm3": 39305.0,
+   "equivalent_radius_mm": 21.1,
+   "n_allen_samples": 52,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "putamen",
+   "volume_mm3": 12878.0,
+   "equivalent_radius_mm": 14.5,
+   "n_allen_samples": 62,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "red nucleus",
+   "volume_mm3": 884.0,
+   "equivalent_radius_mm": 6.0,
+   "n_allen_samples": 16,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.0 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "septal nuclei",
+   "volume_mm3": 650.0,
+   "equivalent_radius_mm": 5.4,
+   "n_allen_samples": 14,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.4 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "subcallosal cingulate gyrus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 8,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume",
+    "rests on 8 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "substantia innominata",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 37,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume"
+   ]
+  },
+  {
+   "region": "substantia nigra",
+   "volume_mm3": 641.0,
+   "equivalent_radius_mm": 5.3,
+   "n_allen_samples": 52,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.3 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "subthalamic nucleus",
+   "volume_mm3": 342.0,
+   "equivalent_radius_mm": 4.3,
+   "n_allen_samples": 14,
+   "flagged": true,
+   "why": [
+    "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.3 mm), so part of the value can come from neighbouring tissue"
+   ]
+  },
+  {
+   "region": "superior frontal gyrus",
+   "volume_mm3": 73045.0,
+   "equivalent_radius_mm": 25.9,
+   "n_allen_samples": 115,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "superior occipital gyrus",
+   "volume_mm3": 29631.0,
+   "equivalent_radius_mm": 19.2,
+   "n_allen_samples": 28,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "superior parietal lobule",
+   "volume_mm3": 35799.0,
+   "equivalent_radius_mm": 20.4,
+   "n_allen_samples": 52,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "superior rostral gyrus",
+   "volume_mm3": null,
+   "equivalent_radius_mm": null,
+   "n_allen_samples": 9,
+   "flagged": true,
+   "why": [
+    "no mask in the atlas: the value is point-sampled, not extracted from a volume",
+    "rests on 9 Allen tissue sample(s), so its gene values are noisy"
+   ]
+  },
+  {
+   "region": "superior temporal gyrus",
+   "volume_mm3": 28251.0,
+   "equivalent_radius_mm": 18.9,
+   "n_allen_samples": 69,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "supramarginal gyrus",
+   "volume_mm3": 34065.0,
+   "equivalent_radius_mm": 20.1,
+   "n_allen_samples": 44,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "temporal pole",
+   "volume_mm3": 10450.0,
+   "equivalent_radius_mm": 13.6,
+   "n_allen_samples": 30,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "thalamus",
+   "volume_mm3": 6135.0,
+   "equivalent_radius_mm": 11.4,
+   "n_allen_samples": 176,
+   "flagged": false,
+   "why": []
+  },
+  {
+   "region": "transverse gyri",
+   "volume_mm3": 5399.0,
+   "equivalent_radius_mm": 10.9,
+   "n_allen_samples": 27,
+   "flagged": false,
+   "why": []
+  }
+ ]
+}

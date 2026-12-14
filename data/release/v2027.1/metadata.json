@@ -421,7 +421,7 @@
       "structure_abbreviation": "LiG",
       "top_level_structure_name": "occipital lobe",
       "Brain Map ID-1": "43",
-      "n_allen_samples": 91,
+      "n_allen_samples": 69,
       "n_allen_donors": 6
     },
     {
@@ -2017,5 +2017,29 @@
         "ari8": 0.912
       }
     }
-  }
+  },
+  "gene_normalisation": {
+    "method": "z-score within structural class",
+    "classes": [
+      "CX cortex",
+      "BS subcortex and brainstem",
+      "CB cerebellum"
+    ],
+    "source": "Allen SampleAnnot slab_type",
+    "changed": "2026-12-14",
+    "previous": "z-score across all of a donor samples",
+    "note": "See gene_expression_README.md and /learn/binned-z-scores/."
+  },
+  "structure_corrections": [
+    {
+      "date": "2026-12-14",
+      "structure_id": 4269,
+      "acronym": "LIG",
+      "name": "long insular gyri",
+      "was": "listed under both insula and lingual gyrus",
+      "now": "insula only",
+      "reason": "abbreviation collision with LiG (lingual gyrus, structure 4191)",
+      "effect": "22 insula samples no longer averaged into the lingual gyrus (69 own samples)"
+    }
+  ]
 }

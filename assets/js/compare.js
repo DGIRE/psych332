@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 import { ROOT } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
+  loadSpatialNulls, loadDistances, spatialLookup, effectiveN, loadDuplicateGroups, collapseGroups, collapsePair,
   rng, shuffle, isCortex, downloadCSV, escapeHTML, fmt, fmtP } from './data.js';
 import { mapWidget } from './brainmap.js';
 import { itemsFor, makePicker } from './catalog.js';
@@ -83,17 +84,29 @@ function keepFn() {
 }
 function corr(x, y) { return app.querySelector('#method').value === 'pearson' ? pearson(x, y) : spearman(x, y); }
 let current = null;
-function analyse() {
+async function analyse() {
   const A = side.a, B = side.b;
   if (!A.values || !B.values) return;
-  const p = paired(A.values, B.values, keepFn());
+  // Regions that carry one measurement between them are averaged to a single point first:
+  // three regions sharing one Allen sample set are one observation, not three.
+  const p0 = paired(A.values, B.values, keepFn());
+  let p = p0, merged = 0;
+  try {
+    const dupes = await loadDuplicateGroups();
+    const keep = new Set(p0.idx);
+    const groups = collapseGroups(dupes, A.values.length, A.ds.id, B.ds.id)
+      .map(g => g.filter(i => keep.has(i))).filter(g => g.length);
+    const col = collapsePair(A.values, B.values, groups);
+    merged = col.groups.reduce((s, g) => s + (g.length - 1), 0);
+    p = { xs: col.xs, ys: col.ys, idx: col.groups.map(g => g[0]), groups: col.groups };
+  } catch { p = p0; merged = 0; }
   const r = corr(p.xs, p.ys), n = p.xs.length;
   current = { ...p, r, n };
   const sym = app.querySelector('#method').value === 'pearson' ? 'r' : 'ρ';
   const groups = [...new Set(p.idx.map(i => index.groups[index.regions[i]]))];
   const traces = groups.map(g => {
     const ii = p.idx.map((i, k) => [i, k]).filter(([i]) => index.groups[index.regions[i]] === g);
-    return { type: 'scatter', mode: 'markers', name: g, x: ii.map(([, k]) => p.xs[k]), y: ii.map(([, k]) => p.ys[k]), text: ii.map(([i]) => index.regions[i]),
+    return { type: 'scatter', mode: 'markers', name: g, x: ii.map(([, k]) => p.xs[k]), y: ii.map(([, k]) => p.ys[k]), text: ii.map(([, k]) => (p.groups ? p.groups[k].map(j => index.regions[j]).join(' + ') : index.regions[p.idx[k]])),
       marker: { size: 9, line: { width: 1, color: '#0b1a29' } }, hovertemplate: '%{text}<br>A %{x:.3f}<br>B %{y:.3f}<extra></extra>' };
   });
   window.Plotly.react('scatter', traces, {
@@ -102,14 +115,71 @@ function analyse() {
     xaxis: { title: `A: ${mapLabel('a', A.name)} (${A.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: `B: ${mapLabel('b', B.name)} (${B.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' },
     legend: { font: { size: 10 } } }, { displaylogo: false, responsive: true, toImageButtonOptions: { filename: `compare_${A.name}_${B.name}` } });
   const pval = corrP(r, n);
+  const rho = spearman(p.xs, p.ys);
+  // Both p-values, labelled by what they assume rather than by their method.
+  let sp = null, spNote = '';
+  try {
+    const nulls = await loadSpatialNulls();
+    sp = spatialLookup(nulls, { ds: A.ds.id, name: A.name }, { ds: B.ds.id, name: B.name });
+    if (sp) {
+      spNote = 'measured against 1,000 surrogate maps with the same spatial smoothness';
+    } else {
+      const { M } = await loadDistances();
+      const idx = p.idx || null;
+      if (idx && idx.length > 4) {
+        // effectiveN indexes the full 62-region arrays through idx
+        const ne = effectiveN(A.values, B.values, M, idx);
+        sp = { pSpatial: corrP(rho, Math.round(ne)), nEffective: ne, approx: true };
+        spNote = 'approximate: the regions are worth about ' + ne.toFixed(0) +
+                 ' independent observations, and the p-value is recomputed on that';
+      }
+    }
+  } catch { sp = null; }
+  // Decision F, December 2026: always show the other region set too. Restricting to cortex does
+  // not systematically shrink a correlation; it can strengthen it or flip its sign, and that the
+  // two answers differ is itself the result. Measured over 11,400 pairs: the median |rho| is
+  // 0.222 over all regions and 0.220 over the 39 neocortical ones, but 53.5% of the pairs
+  // reaching 0.5 over all regions fall below 0.5 inside cortex, and 23.4% change sign.
+  let otherRow = '';
+  try {
+    const setNow = app.querySelector('#set').value;
+    const otherKeep = setNow === 'cortex'
+      ? (() => true)
+      : (i => isCortex(index.groups[index.regions[i]]));
+    const otherLabel = setNow === 'cortex' ? 'all regions' : 'the 39 neocortical regions only';
+    const q0 = paired(A.values, B.values, otherKeep);
+    if (q0.xs.length > 4) {
+      const dupes = await loadDuplicateGroups();
+      const keep2 = new Set(q0.idx);
+      const g2 = collapseGroups(dupes, A.values.length, A.ds.id, B.ds.id)
+        .map(g => g.filter(i => keep2.has(i))).filter(g => g.length);
+      const c2 = collapsePair(A.values, B.values, g2);
+      const r2 = corr(c2.xs, c2.ys);
+      const flip = Math.sign(r2) !== Math.sign(r) ? ' <strong>(opposite sign)</strong>' : '';
+      otherRow = `<tr><th>Same comparison over ${otherLabel}</th><td>${sym} = ${fmt(r2, 3)}, n = ${c2.xs.length}${flip}</td></tr>`;
+    }
+  } catch { otherRow = ''; }
+
+  const spRow = sp
+    ? `<tr><th>p (allowing for the fact that they are not)</th><td>${fmtP(sp.pSpatial)}${sp.approx ? ' <span class="small muted">approx.</span>' : ''}</td></tr>`
+    : '';
   app.querySelector('#stats').innerHTML = `<table><caption>Summary</caption><tbody>
     <tr><th>Map A</th><td>${escapeHTML(A.ds.title)}: ${escapeHTML(mapLabel('a', A.name))}</td></tr>
     <tr><th>Map B</th><td>${escapeHTML(B.ds.title)}: ${escapeHTML(mapLabel('b', B.name))}</td></tr>
-    <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})</td></tr>
-    <tr><th>Spearman ρ</th><td>${fmt(spearman(p.xs, p.ys), 3)}</td></tr>
+    <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})${merged ? `, after merging ${merged + (merged === 1 ? ' region that shares' : ' regions that share')} a measurement with another` : ''}</td></tr>
+    <tr><th>Spearman ρ</th><td>${fmt(rho, 3)}</td></tr>
     <tr><th>Pearson r</th><td>${fmt(pearson(p.xs, p.ys), 3)}</td></tr>
-    <tr><th>p (assumes independent regions)</th><td>${fmtP(pval)}</td></tr></tbody></table>
-    <p class="small muted">Some regions share an atlas source in the DTI, connectivity, rhythm and disorder data, so they are not independent points. Report n and treat p as a rough guide.</p>`;
+    <tr><th>p (assuming the regions are independent)</th><td>${fmtP(pval)}</td></tr>
+    ${spRow}${otherRow}</tbody></table>
+    <p class="small muted">The two p-values differ because the regions are not independent: neighbouring
+    regions carry similar values, so the first one is too small.${spNote ? ' The second is ' + spNote + '.' : ''}
+    Over the 11,400 gene-against-map pairs the release has tested, 41.2% are significant on the first
+    and 22.6% on the second. <a href="../../learn/spatial-nulls/">Why this happens</a>.
+    Some regions also share an atlas source in the DTI, connectivity, rhythm and disorder data, so they
+    are not separate measurements; report n. Restricting to cortex is not a test that a correlation
+    passes or fails: across the 11,400 pairs the typical strength is the same either way, but a quarter
+    of pairs change sign, so when the two rows disagree the honest conclusion is that the data cannot
+    tell you which answer is right.</p>`;
   st.textContent = '';
   const q = new URLSearchParams({ a: A.ds.id + ':' + A.name, b: B.ds.id + ':' + B.name });
   if (app.querySelector('#set').value !== 'all') q.set('set', app.querySelector('#set').value);

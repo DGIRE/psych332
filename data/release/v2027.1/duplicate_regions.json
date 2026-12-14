@@ -1,0 +1,230 @@
+{
+ "note": "Regions carrying an identical measurement in a dataset are one observation, not several. Indices are into metadata.json region_names. Collapse them before any correlation, cluster, PCA or UMAP. Built from the released maps themselves by tools/build_data.py inputs; datasets with fewer than three maps are skipped because an identical row there can be coincidence.",
+ "built": "2026-12-14",
+ "groups": {
+  "antipsychotics": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "connectivity": [
+   [
+    15,
+    32
+   ],
+   [
+    21,
+    54
+   ],
+   [
+    33,
+    43
+   ],
+   [
+    39,
+    40,
+    57
+   ],
+   [
+    53,
+    56
+   ]
+  ],
+  "disorders": [
+   [
+    15,
+    32
+   ],
+   [
+    21,
+    54
+   ],
+   [
+    33,
+    43
+   ],
+   [
+    39,
+    40,
+    57
+   ],
+   [
+    53,
+    56
+   ]
+  ],
+  "drug-classes": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "drugs": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "functions": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "genes": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "receptors": [
+   [
+    10,
+    12,
+    24
+   ]
+  ],
+  "rhythms": [
+   [
+    15,
+    32
+   ],
+   [
+    21,
+    54
+   ],
+   [
+    33,
+    43
+   ],
+   [
+    39,
+    40,
+    57
+   ],
+   [
+    53,
+    56
+   ]
+  ]
+ },
+ "names": {
+  "antipsychotics": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "connectivity": [
+   [
+    "fusiform gyrus",
+    "occipito-temporal gyrus"
+   ],
+   [
+    "inferior occipital gyrus",
+    "superior occipital gyrus"
+   ],
+   [
+    "orbital gyrus",
+    "posterior orbital gyrus"
+   ],
+   [
+    "planum polare",
+    "planum temporale",
+    "superior temporal gyrus"
+   ],
+   [
+    "superior frontal gyrus",
+    "superior rostral gyrus"
+   ]
+  ],
+  "disorders": [
+   [
+    "fusiform gyrus",
+    "occipito-temporal gyrus"
+   ],
+   [
+    "inferior occipital gyrus",
+    "superior occipital gyrus"
+   ],
+   [
+    "orbital gyrus",
+    "posterior orbital gyrus"
+   ],
+   [
+    "planum polare",
+    "planum temporale",
+    "superior temporal gyrus"
+   ],
+   [
+    "superior frontal gyrus",
+    "superior rostral gyrus"
+   ]
+  ],
+  "drug-classes": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "drugs": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "functions": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "genes": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "receptors": [
+   [
+    "dentate nucleus",
+    "fastigial nucleus",
+    "interposed nucleus"
+   ]
+  ],
+  "rhythms": [
+   [
+    "fusiform gyrus",
+    "occipito-temporal gyrus"
+   ],
+   [
+    "inferior occipital gyrus",
+    "superior occipital gyrus"
+   ],
+   [
+    "orbital gyrus",
+    "posterior orbital gyrus"
+   ],
+   [
+    "planum polare",
+    "planum temporale",
+    "superior temporal gyrus"
+   ],
+   [
+    "superior frontal gyrus",
+    "superior rostral gyrus"
+   ]
+  ]
+ }
+}
