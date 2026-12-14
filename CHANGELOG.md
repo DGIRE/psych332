@@ -17,6 +17,7 @@ Following the audit of all 55 dataset pairings (Reports/Background Reading/compr
 - **The strongest-match buttons allow for the search:** they repeat it with spatially matched random versions of map A and report how often chance finds a match as strong.
 - **"Is this correlation unusual?" shows the spatially matched random maps behind the p-value**: a histogram, under the shuffled-regions test, of how strongly each of the 200 shipped random maps correlates with the other map, with the real correlation marked and the ones at least as strong in orange. It appears for every comparison with random maps; where the summary uses the precomputed 1,000-map test, the page says so.
 - **Genome rank is switched off (grayed) unless gene expression is map A or map B.**
+- **The strongest-match buttons add a row to the summary table**, "p, allowing for picking the strongest of N", under the ordinary p-value: how often spatially matched random versions of map A, searching the same N maps in the same direction, find a match as strong. Where map A has no random versions (genes from the full repository) the row gives an approximate Šidák correction and says so. The row disappears as soon as the comparison changes.
 - Fixed four words broken by the 14 December spelling pass ("centerd").
 
 ## Data release v2027.1 — 13 December 2026 (volumetric re-extraction; one PET map retired)

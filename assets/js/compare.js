@@ -262,7 +262,7 @@ async function analyze() {
       pNote = ' Neither map has spatially matched random versions in the release (genes added from the full repository do not), so this p-value is an approximation.';
     }
   }
-  current = { ...P, n, nEff, p, sym, adjusted };
+  current = { ...P, n, nEff, p, sym, adjusted, pFloor: !!pText };   // pFloor: p is only known to be below this value
 
   // Scatter: for DTI comparisons, the values after distance from the seed is removed, so the plot shows the correlation reported.
   const groupsUsed = [...new Set(P.groups.map(g => index.groups[index.regions[g[0]]]))];
@@ -299,7 +299,7 @@ async function analyze() {
     <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})${merged ? `, after merging ${merged + (merged === 1 ? ' region that shares' : ' regions that share')} a measurement with another` : ''}</td></tr>
     <tr><th>${rName}${adjusted ? ', distance from the seed removed' : ''}</th><td><strong>${fmt(P.r, 3)}</strong></td></tr>
     ${adjusted ? `<tr><th>${rName} before removing distance</th><td>${fmt(P.rRaw, 3)}</td></tr>` : ''}
-    <tr><th>p</th><td><strong>${pText || fmtP(p)}</strong> <span class="small muted">${escapeHTML(pLabel)}</span></td></tr>
+    <tr id="pRow"><th>p</th><td><strong>${pText || fmtP(p)}</strong> <span class="small muted">${escapeHTML(pLabel)}</span></td></tr>
     <tr><th>Independent observations the regions are worth</th><td>about ${nEff.toFixed(0)} of the ${n}${nEff < n * 0.85 ? ', because neighboring regions repeat each other' : ''}</td></tr>
     <tr><th>Smallest correlation these regions can tell from chance</th><td>±${fmt(rDetect, 2)}${Math.abs(P.r) < rDetect ? ' <span class="small muted">(this one is smaller, so it cannot be told from chance here)</span>' : ''}</td></tr>
     ${otherRow}</tbody></table>
@@ -450,19 +450,35 @@ async function jumpB(sign) {
   // Picking the largest of many correlations guarantees a large one. Repeat the whole search
   // with spatially matched random versions of map A, and see how often chance does as well.
   const sur = await surrogatesFor(A.ds.id, A.name, A.values);
-  let tail;
+  let tail, rowVal, rowLabel, pSel = NaN;
   if (sur) {
     const bests = [];
     for (let s = 0; s < sur.n; s++) { const b = score(sur.get(s)); if (b) bests.push(sign * b.r); }
     bests.sort((x, y) => x - y);
     const med = bests[Math.floor(bests.length / 2)];
     const atLeast = bests.filter(v => v >= sign * best.r - 1e-12).length;
-    const pSel = (1 + atLeast) / (bests.length + 1);
-    tail = ` Spatially matched random versions of map A find a strongest ${kind} match of ${sym} = ${fmt(sign * med, 2)} on average (median of ${bests.length}), and one as strong as this in ${atLeast} of ${bests.length}: <strong>allowing for the search, ${pEq(pSel)}</strong>. The p-value in the summary below does not allow for the search.`;
+    pSel = (1 + atLeast) / (bests.length + 1);
+    rowVal = atLeast === 0 ? '< ' + (1 / (bests.length + 1)).toFixed(3) : fmtP(pSel);
+    rowLabel = atLeast === 0
+      ? `none of ${bests.length} spatially matched random versions of map A, searching the same ${pool.length} maps, found a ${kind} match as strong`
+      : `${atLeast} of ${bests.length} spatially matched random versions of map A, searching the same ${pool.length} maps, found a ${kind} match as strong`;
+    tail = ` Spatially matched random versions of map A find a strongest ${kind} match of ${sym} = ${fmt(sign * med, 2)} on average (median of ${bests.length}), and one as strong as this in ${atLeast} of ${bests.length}: <strong>allowing for the search, ${atLeast === 0 ? 'p ' + rowVal : 'p = ' + rowVal}</strong>. The summary below gives this p-value under the ordinary one, which does not allow for the search.`;
   } else {
     const pPair = current.p;
-    const pSel = Number.isFinite(pPair) ? 1 - Math.pow(1 - pPair, pool.length) : NaN;
-    tail = ` Map A has no spatially matched random versions in the release (genes added from the full repository do not), so the search is allowed for approximately, as if the ${pool.length} maps were independent: <strong>${/^</.test(fmtP(pSel)) ? 'p ' + fmtP(pSel) : 'p ≈ ' + fmtP(pSel)}</strong>. The best of many looks strong partly by chance.`;
+    pSel = Number.isFinite(pPair) ? 1 - Math.pow(1 - pPair, pool.length) : NaN;
+    // When the pair's own p-value sits at its floor (no random map did as well), it is an upper bound, and so is this.
+    rowVal = /^</.test(fmtP(pSel)) ? fmtP(pSel) : (current.pFloor ? '≤ ' : '≈ ') + fmtP(pSel);
+    rowLabel = `approximate: treats the ${pool.length} maps searched as independent (Šidák), because map A has no spatially matched random versions`;
+    tail = ` Map A has no spatially matched random versions in the release (genes added from the full repository do not), so the search is allowed for approximately, as if the ${pool.length} maps were independent: <strong>p ${rowVal}</strong>. The best of many looks strong partly by chance; the summary below gives this p-value under the ordinary one.`;
+  }
+  // The same p-value as a row of the summary table, right under the ordinary one. analyze()
+  // rebuilds the table, so the row disappears as soon as the comparison changes.
+  const pRow = app.querySelector('#pRow');
+  if (pRow && Number.isFinite(pSel)) {
+    const tr = document.createElement('tr');
+    tr.id = 'pSearchRow';
+    tr.innerHTML = `<th>p, allowing for picking the strongest of ${pool.length}</th><td><strong>${rowVal}</strong> <span class="small muted">${escapeHTML(rowLabel)}</span></td>`;
+    pRow.after(tr);
   }
   note.innerHTML = note.innerHTML.replace(' Checking how strong the best of this list looks by chance…', '') + tail;
 }
