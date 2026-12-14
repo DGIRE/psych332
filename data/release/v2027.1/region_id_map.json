@@ -1582,5 +1582,11 @@
     "abbreviation": "",
     "group": "",
     "subgroup": ""
+  },
+  "307": {
+    "name": "superior frontal gyrus, medial part",
+    "abbreviation": "SFG-m",
+    "group": "Frontal Lobe",
+    "subgroup": "Frontal Lobe"
   }
 }

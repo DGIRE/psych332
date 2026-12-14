@@ -22,7 +22,8 @@ masks come from the Allen Human Reference Atlas - 3D, 2020 (see `course_regions_
 
 **What changed in practice.**
 
-- No cell is zero any more. Every region gets a real statistic.
+- No re-extracted cell is zero. The 165 remaining zeros are all in the nine regions that kept their old
+  point-sampled values.
 - **Values can be negative.** A negative z means studies about that term report peaks in that region *less*
   often than other studies do. 37% of the new values are negative. Anything that renders these maps on a
   0-to-maximum colour scale needs revisiting.
@@ -47,25 +48,29 @@ Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neur
     `workingMemory`, `semantic`, `action`, `encoding`, `object`, `speech`, `motion`, `anxiety`, `loss`,
     `episodicMemory`, `sentence`, `emotionRegulation`, `selfReferential`, `music`, `sad`, `conditioning`,
     `autobiographical`, `disgust` (see "New fMRI Term Candidates Report").
-- **Values:** mean positive Neurosynth **association-test z-score** (4 decimals). Larger = activation in that
-  region is more *specifically* reported for the term across the fMRI studies Neurosynth indexes.
-  0 = no specific association (the map is zero or negative there).
-  - Range 0 to about 10; 896 of the 3,100 cells are exactly 0.
+- **Values:** the signed **association-test z** for the region (4 decimals). Positive = studies about the term
+  report peaks in that region more often than other studies do; negative = less often; near zero = no preference.
+  - Range −10.12 to +24.92. 37% of the values are negative.
+  - 165 of the 3,100 cells are exactly 0. All 165 are in the nine point-sampled regions listed in
+    `receptors/extraction_provenance.csv`. No re-extracted cell is zero.
   - The spread differs from term to term, so compare regions **within** a term.
 
 ## How it was made
 
-1. For each term, the association-test z map (2 mm MNI) was downloaded from neurosynth.org
-   (`/api/analyses/<term>/images/`).
-2. Around each Allen tissue sample in `brain_df.csv` (its MNI coordinate), the positive part of the map was averaged
-   over an 18 × 18 × 18 mm cube (9 × 9 × 9 voxels of 2 mm), centred on the sample.
-3. Sample values were averaged over the samples in each course region, using the same region definition as the gene
-   table (the Brain Map IDs in `gene_expression.csv`).
+1. The Neurosynth v7 database (14,371 studies, 507,891 peaks) was loaded from `neurosynth/neurosynth-data`.
+2. For each term, studies were split into those whose abstract carries the term (tf-idf > 0.001) and those that do
+   not. This reproduces the study counts in `fmri_term_info.json` exactly.
+3. For each of the 53 course regions with a mask in `course_regions_62.nii.gz`, a 2 × 2 chi-square compared how
+   often each group of studies reports a peak within 10 mm of the mask. The reported value is the signed z of that
+   chi-square: positive when the term's studies report the region more often than other studies do.
+4. The nine regions with no clean mask keep their previous point-sampled values, flagged in
+   `receptors/extraction_provenance.csv`.
 
-The pre-drawn maps in `fmri-maps/` were redrawn from this table (Blues scale, 0 to the term's largest regional value).
+The pre-drawn maps in `fmri-maps/` are redrawn from this table by `tools/render_fmri_maps.py`, on a diverging
+red-white-blue scale centred on zero and symmetric about the term's largest absolute regional value.
 
-**Agreement with the previous table:** per-term Spearman correlation over the 51 regions both tables share: median
-0.59 (range 0.17–0.88). Regional rankings therefore shift for some terms.
+**Agreement with the previous table:** per-term Spearman correlation over the 62 regions: median 0.716.
+`sleep` (0.359) and `music` (0.497) moved most, so regional rankings shift for some terms.
 
 ## Number of studies per term
 

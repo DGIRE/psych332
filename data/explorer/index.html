@@ -1185,7 +1185,15 @@
                             <option value="features">Genes / Features</option>
                         </select>
                     </div>
+                    <div class="control-group" style="margin-bottom: 0;">
+                        <label for="dimredColourBy">Colour points by:</label>
+                        <select id="dimredColourBy" onchange="onColourByChange(this)">
+                            <option value="semantic">Term group (what the words mean)</option>
+                            <option value="data">Data cluster (what the numbers do)</option>
+                        </select>
+                    </div>
                 </div>
+                <p id="dimredColourNote" style="color: #8aacc8; font-size: 13px; margin: -6px 0 14px;"></p>
                 <p id="pcaDescription" style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">PCA of brain areas in gene expression space. Points colored by brain structure.</p>
                 <div id="dimredPlot" class="chart-container"></div>
                 <div class="export-group">
@@ -1259,7 +1267,15 @@
                             <option value="features">Genes / Features</option>
                         </select>
                     </div>
+                    <div class="control-group" style="margin-bottom: 0;">
+                        <label for="umapColourBy">Colour points by:</label>
+                        <select id="umapColourBy" onchange="onColourByChange(this)">
+                            <option value="semantic">Term group (what the words mean)</option>
+                            <option value="data">Data cluster (what the numbers do)</option>
+                        </select>
+                    </div>
                 </div>
+                <p id="umapColourNote" style="color: #8aacc8; font-size: 13px; margin: 10px 0 0;"></p>
 
                 <!-- UMAP Settings -->
                 <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px;">
@@ -1501,7 +1517,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>fMRI Functional Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z-scores (positive part) averaged around the Allen tissue samples in each of the 62 course regions: how specifically activation in a region is reported for the term across published fMRI studies. 0 = no specific association. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z scores computed for each of the 62 course regions: how much more often studies about the term report activation in that region than other studies do. Positive = reported more; negative = reported less; near zero = no preference either way. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="fmriSelect">Select Function:</label>
                     <select id="fmriSelect"></select>
@@ -1526,7 +1542,7 @@
                         <p><b>Size:</b> 43 &times; 43 course regions (19 regions not covered).</p>
                         <p><b>Limits:</b> tractography misses some real tracts and reports some false ones, so treat values as rankings; 11 pairs of course regions share an atlas region and use filled values (see <a href="../../data/release/v2027.1/dti_connections_README.md" style="color:#0779be;">the DTI README</a>).</p></div>
                     <div class="prov-card"><h3>fMRI functions</h3>
-                        <p><b>What a value means:</b> the Neurosynth association-test z-score for a term (positive part), averaged in an 18-mm cube (9 &times; 9 &times; 9 voxels) around each Allen tissue sample and then over the samples in each region; larger = activation there is more specifically reported for that term. 0 = no specific association.</p>
+                        <p><b>What a value means:</b> the signed Neurosynth association-test z for a term and a region: studies are split by whether their abstract carries the term, and a 2 &times; 2 chi-square compares how often each group reports a peak within 10 mm of the region's mask. Positive = that term's studies report the region more often than other studies do; negative = less often. 53 regions were computed this way; the other nine keep older point-sampled values, where 0 still means &ldquo;no specific association&rdquo;.</p>
                         <p><b>Source:</b> Neurosynth automated meta-analysis of published fMRI studies (Yarkoni et al., 2011); 72&ndash;2,744 studies per term (shown in the fMRI Explorer).</p>
                         <p><b>Size:</b> 50 terms &times; all 62 course regions (20 terms added in December 2026).</p>
                         <p><b>Limits:</b> Neurosynth extracts coordinates and terms automatically and its database is no longer updated; terms with fewer studies give noisier maps; compare regions within a term rather than across terms (see <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the fMRI README</a>).</p></div>
@@ -1564,6 +1580,7 @@
         // Complete pixel ID -> data region name mapping (237 IDs from brain map + region_id_map)
         const PIXEL_TO_REGION = {
             4:'frontal pole',9:'superior frontal gyrus',10:'middle frontal gyrus',
+            307:'superior frontal gyrus',
             11:'orbital gyrus',12:'orbital gyrus',13:'orbital gyrus',
             14:'inferior frontal gyrus',15:'posterior orbital gyrus',16:'inferior frontal gyrus',
             17:'temporal pole',18:'insula',19:'planum polare',20:'frontal operculum',
@@ -2396,10 +2413,11 @@
             fmriCtrlRef = fmriCtrl;
 
             // Dimensionality reduction (only 3 options, keep as regular select)
-            document.getElementById('dimredDataType').addEventListener('change', () => updateDimRed());
-            document.getElementById('pcaPointsType').addEventListener('change', () => updateDimRed());
-            document.getElementById('umapDataType').addEventListener('change', () => runUmap());
-            document.getElementById('umapPointsType').addEventListener('change', () => runUmap());
+            document.getElementById('dimredDataType').addEventListener('change', () => { refreshColourByControl(); updateDimRed(); });
+            document.getElementById('pcaPointsType').addEventListener('change', () => { refreshColourByControl(); updateDimRed(); });
+            refreshColourByControl();
+            document.getElementById('umapDataType').addEventListener('change', () => { refreshColourByControl(); runUmap(); });
+            document.getElementById('umapPointsType').addEventListener('change', () => { refreshColourByControl(); runUmap(); });
             document.getElementById('clustergramDataType').addEventListener('change', (e) => updateClustergram(e.target.value));
 
             // Check URL params for pre-population from Brain Explorer or Preparation page
@@ -2754,14 +2772,17 @@
         // named for what their terms share, with the regions that drive them in brackets.
         // If fmri_functions.csv changes, recompute these groups.
         const FMRI_DOMAINS = [
-            ['Hearing & language (temporal)', ['theoryMind', 'semantic', 'language', 'sentence', 'touch', 'speech', 'music', 'hearing', 'sound']],
-            ['Vision & objects (occipital)', ['vision', 'motion', 'reading', 'face', 'object']],
-            ['Action & attention (fronto-parietal)', ['movement', 'tapping', 'arithmetic', 'eyeMovements', 'attention', 'spatial', 'action', 'workingMemory', 'imagery', 'planning']],
+            // 'reading' and 'theoryMind' moved here on 13 Dec 2026: both the December fMRI
+            // re-extraction and the plain reading of the terms put them in these groups.
+            // 'touch' moved to the fronto-parietal group, where somatosensation belongs.
+            ['Hearing & language (temporal)', ['semantic', 'language', 'sentence', 'speech', 'music', 'hearing', 'sound', 'reading']],
+            ['Vision & objects (occipital)', ['vision', 'motion', 'face', 'object']],
+            ['Action & attention (fronto-parietal)', ['movement', 'tapping', 'touch', 'arithmetic', 'eyeMovements', 'attention', 'spatial', 'action', 'workingMemory', 'imagery', 'planning']],
             ['Body state (brainstem)', ['pain', 'heartRate', 'sleep']],
             ['Emotion (amygdala)', ['conditioning', 'pleasant', 'arousal', 'aversive', 'disgust', 'anxiety', 'emotionRegulation', 'emotions', 'sad']],
             ['Reward & choice (accumbens)', ['food', 'learning', 'loss', 'reward', 'addiction', 'decisionMaking']],
             ['Memory & navigation (hippocampus)', ['navigation', 'memory', 'encoding', 'episodicMemory']],
-            ['Self & social (default mode)', ['social', 'autobiographical', 'defaultMode', 'selfReferential']],
+            ['Self & social (default mode)', ['social', 'theoryMind', 'autobiographical', 'defaultMode', 'selfReferential']],
         ];
         const OTHER_TERM_GROUP = 'Other terms';
 
@@ -2821,8 +2842,109 @@
             return { title: dataType === 'gene' ? 'Gene family' : 'fMRI term group', groupOf, groups };
         }
 
+        // Cut a hierarchical tree into k groups by repeatedly splitting the tallest merge.
+        function cutTree(root, k) {
+            const open = [root];
+            while (open.length < k) {
+                let bi = -1, bh = -Infinity;
+                for (let i = 0; i < open.length; i++) {
+                    const nd = open[i];
+                    if (nd.left && nd.height > bh) { bh = nd.height; bi = i; }
+                }
+                if (bi < 0) break;
+                const nd = open.splice(bi, 1)[0];
+                open.push(nd.left, nd.right);
+            }
+            return open.map(nd => nd.leaves.slice());
+        }
+
+        // Groups taken from the data itself: cluster the feature columns and colour by the result.
+        // Recomputed from whatever is in the table, so it stays true if the data is replaced.
+        function dataClusterGroups(labels, dataType) {
+            const src = dataType === 'gene' ? geneExpressionData
+                      : dataType === 'dti' ? dtiData : fmriData;
+            const key = dataType === 'gene' ? 'Name' : 'Row';
+            const cols = labels.map(l => src.map(r => Number(r[l]) || 0));   // one row per label
+            const z = cols.map(v => {
+                const m = v.reduce((a, b) => a + b, 0) / (v.length || 1);
+                const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / (v.length || 1)) || 1;
+                return v.map(x => (x - m) / sd);
+            });
+            const k = Math.max(2, Math.min(8, Math.round(labels.length / 6)));
+            let parts;
+            try {
+                const res = hierarchicalCluster(z, 'correlation', 'average');
+                parts = cutTree(res.root, k);
+            } catch (e) { parts = [labels.map((_, i) => i)]; }
+            parts.sort((a, b) => b.length - a.length);
+            const groupOf = new Array(labels.length);
+            const groups = [];
+            parts.forEach((members, gi) => {
+                // Name the group by the brain area where its members are strongest, so the key says
+                // something anatomical rather than 'group 3'.
+                let best = '', bestVal = -Infinity;
+                for (let r = 0; r < src.length; r++) {
+                    let t = 0;
+                    for (const i of members) t += Number(src[r][labels[i]]) || 0;
+                    const mean = t / (members.length || 1);
+                    if (mean > bestVal) { bestVal = mean; best = src[r][key]; }
+                }
+                const name = (gi + 1) + '. strongest in ' + (best || 'brain') + ' (' + members.length + ')';
+                members.forEach(i => { groupOf[i] = name; });
+                groups.push({ key: name, name, color: GROUP_PALETTE[gi % GROUP_PALETTE.length], symbol: GROUP_SYMBOLS[gi % GROUP_SYMBOLS.length] });
+            });
+            return { title: 'Data cluster', groupOf, groups };
+        }
+
+        // Which grouping the PCA and UMAP plots colour by. One setting, two controls.
+        let dimredColourByValue = 'semantic';
+        function colourMode() { return dimredColourByValue; }
+        function setColourBy(v) {
+            dimredColourByValue = v;
+            ['dimredColourBy', 'umapColourBy'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.value !== v) el.value = v;
+            });
+            refreshColourByControl();
+            updateDimRed();
+            const up = document.getElementById('umapPlot');
+            if (up && up.data && up.data.length) runUmap();
+        }
+
+        // The control only means something for feature points on the gene and fMRI tables:
+        // brain areas are always coloured by anatomy, and DTI columns are brain areas too.
+        function colourByApplies(dtId, ptId) {
+            const dt = document.getElementById(dtId);
+            const pt = document.getElementById(ptId);
+            if (!dt || !pt) return false;
+            return pt.value === 'features' && dt.value !== 'dti';
+        }
+
+        function refreshColourByControl() {
+            [['dimredColourBy', 'dimredColourNote', 'dimredDataType', 'pcaPointsType'],
+             ['umapColourBy',   'umapColourNote',   'umapDataType',   'umapPointsType']].forEach(([selId, noteId, dtId, ptId]) => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const on = colourByApplies(dtId, ptId);
+                sel.disabled = !on;
+                const grp = sel.closest('.control-group');
+                if (grp) grp.style.opacity = on ? '1' : '0.45';
+                const note = document.getElementById(noteId);
+                if (!note) return;
+                if (!on) { note.textContent = ''; return; }
+                const what = document.getElementById(dtId).value === 'gene' ? 'genes' : 'fMRI terms';
+                note.innerHTML = dimredColourByValue === 'data'
+                    ? 'Colours are groups found by clustering the ' + what + ' in this table, recomputed from the data each time. Compare them with the named groups: where the two disagree, the numbers are telling you something the words do not.'
+                    : 'Colours are the named groups, which come from what the terms mean rather than from these numbers. Switch to <em>Data cluster</em> to see how the table itself groups them.';
+            });
+        }
+
+        function onColourByChange(el) { setColourBy(el.value); }
+
         function colorDimRedPoints(labels, isRegions, dataType) {
-            const pg = pointGroups(labels, isRegions, dataType);
+            const pg = (!isRegions && dataType !== 'dti' && colourMode() === 'data')
+                ? dataClusterGroups(labels, dataType)
+                : pointGroups(labels, isRegions, dataType);
             const style = Object.fromEntries(pg.groups.map(g => [g.key, g]));
             return { colors: pg.groupOf.map(k => style[k].color), symbols: pg.groupOf.map(k => style[k].symbol), pg };
         }
@@ -5411,7 +5533,7 @@
                 if (!row || row[func] === undefined) return '<div class="tip-sub">no fMRI data for this region</div>';
                 const v = row[func] || 0, all = fmriData.map(r => r[func] || 0);
                 return `<div class="tip-val">${escapeHtml(func)}: <b>${fmtVal(v)}</b> <span class="tip-unit">Neurosynth association (mean z)</span></div>` +
-                       `<div class="tip-sub">rank ${rankOf(all, v)} of ${all.length} regions${v === 0 ? ' &middot; no specific association' : ''}</div>`;
+                       `<div class="tip-sub">rank ${rankOf(all, v)} of ${all.length} regions${v === 0 ? ' &middot; point-sampled region, no value' : ''}</div>`;
             };
         }
 
@@ -6130,15 +6252,6 @@
         }
 
         // White-to-dark-blue for fMRI maps (matching Python output style)
-        function getFMRIBluesColor(value) {
-            value = Math.max(0, Math.min(1, value));
-            // 0 = white (#ffffff), 1 = dark navy (#001e50)
-            const r = Math.round(255 * (1 - value));
-            const g = Math.round(255 * (1 - value * 0.88));
-            const b = Math.round(255 * (1 - value * 0.69));
-            return [r, g, b];
-        }
-
         function getBluesColor(value) {
             value = Math.max(0, Math.min(1, value));
             const r = Math.round(255 * (1 - value * 0.7));
