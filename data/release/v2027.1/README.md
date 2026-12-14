@@ -28,7 +28,7 @@ Every table uses the **62 course regions**, named exactly as in `metadata.json` 
 
 - `gene-repository/`: 20,736 genes (six-donor mean z × 1000, sharded by first letter) for "add any gene" and the genome rank.
 - `gene_structure_anchors.csv`: 100 hidden reference genes used only for region structure (PCA, UMAP, clustering of brain areas).
-- `gene-maps/`, `fmri-maps/`, `area-selection/`: map images used by the Data Explorer (ported from the 2026 site). New datasets are drawn in the browser instead. `dti-maps/` is kept for reference and download: since December 2026 the DTI explorer draws its own map, so that the seed region can be shown in violet rather than grey.
+- `gene-maps/`, `fmri-maps/`, `area-selection/`: map images used by the Data Explorer (ported from the 2026 site). New datasets are drawn in the browser instead. `dti-maps/` is kept for reference and download: since December 2026 the DTI explorer draws its own map, so that the seed region can be shown in violet rather than gray.
 - `pilot-analyses/`: results from the Module 1 experimental approaches report (reference for answer keys and teaching notes).
 - `MANIFEST.csv`: every file with its size and SHA-256 checksum. `python tools/validate.py` checks it.
 
@@ -45,7 +45,7 @@ The site shows **60**. The dentate, fastigial and interposed nuclei are built fr
 four Allen structures (12946-12949, `Dt`), so every Allen-derived dataset here gives all three
 the same value: one measurement recorded three times, not three that agree. Counting it three
 times inflates the cerebellum's weight in any average and raises the correlation between any
-two maps. The three are therefore shown and analysed as one region, **cerebellar nuclei**.
+two maps. The three are therefore shown and analyzed as one region, **cerebellar nuclei**.
 
 The merge is declared in `metadata.json` under `display_merges`, with its members, display
 name and the counts on both sides. `tools/build_data.py` reads it and applies it when building
@@ -61,3 +61,22 @@ orbital/posterior orbital gyrus; planum polare/planum temporale/transverse gyri;
 frontal/superior rostral gyrus. These hold genuinely different values in the gene and fMRI data,
 so they stay separate regions and are collapsed only inside the datasets where they repeat; the
 groups are listed per dataset in `duplicate_regions.json`.
+
+## Spatially matched random maps for every map
+
+`spatial-nulls/surrogates/` holds 200 variogram-matched surrogate maps (BrainSMASH 0.11.0;
+Burt et al., 2020) for each of the 503 distinct maps the Compare page offers, so every pairing
+gets a spatial p-value: how often a random map with the same values and the same smoothness
+correlates as strongly. Each map's surrogates are generated over the regions it covers, after
+merging regions that share one measurement in that dataset. Because the surrogates rearrange
+the map's own values, each is stored as one byte per unit (the position of its value in the
+map's sorted unit values), 5.4 MB in all; `index.json` lists, for every map name, the merged
+units and where its bytes start. Maps that are identical (drugs sharing a target list,
+connectivity seeds sharing an atlas region) share one set. `tools/build_surrogates.py`
+regenerates the files; seeds are fixed per map, so a rebuild reproduces them.
+
+Checked against the existing 1,000-surrogate tests on 300 gene-against-fMRI and gene-against-PET
+comparisons: every correlation matched, and the two agreed on p < 0.05 for 88% of them, the
+200-surrogate test being slightly more conservative (27% significant against 32%). Most
+disagreements sit near 0.05, where 200 surrogates resolve p to about ±0.015.
+

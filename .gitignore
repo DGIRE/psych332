@@ -17,3 +17,6 @@ desktop.ini
 *.tar.gz
 *.edf
 *.mat
+
+# tools/build_surrogates.py working cache
+.surrogate_cache/

@@ -3,7 +3,7 @@
 
 These PNGs are a cache of what the Data Explorer shows. They used to be produced outside
 this repository, so when fmri_functions.csv was re-extracted on 13 December 2026 the images
-kept showing the old values on the old colour scale. This script regenerates them from the
+kept showing the old values on the old color scale. This script regenerates them from the
 release itself, using the same diverging scale the explorer canvas uses, so the two cannot
 drift apart again.
 
@@ -40,7 +40,7 @@ def _rgb(h):
 
 
 def ramp(t):
-    """Colour at position t in 0..1 along the diverging ramp."""
+    """Color at position t in 0..1 along the diverging ramp."""
     t = min(max(float(t), 0.0), 1.0)
     stops = [_rgb(h) for h in DIVERGING]
     pos = t * (len(stops) - 1)
@@ -94,11 +94,31 @@ def render(lab, names, values, title, subtitle):
         y = by + int(frac * bh)
         dr.line([(bx + bw, y), (bx + bw + 6, y)], fill=(60, 60, 60))
         dr.text((bx + bw + 11, y - 9), f'{val:+.1f}' if val else ' 0.0', font=f2, fill=(40, 40, 40))
-    dr.text((bx - 6, by - 46), title, font=f1, fill=(20, 20, 20))
-    dr.text((bx - 6, by - 22), subtitle, font=f2, fill=(90, 90, 90))
+    # The subtitle can be longer than the legend is wide (the gene maps name the
+    # normalization and the stability), so wrap it to at most two lines and lift the
+    # title to make room. The brain picture is drawn left of x = w, so this moves no
+    # geometry the pages depend on.
+    avail = LEGEND_W - 34
+    words, lines, cur = subtitle.split(' '), [], ''
+    for word in words:
+        trial = (cur + ' ' + word).strip()
+        if cur and dr.textlength(trial, font=f2) > avail:
+            lines.append(cur)
+            cur = word
+            if len(lines) == 2:
+                break
+        else:
+            cur = trial
+    if cur and len(lines) < 2:
+        lines.append(cur)
+    while len(lines) > 1 and dr.textlength(lines[-1], font=f2) > avail:
+        lines[-1] = lines[-1][:-2] + '…'
+    dr.text((bx - 6, by - 68 if len(lines) > 1 else by - 46), title, font=f1, fill=(20, 20, 20))
+    for i, line in enumerate(lines):
+        dr.text((bx - 6, (by - 46 if len(lines) > 1 else by - 22) + i * 22), line, font=f2, fill=(90, 90, 90))
     dr.text((bx - 6, by + bh + 16), 'red = reported more', font=f2, fill=(150, 40, 40))
     dr.text((bx - 6, by + bh + 38), 'blue = reported less', font=f2, fill=(40, 70, 150))
-    dr.text((bx - 6, by + bh + 64), 'grey = no value', font=f2, fill=(110, 110, 110))
+    dr.text((bx - 6, by + bh + 64), 'gray = no value', font=f2, fill=(110, 110, 110))
     return out
 
 

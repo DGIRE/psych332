@@ -1186,14 +1186,14 @@
                         </select>
                     </div>
                     <div class="control-group" style="margin-bottom: 0;">
-                        <label for="dimredColourBy">Colour points by:</label>
-                        <select id="dimredColourBy" onchange="onColourByChange(this)">
+                        <label for="dimredColorBy">Color points by:</label>
+                        <select id="dimredColorBy" onchange="onColorByChange(this)">
                             <option value="semantic">Term group (what the words mean)</option>
                             <option value="data">Data cluster (what the numbers do)</option>
                         </select>
                     </div>
                 </div>
-                <p id="dimredColourNote" style="color: #8aacc8; font-size: 13px; margin: -6px 0 14px;"></p>
+                <p id="dimredColorNote" style="color: #8aacc8; font-size: 13px; margin: -6px 0 14px;"></p>
                 <p id="pcaDescription" style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">PCA of brain areas in gene expression space. Points colored by brain structure.</p>
                 <div id="dimredPlot" class="chart-container"></div>
                 <div class="export-group">
@@ -1268,14 +1268,14 @@
                         </select>
                     </div>
                     <div class="control-group" style="margin-bottom: 0;">
-                        <label for="umapColourBy">Colour points by:</label>
-                        <select id="umapColourBy" onchange="onColourByChange(this)">
+                        <label for="umapColorBy">Color points by:</label>
+                        <select id="umapColorBy" onchange="onColorByChange(this)">
                             <option value="semantic">Term group (what the words mean)</option>
                             <option value="data">Data cluster (what the numbers do)</option>
                         </select>
                     </div>
                 </div>
-                <p id="umapColourNote" style="color: #8aacc8; font-size: 13px; margin: 10px 0 0;"></p>
+                <p id="umapColorNote" style="color: #8aacc8; font-size: 13px; margin: 10px 0 0;"></p>
 
                 <!-- UMAP Settings -->
                 <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px;">
@@ -1388,7 +1388,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="cgDtiScale" style="display: block; font-size: 12px; color: #8aacc8; margin-bottom: 4px;">Colour by</label>
+                                <label for="cgDtiScale" style="display: block; font-size: 12px; color: #8aacc8; margin-bottom: 4px;">Color by</label>
                                 <select id="cgDtiScale" onchange="recalcClustergram()" style="padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #e8eef5; font-size: 13px; font-family: inherit;">
                                     <option value="z">Z-score within each column</option>
                                     <option value="raw">Connection strength (symmetric)</option>
@@ -1505,7 +1505,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>DTI Connectivity Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Structural connectivity of the chosen region with each of the other 42 DTI regions (log streamline density, HCP group connectome). The region itself is left out of the plots. The 19 course regions that the connectome does not cover (brainstem, cerebellum and cerebellar nuclei, hypothalamus, epithalamus, small midbrain nuclei, and basal-forebrain and olfactory areas such as the septal nuclei, substantia innominata, piriform cortex and claustrum) have no DTI data and are shown in light grey on the maps; the chosen seed region is violet, because a region&rsquo;s connection with itself is not measured.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Structural connectivity of the chosen region with each of the other 42 DTI regions (log streamline density, HCP group connectome). The region itself is left out of the plots. The 19 course regions that the connectome does not cover (brainstem, cerebellum and cerebellar nuclei, hypothalamus, epithalamus, small midbrain nuclei, and basal-forebrain and olfactory areas such as the septal nuclei, substantia innominata, piriform cortex and claustrum) have no DTI data and are shown in light gray on the maps; the chosen seed region is violet, because a region&rsquo;s connection with itself is not measured.</p>
                 <div class="control-group">
                     <label for="dtiTargetSelect">Select Target Region:</label>
                     <select id="dtiTargetSelect"></select>
@@ -1755,7 +1755,7 @@
         //   lowrank   - what a rank-3 approximation of the matrix predicts (also neutral)
         //   rowmax    - the region's strongest connection
         //   matrixmax - the strongest connection anywhere in the matrix
-        // 'top' clusters with 'mean' and only draws the diagonal at the top of the colour scale.
+        // 'top' clusters with 'mean' and only draws the diagonal at the top of the color scale.
         let _dtiLowRankSelf = null;
         function dtiLowRankSelf(colLabels) {
             if (_dtiLowRankSelf) return _dtiLowRankSelf;
@@ -2498,11 +2498,11 @@
             fmriCtrlRef = fmriCtrl;
 
             // Dimensionality reduction (only 3 options, keep as regular select)
-            document.getElementById('dimredDataType').addEventListener('change', () => { refreshColourByControl(); updateDimRed(); });
-            document.getElementById('pcaPointsType').addEventListener('change', () => { refreshColourByControl(); updateDimRed(); });
-            refreshColourByControl();
-            document.getElementById('umapDataType').addEventListener('change', () => { refreshColourByControl(); runUmap(); });
-            document.getElementById('umapPointsType').addEventListener('change', () => { refreshColourByControl(); runUmap(); });
+            document.getElementById('dimredDataType').addEventListener('change', () => { refreshColorByControl(); updateDimRed(); });
+            document.getElementById('pcaPointsType').addEventListener('change', () => { refreshColorByControl(); updateDimRed(); });
+            refreshColorByControl();
+            document.getElementById('umapDataType').addEventListener('change', () => { refreshColorByControl(); runUmap(); });
+            document.getElementById('umapPointsType').addEventListener('change', () => { refreshColorByControl(); runUmap(); });
             document.getElementById('clustergramDataType').addEventListener('change', (e) => updateClustergram(e.target.value));
 
             // Check URL params for pre-population from Brain Explorer or Preparation page
@@ -2548,7 +2548,7 @@
             if (urlRegion && !regionNames.includes(urlRegion)) {
                 notices.push(`<strong>${escapeHtml(urlRegion)}</strong> is not a course region, so the Structure Selector is showing <strong>${initRegion}</strong>.`);
             } else if (urlRegion && !metadata.dti_regions.includes(urlRegion)) {
-                notices.push(`No DTI (structural connectivity) data for <strong>${escapeHtml(urlRegion)}</strong>: the Human Connectome Project connectome used here has no region for it (it does not cover the brainstem, cerebellum, hypothalamus, epithalamus, small midbrain nuclei, or basal-forebrain and olfactory areas such as the septal nuclei, piriform cortex and claustrum). The DTI Explorer is showing <strong>${initDTI}</strong>; ${escapeHtml(urlRegion)} is shown in light grey on DTI maps.`);
+                notices.push(`No DTI (structural connectivity) data for <strong>${escapeHtml(urlRegion)}</strong>: the Human Connectome Project connectome used here has no region for it (it does not cover the brainstem, cerebellum, hypothalamus, epithalamus, small midbrain nuclei, or basal-forebrain and olfactory areas such as the septal nuclei, piriform cortex and claustrum). The DTI Explorer is showing <strong>${initDTI}</strong>; ${escapeHtml(urlRegion)} is shown in light gray on DTI maps.`);
             }
             if (urlFunc && !resolvedFunc) {
                 notices.push(`<strong>${escapeHtml(urlFunc)}</strong> is not one of the 50 Neurosynth terms in the course data, so the fMRI Explorer is showing <strong>${initFunc}</strong>.`);
@@ -2844,9 +2844,9 @@
         // Color points: brain areas use structure colors; features get a uniform accent color
         // ========== POINT GROUPS FOR THE PCA / UMAP KEY ==========
         // Brain areas (and DTI regions shown as points) are grouped by structure and keep the
-        // anatomical colour scale used everywhere else on the page. Genes are grouped by
+        // anatomical color scale used everywhere else on the page. Genes are grouped by
         // neurotransmitter system or channel type, fMRI terms by functional domain; each group has
-        // its own colour AND marker shape, so groups stay distinct for colour-blind readers.
+        // its own color AND marker shape, so groups stay distinct for color-blind readers.
         const GROUP_PALETTE = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
         const GROUP_SYMBOLS = ['circle', 'square', 'diamond', 'triangle-up', 'triangle-down', 'cross', 'star', 'hexagon'];
         const OTHER_GROUP_STYLE = { color: '#9aa5b1', symbol: 'circle-open' };
@@ -2885,7 +2885,7 @@
         function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
         function lowerFirst(s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }   // keeps 'fMRI'
 
-        // A group colour made light enough to read as text on the page's dark background
+        // A group color made light enough to read as text on the page's dark background
         // (the anatomical scale runs down to near-black for the brainstem).
         function readableOnDark(color) {
             let r, g, b;
@@ -2900,7 +2900,7 @@
             }
             return `rgb(${r}, ${g}, ${b})`;
         }
-        // Tick labels coloured one by one (Plotly ignores a list of colours in tickfont.color)
+        // Tick labels colored one by one (Plotly ignores a list of colors in tickfont.color)
         function coloredTicks(labels, colors) {
             return {
                 tickmode: 'array',
@@ -2909,13 +2909,13 @@
             };
         }
 
-        // For each label, its group; and the groups in key order with colour and marker.
+        // For each label, its group; and the groups in key order with color and marker.
         function pointGroups(labels, isRegions, dataType) {
             const groupOf = [];
             const defs = new Map();
             if (isRegions || dataType === 'dti') {
                 for (const name of labels) {
-                    // a merged point is labelled "a + b + c"; take the first for its group
+                    // a merged point is labeled "a + b + c"; take the first for its group
                     const first = String(name).split(' + ')[0];
                     const meta = metadata.region_metadata.find(r => r.Name === first);
                     const g = meta ? meta.top_level_structure_name : 'brain';
@@ -2956,7 +2956,7 @@
             return open.map(nd => nd.leaves.slice());
         }
 
-        // Groups taken from the data itself: cluster the feature columns and colour by the result.
+        // Groups taken from the data itself: cluster the feature columns and color by the result.
         // Recomputed from whatever is in the table, so it stays true if the data is replaced.
         function dataClusterGroups(labels, dataType) {
             const src = dataType === 'gene' ? geneExpressionData
@@ -2994,36 +2994,36 @@
             return { title: 'Data cluster', groupOf, groups };
         }
 
-        // Which grouping the PCA and UMAP plots colour by. One setting, two controls.
-        let dimredColourByValue = 'semantic';
-        function colourMode() { return dimredColourByValue; }
-        function setColourBy(v) {
-            dimredColourByValue = v;
-            ['dimredColourBy', 'umapColourBy'].forEach(id => {
+        // Which grouping the PCA and UMAP plots color by. One setting, two controls.
+        let dimredColorByValue = 'semantic';
+        function colorMode() { return dimredColorByValue; }
+        function setColorBy(v) {
+            dimredColorByValue = v;
+            ['dimredColorBy', 'umapColorBy'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && el.value !== v) el.value = v;
             });
-            refreshColourByControl();
+            refreshColorByControl();
             updateDimRed();
             const up = document.getElementById('umapPlot');
             if (up && up.data && up.data.length) runUmap();
         }
 
         // The control only means something for feature points on the gene and fMRI tables:
-        // brain areas are always coloured by anatomy, and DTI columns are brain areas too.
-        function colourByApplies(dtId, ptId) {
+        // brain areas are always colored by anatomy, and DTI columns are brain areas too.
+        function colorByApplies(dtId, ptId) {
             const dt = document.getElementById(dtId);
             const pt = document.getElementById(ptId);
             if (!dt || !pt) return false;
             return pt.value === 'features' && dt.value !== 'dti';
         }
 
-        function refreshColourByControl() {
-            [['dimredColourBy', 'dimredColourNote', 'dimredDataType', 'pcaPointsType'],
-             ['umapColourBy',   'umapColourNote',   'umapDataType',   'umapPointsType']].forEach(([selId, noteId, dtId, ptId]) => {
+        function refreshColorByControl() {
+            [['dimredColorBy', 'dimredColorNote', 'dimredDataType', 'pcaPointsType'],
+             ['umapColorBy',   'umapColorNote',   'umapDataType',   'umapPointsType']].forEach(([selId, noteId, dtId, ptId]) => {
                 const sel = document.getElementById(selId);
                 if (!sel) return;
-                const on = colourByApplies(dtId, ptId);
+                const on = colorByApplies(dtId, ptId);
                 sel.disabled = !on;
                 const grp = sel.closest('.control-group');
                 if (grp) grp.style.opacity = on ? '1' : '0.45';
@@ -3031,23 +3031,23 @@
                 if (!note) return;
                 if (!on) { note.textContent = ''; return; }
                 const what = document.getElementById(dtId).value === 'gene' ? 'genes' : 'fMRI terms';
-                note.innerHTML = dimredColourByValue === 'data'
-                    ? 'Colours are groups found by clustering the ' + what + ' in this table, recomputed from the data each time. Compare them with the named groups: where the two disagree, the numbers are telling you something the words do not.'
-                    : 'Colours are the named groups, which come from what the terms mean rather than from these numbers. Switch to <em>Data cluster</em> to see how the table itself groups them.';
+                note.innerHTML = dimredColorByValue === 'data'
+                    ? 'Colors are groups found by clustering the ' + what + ' in this table, recomputed from the data each time. Compare them with the named groups: where the two disagree, the numbers are telling you something the words do not.'
+                    : 'Colors are the named groups, which come from what the terms mean rather than from these numbers. Switch to <em>Data cluster</em> to see how the table itself groups them.';
             });
         }
 
-        function onColourByChange(el) { setColourBy(el.value); }
+        function onColorByChange(el) { setColorBy(el.value); }
 
         function colorDimRedPoints(labels, isRegions, dataType) {
-            const pg = (!isRegions && dataType !== 'dti' && colourMode() === 'data')
+            const pg = (!isRegions && dataType !== 'dti' && colorMode() === 'data')
                 ? dataClusterGroups(labels, dataType)
                 : pointGroups(labels, isRegions, dataType);
             const style = Object.fromEntries(pg.groups.map(g => [g.key, g]));
             return { colors: pg.groupOf.map(k => style[k].color), symbols: pg.groupOf.map(k => style[k].symbol), pg };
         }
 
-        // One trace per group, so the plot's key lists every colour/marker with its meaning.
+        // One trace per group, so the plot's key lists every color/marker with its meaning.
         // Clicking a key entry hides or shows that group; double-click shows only that group.
         function groupedScatterTraces(xs, ys, labels, pg, base) {
             return pg.groups.map(g => {
@@ -4253,14 +4253,14 @@
             document.getElementById('cgDtiOptions').style.display = isDTI ? 'block' : 'none';
             if (isDTI) {
                 const notes = {
-                    top: 'The connectome measures no connection from a region to itself. Here the clusters are computed as if the diagonal were not there, and the diagonal is then drawn at the top of the colour scale so the matrix reads around it.',
+                    top: 'The connectome measures no connection from a region to itself. Here the clusters are computed as if the diagonal were not there, and the diagonal is then drawn at the top of the color scale so the matrix reads around it.',
                     mean: 'Each region&rsquo;s self connection is set to its mean connection. This is neutral: the clusters match a clustering that ignores the diagonal, but the diagonal does not stand out.',
                     lowrank: 'Each self connection is the value a simple model of the whole matrix (rank 3) predicts. Also neutral for the clusters; the diagonal is only partly visible.',
                     rowmax: 'Each self connection is set to the region&rsquo;s own strongest connection. The diagonal now takes part in the clustering and shifts some groups.',
                     matrixmax: 'Every self connection is set to the strongest connection in the matrix. The diagonal takes part in the clustering and shifts some groups.'
                 };
                 document.getElementById('cgDtiNote').innerHTML = notes[dtiSelf] +
-                    (dtiScale === 'raw' ? ' Colours show connection strength (log streamline density) on one scale, so the picture is symmetric about the diagonal; clustering still uses the column z-scores.' : '') +
+                    (dtiScale === 'raw' ? ' Colors show connection strength (log streamline density) on one scale, so the picture is symmetric about the diagonal; clustering still uses the column z-scores.' : '') +
                     ' Rows and columns share one order, so the diagonal is a straight line.';
             }
 
@@ -4313,7 +4313,7 @@
             const orderedRows = rowResult.order.map(i => rowLabels[i]);
             const orderedCols = colResult.order.map(i => colLabels[i]);
             // What the cells show: normally the column z-scores. For DTI, optionally raw connection
-            // strength, and with 'top' the diagonal is drawn at the top of the colour scale.
+            // strength, and with 'top' the diagonal is drawn at the top of the color scale.
             let shownMatrix = zMatrix;
             if (isDTI && dtiScale === 'raw') shownMatrix = matrix;
             let diagShown = null;
@@ -4396,7 +4396,7 @@
             };
 
             // Invisible marker points at row dendrogram nodes for click targets
-            // Leaf ends of the row dendrogram: one coloured marker per brain area, in its group's colour
+            // Leaf ends of the row dendrogram: one colored marker per brain area, in its group's color
             const rowNodePts = buildDendroNodePoints(rowResult.root, rowResult.order, 'row');
             const rowDendroMarkers = {
                 x: rowNodePts.xs, y: rowNodePts.ys,
@@ -4425,7 +4425,7 @@
             };
 
             // Invisible marker points at col dendrogram nodes for click targets
-            // Leaf ends of the column dendrogram, coloured by the column items' groups
+            // Leaf ends of the column dendrogram, colored by the column items' groups
             const colNodePts = buildDendroNodePoints(colResult.root, colResult.order, 'col');
             const colDendroMarkers = {
                 x: colNodePts.xs, y: colNodePts.ys,
@@ -4463,7 +4463,7 @@
             plotDiv.style.width = '';
             const totalH = squareHeight('clustergramPlot', cgMargin);
             const figW = plotDiv.clientWidth || 1200;
-            // colour bar just left of the key; both measured from the figure's right edge
+            // color bar just left of the key; both measured from the figure's right edge
             heatTrace.colorbar.xref = 'container';
             heatTrace.colorbar.x = 1 - (CG_KEY_W + 50) / figW;
             heatTrace.colorbar.xanchor = 'left';
@@ -5453,16 +5453,16 @@
         }
 
         // ========== HOVER INFORMATION ON BRAIN MAPS ==========
-        // Where the labelled brain map sits inside each kind of picture: map pixel (x, y) appears at
+        // Where the labeled brain map sits inside each kind of picture: map pixel (x, y) appears at
         // (offsetX + scale * x, offsetY + scale * y) in a picture refHeight pixels tall.
         const MAP_PICTURE_LAYOUT = {
             'area-selection': { refHeight: 346, scale: 0.45, offsetX: 16, offsetY: 45 },
             // Gene pictures are now re-rendered by tools/render_gene_maps.py at the same
-            // geometry as the fMRI ones: the labelled map 1:1 in the left 2065 x 633, legend
+            // geometry as the fMRI ones: the labeled map 1:1 in the left 2065 x 633, legend
             // to its right. Corrected here on 14 Dec 2026 with that re-render.
             'gene-maps': { refHeight: 633, scale: 1, offsetX: 0, offsetY: 0 },
             // The fMRI pictures are re-rendered by tools/render_fmri_maps.py, which writes the
-            // labelled map 1:1 into the left 2065 x 633 of the picture and puts the legend to its
+            // labeled map 1:1 into the left 2065 x 633 of the picture and puts the legend to its
             // right, so no scaling or offset applies. They used to share the gene pictures'
             // geometry; this entry was corrected on 14 Dec 2026, after the re-render.
             'fmri-maps': { refHeight: 633, scale: 1, offsetX: 0, offsetY: 0 },
@@ -5470,7 +5470,7 @@
             'dti-maps': { refHeight: 823, scale: 1.163, offsetX: 39.5, offsetY: 39.5 }
         };
 
-        // Measured placement of the labelled map in each DTI picture, in that picture's own pixels:
+        // Measured placement of the labeled map in each DTI picture, in that picture's own pixels:
         // [scale, offsetX, offsetY]. Fitted by matching the map's outline lines to each picture's black
         // lines (December 2026); re-measure if the DTI pictures are re-rendered.
         const DTI_PICTURE_LAYOUT = {
@@ -5759,7 +5759,7 @@
         let regionIndexMap = null, regionIndexNames = null, regionBoxes = null, hitMap = null;
 
         // One byte per map pixel: 1-based index of the course region it belongs to (0 = none).
-        // Only labelled pixels count here: the cerebellum shortcut used for hovering (unlabelled
+        // Only labeled pixels count here: the cerebellum shortcut used for hovering (unlabeled
         // pixels in a box round the cerebellum) would turn the mark into a rectangle.
         function getRegionIndexMap() {
             if (regionIndexMap) return regionIndexMap;
@@ -5817,9 +5817,9 @@
         // How far small gaps (drawn outline and fold lines) are closed when shaping a region
         function regionClosing(name) { return 3; }
 
-        // The cerebellum is drawn as folds whose fill is mostly unlabelled (0) in the labelled map.
+        // The cerebellum is drawn as folds whose fill is mostly unlabeled (0) in the labeled map.
         // Its shape: everything inside the cerebellum's box that is not background (-100) and not
-        // another region, connected to its labelled pixels; then thin line leaks into the brainstem
+        // another region, connected to its labeled pixels; then thin line leaks into the brainstem
         // are trimmed (opening by 3 pixels) and enclosed holes filled.
         function cerebellumShape(id, pad) {
             const W = labeledBrainMap.width, H = labeledBrainMap.height;
@@ -5838,7 +5838,7 @@
                     if (inBox && !v && row && row[gx] !== -100) free[i] = 1;
                 }
             }
-            // flood fill (4-neighbour) from the labelled cerebellar pixels through free pixels
+            // flood fill (4-neighbor) from the labeled cerebellar pixels through free pixels
             const comp = new Uint8Array(n), stack = [];
             for (let i = 0; i < n; i++) if (own[i]) { comp[i] = 1; stack.push(i); }
             while (stack.length) {
@@ -5846,7 +5846,7 @@
                 const nb = [x > 0 ? i - 1 : -1, x < bw - 1 ? i + 1 : -1, y > 0 ? i - bw : -1, y < bh - 1 ? i + bw : -1];
                 for (const j of nb) if (j >= 0 && free[j] && !comp[j]) { comp[j] = 1; stack.push(j); }
             }
-            // opening by 3 (erode, then dilate), then add back the labelled pixels
+            // opening by 3 (erode, then dilate), then add back the labeled pixels
             const inv = new Uint8Array(n);
             for (let i = 0; i < n; i++) inv[i] = comp[i] ? 0 : 1;
             const di = dilateMask(inv, bw, bh, 3);
@@ -5866,7 +5866,7 @@
             return { bx0, by0, bw, bh, mask };
         }
 
-        // A region's shape as used for the red mark and for hovering and clicking: its labelled
+        // A region's shape as used for the red mark and for hovering and clicking: its labeled
         // pixels with gaps up to ~2c pixels closed, in a box padded by pad pixels
         function regionClosedShape(id, pad) {
             const W = labeledBrainMap.width, H = labeledBrainMap.height;
@@ -5887,7 +5887,7 @@
             for (let i = 0; i < dc.length; i++) dc[i] = dc[i] ? 0 : 1;
             const ec = dilateMask(dc, bw, bh, c);
             for (let i = 0; i < mask.length; i++) mask[i] = ec[i] ? 0 : 1;
-            // never take in background (labelled -100): closing must not bridge notches in the outline
+            // never take in background (labeled -100): closing must not bridge notches in the outline
             for (let y = 0; y < bh; y++) {
                 const row = decodedBrainMap[y + by0];
                 if (!row) continue;
@@ -5910,7 +5910,7 @@
             if (!S) return null;
             const { bx0, by0, bw, bh, mask } = S;
             const W = labeledBrainMap.width;
-            // add the drawn outline pixels (labelled 0) that touch the region
+            // add the drawn outline pixels (labeled 0) that touch the region
             const near = dilateMask(mask, bw, bh, LINE);
             const shape = new Uint8Array(bw * bh);
             for (let y = 0; y < bh; y++) {
@@ -5955,7 +5955,7 @@
                 for (let x = 0; x < W; x++) {
                     const i = y * W + x;
                     if (lab[i]) hm[i] = lab[i];
-                    else if (row && row[x] === 0) hm[i] = 255;     // outline pixels are labelled 0
+                    else if (row && row[x] === 0) hm[i] = 255;     // outline pixels are labeled 0
                 }
             }
             for (let id = 1; id <= regionIndexNames.length; id++) {
@@ -5964,7 +5964,7 @@
                 for (let y = 0; y < S.bh; y++) for (let x = 0; x < S.bw; x++) {
                     if (!S.mask[y * S.bw + x]) continue;
                     const i = (y + S.by0) * W + x + S.bx0;
-                    if (hm[i] === 0 || hm[i] === 255) hm[i] = id;  // labelled pixels keep their own region
+                    if (hm[i] === 0 || hm[i] === 255) hm[i] = id;  // labeled pixels keep their own region
                 }
             }
             hitMap = hm;
@@ -6089,7 +6089,7 @@
             const i = label ? cats.indexOf(label) : -1;
             const shapes = ((gd.layout && gd.layout.shapes) || []).filter(sh => sh.name !== 'regionMark');
             const relayout = { showlegend: false };
-            // Colour the tick label too, but only where every label is already shown (forcing all
+            // Color the tick label too, but only where every label is already shown (forcing all
             // 150 gene labels onto the tall chart would make them overlap)
             const fa = gd._fullLayout && gd._fullLayout[axis + 'axis'];
             if (fa && ((fa.tickmode === 'array') || (fa._vals && fa._vals.length >= cats.length))) {
@@ -6276,7 +6276,7 @@
                 centerAtZero: false,
                 minOverride: 0
             });
-            // The seed region in violet (it has no value of its own), regions outside the connectome light grey
+            // The seed region in violet (it has no value of its own), regions outside the connectome light gray
             const inDTI = new Set(metadata.dti_regions);
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');

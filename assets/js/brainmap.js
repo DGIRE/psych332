@@ -56,8 +56,8 @@ const SCALES = {
   sequential: ['#ffffd9', '#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#253494', '#081d58'],
 };
 // The seed region of a connectivity map (its own connection is not measured). Violet keeps it
-// clear of both scales and of the grey used for regions with no data, and it is outlined as well,
-// so it does not depend on colour vision.
+// clear of both scales and of the gray used for regions with no data, and it is outlined as well,
+// so it does not depend on color vision.
 export const SEED_COLOR = '#9d4edd';
 function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 export function colorFor(t, scale = 'sequential') {
@@ -108,7 +108,7 @@ export async function drawMap(canvas, values, opts = {}) {
   }
   ctx.putImageData(out, 0, 0);
   const ringed = new Set(marked); if (seed >= 0) ringed.add(seed);
-  if (ringed.size) { // outline marked and seed regions in black, so neither depends on colour alone
+  if (ringed.size) { // outline marked and seed regions in black, so neither depends on color alone
     ctx.fillStyle = '#000';
     for (let y = 1; y < b.H - 1; y++) for (let x = 1; x < b.W - 1; x++) {
       const k = L[y * b.W + x];
@@ -179,7 +179,7 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     canvas.setAttribute('aria-label', `Brain map of ${current.label}. Highest: ${top}. Lowest: ${bottom}. The full values are in the table below the map.`);
     const seedName = current.seed != null && current.seed >= 0 ? regions[current.seed] : null;
     container.querySelector('figcaption').textContent = current.label
-      ? `${current.label}. Grey: no data.${seedName ? ` Violet: ${seedName}, the seed region — its connection with itself is not measured.` : ''} Hover for values; click a region to mark it.`
+      ? `${current.label}. Gray: no data.${seedName ? ` Violet: ${seedName}, the seed region — its connection with itself is not measured.` : ''} Hover for values; click a region to mark it.`
       : '';
   }
   function exportPNG(filename, caption) {
@@ -196,7 +196,7 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     ctx.fillText(fmtv(m.vmin), 40, H + 58); ctx.fillText(fmtv(m.vmax), 400, H + 58);
     ctx.fillText(`${caption || current.label} (${current.unit})`, 470, H + 32);
     ctx.font = '16px Arial'; ctx.fillStyle = '#555';
-    ctx.fillText('PSYCH 332 · data release v2027.1 · grey = no data', 470, H + 60);
+    ctx.fillText('PSYCH 332 · data release v2027.1 · gray = no data', 470, H + 60);
     const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = filename; a.click();
   }
   return { update, exportPNG, canvas };

@@ -26,7 +26,7 @@ masks come from the Allen Human Reference Atlas - 3D, 2020 (see `course_regions_
   point-sampled values.
 - **Values can be negative.** A negative z means studies about that term report peaks in that region *less*
   often than other studies do. 37% of the new values are negative. Anything that renders these maps on a
-  0-to-maximum colour scale needs revisiting.
+  0-to-maximum color scale needs revisiting.
 - The range widened from 0.00-10.02 to -10.12 to +24.92, because a region-level test pools many more
   studies than a single voxel does.
 - Across the 50 terms the new and old columns correlate at a median Spearman of 0.716, so the broad pattern
@@ -67,7 +67,7 @@ Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neur
    `receptors/extraction_provenance.csv`.
 
 The pre-drawn maps in `fmri-maps/` are redrawn from this table by `tools/render_fmri_maps.py`, on a diverging
-red-white-blue scale centred on zero and symmetric about the term's largest absolute regional value.
+red-white-blue scale centered on zero and symmetric about the term's largest absolute regional value.
 
 **Agreement with the previous table:** per-term Spearman correlation over the 62 regions: median 0.716.
 `sleep` (0.359) and `music` (0.497) moved most, so regional rankings shift for some terms.
@@ -94,7 +94,7 @@ samples, so their fMRI values are identical in every column.
 
 ## Term groups on the Data Analysis page
 
-The PCA, UMAP and clustergram keys colour the 50 terms by eight groups taken from the data, not assigned by hand: the clustergram's own clustering of the terms (fMRI Functions, default settings: each term z-scored across the 62 regions, Euclidean distance, average linkage), cut into eight groups. Each group is named for what its terms share, with the regions that score highest for it in brackets:
+The PCA, UMAP and clustergram keys color the 50 terms by eight groups taken from the data, not assigned by hand: the clustergram's own clustering of the terms (fMRI Functions, default settings: each term z-scored across the 62 regions, Euclidean distance, average linkage), cut into eight groups. Each group is named for what its terms share, with the regions that score highest for it in brackets:
 
 - **Hearing & language (temporal):** theory mind, semantic, language, sentence, touch, speech, music, hearing, sound
 - **Vision & objects (occipital):** vision, motion, reading, face, object
@@ -105,7 +105,7 @@ The PCA, UMAP and clustergram keys colour the 50 terms by eight groups taken fro
 - **Memory & navigation (hippocampus):** navigation, memory, encoding, episodic memory
 - **Self & social (default mode):** social, autobiographical, default mode, self referential
 
-The groups are fixed in the page (`FMRI_DOMAINS`), so they do not change when a student picks another distance or linkage in the clustergram; comparing the colours with the new tree shows how the clustering changed. If this file changes, recompute them (5 December 2026).
+The groups are fixed in the page (`FMRI_DOMAINS`), so they do not change when a student picks another distance or linkage in the clustergram; comparing the colors with the new tree shows how the clustering changed. If this file changes, recompute them (5 December 2026).
 
 ## How to cite
 

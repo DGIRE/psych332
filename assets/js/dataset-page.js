@@ -5,7 +5,7 @@
 import { ROOT, DATA, RELEASE } from './site.js';
 import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt } from './data.js';
 import { mapWidget, drawMap } from './brainmap.js';
-import { itemsFor, makePicker, petGene, petForGene, petInfo } from './catalog.js';
+import { itemsFor, makePicker, petGene, petForGene, petInfo, seedName } from './catalog.js';
 
 const GROUP_COLORS = {};
 const PALETTE = ['#3aa0e6', '#f2c14e', '#5cc98a', '#ff8a7a', '#b084ff', '#4dd0c8', '#ffb36b', '#9fb8d1', '#e57cc5', '#c3d96b', '#7aa2ff', '#d9a066'];
@@ -23,7 +23,7 @@ const BADGE = { ported: '<span class="badge ported">Ported</span>', new: '<span 
   'report-only': '<span class="badge report">Report only</span>', 'module-2': '<span class="badge m2">Module 2</span>' };
 const EXPLORER = { genes: 'gene', functions: 'func', wiring: 'dti' };
 // Connectivity maps are seeded by a region: that region has no value (nothing is measured
-// between a region and itself), so it is shown in violet rather than the grey used for no data.
+// between a region and itself), so it is shown in violet rather than the gray used for no data.
 const SEEDED = new Set(['wiring', 'connectivity']);
 
 export async function mountDatasetPage(app) {
@@ -138,7 +138,7 @@ export async function mountDatasetPage(app) {
   async function render() {
     const v = values();
     if (!v) return;
-    const seed = SEEDED.has(dsId) ? index.regions.indexOf(mapName) : -1;
+    const seed = SEEDED.has(dsId) ? index.regions.indexOf(seedName(mapName)) : -1;
     const rb = app.querySelector('#rankBox');
     if (rb) rb.hidden = dsId !== 'receptors';
     await widget.update(v, { scale: ds.scale, label: label(mapName),
@@ -164,7 +164,7 @@ export async function mountDatasetPage(app) {
     else if (info && info.top_targets) t = `Strongest targets within 100-fold of the best affinity: ${info.top_targets.split(';').join(', ')}${info.n_targets ? ` (of ${info.n_targets} in the weighting window)` : ''}.`;
     else if (info && info.targets) t = `Target genes averaged: ${info.targets}.` + (info.note ? (info.note.startsWith('Caution only') ? ' ' + info.note.replace('Caution only, map unchanged: ', 'Caution (the map is unchanged): ') : ` Course correction: ${info.note}.`) : '');
     if (ds.map_groups && ds.map_groups[mapName]) t = `${ds.map_groups[mapName]}. ` + t;
-    if (SEEDED.has(dsId) && index.regions.includes(mapName)) t += ` ${mapName} is the seed region, shown in violet: a region's connection with itself is not measured, so it has no value of its own.`;
+    if (SEEDED.has(dsId) && index.regions.includes(seedName(mapName))) t += ` ${seedName(mapName)} is the seed region, shown in violet: a region's connection with itself is not measured, so it has no value of its own.`;
     const it = picker.item(mapName); if (dsId === 'receptors' && it) t = `${it.category}: ${it.label}.`;
     st.textContent = t;
   }
@@ -272,7 +272,7 @@ export async function mountDatasetPage(app) {
   }
   function renderTable(v) {
     const t = app.querySelector('#tbl');
-    t.querySelector('caption').textContent = `${label(mapName)} in ${v.filter(x => x != null).length} regions, highest first (${ds.unit}). Grey regions on the map have no value.`;
+    t.querySelector('caption').textContent = `${label(mapName)} in ${v.filter(x => x != null).length} regions, highest first (${ds.unit}). Gray regions on the map have no value.`;
     t.querySelector('thead').innerHTML = '<tr><th class="num">Rank</th><th>Region</th><th>Abbr.</th><th>Group</th><th class="num">Value</th></tr>';
     t.querySelector('tbody').innerHTML = sortedRows(v).map(([x, i], r) => `<tr${marked.has(i) ? ' style="background:rgba(255,209,102,0.15)"' : ''}><td class="num">${r + 1}</td><td>${escapeHTML(index.regions[i])}</td><td>${escapeHTML(index.abbr[index.regions[i]])}</td><td>${escapeHTML(index.groups[index.regions[i]])}</td><td class="num">${fmt(x, 3)}</td></tr>`).join('');
   }

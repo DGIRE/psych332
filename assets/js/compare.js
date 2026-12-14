@@ -1,17 +1,32 @@
 // Compare two maps: any map from any dataset (or any gene in the repository)
 // against any other, over the regions both cover.
 // SPDX-License-Identifier: MIT
+//
+// Statistics follow the correlation-adequacy audit of 14 December 2026
+// (Reports/Background Reading/comprehensive/MATH/CORRELATION ADEQUACY):
+//  - the p-value shown is a spatial one: from 200 spatially matched random maps shipped with
+//    the release (1,000 for course genes against fMRI, PET and disorder maps over all regions),
+//    and an effective-sample-size approximation only when neither map has surrogates;
+//  - the effective sample size is computed on merged units, one point per measurement;
+//  - DTI wiring maps have distance from the seed removed before correlating;
+//  - pairings built from the same data (genes and drug maps; rhythm bands with each other)
+//    are not offered, and identical maps are listed once.
 import { ROOT } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
-  loadSpatialNulls, loadDistances, spatialLookup, effectiveN, loadDuplicateGroups, collapseGroups, collapsePair,
+  loadSpatialNulls, loadDistances, spatialLookup, loadDuplicateGroups, collapseGroups, collapsePair,
+  unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogateP, notOffered,
   rng, shuffle, isCortex, downloadCSV, escapeHTML, fmt, fmtP } from './data.js';
 import { mapWidget } from './brainmap.js';
-import { itemsFor, makePicker } from './catalog.js';
+import { itemsFor, makePicker, seedName } from './catalog.js';
 
 const app = document.getElementById('compare');
 const index = await loadIndex();
 const params = new URLSearchParams(location.search);
 const usable = index.datasets.filter(d => d.id !== 'regions');
+const titleOf = id => (usable.find(d => d.id === id) || {}).title || id;
+const N = index.regions.length;
+const [dupes, dist] = await Promise.all([loadDuplicateGroups(), loadDistances()]);
+const M = dist.M;
 
 app.innerHTML = `
   <div class="grid-2">
@@ -19,9 +34,24 @@ app.innerHTML = `
       <div class="controls">
         <div><label for="ds-${s}">Dataset</label><select id="ds-${s}">${usable.map(d => `<option value="${d.id}">${escapeHTML(d.title)}</option>`).join('')}</select></div>
       </div>
+      ${s === 'b' ? '<p class="small muted" id="notOfferedNote"></p>' : ''}
       <div class="controls"><div id="pick-${s}" style="display:contents"></div>
         <div class="repo-${s}" hidden><label for="gene-${s}">Or any gene (20,736)</label><span style="display:flex;gap:6px"><input id="gene-${s}" type="search" list="glist-${s}" autocomplete="off" placeholder="e.g. GRIA2" style="width:130px"><datalist id="glist-${s}"></datalist><button class="secondary" id="geneBtn-${s}">Show</button></span></div>
-      </div><div id="mapview-${s}"></div></div>`).join('')}
+      </div>${s === 'b' ? `
+      <div class="controls best-b"><div><span class="small muted" style="display:block;margin-bottom:4px">Jump to the map in this list that correlates most strongly with map A</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="secondary" id="bestPos">Strongest positive</button>
+          <button type="button" class="secondary" id="bestNeg">Strongest negative</button></span></div></div>
+      <p class="small muted" id="bestNote" role="status"></p>` : ''}<div id="mapview-${s}"></div></div>`).join('')}
+  </div>
+  <div class="panel" id="notOffered">
+    <h2>Comparisons that are not offered</h2>
+    <p class="small">Some pairs of datasets cannot be chosen, because their maps are built from the same data and would agree by construction, whatever the brain does:</p>
+    <ul class="small">
+      <li><strong>Genes against drug, drug-class or antipsychotic maps, and any of those three against each other.</strong> Each drug map is the average expression of the drug’s target genes, taken from the same gene maps; drug classes average drug maps, and antipsychotic maps weight target genes by affinity. A drug against one of its own target genes compares a map with itself (86 drug maps are a single gene’s map), and two drugs that share a target correlate at a median |ρ| of 0.69 against 0.22 for two that do not. The drug maps can still be compared with PET, fMRI, disorder, rhythm and connectivity maps, which are measured independently.</li>
+      <li><strong>Rhythm bands against each other.</strong> The five relative powers are shares of one total, so a region high in one band must be lower in the others; that alone pushes the bands apart. Rhythms against every other dataset are offered, including as centered log-ratios.</li>
+    </ul>
+    <p class="small muted">Two other adjustments are made rather than blocking: DTI wiring maps are mostly a picture of distance from the seed region, so their correlations are computed with that distance removed; and drug maps that are identical, because the drugs share a target list, are listed once.</p>
   </div>
   <div class="panel">
     <div class="controls">
@@ -39,7 +69,7 @@ app.innerHTML = `
   </div>
   <div class="panel" id="chance">
     <h2>Is this correlation unusual?</h2>
-    <p class="muted">Brain maps are smooth: neighbouring regions have similar values, so two unrelated maps often correlate by chance. A p-value assumes each region is independent, which they are not. Two checks help:</p>
+    <p class="muted">Brain maps are smooth: neighboring regions have similar values, so two unrelated maps often correlate by chance. The p-value in the summary already allows for this: it asks how often spatially matched random versions of one map, with the same values and the same smoothness, correlate as strongly with the other. Two further checks help:</p>
     <ol class="muted small">
       <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions, and count the genes map A beats in its own direction: a positive correlation is compared with how many genes it is higher than, a negative one with how many it is more negative than. Beating 95% of genes means the link stands out from what any smooth gene map would give.</li>
       <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so it is optimistic; treat it as a lower bound on how surprising the result is.</li>
@@ -48,164 +78,238 @@ app.innerHTML = `
       <button id="genome">Run genome rank</button><button id="perm" class="secondary">Run shuffled-regions test</button></div>
     <p class="status" id="nullStatus" role="status"></p>
     <div id="nullPlot" class="plot" style="min-height:0"></div>
-    <p class="small muted">A spatial null that keeps each map’s smoothness (spin or variogram tests) needs region coordinates, which are not in this release; it is planned for a later release. The pilot analyses in the downloads used one.</p>
   </div>`;
 
 const st = app.querySelector('#status');
 const side = { a: { ds: null, name: null, values: null }, b: { ds: null, name: null, values: null } };
+const alias = { a: {}, b: {} };   // duplicate map name -> the name it is listed under
 const pickers = {};
-for (const s of ['a', 'b']) pickers[s] = makePicker(app.querySelector('#pick-' + s), { id: 'map-' + s, label: 'Map', onChange: async n => { if (await setMap(s, n)) analyse(); } });
+for (const s of ['a', 'b']) pickers[s] = makePicker(app.querySelector('#pick-' + s), { id: 'map-' + s, label: 'Map', onChange: async n => { if (await setMap(s, n)) analyze(); } });
 const widgets = { a: mapWidget(app.querySelector('#mapview-a'), { regions: index.regions }), b: mapWidget(app.querySelector('#mapview-b'), { regions: index.regions }) };
+
+// ---------- lists: identical maps once, z-scored rhythm copies hidden ----------
+function listItems(s, ds) {
+  let items = itemsFor(ds, index);
+  if (ds.id === 'rhythms') items = items.filter(i => !/\(z across regions\)/.test(i.value));   // same ranks as the raw band
+  const groups = new Map();
+  for (const it of items) {
+    const v = ds.maps[it.value];
+    const key = v ? v.map(x => (x == null || Number.isNaN(x)) ? 'n' : (+x).toFixed(5)).join(',') : 'name:' + it.value;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  }
+  alias[s] = {};
+  const out = [];
+  for (const g of groups.values()) {
+    g.sort((x, y) => x.label.localeCompare(y.label, 'en', { numeric: true }));
+    const rep = g[0];
+    if (g.length === 1) { out.push(rep); continue; }
+    for (const o of g.slice(1)) alias[s][o.value] = rep.value;
+    const others = g.slice(1).map(o => o.short || o.label);
+    out.push({ ...rep, label: `${rep.label} (same map as ${others.length} other${others.length === 1 ? '' : 's'})`,
+      note: 'same map: ' + others.slice(0, 4).join(', ') + (others.length > 4 ? ', …' : ''),
+      search: [rep.search, ...g.slice(1).map(o => o.label + ' ' + o.search)].join(' ') });
+  }
+  return out;
+}
+
+// ---------- which datasets B may use, given A ----------
+function refreshBOptions() {
+  const aId = side.a.ds && side.a.ds.id;
+  const sel = app.querySelector('#ds-b'), blocked = [];
+  for (const o of sel.options) {
+    const why = aId ? notOffered(aId, o.value) : null;
+    o.disabled = !!why;
+    o.textContent = titleOf(o.value) + (why ? ' — not offered with this map A' : '');
+    if (why) blocked.push(titleOf(o.value));
+  }
+  const note = app.querySelector('#notOfferedNote');
+  note.innerHTML = blocked.length
+    ? `Not offered with ${escapeHTML(titleOf(aId))} as map A: ${blocked.map(escapeHTML).join('; ')}. <a href="#notOffered">Why</a>.`
+    : '';
+}
+async function ensureBAllowed() {
+  const bId = app.querySelector('#ds-b').value;
+  if (!notOffered(side.a.ds.id, bId)) return false;
+  const next = usable.find(d => !notOffered(side.a.ds.id, d.id));
+  await setDataset('b', next.id);
+  await setMap('b', firstName('b'));
+  notice = `Map B moved to ${next.title}: ${titleOf(bId)} is not offered with ${side.a.ds.title} as map A, because ${notOffered(side.a.ds.id, bId)}.`;
+  st.textContent = notice;
+  return true;
+}
 
 async function setDataset(s, id) {
   app.querySelector('#ds-' + s).value = id;
   side[s].ds = await loadDataset(id);
-  pickers[s].setItems(itemsFor(side[s].ds, index));
+  pickers[s].setItems(listItems(s, side[s].ds));
   app.querySelector('.repo-' + s).hidden = !side[s].ds.repository;
+  if (s === 'a') refreshBOptions();
 }
+function firstName(s) { const it = pickers[s].shown()[0]; return it ? it.value : Object.keys(side[s].ds.maps)[0]; }
 function mapLabel(s, name) { const it = pickers[s].item(name); return it ? (it.short || it.label) : name; }
 async function setMap(s, name) {
   const ds = side[s].ds;
+  if (alias[s][name]) name = alias[s][name];
   let vals = ds.maps[name];
-  if (!vals) { const hit = Object.keys(ds.maps).find(k => k.toLowerCase() === String(name).toLowerCase()); if (hit) { name = hit; vals = ds.maps[hit]; } }
+  if (!vals) { const hit = Object.keys(ds.maps).find(k => k.toLowerCase() === String(name).toLowerCase()); if (hit) { name = alias[s][hit] || hit; vals = ds.maps[name]; } }
   if (!vals && ds.repository) { const g = await repoGene(name); if (g) { name = g.symbol; vals = g.values; } }
   if (!vals) { st.textContent = `No map called “${name}” in ${ds.title}.`; return false; }
   side[s].name = name; side[s].values = vals;
   pickers[s].set(name);
   // On a connectivity map the seed region has no value of its own; show it in violet, not as no data.
-  const seed = (ds.id === 'wiring' || ds.id === 'connectivity') ? index.regions.indexOf(name) : -1;
+  const seed = seedOf(ds.id, name);
   await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: ds.unit, seed: seed >= 0 ? seed : null });
   return true;
 }
+function seedOf(dsId, name) { return (dsId === 'wiring' || dsId === 'connectivity') ? index.regions.indexOf(seedName(name)) : -1; }
+
 function keepFn() {
   const set = app.querySelector('#set').value;
   if (set === 'all') return () => true;
   return i => (set === 'cortex') === isCortex(index.groups[index.regions[i]]);
 }
-function corr(x, y) { return app.querySelector('#method').value === 'pearson' ? pearson(x, y) : spearman(x, y); }
+const method = () => app.querySelector('#method').value;
+function corr(x, y) { return method() === 'pearson' ? pearson(x, y) : spearman(x, y); }
+
+// One correlation exactly as the page reports it: regions both maps cover (and pass the
+// region filter), regions that share a measurement merged to one point, and for DTI wiring
+// maps the distance from the seed removed. Used for the real maps and for every surrogate.
+function pairStats(aVals, bVals, aDs, bDs, aName, bName, keep) {
+  const p0 = paired(aVals, bVals, keep);
+  const keepSet = new Set(p0.idx);
+  const groups = collapseGroups(dupes, N, aDs, bDs).map(g => g.filter(i => keepSet.has(i))).filter(g => g.length);
+  const col = collapsePair(aVals, bVals, groups);
+  const seeds = [];
+  if (aDs === 'wiring' && seedOf(aDs, aName) >= 0) seeds.push(seedOf(aDs, aName));
+  if (bDs === 'wiring' && seedOf(bDs, bName) >= 0 && !seeds.includes(seedOf(bDs, bName))) seeds.push(seedOf(bDs, bName));
+  const covs = seeds.map(sd => col.groups.map(g => g.reduce((t, i) => t + M[sd][i], 0) / g.length));
+  if (!covs.length) return { xs: col.xs, ys: col.ys, groups: col.groups, idx0: p0.idx, r: corr(col.xs, col.ys), covs, px: col.xs, py: col.ys };
+  const adj = corrAdjusted(col.xs, col.ys, covs, method());
+  return { xs: col.xs, ys: col.ys, groups: col.groups, idx0: p0.idx, r: adj.r, rRaw: corr(col.xs, col.ys), covs, px: adj.rx, py: adj.ry };
+}
+
+// Which map's surrogates to use: map A's, unless it has none or is a DTI seed map.
+async function surrogateSide() {
+  const A = side.a, B = side.b;
+  const sa = await surrogatesFor(A.ds.id, A.name, A.values);
+  const sb = (!sa || A.ds.id === 'wiring') ? await surrogatesFor(B.ds.id, B.name, B.values) : null;
+  if (sb && (!sa || A.ds.id === 'wiring')) return { which: 'b', sur: sb };
+  return sa ? { which: 'a', sur: sa } : null;
+}
+
 let current = null;
-async function analyse() {
+let notice = '';   // a message for the student that the next analysis should keep on screen
+const pEq = v => { const t = fmtP(v); return /^[<>≤]/.test(t) ? 'p ' + t : 'p = ' + t; };
+async function analyze() {
+  const bestNote = app.querySelector('#bestNote'); if (bestNote) bestNote.textContent = '';
   const A = side.a, B = side.b;
   if (!A.values || !B.values) return;
-  // Regions that carry one measurement between them are averaged to a single point first:
-  // three regions sharing one Allen sample set are one observation, not three.
-  const p0 = paired(A.values, B.values, keepFn());
-  let p = p0, merged = 0;
-  try {
-    const dupes = await loadDuplicateGroups();
-    const keep = new Set(p0.idx);
-    const groups = collapseGroups(dupes, A.values.length, A.ds.id, B.ds.id)
-      .map(g => g.filter(i => keep.has(i))).filter(g => g.length);
-    const col = collapsePair(A.values, B.values, groups);
-    merged = col.groups.reduce((s, g) => s + (g.length - 1), 0);
-    p = { xs: col.xs, ys: col.ys, idx: col.groups.map(g => g[0]), groups: col.groups };
-  } catch { p = p0; merged = 0; }
-  const r = corr(p.xs, p.ys), n = p.xs.length;
-  current = { ...p, r, n };
-  const sym = app.querySelector('#method').value === 'pearson' ? 'r' : 'ρ';
-  const groups = [...new Set(p.idx.map(i => index.groups[index.regions[i]]))];
-  const traces = groups.map(g => {
-    const ii = p.idx.map((i, k) => [i, k]).filter(([i]) => index.groups[index.regions[i]] === g);
-    return { type: 'scatter', mode: 'markers', name: g, x: ii.map(([, k]) => p.xs[k]), y: ii.map(([, k]) => p.ys[k]), text: ii.map(([, k]) => (p.groups ? p.groups[k].map(j => index.regions[j]).join(' + ') : index.regions[p.idx[k]])),
+  if (notOffered(A.ds.id, B.ds.id)) { await ensureBAllowed(); }
+  const keep = keepFn();
+  const P = pairStats(A.values, B.values, A.ds.id, B.ds.id, A.name, B.name, keep);
+  const n = P.xs.length, k = P.covs.length, adjusted = k > 0;
+  const sym = method() === 'pearson' ? 'r' : 'ρ';
+  if (n < 5) { st.textContent = 'These two maps share fewer than five regions in this region set, too few to correlate.'; return; }
+  const merged = P.idx0.length - n;
+
+  // Effective sample size on merged units (one point per measurement), on the maps actually correlated.
+  const Du = unitDistances(M, P.groups);
+  const nEff = effectiveNUnits(P.px, P.py, Du);
+  const dfN = Math.max(3, Math.round(nEff) - k);
+  const rDetect = smallestDetectable(dfN);
+  const pIndependent = corrP(P.r, n - k);
+
+  // The spatial p-value: precomputed 1,000-surrogate test where it applies to exactly this
+  // comparison; otherwise 200 shipped surrogates; otherwise the effective-sample-size approximation.
+  let p = NaN, pLabel = '', pNote = '', pText = null;
+  const setNow = app.querySelector('#set').value;
+  if (setNow === 'all' && !adjusted && method() === 'spearman') {
+    try {
+      const sp = spatialLookup(await loadSpatialNulls(), { ds: A.ds.id, name: A.name }, { ds: B.ds.id, name: B.name });
+      if (sp) { p = sp.pSpatial; pLabel = '1,000 spatially matched random maps'; }
+    } catch { /* fall through */ }
+  }
+  if (!Number.isFinite(p)) {
+    st.textContent = 'Testing against spatially matched random maps…';
+    await new Promise(r => setTimeout(r, 0));
+    const ss = await surrogateSide();
+    if (ss) {
+      const nulls = [];
+      for (let s = 0; s < ss.sur.n; s++) {
+        const v = ss.sur.get(s);
+        const q = ss.which === 'a' ? pairStats(v, B.values, A.ds.id, B.ds.id, A.name, B.name, keep)
+                                   : pairStats(A.values, v, A.ds.id, B.ds.id, A.name, B.name, keep);
+        nulls.push(q.r);
+      }
+      p = surrogateP(P.r, nulls);
+      const asStrong = nulls.filter(v => Number.isFinite(v) && Math.abs(v) >= Math.abs(P.r) - 1e-12).length;
+      pLabel = `${ss.sur.n} spatially matched random versions of map ${ss.which.toUpperCase()}`;
+      if (asStrong === 0) { pText = '< ' + (1 / (nulls.length + 1)).toFixed(3); pLabel = `none of ${ss.sur.n} spatially matched random versions of map ${ss.which.toUpperCase()} did as well`; }
+    } else {
+      p = corrP(P.r, dfN);
+      pLabel = 'approximate: from the effective number of independent regions';
+      pNote = ' Neither map has spatially matched random versions in the release (genes added from the full repository do not), so this p-value is an approximation.';
+    }
+  }
+  current = { ...P, n, nEff, p, sym, adjusted };
+
+  // Scatter: for DTI comparisons, the values after distance from the seed is removed, so the plot shows the correlation reported.
+  const groupsUsed = [...new Set(P.groups.map(g => index.groups[index.regions[g[0]]]))];
+  const traces = groupsUsed.map(gname => {
+    const ii = P.groups.map((g, kk) => [g, kk]).filter(([g]) => index.groups[index.regions[g[0]]] === gname);
+    return { type: 'scatter', mode: 'markers', name: gname, x: ii.map(([, kk]) => P.px[kk]), y: ii.map(([, kk]) => P.py[kk]),
+      text: ii.map(([g]) => g.map(j => index.regions[j]).join(' + ')),
       marker: { size: 9, line: { width: 1, color: '#0b1a29' } }, hovertemplate: '%{text}<br>A %{x:.3f}<br>B %{y:.3f}<extra></extra>' };
   });
+  const axisA = adjusted ? `A: ${mapLabel('a', A.name)}, distance from seed removed (${method() === 'pearson' ? 'residual' : 'rank residual'})` : `A: ${mapLabel('a', A.name)} (${A.ds.unit})`;
+  const axisB = adjusted ? `B: ${mapLabel('b', B.name)}, distance from seed removed (${method() === 'pearson' ? 'residual' : 'rank residual'})` : `B: ${mapLabel('b', B.name)} (${B.ds.unit})`;
   window.Plotly.react('scatter', traces, {
     height: 460, margin: { l: 60, r: 10, t: 30, b: 55 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
-    title: { text: `${sym} = ${fmt(r, 2)}, n = ${n}`, font: { size: 15 } },
-    xaxis: { title: `A: ${mapLabel('a', A.name)} (${A.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: `B: ${mapLabel('b', B.name)} (${B.ds.unit})`, gridcolor: 'rgba(255,255,255,0.1)' },
+    title: { text: `${sym} = ${fmt(P.r, 2)}${adjusted ? ' (distance from seed removed)' : ''}, n = ${n}`, font: { size: 15 } },
+    xaxis: { title: axisA, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: axisB, gridcolor: 'rgba(255,255,255,0.1)' },
     legend: { font: { size: 10 } } }, { displaylogo: false, responsive: true, toImageButtonOptions: { filename: `compare_${A.name}_${B.name}` } });
-  const pval = corrP(r, n);
-  const rho = spearman(p.xs, p.ys);
-  // Both p-values, labelled by what they assume rather than by their method.
-  let sp = null, spNote = '';
-  try {
-    const nulls = await loadSpatialNulls();
-    sp = spatialLookup(nulls, { ds: A.ds.id, name: A.name }, { ds: B.ds.id, name: B.name });
-    if (sp) {
-      spNote = 'measured against 1,000 surrogate maps with the same spatial smoothness';
-    } else {
-      const { M } = await loadDistances();
-      const idx = p0.idx || null;
-      if (idx && idx.length > 4) {
-        // effectiveN indexes the full 62-region arrays through idx
-        const ne = effectiveN(A.values, B.values, M, idx);
-        sp = { pSpatial: corrP(rho, Math.round(ne)), nEffective: ne, approx: true };
-        spNote = 'approximate: the regions are worth about ' + ne.toFixed(0) +
-                 ' independent observations, and the p-value is recomputed on that';
-      }
-    }
-  } catch { sp = null; }
-  // Decision F, December 2026: always show the other region set too. Restricting to cortex does
-  // not systematically shrink a correlation; it can strengthen it or flip its sign, and that the
-  // two answers differ is itself the result. Measured over 11,400 pairs: the median |rho| is
-  // 0.222 over all regions and 0.220 over the 39 neocortical ones, but 53.5% of the pairs
-  // reaching 0.5 over all regions fall below 0.5 inside cortex, and 23.4% change sign.
+
+  // The same comparison over the other region set (decision F): restricting to cortex can strengthen or flip a correlation.
   let otherRow = '';
   try {
-    const setNow = app.querySelector('#set').value;
-    const otherKeep = setNow === 'cortex'
-      ? (() => true)
-      : (i => isCortex(index.groups[index.regions[i]]));
+    const otherKeep = setNow === 'cortex' ? (() => true) : (i => isCortex(index.groups[index.regions[i]]));
     const otherLabel = setNow === 'cortex' ? 'all regions' : 'the 39 neocortical regions only';
-    const q0 = paired(A.values, B.values, otherKeep);
-    if (q0.xs.length > 4) {
-      const dupes = await loadDuplicateGroups();
-      const keep2 = new Set(q0.idx);
-      const g2 = collapseGroups(dupes, A.values.length, A.ds.id, B.ds.id)
-        .map(g => g.filter(i => keep2.has(i))).filter(g => g.length);
-      const c2 = collapsePair(A.values, B.values, g2);
-      const r2 = corr(c2.xs, c2.ys);
-      const flip = Math.sign(r2) !== Math.sign(r) ? ' <strong>(opposite sign)</strong>' : '';
-      otherRow = `<tr><th>Same comparison over ${otherLabel}</th><td>${sym} = ${fmt(r2, 3)}, n = ${c2.xs.length}${flip}</td></tr>`;
+    const Q = pairStats(A.values, B.values, A.ds.id, B.ds.id, A.name, B.name, otherKeep);
+    if (Q.xs.length > 4) {
+      const flip = Math.sign(Q.r) !== Math.sign(P.r) ? ' <strong>(opposite sign)</strong>' : '';
+      otherRow = `<tr><th>Same comparison over ${otherLabel}</th><td>${sym} = ${fmt(Q.r, 3)}, n = ${Q.xs.length}${flip}</td></tr>`;
     }
   } catch { otherRow = ''; }
 
-  const spRow = sp
-    ? `<tr><th>p (allowing for the fact that they are not)</th><td>${fmtP(sp.pSpatial)}${sp.approx ? ' <span class="small muted">approx.</span>' : ''}</td></tr>`
-    : '';
-  // How many independent observations the regions are worth, reported on every readout.
-  let neRow = '';
-  if (sp && Number.isFinite(sp.nEffective)) {
-    neRow = `<tr><th>Independent observations they are worth</th><td>about ${sp.nEffective.toFixed(0)} of the ${n}`
-      + `${sp.nEffective < n * 0.85 ? ', because neighbouring regions repeat each other' : ''}</td></tr>`;
-  } else {
-    try {
-      const { M } = await loadDistances();
-      const idx2 = p.idx || null;
-      if (idx2 && idx2.length > 4) {
-        const ne2 = effectiveN(A.values, B.values, M, idx2);
-        neRow = `<tr><th>Independent observations they are worth</th><td>about ${ne2.toFixed(0)} of the ${n}</td></tr>`;
-      }
-    } catch { neRow = ''; }
-  }
+  const rName = method() === 'pearson' ? 'Pearson r' : 'Spearman ρ';
   app.querySelector('#stats').innerHTML = `<table><caption>Summary</caption><tbody>
     <tr><th>Map A</th><td>${escapeHTML(A.ds.title)}: ${escapeHTML(mapLabel('a', A.name))}</td></tr>
     <tr><th>Map B</th><td>${escapeHTML(B.ds.title)}: ${escapeHTML(mapLabel('b', B.name))}</td></tr>
     <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})${merged ? `, after merging ${merged + (merged === 1 ? ' region that shares' : ' regions that share')} a measurement with another` : ''}</td></tr>
-    <tr><th>Spearman ρ</th><td>${fmt(rho, 3)}</td></tr>
-    <tr><th>Pearson r</th><td>${fmt(pearson(p.xs, p.ys), 3)}</td></tr>
-    <tr><th>p (assuming the regions are independent)</th><td>${fmtP(pval)}</td></tr>
-    ${spRow}${neRow}${otherRow}</tbody></table>
-    <p class="small muted">The two p-values differ because the regions are not independent: neighbouring
-    regions carry similar values, so the first one is too small.${spNote ? ' The second is ' + spNote + '.' : ''}
-    Over the 11,400 gene-against-map pairs the release has tested, 41.2% are significant on the first
-    and 22.6% on the second. <a href="../../learn/spatial-nulls/">Why this happens</a>.
-    Some regions also share an atlas source in the DTI, connectivity, rhythm and disorder data, so they
-    are not separate measurements; report n. Restricting to cortex is not a test that a correlation
-    passes or fails: across the 11,400 pairs the typical strength is the same either way, but a quarter
-    of pairs change sign, so when the two rows disagree the honest conclusion is that the data cannot
-    tell you which answer is right.</p>`;
-  st.textContent = '';
+    <tr><th>${rName}${adjusted ? ', distance from the seed removed' : ''}</th><td><strong>${fmt(P.r, 3)}</strong></td></tr>
+    ${adjusted ? `<tr><th>${rName} before removing distance</th><td>${fmt(P.rRaw, 3)}</td></tr>` : ''}
+    <tr><th>p</th><td><strong>${pText || fmtP(p)}</strong> <span class="small muted">${escapeHTML(pLabel)}</span></td></tr>
+    <tr><th>Independent observations the regions are worth</th><td>about ${nEff.toFixed(0)} of the ${n}${nEff < n * 0.85 ? ', because neighboring regions repeat each other' : ''}</td></tr>
+    <tr><th>Smallest correlation these regions can tell from chance</th><td>±${fmt(rDetect, 2)}${Math.abs(P.r) < rDetect ? ' <span class="small muted">(this one is smaller, so it cannot be told from chance here)</span>' : ''}</td></tr>
+    ${otherRow}</tbody></table>
+    <p class="small muted">${adjusted ? 'Tractography finds nearby regions far more often than distant ones, so a DTI wiring map is largely a picture of distance from its seed. That distance is removed from both maps before correlating (a partial correlation), and the scatter plot shows what is left. ' : ''}A test that treats the ${n} regions as independent observations would give ${pEq(pIndependent)}. That is too small: neighboring regions carry similar values, so the regions are worth fewer observations than their number, and on spatially realistic maps that are unrelated that test calls about one in six significant instead of one in twenty.${pNote} Restricting to cortex is not a test that a correlation passes or fails: across the 11,400 gene-against-map pairs tested, the typical strength is the same either way, but a quarter change sign, so when the two rows disagree the data cannot tell you which answer is right. <a href="../../learn/spatial-nulls/">Why this happens</a>.</p>`;
+  st.textContent = notice; notice = '';
   const q = new URLSearchParams({ a: A.ds.id + ':' + A.name, b: B.ds.id + ':' + B.name });
-  if (app.querySelector('#set').value !== 'all') q.set('set', app.querySelector('#set').value);
+  if (setNow !== 'all') q.set('set', setNow);
   history.replaceState(null, '', '?' + q + location.hash);
   app.querySelector('#nullStatus').textContent = ''; window.Plotly.purge('nullPlot');
+  const genomeBtn = app.querySelector('#genome'), why = notOffered('genes', B.ds.id);
+  genomeBtn.disabled = !!why; genomeBtn.title = why ? 'Not offered for this map B: ' + why : '';
 }
 
+// ---------- genome rank ----------
 let genome = null;
 app.querySelector('#genome').addEventListener('click', async () => {
   if (!current) return;
   const ns = app.querySelector('#nullStatus');
+  const why = notOffered('genes', side.b.ds.id);
+  if (why) { ns.textContent = `Not offered for this map B: ${why}.`; return; }
   if (!genome) {
     ns.textContent = 'Loading the gene repository (about 7 MB, once)…';
     genome = await loadAllRepoShards((i, n) => { ns.textContent = `Loading the gene repository… ${i} of ${n} files`; });
@@ -215,25 +319,25 @@ app.querySelector('#genome').addEventListener('click', async () => {
   await new Promise(r => setTimeout(r, 20));
   const keep = keepFn();
   const selfSym = side.a.ds.id === 'genes' ? String(side.a.name).toUpperCase() : null;
-  const res = [];  // [correlation, symbol] for every gene with enough regions (map A's own gene left out)
+  // Each gene takes map A's place in exactly the pipeline the summary uses, including the
+  // seed-distance adjustment when map A is a DTI seed map.
+  const aSeed = side.a.ds.id === 'wiring' ? side.a.name : null;
+  const res = [];
   for (const g of pool) {
     if (g.symbol.toUpperCase() === selfSym) continue;
-    const p = paired(g.values, side.b.values, keep);
-    if (p.xs.length >= 5) res.push([corr(p.xs, p.ys), g.symbol]);
+    const q = aSeed ? pairStats(g.values, side.b.values, 'wiring', side.b.ds.id, aSeed, side.b.name, keep)
+                    : pairStats(g.values, side.b.values, 'genes', side.b.ds.id, g.symbol, side.b.name, keep);
+    if (q.xs.length >= 5 && Number.isFinite(q.r)) res.push([q.r, g.symbol]);
   }
   const rs = res.map(x => x[0]), n = rs.length, r = current.r;
-  // One-sided, in the direction of map A's correlation: a positive r is compared with how many genes it is higher than;
-  // a negative r with how many genes it is more negative than.
   const pos = r >= 0;
   const beaten = rs.filter(x => pos ? x < r : x > r).length;
   const pct = beaten / n * 100;
   const sorted = res.slice().sort((x, y) => y[0] - x[0]);
-  const sym = app.querySelector('#method').value === 'pearson' ? 'r' : 'ρ';
+  const sym = current.sym;
   ns.innerHTML = `Map A’s correlation with map B (${sym} = ${fmt(r, 3)}) is <strong>${pos ? 'higher' : 'more negative'} than that of ${pct.toFixed(1)}%</strong> of ${n.toLocaleString()} genes ` +
     `(${beaten.toLocaleString()} genes${selfSym ? ', not counting ' + selfSym + ' itself' : ''}); ${(100 - pct).toFixed(1)}% are ${pos ? 'as high or higher' : 'as negative or more negative'}. ` +
     `Genes most positively correlated with map B: ${sorted.slice(0, 5).map(([v, g]) => `${g} (${fmt(v, 2)})`).join(', ')}; most negatively: ${sorted.slice(-3).reverse().map(([v, g]) => `${g} (${fmt(v, 2)})`).join(', ')}.`;
-  // Two histograms on identical bins: genes map A beats (blue) and the rest (grey), so the blue share is the percentage above.
-  // Bins are laid out so that map A's correlation falls exactly on a bin edge: no bar straddles the line.
   const lo = Math.min(...rs, r), hi = Math.max(...rs, r), size = (hi - lo) / 60 || 0.01;
   const bins = { start: r - (Math.floor((r - lo) / size) + 1) * size, end: hi + size, size };
   const beat = rs.filter(x => pos ? x < r : x > r), rest = rs.filter(x => pos ? x >= r : x <= r);
@@ -249,34 +353,95 @@ app.querySelector('#genome').addEventListener('click', async () => {
 });
 app.querySelector('#perm').addEventListener('click', () => {
   if (!current) return;
-  const rand = rng(332), N = 5000;
+  const rand = rng(332), Nperm = 5000;
+  // For DTI comparisons, shuffle what is correlated: the values with distance from the seed removed.
+  const f = current.adjusted ? pearson : corr;
   let extreme = 0; const rs = [];
-  for (let k = 0; k < N; k++) { const r = corr(shuffle(current.xs, rand), current.ys); rs.push(r); if (Math.abs(r) >= Math.abs(current.r)) extreme++; }
-  app.querySelector('#nullStatus').innerHTML = `Shuffled regions: ${extreme} of ${N.toLocaleString()} shuffles gave a correlation at least as strong (p ≈ ${((extreme + 1) / (N + 1)).toFixed(4)}). This ignores smoothness, so the true chance level is higher.`;
+  for (let k = 0; k < Nperm; k++) { const r = f(shuffle(current.px, rand), current.py); rs.push(r); if (Math.abs(r) >= Math.abs(current.r)) extreme++; }
+  app.querySelector('#nullStatus').innerHTML = `Shuffled regions: ${extreme} of ${Nperm.toLocaleString()} shuffles gave a correlation at least as strong (p ≈ ${((extreme + 1) / (Nperm + 1)).toFixed(4)}). This ignores smoothness, so the true chance level is higher; the p-value in the summary allows for it.`;
   window.Plotly.react('nullPlot', [{ type: 'histogram', x: rs, nbinsx: 60, marker: { color: '#9fb8d1' } }], {
     height: 300, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
     xaxis: { title: 'correlation after shuffling regions', gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: 'shuffles', gridcolor: 'rgba(255,255,255,0.1)' },
     shapes: [{ type: 'line', x0: current.r, x1: current.r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }] }, { displaylogo: false, responsive: true });
 });
 
+// ---------- strongest positive or negative match for map A, allowing for the search ----------
+const sameAsA = name => side.b.ds.id === side.a.ds.id && String(name).toUpperCase() === String(side.a.name).toUpperCase();
+async function jumpB(sign) {
+  const note = app.querySelector('#bestNote');
+  if (!side.a.values || !side.b.ds) return;
+  const pool = pickers.b.shown().filter(it => !sameAsA(it.value) && side.b.ds.maps[it.value]);
+  const where = pickers.b.category ? `“${escapeHTML(pickers.b.category)}”` : escapeHTML(side.b.ds.title.replace(/\s*\([^)]*\)\s*$/, ''));
+  if (!pool.length) { note.textContent = 'There is no other map in this list to choose from.'; return; }
+  const keep = keepFn(), A = side.a, bDs = side.b.ds;
+  const score = aVals => {
+    let best = null;
+    for (const it of pool) {
+      const q = pairStats(aVals, bDs.maps[it.value], A.ds.id, bDs.id, A.name, it.value, keep);
+      if (q.xs.length < 5 || !Number.isFinite(q.r)) continue;
+      if (!best || sign * q.r > sign * best.r) best = { r: q.r, n: q.xs.length, name: it.value };
+    }
+    return best;
+  };
+  const best = score(A.values);
+  if (!best) { note.textContent = 'None of the maps in this list shares enough regions with map A to correlate.'; return; }
+  if (!(await setMap('b', best.name))) return;
+  await analyze();
+  const sym = current.sym, lbl = escapeHTML(mapLabel('b', best.name)), kind = sign > 0 ? 'positive' : 'negative';
+  const wrongWay = sign > 0 ? best.r <= 0 : best.r >= 0;
+  note.innerHTML = (wrongWay
+      ? `No map in ${where} correlates ${kind}ly with map A; the closest is <strong>${lbl}</strong> (${sym} = ${fmt(best.r, 2)}).`
+      : `<strong>${lbl}</strong>: ${sym} = ${fmt(best.r, 2)}, the strongest ${kind} of ${pool.length} map${pool.length === 1 ? '' : 's'} in ${where}.`)
+    + (pool.length > 1 ? ' Checking how strong the best of this list looks by chance…' : '');
+  if (pool.length < 2) return;
+  await new Promise(r => setTimeout(r, 0));
+  // Picking the largest of many correlations guarantees a large one. Repeat the whole search
+  // with spatially matched random versions of map A, and see how often chance does as well.
+  const sur = await surrogatesFor(A.ds.id, A.name, A.values);
+  let tail;
+  if (sur) {
+    const bests = [];
+    for (let s = 0; s < sur.n; s++) { const b = score(sur.get(s)); if (b) bests.push(sign * b.r); }
+    bests.sort((x, y) => x - y);
+    const med = bests[Math.floor(bests.length / 2)];
+    const atLeast = bests.filter(v => v >= sign * best.r - 1e-12).length;
+    const pSel = (1 + atLeast) / (bests.length + 1);
+    tail = ` Spatially matched random versions of map A find a strongest ${kind} match of ${sym} = ${fmt(sign * med, 2)} on average (median of ${bests.length}), and one as strong as this in ${atLeast} of ${bests.length}: <strong>allowing for the search, ${pEq(pSel)}</strong>. The p-value in the summary below does not allow for the search.`;
+  } else {
+    const pPair = current.p;
+    const pSel = Number.isFinite(pPair) ? 1 - Math.pow(1 - pPair, pool.length) : NaN;
+    tail = ` Map A has no spatially matched random versions in the release (genes added from the full repository do not), so the search is allowed for approximately, as if the ${pool.length} maps were independent: <strong>${/^</.test(fmtP(pSel)) ? 'p ' + fmtP(pSel) : 'p ≈ ' + fmtP(pSel)}</strong>. The best of many looks strong partly by chance.`;
+  }
+  note.innerHTML = note.innerHTML.replace(' Checking how strong the best of this list looks by chance…', '') + tail;
+}
+app.querySelector('#bestPos').addEventListener('click', () => jumpB(1));
+app.querySelector('#bestNeg').addEventListener('click', () => jumpB(-1));
+
 for (const s of ['a', 'b']) {
-  app.querySelector('#ds-' + s).addEventListener('change', async e => { await setDataset(s, e.target.value); await setMap(s, Object.keys(side[s].ds.maps)[0]); analyse(); });
+  app.querySelector('#ds-' + s).addEventListener('change', async e => {
+    await setDataset(s, e.target.value); await setMap(s, firstName(s));
+    if (s === 'a') await ensureBAllowed();
+    analyze();
+  });
   const gi = app.querySelector('#gene-' + s);
   gi.addEventListener('input', async () => {
     const q = gi.value.trim().toUpperCase(); if (q.length < 2) return;
     const r = await loadRepoIndex();
     app.querySelector('#glist-' + s).innerHTML = r.genes.filter(e => e[0].startsWith(q)).slice(0, 40).map(e => `<option value="${e[0]}">${escapeHTML(e[1])}</option>`).join('');
   });
-  const showGene = async () => { if (gi.value.trim() && await setMap(s, gi.value.trim())) analyse(); };
+  const showGene = async () => { if (gi.value.trim() && await setMap(s, gi.value.trim())) analyze(); };
   app.querySelector('#geneBtn-' + s).addEventListener('click', showGene);
   gi.addEventListener('keydown', e => { if (e.key === 'Enter') showGene(); });
 }
-app.querySelector('#set').addEventListener('change', analyse);
-app.querySelector('#method').addEventListener('change', analyse);
+app.querySelector('#set').addEventListener('change', analyze);
+app.querySelector('#method').addEventListener('change', analyze);
 app.querySelector('#csv').addEventListener('click', () => {
   if (!current) return;
-  downloadCSV(`compare_${side.a.name}_${side.b.name}.csv`.replace(/[^\w.-]+/g, '_'), ['region', 'group', 'A: ' + side.a.name, 'B: ' + side.b.name],
-    current.idx.map((i, k) => [index.regions[i], index.groups[index.regions[i]], current.xs[k], current.ys[k]]));
+  const head = ['regions', 'group', 'A: ' + side.a.name, 'B: ' + side.b.name];
+  if (current.adjusted) head.push('A, distance from seed removed', 'B, distance from seed removed');
+  downloadCSV(`compare_${side.a.name}_${side.b.name}.csv`.replace(/[^\w.-]+/g, '_'), head,
+    current.groups.map((g, k) => [g.map(i => index.regions[i]).join(' + '), index.groups[index.regions[g[0]]], current.xs[k], current.ys[k],
+      ...(current.adjusted ? [current.px[k], current.py[k]] : [])]));
 });
 app.querySelector('#link').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); st.textContent = 'Link copied.'; } catch { st.textContent = location.href; } });
 
@@ -285,8 +450,9 @@ const [bDs, bMap] = (params.get('b') || 'functions:vision').split(/:(.*)/s);
 if (params.get('set')) app.querySelector('#set').value = params.get('set');
 await setDataset('a', usable.some(d => d.id === aDs) ? aDs : 'genes');
 await setDataset('b', usable.some(d => d.id === bDs) ? bDs : 'functions');
-await setMap('a', aMap || Object.keys(side.a.ds.maps)[0]) || await setMap('a', Object.keys(side.a.ds.maps)[0]);
-await setMap('b', bMap || Object.keys(side.b.ds.maps)[0]) || await setMap('b', Object.keys(side.b.ds.maps)[0]);
-analyse();
+await setMap('a', aMap || firstName('a')) || await setMap('a', firstName('a'));
+await setMap('b', bMap || firstName('b')) || await setMap('b', firstName('b'));
+await ensureBAllowed();
+analyze();
 loadRepoIndex();
 if (location.hash === '#chance') document.getElementById('chance').scrollIntoView();

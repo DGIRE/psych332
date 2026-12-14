@@ -4,7 +4,7 @@ These seven values shipped in earlier releases with no record of the null model 
 They have been recomputed under the method documented in `../spatial-nulls/README.md`:
 variogram-matched surrogate maps (brainsmash 0.11.0, 1,000 surrogates), regions sharing an
 identical measurement collapsed to one observation, and the gene values from the rebuilt
-table (normalised within structural class, 14 December 2026).
+table (normalized within structural class, 14 December 2026).
 
 Two things changed at once, so neither column is comparable with the old file on its own:
 the gene values changed, which moves `rho`, and the null model is now documented, which

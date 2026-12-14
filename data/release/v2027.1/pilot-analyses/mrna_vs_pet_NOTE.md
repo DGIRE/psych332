@@ -3,7 +3,7 @@
 Does the gene map stand in for the protein map? For each PET tracer with a course gene, this
 compares the mRNA map with the PET map, over all regions and over the 39 neocortical regions,
 against the spatial null documented in `../spatial-nulls/README.md`. Regions sharing an
-identical measurement are collapsed first. Gene values are the rebuilt ones (normalised within
+identical measurement are collapsed first. Gene values are the rebuilt ones (normalized within
 structural class).
 
 `holds_up` is **yes** only when the correlation survives the spatial null **both** across all

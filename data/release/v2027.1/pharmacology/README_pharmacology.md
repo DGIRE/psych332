@@ -2,9 +2,9 @@
 
 Built 7 December 2026 for the Module 1 experimental-approaches report (Experiment E6). All region tables use the 62 course regions in the order and spelling of `metadata.json` (column `Name`), so they join directly to `gene_expression.csv`, the gene repository and the other course tables.
 
-## Sources and licences
+## Sources and licenses
 
-| Source | Version | What was taken | Licence |
+| Source | Version | What was taken | License |
 |---|---|---|---|
 | ChEMBL (EMBL-EBI) | ChEMBL 37 (released 1 May 2026), queried through the ChEMBL web services | ATC nervous-system drug list; curated drug mechanisms (efficacy targets); binding activities (pChEMBL) at human single-protein targets | CC BY-SA 3.0 |
 | DGIdb 5.0 | "latest" interactions.tsv, downloaded 7 Dec 2026 | Drug–gene interaction claims for the same drugs, **only** from openly licensed sources: ChEMBL (v33 in DGIdb), Guide to Pharmacology (2024.1), PharmGKB, Drug Target Commons, FDA | per source: CC BY-SA 3.0 / CC BY-SA 4.0 / CC BY-SA 4.0 / CC BY 4.0 / public domain |
@@ -21,7 +21,7 @@ The Guide to Pharmacology's own downloads and web services now require a free re
 | `cns_drugs_atc.csv` | 449 drugs | ChEMBL parent molecule, name, ATC codes, course drug class, ATC level-4 description, highest clinical phase, whether a curated mechanism exists, and number of target genes with mechanism and affinity data |
 | `drug_targets_chembl_mechanisms.csv` | 1,464 drug–gene rows (273 drugs, 168 genes) | Curated efficacy targets: gene, UniProt accession, ChEMBL target, target type, action type (agonist, antagonist, inhibitor …), mechanism text and its references, `target_resolution` (single protein, or group where every member of a family or complex is listed), whether the gene is in the course repository, and its differential stability |
 | `drug_binding_affinities_chembl.csv` | 2,654 drug–gene rows (229 drugs, 250 genes) | Median pChEMBL (−log10 molar Ki, Kd or IC50) over binding assays at human single-protein targets, with the number of measurements and documents, and whether the gene is also a curated target |
-| `drug_gene_interactions_dgidb_open_sources.csv` | 2,879 rows (260 drugs, 600 genes) | DGIdb interaction claims from openly licensed sources, with interaction type, source, source version and source licence |
+| `drug_gene_interactions_dgidb_open_sources.csv` | 2,879 rows (260 drugs, 600 genes) | DGIdb interaction claims from openly licensed sources, with interaction type, source, source version and source license |
 | `drug_target_maps_by_course_region.csv` | 62 × 273 drugs | Mean expression z of all of a drug's curated targets, single-protein and group alike (corrected 11 December 2026; see `course_corrections_2026-12-11.csv`) |
 | `drug_target_maps_genes_used.csv` | 273 drugs | The genes averaged for each map |
 | `drug_class_target_maps_by_course_region.csv` | 62 × 12 classes | Mean of the drug maps in each class (a drug in two classes counts in both) |

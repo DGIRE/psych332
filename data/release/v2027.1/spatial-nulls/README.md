@@ -4,7 +4,7 @@ Every p-value the site reports for a correlation between two brain maps now come
 forms, and both are in `gene_map_null_tests.csv`.
 
 `p_independent` is the ordinary parametric p-value for a Spearman correlation. It assumes
-the 62 course regions are 62 independent observations. They are not: neighbouring regions
+the 62 course regions are 62 independent observations. They are not: neighboring regions
 have similar values in every dataset here, so this p-value is too small, often by a lot.
 
 `p_spatial` compares the observed correlation against 1,000 surrogate maps that have the

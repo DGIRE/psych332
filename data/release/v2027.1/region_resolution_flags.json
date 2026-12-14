@@ -1,5 +1,5 @@
 {
-  "note": "Which regions are small or thinly sampled enough that their values are partly their neighbours’. Nothing is excluded anywhere on the site because of this; the flag is shown and the value is kept. One entry per region the site shows (60).",
+  "note": "Which regions are small or thinly sampled enough that their values are partly their neighbors’. Nothing is excluded anywhere on the site because of this; the flag is shown and the value is kept. One entry per region the site shows (60).",
   "built": "2026-12-14",
   "basis": {
     "search_tolerance_mm": 10.0,
@@ -15,7 +15,7 @@
       "n_allen_samples": 47,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.1 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.1 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -83,7 +83,7 @@
       "n_allen_samples": 47,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.1 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.1 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -112,7 +112,7 @@
       "n_allen_samples": 14,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.9 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.9 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -122,7 +122,7 @@
       "n_allen_samples": 17,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.8 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 9.8 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -148,7 +148,7 @@
       "n_allen_samples": 39,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 8.9 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 8.9 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -174,7 +174,7 @@
       "n_allen_samples": 80,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.1 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 3.1 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -256,7 +256,7 @@
       "n_allen_samples": 17,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.8 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.8 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -330,7 +330,7 @@
       "n_allen_samples": 3,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.6 mm), so part of the value can come from neighbouring tissue",
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.6 mm), so part of the value can come from neighboring tissue",
         "rests on 3 Allen tissue sample(s), so its gene values are noisy"
       ]
     },
@@ -407,7 +407,7 @@
       "n_allen_samples": 16,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.0 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 6.0 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -417,7 +417,7 @@
       "n_allen_samples": 14,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.4 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.4 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -448,7 +448,7 @@
       "n_allen_samples": 52,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.3 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 5.3 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {
@@ -458,7 +458,7 @@
       "n_allen_samples": 14,
       "flagged": true,
       "why": [
-        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.3 mm), so part of the value can come from neighbouring tissue"
+        "smaller than the 10 mm search tolerance used to extract the fMRI and PET values (a sphere of this region's volume has a radius of 4.3 mm), so part of the value can come from neighboring tissue"
       ]
     },
     {

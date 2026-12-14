@@ -100,7 +100,7 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">Why it happens</div>
   <h2>Nearby regions carry similar values, so 60 regions are not 60 facts</h2>
-  <p>The constraint in Figure 1 &mdash; near regions get similar values &mdash; is not an artificial device. It is a property of every dataset on this site, and it has a name: <strong>spatial autocorrelation</strong>. Figure 2 measures it directly. For every pair of course regions, take how far apart their centres are and how similar their values are, then average over all pairs at each distance.</p>
+  <p>The constraint in Figure 1 &mdash; near regions get similar values &mdash; is not an artificial device. It is a property of every dataset on this site, and it has a name: <strong>spatial autocorrelation</strong>. Figure 2 measures it directly. For every pair of course regions, take how far apart their centers are and how similar their values are, then average over all pairs at each distance.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 2 &middot; How similarity falls off with distance, in the real data</div>
@@ -108,14 +108,14 @@ a{color:#7fc0f0}
     <div class="fig-cap">Each line is the average over all maps in that dataset. At short range the correlation is clearly positive in all three; it crosses zero somewhere around 35&ndash;45&nbsp;mm. A dataset with independent regions would sit flat on the dashed line at zero.</div>
   </div>
 
-  <p>Why this breaks the test is easiest to see by counting. A correlation across <em>n</em> independent points has a known amount of wobble: it is about 1/&radic;(<em>n</em>&minus;1), so across 60 points a correlation of 0.25 is already unusual. But if neighbouring regions repeat each other, you do not have 60 separate pieces of information. You have fewer. And with fewer, the wobble is larger, so a correlation of 0.25 is not unusual at all.</p>
+  <p>Why this breaks the test is easiest to see by counting. A correlation across <em>n</em> independent points has a known amount of wobble: it is about 1/&radic;(<em>n</em>&minus;1), so across 60 points a correlation of 0.25 is already unusual. But if neighboring regions repeat each other, you do not have 60 separate pieces of information. You have fewer. And with fewer, the wobble is larger, so a correlation of 0.25 is not unusual at all.</p>
 </div>
 
 <div class="section">
   <div class="section-label">The two nulls</div>
   <h2>What &ldquo;no relationship&rdquo; should look like</h2>
   <p>A p-value answers one question: <em>if there were no relationship, how often would I see a correlation this strong by chance?</em> Everything turns on what you mean by &ldquo;no relationship&rdquo;.</p>
-  <p>The ordinary test means: <strong>the 60 values could be shuffled freely between regions.</strong> That breaks the link between neighbours, so the shuffled maps are much rougher than any real brain map, and correlations between them are small. The right comparison keeps each map as smooth as it really is and only destroys the relationship <em>between</em> the two maps. That is what a variogram-matched surrogate does.</p>
+  <p>The ordinary test means: <strong>the 60 values could be shuffled freely between regions.</strong> That breaks the link between neighbors, so the shuffled maps are much rougher than any real brain map, and correlations between them are small. The right comparison keeps each map as smooth as it really is and only destroys the relationship <em>between</em> the two maps. That is what a variogram-matched surrogate does.</p>
   <p>Figure 3 builds both, using two real course maps: the fMRI map for <em>vision</em> and the gene map for <em>PVALB</em>.</p>
 
   <div class="fig">
@@ -186,7 +186,7 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">On the site</div>
   <h2>What you will see, and what to write</h2>
-  <p>The <a href="../../data/compare/">Compare two maps</a> page now reports two p-values for every comparison, labelled by what each one assumes:</p>
+  <p>The <a href="../../data/compare/">Compare two maps</a> page now reports two p-values for every comparison, labeled by what each one assumes:</p>
   <table>
     <tbody>
       <tr><th>p (assuming the regions are independent)</th><td>The ordinary test. Shown because it is the number you would get anywhere else, and because the gap between the two is the thing worth seeing.</td></tr>
@@ -213,7 +213,7 @@ a{color:#7fc0f0}
 </div>
 </div>
 <script>
-const PAGE = {"nulls":{"smooth":[0,0,0,0,1,0,0,4,7,23,30,72,103,137,186,212,193,220,209,188,128,110,80,28,37,19,12,1,0,0,0,0,0,0],"indep":[0,0,0,0,0,0,0,0,2,6,15,29,64,130,204,246,282,327,244,207,121,63,43,12,4,1,0,0,0,0,0,0,0,0],"edges":[-0.85,-0.7999999999999999,-0.75,-0.7,-0.65,-0.6,-0.55,-0.5,-0.45,-0.4,-0.35000000000000003,-0.30000000000000004,-0.25,-0.20000000000000007,-0.15000000000000002,-0.10000000000000009,-0.050000000000000044,0.0,0.04999999999999993,0.09999999999999998,0.1499999999999999,0.19999999999999984,0.2499999999999999,0.29999999999999993,0.35,0.4,0.44999999999999984,0.4999999999999999,0.5499999999999999,0.6,0.6499999999999998,0.6999999999999998,0.7499999999999999,0.7999999999999999,0.85],"sd_smooth":0.175,"sd_indep":0.129,"cut95_indep":0.255,"cut95_smooth":0.351,"false_pos":14.9},"correlogram":{"centres":[5.0,15.0,25.0,35.0,45.0,55.0,65.0,75.0,85.0,95.0,105.0,115.0,125.0,135.0,145.0,155.0],"sets":{"genes (150)":[[0.38885906513130614,0.14381116559840398,0.021625898721996537,-0.044298785472982334,-0.0392451699676309,-0.07124929302480065,-0.04390522784111842,-0.0784610013003804,-0.11853009969912708,-0.06829406302254322,-0.0357213308200075,-0.020005939813704465,0.031231905391104244,0.1313386431178788,0.17058248455310765,NaN],5.829263842491933],"fMRI terms (50)":[[0.2921912110952023,0.29578788420040036,0.20152972127860314,0.056161173670252945,0.04247248639560526,-0.053239478646278066,-0.15181101165201913,-0.1979451653322356,-0.2576454955949091,-0.1911671068455187,-0.19740229794380182,-0.2005528963093124,-0.19984363722251797,-0.22929766025935566,-0.1089953405682968,NaN],6.522603578083632],"PET maps (18)":[[0.5092963814567241,0.21585049271254617,0.14504349063860728,0.016623982165889156,-0.06720582221198285,-0.06847439335109458,-0.21119040097971073,-0.13999245815443537,-0.13433503384631604,-0.10140277872429503,-0.08584708625201293,-0.026024953011340182,0.01486630992089585,0.09666892168804778,0.1814828234595527,NaN],8.877483704223513]}},"pairs":{"n":11400,"pct_indep":41.2,"pct_spatial":22.6,"lost_pct":45.4,"gained":11,"by_family":{"disorder":[25.3,13.1,1200],"fmri":[41.6,20.1,7500],"pet":[47.3,33.7,2700]},"survive_by_rho":[[0.2,6114,42.1],[0.3,3997,61.2],[0.4,2226,79.0],[0.5,1095,92.7],[0.6,403,98.8],[0.7,68,100.0]],"smallest_surviving":0.227},"neff":{"median":34.4,"q1":22.8,"q3":50.4,"nominal":60,"hist":[0,0,70,298,675,707,715,612,648,671,1059,551,543,529,552,516,524,554,479,1697]}};
+const PAGE = {"nulls":{"smooth":[0,0,0,0,1,0,0,4,7,23,30,72,103,137,186,212,193,220,209,188,128,110,80,28,37,19,12,1,0,0,0,0,0,0],"indep":[0,0,0,0,0,0,0,0,2,6,15,29,64,130,204,246,282,327,244,207,121,63,43,12,4,1,0,0,0,0,0,0,0,0],"edges":[-0.85,-0.7999999999999999,-0.75,-0.7,-0.65,-0.6,-0.55,-0.5,-0.45,-0.4,-0.35000000000000003,-0.30000000000000004,-0.25,-0.20000000000000007,-0.15000000000000002,-0.10000000000000009,-0.050000000000000044,0.0,0.04999999999999993,0.09999999999999998,0.1499999999999999,0.19999999999999984,0.2499999999999999,0.29999999999999993,0.35,0.4,0.44999999999999984,0.4999999999999999,0.5499999999999999,0.6,0.6499999999999998,0.6999999999999998,0.7499999999999999,0.7999999999999999,0.85],"sd_smooth":0.175,"sd_indep":0.129,"cut95_indep":0.255,"cut95_smooth":0.351,"false_pos":14.9},"correlogram":{"centers":[5.0,15.0,25.0,35.0,45.0,55.0,65.0,75.0,85.0,95.0,105.0,115.0,125.0,135.0,145.0,155.0],"sets":{"genes (150)":[[0.38885906513130614,0.14381116559840398,0.021625898721996537,-0.044298785472982334,-0.0392451699676309,-0.07124929302480065,-0.04390522784111842,-0.0784610013003804,-0.11853009969912708,-0.06829406302254322,-0.0357213308200075,-0.020005939813704465,0.031231905391104244,0.1313386431178788,0.17058248455310765,NaN],5.829263842491933],"fMRI terms (50)":[[0.2921912110952023,0.29578788420040036,0.20152972127860314,0.056161173670252945,0.04247248639560526,-0.053239478646278066,-0.15181101165201913,-0.1979451653322356,-0.2576454955949091,-0.1911671068455187,-0.19740229794380182,-0.2005528963093124,-0.19984363722251797,-0.22929766025935566,-0.1089953405682968,NaN],6.522603578083632],"PET maps (18)":[[0.5092963814567241,0.21585049271254617,0.14504349063860728,0.016623982165889156,-0.06720582221198285,-0.06847439335109458,-0.21119040097971073,-0.13999245815443537,-0.13433503384631604,-0.10140277872429503,-0.08584708625201293,-0.026024953011340182,0.01486630992089585,0.09666892168804778,0.1814828234595527,NaN],8.877483704223513]}},"pairs":{"n":11400,"pct_indep":41.2,"pct_spatial":22.6,"lost_pct":45.4,"gained":11,"by_family":{"disorder":[25.3,13.1,1200],"fmri":[41.6,20.1,7500],"pet":[47.3,33.7,2700]},"survive_by_rho":[[0.2,6114,42.1],[0.3,3997,61.2],[0.4,2226,79.0],[0.5,1095,92.7],[0.6,403,98.8],[0.7,68,100.0]],"smallest_surviving":0.227},"neff":{"median":34.4,"q1":22.8,"q3":50.4,"nominal":60,"hist":[0,0,70,298,675,707,715,612,648,671,1059,551,543,529,552,516,524,554,479,1697]}};
 
 const REL = '../../data/release/v2027.1/';
 const NS = 'http://www.w3.org/2000/svg';
@@ -224,14 +224,14 @@ const AX = 'rgba(160,190,220,.35)';
 // ---------- Figure 2: correlograms ----------
 (function () {
   const svg = document.getElementById('correloSvg'); const W = 700, H = 320, L = 58, R = 16, T = 18, B = 46;
-  const c = PAGE.correlogram.centres, sets = PAGE.correlogram.sets;
+  const c = PAGE.correlogram.centers, sets = PAGE.correlogram.sets;
   const xs = d => L + (d / 160) * (W - L - R), ys = v => T + (0.62 - v) / 0.92 * (H - T - B);
   svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' }));
   svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
   svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
   for (const v of [0.6, 0.4, 0.2, 0, -0.2]) { svg.appendChild(txt(L - 8, ys(v) + 4, v.toFixed(1), { anchor: 'end' })); }
   for (const d of [0, 40, 80, 120, 160]) { svg.appendChild(txt(xs(d), H - B + 18, String(d), { anchor: 'middle' })); }
-  svg.appendChild(txt(W / 2, H - 10, 'distance between region centres (mm)', { anchor: 'middle', size: 12.5 }));
+  svg.appendChild(txt(W / 2, H - 10, 'distance between region centers (mm)', { anchor: 'middle', size: 12.5 }));
   svg.appendChild(txt(14, T + 70, 'correlation', { anchor: 'middle', extra: { transform: `rotate(-90 14 ${T + 70})` }, size: 12.5 }));
   const cols = ['#6fc3ff', '#ffb55c', '#9ae08a'];
   Object.keys(sets).forEach((k, i) => {

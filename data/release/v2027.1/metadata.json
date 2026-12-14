@@ -2018,7 +2018,7 @@
       }
     }
   },
-  "gene_normalisation": {
+  "gene_normalization": {
     "method": "z-score within structural class",
     "classes": [
       "CX cortex",

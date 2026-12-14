@@ -3,7 +3,7 @@
 
 Like the fMRI maps, these PNGs used to be produced outside this repository, so they kept
 showing the values and the geometry of an older release. When the gene table was rebuilt in
-December 2026 to normalise within structural class, every one of them went stale. This
+December 2026 to normalize within structural class, every one of them went stale. This
 script regenerates them from gene_expression.csv itself, reusing the drawing code in
 render_fmri_maps.py so the two sets cannot drift apart in style or geometry.
 

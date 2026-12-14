@@ -222,6 +222,16 @@ def main():
             name = next((d for d, ms in members.items() if r[0] in ms), r[0])
             if name in regions:
                 fc[s][regions.index(name)] = num(r[j + 1])
+    # Every seed map carries a common brain-wide pattern (seeds far apart still correlate at a
+    # median 0.52), so a correlation between two seed maps mostly reports that shared pattern.
+    # Offer each seed map with the average of all seed maps removed as well, so what is left
+    # is what is particular to the seed. The seed's own region stays blank.
+    avg = []
+    for i in range(len(regions)):
+        vals = [fc[s][i] for s in fseeds if fc[s][i] is not None]
+        avg.append(sum(vals) / len(vals) if vals else None)
+    for s in list(fseeds):
+        fc[s + ' (average removed)'] = [None if v is None or a is None else round(v - a, 5) for v, a in zip(fc[s], avg)]
     add('connectivity', 'Resting-state connectivity (HCP)', 'connectivity/hcp_functional_connectivity_course43.csv', fc,
         page='data/connectivity/', unit='correlation (z)', scale='sequential', license=HCP,
         citation=CITE['enigma'] + ' ' + CITE['hcp'], status='report-only',
@@ -233,11 +243,18 @@ def main():
                                  'n_participants', 'status', 'class'))
     bands = {b: bp[b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')}
     bands.update({b + ' (z across regions)': bp[b + '_z'] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')})
+    # The five relative powers sum to 1 in every region, so they are pushed apart by
+    # construction. Centered log-ratios (log of each band over the region's geometric mean
+    # band) are the standard way to compare compositions (Aitchison 1982).
+    clr = region_table(os.path.join(REL, 'rhythms', 'band_power_clr.csv'), regions, members=members,
+                       skip_cols=('structure_abbreviation', 'top_level_structure_name', 'atlas_source_region',
+                                  'n_participants', 'status', 'class'))
+    bands.update({b + ' (centered log-ratio)': clr['clr_' + b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')})
     add('rhythms', 'Rhythm maps (normative intracranial EEG, 5 bands)', 'rhythms/band_power.csv', bands,
         page='data/rhythms/', unit='relative band power', scale='sequential', license='LicenseRef-see-rhythms-README',
         citation=CITE['taylor'], status='module-2',
         what='Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.',
-        caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (grey).')
+        caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (gray).')
 
     # The brain map's label grid is numbered in released-region order, but the browser holds
     # values for the regions the site shows. Write the translation beside the grid so every

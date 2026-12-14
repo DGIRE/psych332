@@ -636,7 +636,7 @@
    "title": "Resting-state connectivity (HCP)",
    "json": "json/connectivity.json",
    "source": "connectivity/hcp_functional_connectivity_course43.csv",
-   "n_maps": 43,
+   "n_maps": 86,
    "n_regions": 43,
    "page": "data/connectivity/",
    "unit": "correlation (z)",
@@ -652,7 +652,7 @@
    "title": "Rhythm maps (normative intracranial EEG, 5 bands)",
    "json": "json/rhythms.json",
    "source": "rhythms/band_power.csv",
-   "n_maps": 10,
+   "n_maps": 15,
    "n_regions": 42,
    "page": "data/rhythms/",
    "unit": "relative band power",
@@ -661,7 +661,7 @@
    "citation": "Taylor, P. N., et al. (2022). Normative brain mapping of interictal intracranial EEG to localize epileptogenic tissue. Brain, 145, 939–949.",
    "status": "module-2",
    "what": "Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.",
-   "caution": "Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (grey)."
+   "caution": "Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (gray)."
   }
  ]
 }

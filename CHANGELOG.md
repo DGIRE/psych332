@@ -2,18 +2,33 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Compare page statistics — 14 December 2026 (correlation-adequacy fixes)
+
+Following the audit of all 55 dataset pairings (Reports/Background Reading/comprehensive/MATH/CORRELATION ADEQUACY):
+
+- **Pairings built from the same data are no longer offered.** With genes as map A, map B cannot be a drug, drug-class or antipsychotic map, and those three cannot be compared with each other or with genes: they are averages of gene-expression maps, so they agree through shared target genes. Rhythm bands cannot be compared with each other, because they are shares of one total. The page explains this under "Comparisons that are not offered", and a link or a change of map A that asks for such a pair moves map B and says why.
+- **The p-value shown is now a spatial one everywhere.** It comes from 200 spatially matched random maps shipped with the release (`spatial-nulls/surrogates/`, 5.4 MB, built by `tools/build_surrogates.py`), or from the existing 1,000-surrogate tests for course genes against fMRI, PET and disorder maps over all regions. The effective-sample-size approximation is used only when neither map has surrogates (genes added from the full repository against each other).
+- **Cortex-only and outside-cortex views no longer show the all-region p-value** for genes against fMRI and PET maps; for 282 comparisons that value belonged to a correlation of the opposite sign.
+- **The p-value that assumes independent regions has left the summary table**; it is quoted in the note beneath, with why it is too small.
+- **DTI wiring correlations are computed with distance from the seed removed** (a partial correlation), and the scatter plot shows what is left; the summary also gives the correlation before the adjustment.
+- **The effective sample size is computed on merged units**, one point per measurement, and every result states the smallest correlation its regions can tell from chance.
+- **Identical maps are listed once** (273 drug entries become 95), and the z-scored rhythm copies are hidden.
+- **New maps:** each resting-state connectivity seed map with the average of all seed maps removed (43), and centered log-ratio rhythm maps (5), on the dataset pages and the Compare page.
+- **The strongest-match buttons allow for the search:** they repeat it with spatially matched random versions of map A and report how often chance finds a match as strong.
+- Fixed four words broken by the 14 December spelling pass ("centerd").
+
 ## Data release v2027.1 — 13 December 2026 (volumetric re-extraction; one PET map retired)
 
 - **fMRI and PET values are now extracted over three-dimensional region masks** built from the Allen Human Reference Atlas – 3D, 2020, for 53 of the 62 regions. The masks ship with the release as `course_regions_62.nii.gz`. The nine regions the atlas cannot give a clean mask keep their previous point-sampled values; `receptors/extraction_provenance.csv` records which is which.
 - **The fMRI table is a different statistic.** Instead of reading a thresholded Neurosynth map at the Allen sample coordinates, the association test is now computed per region from the Neurosynth v7 database: for each term, a chi-square on whether studies carrying that term report a peak within 10 mm of the region mask more often than other studies. No cell is zero any more (896 of 3,100 were), `attention` has a value in every region, and **values can now be negative** — 37% of them are.
-- **The fMRI maps are drawn on a diverging blue–white–red scale centred on zero**, on the dataset pages and in the Data Explorer, because a zero-to-maximum ramp cannot show a negative association. The pre-drawn `fmri-maps/` pictures are regenerated from the release by the new `tools/render_fmri_maps.py`, so they can no longer drift from the data; `--check` reports any drift without writing.
+- **The fMRI maps are drawn on a diverging blue–white–red scale centered on zero**, on the dataset pages and in the Data Explorer, because a zero-to-maximum ramp cannot show a negative association. The pre-drawn `fmri-maps/` pictures are regenerated from the release by the new `tools/render_fmri_maps.py`, so they can no longer drift from the data; `--check` reports any drift without writing.
 - **PET was re-extracted from the same Hansen volumes**, so units and scale are unchanged; old and new agree at a median Spearman of 0.834. `receptors/pet_tracer_coverage.csv` now records what fraction of each region each tracer actually covers — the four Beliveau maps cover cortex far better than deep structures.
 - **`NAT_MRB_hc77_ding` has been retired.** Averaging the Hansen volume of that name over the region masks gives values of the opposite sign to the published column, and the other noradrenaline-transporter volume does not reproduce it either. The column's provenance could not be established, so it was withdrawn rather than shipped untraceable. The PET table now holds 18 maps.
 
 ## Site update — 11 December 2026 (seed regions, and a fix for the deploy check)
 
-- **Connectivity maps now show the seed region in violet** instead of the grey that means "no data": on the DTI wiring and HCP connectivity pages, on both sides of Compare two maps, and in the Data Explorer's DTI tool. The region is outlined as well, so it does not depend on colour vision, and the caption and the key under the map say why it has no value of its own (nothing is measured between a region and itself).
-- The DTI explorer draws its map in the browser rather than showing the pre-drawn picture, which is what allows the seed colour; the pre-drawn `dti-maps/` pictures stay in the release for reference and download.
+- **Connectivity maps now show the seed region in violet** instead of the gray that means "no data": on the DTI wiring and HCP connectivity pages, on both sides of Compare two maps, and in the Data Explorer's DTI tool. The region is outlined as well, so it does not depend on color vision, and the caption and the key under the map say why it has no value of its own (nothing is measured between a region and itself).
+- The DTI explorer draws its map in the browser rather than showing the pre-drawn picture, which is what allows the seed color; the pre-drawn `dti-maps/` pictures stay in the release for reference and download.
 - **Deploy fix.** The pharmacology tables of 11 December were written with Windows line endings, so Git rewrote them to LF on commit and their checksums no longer matched `MANIFEST.csv`; `tools/validate.py` failed and the Pages deployment stopped before publishing. The tables are now LF, `tools/build_data.py` writes `MANIFEST.csv` as LF, `.gitattributes` keeps `data/release/**` byte-for-byte on every platform, and `tools/validate.py` now reports a text file with Windows line endings by name instead of only as a checksum mismatch.
 - The browser smoke test ignores console messages from the embedded Google Drive viewers on the references page, which come and go between runs.
 
@@ -38,10 +53,10 @@ Every one of the 273 drug maps was checked against its US label (openFDA) and th
 
 ## Site update — 11 December 2026 (easier map selection)
 - Every dataset page and both sides of Compare two maps now choose maps from dropdowns instead of typed names: a **Category** dropdown next to a **Map** dropdown, ‹ › buttons to step through, and a **Find** box that matches any part of a name (Enter picks the first match).
-- PET receptors: grouped by neurotransmitter system and labelled by protein, gene and tracer (e.g. “D2 dopamine receptor — DRD2”); Find matches protein, gene or system (“D2”, “dopamine”, “HTR2A”). Each receptor page has a **Compare with its gene** button.
+- PET receptors: grouped by neurotransmitter system and labeled by protein, gene and tracer (e.g. “D2 dopamine receptor — DRD2”); Find matches protein, gene or system (“D2”, “dopamine”, “HTR2A”). Each receptor page has a **Compare with its gene** button.
 - Drugs: a drug-class dropdown (antidepressants, antipsychotics, opioids…) next to the drug-name dropdown; Find also matches target genes (“DRD2”). Genes are grouped by family (dopamine receptors, potassium channels…); DTI wiring and connectivity by brain group.
 - Data Explorer clustergram distance boxes and the Topic Finder's three selection boxes list every choice on click; typing filters.
-- Compare two maps, genome rank: the percentage is now one-sided in the direction of map A's correlation (positive: higher than X% of genes; negative: more negative than X%), map A's own gene is left out of the comparison, and the histogram colours the genes map A beats so the coloured share matches the percentage. Checked against an independent Python computation (PVALB vs gamma 92.8%; SST vs gamma 81.3%).
+- Compare two maps, genome rank: the percentage is now one-sided in the direction of map A's correlation (positive: higher than X% of genes; negative: more negative than X%), map A's own gene is left out of the comparison, and the histogram colors the genes map A beats so the colored share matches the percentage. Checked against an independent Python computation (PVALB vs gamma 92.8%; SST vs gamma 81.3%).
 
 ## Site update — 11 December 2026 (aligned with Canvas)
 - Canvas course 1949072 now links to this site: 113 placeholder and old-site links replaced (pages, quizzes and syllabus).

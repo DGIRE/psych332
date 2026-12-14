@@ -197,7 +197,7 @@ export function collapsePair(x, y, groups) {
 
 // ---------- Spatial autocorrelation ----------
 // Two p-values are reported for every correlation between brain maps. The ordinary one
-// assumes the 60 regions are 60 independent observations, which they are not: neighbouring
+// assumes the 60 regions are 60 independent observations, which they are not: neighboring
 // regions carry similar values in every dataset here, so it is too small. Where the pair is
 // one the release has already tested against variogram-matched surrogate maps, the exact
 // result is used; otherwise an effective sample size is computed from the two maps'
@@ -284,3 +284,134 @@ export function downloadCSV(filename, header, rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 export function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+// ---------- Correlation adequacy fixes (14 December 2026) ----------
+// See Reports/.../MATH/CORRELATION ADEQUACY for the audit behind each of these.
+
+// Correlogram-implied correlation matrix for values on any set of points with a given
+// distance matrix (the effectiveN above is this on region subsets).
+function correlogramFromD(v, Dsub) {
+  const n = v.length, NB = 12, pairs = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push(Dsub[i][j]);
+  const sorted = pairs.slice().sort((p, q) => p - q), edges = [];
+  for (let b = 0; b <= NB; b++) edges.push(sorted[Math.min(sorted.length - 1, Math.round(b * (sorted.length - 1) / NB))]);
+  edges[NB] += 1e-9;
+  const r = ranks(v), mu = mean(r);
+  const sd = Math.sqrt(r.reduce((s, x) => s + (x - mu) * (x - mu), 0) / r.length) || 1;
+  const z = r.map(x => (x - mu) / sd);
+  const c = new Float64Array(NB), cnt = new Int32Array(NB);
+  const binOf = (d) => { for (let b = 0; b < NB; b++) if (d >= edges[b] && d < edges[b + 1]) return b; return -1; };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const b = binOf(Dsub[i][j]); if (b >= 0) { c[b] += z[i] * z[j]; cnt[b]++; } }
+  for (let b = 0; b < NB; b++) c[b] = cnt[b] >= 3 ? Math.max(-0.99, Math.min(0.99, c[b] / cnt[b])) : 0;
+  return { c, cnt, binOf };
+}
+/** Distance between merged units: the mean distance between their member regions. */
+export function unitDistances(M, groups) {
+  const k = groups.length, Du = Array.from({ length: k }, () => new Float64Array(k));
+  for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) {
+    let s = 0, n = 0;
+    for (const i of groups[a]) for (const j of groups[b]) { s += M[i][j]; n++; }
+    Du[a][b] = Du[b][a] = s / n;
+  }
+  return Du;
+}
+/** Clifford-Dutilleul effective sample size computed on merged units (one point per measurement). */
+export function effectiveNUnits(xs, ys, Du) {
+  const n = xs.length;
+  if (!(n > 4)) return n;
+  const A = correlogramFromD(xs, Du), B = correlogramFromD(ys, Du);
+  let tr = n;
+  for (let b = 0; b < 12; b++) tr += 2 * A.cnt[b] * A.c[b] * B.c[b];
+  if (!(tr > 0)) return n;
+  return Math.max(2, Math.min(n, 1 + (n * n) / tr));
+}
+/** The smallest |r| that reaches two-sided p < alpha with n independent observations. */
+export function smallestDetectable(n, alpha = 0.05) {
+  if (!(n > 3)) return NaN;
+  let lo = 0, hi = 0.9999;
+  for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (corrP(m, n) > alpha) lo = m; else hi = m; }
+  return hi;
+}
+
+// Least-squares residuals of v on an intercept plus covariates (1 or 2 of them here).
+function residualize(v, covs) {
+  const n = v.length, k = covs.length + 1;
+  const X = Array.from({ length: n }, (_, i) => [1, ...covs.map(c => c[i])]);
+  const XtX = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => X.reduce((s, r) => s + r[a] * r[b], 0)));
+  const Xty = Array.from({ length: k }, (_, a) => X.reduce((s, r, i) => s + r[a] * v[i], 0));
+  // Gaussian elimination with partial pivoting
+  const Mx = XtX.map((r, i) => [...r, Xty[i]]);
+  for (let c = 0; c < k; c++) {
+    let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(Mx[r][c]) > Math.abs(Mx[p][c])) p = r;
+    [Mx[c], Mx[p]] = [Mx[p], Mx[c]];
+    if (Math.abs(Mx[c][c]) < 1e-12) continue;
+    for (let r = 0; r < k; r++) if (r !== c) { const f = Mx[r][c] / Mx[c][c]; for (let q = c; q <= k; q++) Mx[r][q] -= f * Mx[c][q]; }
+  }
+  const beta = Mx.map((r, i) => Math.abs(r[i]) < 1e-12 ? 0 : r[k] / r[i]);
+  return v.map((y, i) => y - X[i].reduce((s, x, j) => s + x * beta[j], 0));
+}
+/**
+ * Correlation of xs and ys with covariates removed (for DTI seed maps: distance from the
+ * seed). Spearman: ranks of everything, then Pearson of the residuals. Returns the
+ * residuals too, so a permutation or surrogate test can reuse them.
+ */
+export function corrAdjusted(xs, ys, covs, method = 'spearman') {
+  const f = method === 'pearson' ? (a => a) : ranks;
+  const rx = residualize(f(xs), covs.map(f)), ry = residualize(f(ys), covs.map(f));
+  return { r: pearson(rx, ry), rx, ry };
+}
+
+// ---------- Shipped surrogate maps (exact spatial p-values for every pairing) ----------
+let surIndex = null; const surBins = {};
+export async function loadSurrogateIndex() {
+  if (surIndex === null) { try { surIndex = await getJSON(DATA + 'spatial-nulls/surrogates/index.json'); } catch { surIndex = false; } }
+  return surIndex || null;
+}
+/**
+ * 200 spatially matched random versions of one map, rebuilt from its stored ranks.
+ * Returns { n, get(s) } where get(s) gives a 60-region array (NaN where the map has no value),
+ * or null when the map has none (genes added from the 20,736-gene repository, or maps too
+ * small to model).
+ */
+export async function surrogatesFor(dsId, name, values) {
+  const idx = await loadSurrogateIndex();
+  const d = idx && idx.datasets[dsId];
+  const rep = d && d.maps[name];
+  if (!rep) return null;
+  const slot = d.slots[rep];
+  if (!surBins[dsId]) surBins[dsId] = fetch(DATA + 'spatial-nulls/surrogates/' + d.file).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Uint8Array(b));
+  const bin = await surBins[dsId];
+  if (!bin) return null;
+  const units = slot.units, k = units.length;
+  const uv = units.map(g => g.reduce((s, i) => s + values[i], 0) / g.length);
+  if (uv.some(v => !Number.isFinite(v))) return null;
+  const sorted = uv.slice().sort((a, b) => a - b);
+  return {
+    n: idx.surrogates,
+    get(s) {
+      const out = new Float64Array(values.length).fill(NaN);
+      const base = slot.offset + s * k;
+      for (let u = 0; u < k; u++) { const v = sorted[bin[base + u]]; for (const i of units[u]) out[i] = v; }
+      return out;
+    },
+  };
+}
+/** Two-sided surrogate p-value: how often a matched random map does at least as well. */
+export function surrogateP(stat, nullStats) {
+  const ok = nullStats.filter(Number.isFinite);
+  if (!ok.length || !Number.isFinite(stat)) return NaN;
+  return (1 + ok.filter(v => Math.abs(v) >= Math.abs(stat) - 1e-12).length) / (ok.length + 1);
+}
+
+// ---------- Comparisons that are not offered ----------
+// Drug, drug-class and antipsychotic maps are averages of gene-expression maps, so against
+// genes, or against each other, they correlate through their shared target genes by
+// construction. The five rhythm bands are shares of one total, so they are forced apart.
+const PHARM_SETS = new Set(['drugs', 'drug-classes', 'antipsychotics']);
+export function notOffered(a, b) {
+  const pa = PHARM_SETS.has(a), pb = PHARM_SETS.has(b);
+  if (pa && pb) return 'both are built from the same gene-expression maps (each drug map is the average of its target genes), so they correlate through shared target genes by construction';
+  if ((pa && b === 'genes') || (pb && a === 'genes')) return 'drug maps are averages of gene-expression maps, so a drug against its own target genes compares a map with itself';
+  if (a === 'rhythms' && b === 'rhythms') return 'the five bands are shares of one total power, so they are forced apart by construction';
+  return null;
+}

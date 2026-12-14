@@ -22,7 +22,7 @@ On 3 December 2026 it replaced an earlier matrix whose source was undocumented. 
 
 ## Where the numbers come from
 
-- **Source data:** the ENIGMA Toolbox, "HCP connectivity", file `strucMatrix_with_sctx.csv` (Larivière et al., 2021, *Nature Methods* 18:698–700, https://doi.org/10.1038/s41592-021-01186-4; code and data https://github.com/MICA-MNI/ENIGMA, BSD 3-Clause licence).
+- **Source data:** the ENIGMA Toolbox, "HCP connectivity", file `strucMatrix_with_sctx.csv` (Larivière et al., 2021, *Nature Methods* 18:698–700, https://doi.org/10.1038/s41592-021-01186-4; code and data https://github.com/MICA-MNI/ENIGMA, BSD 3-Clause license).
 - **Participants:** 207 unrelated healthy adults from the HCP, aged 22–36.
 - **Tractography:** MRtrix3 anatomically constrained tractography with 40 million streamlines and SIFT2 weighting.
 - **Group matrix:** a distance-dependent group consensus, log-transformed.
@@ -42,13 +42,13 @@ The same mapping was applied to a second, independent group connectome: the Laus
 1. **On the website.** This file is read by `Practicum1-Analysis.html`.
    - `metadata.json` → `dti_regions` lists its 43 regions in the same order as the file.
    - The region maps in `Data/dti-maps/` were redrawn from this file.
-   - The only blank cells are the diagonal (a region with itself). The page leaves it blank on the connectivity heatmap, leaves the region out of its own DTI Explorer plots and maps (where it is drawn dark grey), and, for PCA, UMAP and the clustergram, fills it with the mean of that region's other connections so no region carries an artificial 0.
+   - The only blank cells are the diagonal (a region with itself). The page leaves it blank on the connectivity heatmap, leaves the region out of its own DTI Explorer plots and maps (where it is drawn dark gray), and, for PCA, UMAP and the clustergram, fills it with the mean of that region's other connections so no region carries an artificial 0.
    - Region maps for the 12 regions that are no longer in the matrix were moved to `Data/_to_delete/dti-maps/` and are not used.
 2. **Teach it as a ranking.** The values are log-scaled and depend on the tractography method. "Region A is among region B's strongest partners" is a safe statement; "A is twice as connected as B" is not.
 3. **Absence is weak evidence.** Tractography misses some real connections and invents some false ones, especially for long or crossing tracts. A 0 means "not reliably reconstructed", not "proven absent".
 4. **Hubs and networks.** For graph measures such as degree or strength, use the full symmetric matrix and ignore the diagonal. For a strict analysis, consider leaving out the 7 identical-source pairs, since their values are set by rule.
 5. **Linking to the other course data.** Connectivity can be correlated with the gene-expression and fMRI tables row by row, for example "are regions with similar fMRI profiles also structurally connected?" Use rank (Spearman) statistics.
-6. **DTI region maps.** Each image in `Data/dti-maps/` shows one seed region in dark grey and its connections on a Reds scale that runs from 0 to that seed's strongest connection. Regions not in the connectome are light grey.
+6. **DTI region maps.** Each image in `Data/dti-maps/` shows one seed region in dark gray and its connections on a Reds scale that runs from 0 to that seed's strongest connection. Regions not in the connectome are light gray.
 
 ## Citation
 

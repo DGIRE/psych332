@@ -20,7 +20,7 @@ Everything uses the same **62 course regions**, names and row order as the Modul
 | `band_profile_distance.csv` | 42 × 42 distances between the band profiles of mapped regions | "Regions with the most similar rhythm"; DTI comparison |
 | `band_pca.json` | PCA of the 42 mapped regions on the 5 bands: explained variance, loadings, scores, plus a clustering order | Reference values to check the page's own PCA and clustergram |
 | `patient_electrodes.json` | The maze patient's 8 electrodes: description, contacts, course regions, status, contact quality flags | Rhythm Explorer and Structure Selector ("patient electrodes here") |
-| `metadata.json` | Band edges, region lists (mapped, no data, excluded), source-region groups, map colour scales, map layout, summary statistics, citations | Page set-up |
+| `metadata.json` | Band edges, region lists (mapped, no data, excluded), source-region groups, map color scales, map layout, summary statistics, citations | Page set-up |
 
 ## Integration notes
 
@@ -28,7 +28,7 @@ Everything uses the same **62 course regions**, names and row order as the Modul
 2. **Map layout.** Add one line to `MAP_PICTURE_LAYOUT` in the page script:
    `'band-maps': { refHeight: 816, scale: 1.162, offsetX: 41, offsetY: 40 },`
    The pictures are 2935 × 816 px and use the same placement as `gene-maps` and `fmri-maps`. I checked this by sampling the outline pixels at the layout positions: they match an fMRI map. No per-picture table is needed (unlike DTI).
-3. **No-data regions.** 20 regions have blank values in `band_power.csv` (`status` is `no data` or `excluded (n<5)`). They are grey on the maps. Hover text should say "no normative iEEG data" rather than show 0.
+3. **No-data regions.** 20 regions have blank values in `band_power.csv` (`status` is `no data` or `excluded (n<5)`). They are gray on the maps. Hover text should say "no normative iEEG data" rather than show 0.
 4. **Jump buttons.** "Band most above/below average here" can use the `{band}_z` columns: the band with the largest or smallest z for the marked region.
 5. **Line endings.** Files use LF. Convert to CRLF if the repository convention requires it.
 
@@ -70,8 +70,8 @@ Everything uses the same **62 course regions**, names and row order as the Modul
 ## Caveats for the pages
 
 - **Shared gradients.** Band maps, gene maps and fMRI maps all follow the same broad brain-wide patterns (deep vs neocortex, front vs back). Many correlations are therefore large without being specific: 13–22% of all genes reach |ρ| > 0.5 with each band. Show `pct_genes_weaker` beside every ρ. Treat p and q as descriptive, because spatial autocorrelation makes them too small.
-- **Compositional data.** The five values of a region sum to 1. A region high in one band must be lower in others, and PCA on bands alone is nearly one-dimensional (PC1 = 75%). From 14 December 2026 `band_power_clr.csv` ships the **centred log-ratio** of the same five values alongside the proportions: the log of each band divided by the geometric mean of all five, which is free of the sum-to-one constraint. Run any correlation, PCA or clustering on those, and keep the proportions for reading and plotting.
-  Doing so moves PC1 from **75.0% to 64.9%** over the 42 regions that have all five bands, so about a seventh of the shared variance was the constraint. The rest is real: these maps are strongly one-dimensional whichever way you transform them, and the log-ratios do not rescue a five-dimensional analysis. The mean correlation between bands is -0.226 as proportions and -0.218 as log-ratios, so the negative relationships are not an artefact either.
+- **Compositional data.** The five values of a region sum to 1. A region high in one band must be lower in others, and PCA on bands alone is nearly one-dimensional (PC1 = 75%). From 14 December 2026 `band_power_clr.csv` ships the **centered log-ratio** of the same five values alongside the proportions: the log of each band divided by the geometric mean of all five, which is free of the sum-to-one constraint. Run any correlation, PCA or clustering on those, and keep the proportions for reading and plotting.
+  Doing so moves PC1 from **75.0% to 64.9%** over the 42 regions that have all five bands, so about a seventh of the shared variance was the constraint. The rest is real: these maps are strongly one-dimensional whichever way you transform them, and the log-ratios do not rescue a five-dimensional analysis. The mean correlation between bands is -0.226 as proportions and -0.218 as log-ratios, so the negative relationships are not an artifact either.
 - **Who was recorded.** The atlas comes from people with epilepsy, recorded where clinicians placed electrodes. Deep-structure values rest on few people: thalamus 22, caudate 37, globus pallidus 10 participant-regions.
 - **Patient electrodes.** The frontal electrodes (RAFD, RPFD, RAF) have no course region until their locations are confirmed. The temporal assignments still need checking (`status` in `patient_electrodes.json`). The contact quality flags come from the maze file's `channels.csv`.
 - **Not included.** The Maze ECoG Explorer data (session features from the maze file) is a separate package.

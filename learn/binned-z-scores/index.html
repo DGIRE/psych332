@@ -116,7 +116,7 @@ a{color:#7fc0f0}
   <div class="fig">
     <div class="fig-title">Figure 3 &middot; The built-in cortex-against-rest gradient, before and after</div>
     <svg id="gradSvg" viewBox="0 0 700 320"></svg>
-    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other 23. <strong>Both distributions here were computed before the three cerebellar nuclei were merged</strong>, so they count one cerebellar measurement three times; counting it once raises the new-normalisation average from +0.102 to +0.155, leaving the comparison&rsquo;s direction unchanged but the gap between the two smaller than it looks here. Redoing the old-normalisation side needs the whole rebuild from the raw Allen data, so the figure is left as published and labelled rather than half-corrected. Under the old normalisation the distribution is centred well to the right of zero; under the new one it sits much closer to it. There is no reason a hand-picked set of receptors and ion channels should be higher in cortex on average, and most of the offset that said so was the reference group, not the genes.</div>
+    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other 23. <strong>Both distributions here were computed before the three cerebellar nuclei were merged</strong>, so they count one cerebellar measurement three times; counting it once raises the new-normalization average from +0.102 to +0.155, leaving the comparison&rsquo;s direction unchanged but the gap between the two smaller than it looks here. Redoing the old-normalization side needs the whole rebuild from the raw Allen data, so the figure is left as published and labeled rather than half-corrected. Under the old normalization the distribution is centered well to the right of zero; under the new one it sits much closer to it. There is no reason a hand-picked set of receptors and ion channels should be higher in cortex on average, and most of the offset that said so was the reference group, not the genes.</div>
   </div>
 
   <div class="statrow">
@@ -132,11 +132,11 @@ a{color:#7fc0f0}
   </div>
 
   <h3>One gene, both ways</h3>
-  <p>Take <strong id="exGene"></strong>. Under the old normalisation its cortex-minus-rest difference was <span id="exOld"></span>; under the new one it is <span id="exNew"></span> &mdash; a clear cortical gradient flattened to almost nothing. A student who asked &ldquo;is this gene a cortical gene?&rdquo; would have got a confident yes on one day and a shrug on the next, from the same data, with nothing else changed.</p>
+  <p>Take <strong id="exGene"></strong>. Under the old normalization its cortex-minus-rest difference was <span id="exOld"></span>; under the new one it is <span id="exNew"></span> &mdash; a clear cortical gradient flattened to almost nothing. A student who asked &ldquo;is this gene a cortical gene?&rdquo; would have got a confident yes on one day and a shrug on the next, from the same data, with nothing else changed.</p>
   <p class="note">An earlier version of this page reported that the sign reversed outright. It did not: that reading came from counting the three cerebellar nuclei as three regions when they carry one measurement between them, which pulled the &ldquo;rest&rdquo; average up three times over. The nuclei are now one region, and the honest statement is the weaker one &mdash; the gradient collapses rather than inverts. The lesson is the same, and the correction is itself an example of it: how you count the regions changes the answer.</p>
 
   <div class="fig">
-    <div class="fig-title">Figure 5 &middot; The same gene under both normalisations</div>
+    <div class="fig-title">Figure 5 &middot; The same gene under both normalizations</div>
     <svg id="exSvg" viewBox="0 0 700 330"></svg>
     <div class="fig-cap">Each dot is one of the 60 course regions and the diagonal is where a region would sit if nothing changed. Look at the two clouds separately: the 39 neocortical regions (blue) sit in a tight group that has slipped <em>below</em> the diagonal, so every one of them lost value, while the other 21 (orange) are spread wide and sit on or above it. That relative shift of one whole class against the other is what flattens the gradient.</div>
   </div>
@@ -145,24 +145,24 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">The claim, tested</div>
   <h2>Why the binning matters more than the other choices</h2>
-  <p>The processing pipeline has several decisions in it. Which probe stands for a gene. Which donors to use. How samples are assigned to regions. And the normalisation. It is often said that the normalisation is the most consequential, and it is worth checking that on our own data rather than taking it on authority &mdash; because measured one obvious way, <em>it is not</em>.</p>
+  <p>The processing pipeline has several decisions in it. Which probe stands for a gene. Which donors to use. How samples are assigned to regions. And the normalization. It is often said that the normalization is the most consequential, and it is worth checking that on our own data rather than taking it on authority &mdash; because measured one obvious way, <em>it is not</em>.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 6 &middot; How far each choice moves a single gene&rsquo;s map</div>
     <svg id="choiceSvg" viewBox="0 0 700 250"></svg>
-    <div class="fig-cap">Median correlation between the map you get under one option and the map you get under the other. Lower means the choice matters more. By this measure the probe choice moves an individual map further than the normalisation does.</div>
+    <div class="fig-cap">Median correlation between the map you get under one option and the map you get under the other. Lower means the choice matters more. By this measure the probe choice moves an individual map further than the normalization does.</div>
   </div>
 
-  <p>So why is the normalisation still the one to worry about? Because the two choices make <em>different kinds</em> of change. Swap a probe and that one gene&rsquo;s map moves in its own direction, unrelated to what happens to any other gene. Change the normalisation and every gene moves <em>the same way</em>.</p>
+  <p>So why is the normalization still the one to worry about? Because the two choices make <em>different kinds</em> of change. Swap a probe and that one gene&rsquo;s map moves in its own direction, unrelated to what happens to any other gene. Change the normalization and every gene moves <em>the same way</em>.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 7 &middot; Is the change shared between genes, or private to each?</div>
     <svg id="sharedSvg" viewBox="0 0 700 250"></svg>
-    <div class="fig-cap">Take the difference between the two versions of each gene map and ask how much of that difference is one common pattern. For the normalisation it is <span id="sharedN"></span> of the variance; for the probe choice, <span id="sharedP"></span> &mdash; near what you would get from unrelated noise.</div>
+    <div class="fig-cap">Take the difference between the two versions of each gene map and ask how much of that difference is one common pattern. For the normalization it is <span id="sharedN"></span> of the variance; for the probe choice, <span id="sharedP"></span> &mdash; near what you would get from unrelated noise.</div>
   </div>
 
   <div class="callout">
-    <p>A private error makes one gene&rsquo;s map noisier. A shared error puts the same false pattern into all 150 at once, and that pattern then shows up in every correlation, every principal component and every comparison against an fMRI, PET or disorder map that happens to have a cortex-against-rest gradient of its own &mdash; which most of them do. 65% of genes shift the same way along that axis when the normalisation changes, against 55% for the probe, which is a coin toss.</p>
+    <p>A private error makes one gene&rsquo;s map noisier. A shared error puts the same false pattern into all 150 at once, and that pattern then shows up in every correlation, every principal component and every comparison against an fMRI, PET or disorder map that happens to have a cortex-against-rest gradient of its own &mdash; which most of them do. 65% of genes shift the same way along that axis when the normalization changes, against 55% for the probe, which is a coin toss.</p>
     <p>That is the precise sense in which binning is the most consequential choice: not the largest change, but the only one that is systematic.</p>
   </div>
 </div>
@@ -191,9 +191,9 @@ a{color:#7fc0f0}
   <p>Three habits that follow from all of the above:</p>
   <table>
     <tbody>
-      <tr><th>Say which normalisation</th><td>&ldquo;Allen microarray z-scored within structural class (cortex / subcortex and brainstem / cerebellum)&rdquo; is one clause and it makes your number reproducible.</td></tr>
+      <tr><th>Say which normalization</th><td>&ldquo;Allen microarray z-scored within structural class (cortex / subcortex and brainstem / cerebellum)&rdquo; is one clause and it makes your number reproducible.</td></tr>
       <tr><th>Be careful comparing across classes</th><td>A cortical region and a cerebellar region were scored against different references. Differences between them are the least trustworthy thing on the map.</td></tr>
-      <tr><th>Check a result against the other normalisation</th><td>If a finding only holds one way, it is a finding about the pipeline. The old values are not on the site, but the rebuild script is, and this is a good project.</td></tr>
+      <tr><th>Check a result against the other normalization</th><td>If a finding only holds one way, it is a finding about the pipeline. The old values are not on the site, but the rebuild script is, and this is a good project.</td></tr>
     </tbody>
   </table>
 </div>
@@ -201,7 +201,7 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">Reading</div>
   <h2>Where this comes from</h2>
-  <p>Markello, R. D., Arnatkevi&#269;i&#363;t&#279;, A., Poline, J.-B., Fulcher, B. D., Fornito, A., &amp; Misic, B. (2021). Standardizing workflows in imaging transcriptomics with the abagen toolbox. <em>eLife</em>, 10, e72129. <a href="https://doi.org/10.7554/eLife.72129">doi:10.7554/eLife.72129</a> &mdash; the study of how pipeline choices change results, and the toolbox whose normalisation the course now follows.</p>
+  <p>Markello, R. D., Arnatkevi&#269;i&#363;t&#279;, A., Poline, J.-B., Fulcher, B. D., Fornito, A., &amp; Misic, B. (2021). Standardizing workflows in imaging transcriptomics with the abagen toolbox. <em>eLife</em>, 10, e72129. <a href="https://doi.org/10.7554/eLife.72129">doi:10.7554/eLife.72129</a> &mdash; the study of how pipeline choices change results, and the toolbox whose normalization the course now follows.</p>
   <p>Hawrylycz, M. J., et al. (2015). Canonical genetic signatures of the adult human brain. <em>Nature Neuroscience</em>, 18, 1832&ndash;1844. <a href="https://doi.org/10.1038/nn.4171">doi:10.1038/nn.4171</a> &mdash; differential stability, which decides which probe stands for each gene.</p>
   <p class="muted">The method is documented in <code>data/release/v2027.1/gene_expression_README.md</code>. Every number on this page was computed from release v2027.1.</p>
 </div>
@@ -277,7 +277,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
   for(let i=0;i<h.length;i++) svg.appendChild(el('rect',{x:L+i*bw,y:ys(h[i]),width:bw-1.5,height:(H-B)-ys(h[i]),fill:'#5aa6dd',opacity:.88}));
   svg.appendChild(el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:AX}));
   for(const v of [0,0.25,0.5,0.75,1]) svg.appendChild(txt(L+v*(W-L-R),H-B+18,v.toFixed(2),{anchor:'middle'}));
-  svg.appendChild(txt(W/2,H-12,'correlation between a gene’s map under the two normalisations',{anchor:'middle',size:12.5}));
+  svg.appendChild(txt(W/2,H-12,'correlation between a gene’s map under the two normalizations',{anchor:'middle',size:12.5}));
   const m=P2.per_gene_r.median, xm=L+m*(W-L-R);
   svg.appendChild(el('line',{x1:xm,y1:T,x2:xm,y2:H-B,stroke:'#ffd47a','stroke-width':1.8,'stroke-dasharray':'5 4'}));
   svg.appendChild(txt(xm-8,T+14,'median '+m.toFixed(2),{anchor:'end',fill:'#ffd47a',size:12}));
@@ -306,7 +306,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
 // Figure 6: how far each choice moves a map
 (function(){
   const svg=document.getElementById('choiceSvg'),W=700,H=250,L=228,R=64,T=28,B=54;
-  const c=P2.choices, rows=[['Probe: best vs next best',c.probe[0]],['Normalisation: class vs all tissue',c.norm[0]],['Donors: six vs five',c.donor[0]]];
+  const c=P2.choices, rows=[['Probe: best vs next best',c.probe[0]],['Normalization: class vs all tissue',c.norm[0]],['Donors: six vs five',c.donor[0]]];
   const xs=v=>L+((v-0.6)/0.4)*(W-L-R);
   rows.forEach((r,i)=>{
     const y=T+i*44;
@@ -322,7 +322,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
 // Figure 7: shared or private
 (function(){
   const svg=document.getElementById('sharedSvg'),W=700,H=250,L=190,R=90,T=34,B=48;
-  const s=P2.shared, rows=[['Normalisation',s.shared_norm[1],'#e2793f'],['Probe choice',s.shared_probe[1],'#4e9ad8']];
+  const s=P2.shared, rows=[['Normalization',s.shared_norm[1],'#e2793f'],['Probe choice',s.shared_probe[1],'#4e9ad8']];
   const xs=v=>L+(v/100)*(W-L-R);
   rows.forEach((r,i)=>{
     const y=T+i*54;

@@ -58,13 +58,20 @@ export function itemsFor(ds, index) {
     case 'functions':
       return names.map(n => ({ value: n, label: words(n), category: '', search: `${n} ${words(n)}` }));
     case 'wiring': case 'connectivity':
-      return names.map(n => ({ value: n, label: n, category: index.groups[n] ? title(index.groups[n]) : 'Other', search: `${n} ${index.groups[n] || ''} ${index.abbr[n] || ''}` }));
+      return names.map(n => {
+        // Connectivity also offers each seed map with the average of all seed maps removed.
+        const base = seedName(n), resid = base !== n;
+        return { value: n, label: n, category: resid ? 'Average seed map removed' : (index.groups[base] ? title(index.groups[base]) : 'Other'),
+                 search: `${n} ${index.groups[base] || ''} ${index.abbr[base] || ''}${resid ? ' residual minus mean average removed' : ''}` };
+      });
     case 'rhythms':
-      return names.map(n => ({ value: n, label: words(n), category: n.includes('(z') ? 'z-scored across regions' : 'Relative power', search: n }));
+      return names.map(n => ({ value: n, label: words(n), category: n.includes('(z') ? 'z-scored across regions' : n.includes('log-ratio') ? 'Centered log-ratio' : 'Relative power', search: `${n} ${n.includes('log-ratio') ? 'clr compositional' : ''}` }));
     default:
       return names.map(n => ({ value: n, label: (ds.map_labels && ds.map_labels[n]) || n, category: '', search: n }));
   }
 }
+/** The seed region a connectivity or wiring map belongs to (its name without any suffix). */
+export function seedName(n) { return String(n).replace(/ \(average removed\)$/, ''); }
 export function petGene(n) { return PET[n] ? PET[n][2].split(' ')[0] : null; }
 
 // Gene -> the PET maps whose tracer binds the protein that gene makes
@@ -90,10 +97,13 @@ export function makePicker(el, { id, label = 'Map', onChange }) {
     <div><label for="${id}-find">Find (any part of a name)</label><input id="${id}-find" type="search" autocomplete="off" placeholder="e.g. dopamine, D2, halo…" style="width:200px"></div>`;
   const cat = el.querySelector(`#${id}-cat`), item = el.querySelector(`#${id}-item`), find = el.querySelector(`#${id}-find`);
   let items = [], value = null;
-  function fill(keep) {
+  function visible() {
     const q = find.value.trim().toLowerCase();
     const c = cat.value;
-    const shown = items.filter(i => (!c || i.category === c) && (!q || (i.label + ' ' + i.search).toLowerCase().includes(q)));
+    return items.filter(i => (!c || i.category === c) && (!q || (i.label + ' ' + i.search).toLowerCase().includes(q)));
+  }
+  function fill(keep) {
+    const shown = visible();
     item.innerHTML = shown.length ? shown.map(i => `<option value="${esc(i.value)}">${esc(i.label)}${i.note ? ' · ' + esc(i.note) : ''}</option>`).join('')
       : '<option value="" disabled>No match</option>';
     if (keep && shown.some(i => i.value === value)) item.value = value;
@@ -123,6 +133,10 @@ export function makePicker(el, { id, label = 'Map', onChange }) {
     },
     set(v) { if (!items.some(i => i.value === v)) { item.insertAdjacentHTML('afterbegin', `<option value="${esc(v)}">${esc(v)}</option>`); } value = v; item.value = v; },
     get value() { return value; },
+    /** The items the list is showing now: the chosen category, narrowed by the find box. */
+    shown() { return visible(); },
+    /** The category the list is limited to, or '' for all. */
+    get category() { return cat.value; },
     item(v) { return items.find(i => i.value === (v ?? value)); },
   };
 }
