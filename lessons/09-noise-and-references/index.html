@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: Noise, references and the shared signal &middot; PSYCH 332</title>
+<meta name="description" content="Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and see how noise biases an EMG tension index.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 9</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 9 &middot; Tuesday, March 2 &middot; Module 2</div>
+  <h1>Noise, references and the shared signal</h1>
+  <p>Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and see how noise biases an EMG tension index.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 9</span><span class="chip"><a href="../../quizzes/7/">Quiz 7: Noise and its removal</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>See how a shared reference and the mains supply make every contact look alike.</li>
+    <li>Compare four ways of removing what the contacts share: common average, bipolar, regression on the first principal component, and a notch filter.</li>
+    <li>Watch one bad contact spoil a common average.</li>
+    <li>Compute an EMG tension index and see how noise biases it.</li>
+  </ul>
+  <p class="muted">The recordings here are simulated, so the true brain signal at each contact is known and every method can be scored. Quiz 7 uses your own day-1 EMG file.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>Eight contacts, one reference</h2>
+  <p>Every contact is recorded against the same reference electrode. Anything at the reference (muscle, movement, drift) and anything that reaches all wires (the 60 Hz supply) appears on every channel. The correlation matrix shows how alike the channels are.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a simulated strip of eight contacts</div>
+    <div class="controls">
+      <label>Method <select id="ref"><option value="raw">as recorded (shared reference)</option><option value="car">common average</option><option value="bip">bipolar (neighbor minus neighbor)</option><option value="pc1">regress out the first principal component</option></select></label>
+      <label><input type="checkbox" id="notch"> Notch 60 Hz</label>
+      <label><input type="checkbox" id="bad" checked> Contact 6 is loose</label>
+      <label><input type="checkbox" id="dropBad"> Leave contact 6 out</label>
+    </div>
+    <div class="two">
+      <div class="svgwrap"><svg id="trSvg" viewBox="0 0 420 330"></svg></div>
+      <div class="svgwrap"><svg id="cmSvg" viewBox="0 0 260 300"></svg></div>
+    </div>
+    <div class="tablewrap"><table id="refTable"></table></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+  <details class="think"><summary>Think about it: if the common average removes the reference noise so well, why not always use it?</summary><p>It subtracts whatever all contacts share, including real brain activity that is widespread, and it spreads any single noisy contact into all the others. Bipolar referencing keeps only what differs between neighbors: very local, but it no longer tells you about one contact. Each method changes the question the signal answers.</p></details>
+  <p>The <a href="../../learn/signal-processing/">signal processing tutorial</a> covers filters and referencing in more depth.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>The EMG tension index</h2>
+  <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds to both envelopes and pulls the ratio toward 1.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a simulated EMG recording, rest then task</div>
+    <div class="controls">
+      <label>True task ÷ rest muscle activity <input type="range" id="ratio" min="1" max="4" step="0.1" value="2"> <span id="ratioL"></span></label>
+      <label>Mains amplitude <input type="range" id="mainsA" min="0" max="3" step="0.1" value="1.5"> <span id="mainsL"></span></label>
+      <label>Cleaning <select id="clean"><option value="none">none</option><option value="notch">notch 60 Hz and harmonics</option><option value="hp">high-pass 20 Hz + notch</option></select></label>
+    </div>
+    <svg id="emgSvg" viewBox="0 0 700 260"></svg>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Set the true ratio to 2 and raise the mains amplitude with no cleaning. Which way is the index biased? Then turn on the notch.</p></div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 7</h2>
+  <p>Quiz 7 asks about referencing and noise reduction, and about the tension index and noise in your own day-1 EMG file. You should now be able to:</p>
+  <ul>
+    <li>say what each referencing method removes and what it costs;</li>
+    <li>spot a bad contact from a correlation matrix and keep it out of an average;</li>
+    <li>compute a tension index in ratio and dB, and say how noise in both periods biases it.</li>
+  </ul>
+  <p><a href="../../quizzes/7/">Quiz 7 workspace</a> &middot; <a href="../../data/your-emg/">Your EMG</a> &middot; <a href="../../learn/signal-processing/">Tutorial: signal processing</a></p>
+</div>
+
+<div class="lnav"><a href="../08-behavior-has-states/">&larr; Lesson 8: Behavior has states</a><a href="../10-contacts-and-the-task/">Lesson 10: Contacts and the task &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, mean, sd, shapedNoise, rng, ready, fail, fft, nextPow2, pearson, eigSym } from '../kit.js';
+
+const FS = 500, NS = FS * 20, NC = 8, BAD = 5;
+let SIM;
+function simulate() {
+  const r = rng(91);
+  const own = Array.from({ length: NC }, (_, c) => shapedNoise(NS, FS, f => f < 0.5 ? 0 : Math.sqrt(f ** -1.5 * (1 + (c < 4 ? 5 : 0.5) * Math.exp(-(((f - 10) / 1.5) ** 2)) + (c >= 4 ? 3 : 0.3) * Math.exp(-(((f - 20) / 3) ** 2)))), r));
+  const local = own.map((x, c) => Float64Array.from(x, (v, i) => 0.8 * v + 0.45 * (c > 0 ? own[c - 1][i] : 0)));
+  const drift = shapedNoise(NS, FS, f => f < 0.05 ? 0 : f < 3 ? 1 / f : 0, r), musc = shapedNoise(NS, FS, f => f > 30 && f < 200 ? 1 : 0, r);
+  const burst = Float64Array.from({ length: NS }, (_, i) => 0.3 + 1.6 * Math.max(0, Math.sin(2 * Math.PI * i / FS / 5.3)) ** 6);
+  const refN = Float64Array.from({ length: NS }, (_, i) => 0.9 * drift[i] + 0.9 * musc[i] * burst[i]);
+  const gain = Array.from({ length: NC }, () => 0.85 + 0.3 * r()), pops = Float64Array.from({ length: NS }, () => 0);
+  for (let k = 0; k < 14; k++) { const t0 = Math.floor(r() * (NS - FS)); for (let i = 0; i < FS / 2; i++) pops[t0 + i] += 4 * Math.exp(-i / 40) * (r() < 0.5 ? 1 : -1) * (i === 0 ? 1 : 1); }
+  SIM = { local, refN, gain, pops, badNoise: shapedNoise(NS, FS, f => f < 0.3 ? 0 : 1 / Math.sqrt(f), r) };
+}
+function recorded() {
+  const bad = $('bad').checked;
+  return SIM.local.map((x, c) => Float64Array.from(x, (v, i) => {
+    let y = v - SIM.refN[i] + 0.9 * SIM.gain[c] * Math.sin(2 * Math.PI * 60 * i / FS);
+    if (bad && c === BAD) y = 0.15 * v - SIM.refN[i] + 3.5 * SIM.gain[c] * Math.sin(2 * Math.PI * 60 * i / FS) + 2.5 * SIM.badNoise[i] + SIM.pops[i];
+    return y;
+  }));
+}
+function notch(x, fs, hs = [60]) { const NP = nextPow2(x.length), re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < x.length; i++) re[i] = x[i]; fft(re, im); for (let k = 0; k < NP; k++) { const f = Math.min(k, NP - k) * fs / NP; if (hs.some(h => Math.abs(f - h) < 1)) { re[k] = 0; im[k] = 0; } } fft(re, im, true); return Float64Array.from({ length: x.length }, (_, i) => re[i]); }
+function highpass(x, fs, fc) { const NP = nextPow2(x.length), re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < x.length; i++) re[i] = x[i]; fft(re, im); for (let k = 0; k < NP; k++) { const f = Math.min(k, NP - k) * fs / NP; if (f < fc) { re[k] = 0; im[k] = 0; } } fft(re, im, true); return Float64Array.from({ length: x.length }, (_, i) => re[i]); }
+function corrMat(X) { return X.map(a => X.map(b => pearson(a, b))); }
+function pc1Share(X) { const { vals } = eigSym(corrMat(X)); return vals[0] / vals.reduce((s, v) => s + Math.max(0, v), 0); }
+function removePC1(X) {
+  const n = X.length, m = X.map(x => mean(x)), s = X.map(x => sd(x)), Zs = X.map((x, c) => Float64Array.from(x, v => (v - m[c]) / s[c]));
+  const w = eigSym(corrMat(Zs)).vecs[0];
+  const pc = Float64Array.from({ length: X[0].length }, (_, i) => Zs.reduce((t, z, c) => t + w[c] * z[i], 0));
+  return X.map((x, c) => { const b = pearson(x, pc) * sd(x) / sd(pc); return Float64Array.from(x, (v, i) => v - b * pc[i]); });
+}
+
+function step1() {
+  const meth = $('ref').value, drop = $('dropBad').checked && $('bad').checked;
+  let R = recorded(); if ($('notch').checked) R = R.map(x => notch(x, FS));
+  let out, labels, truth;
+  const use = [...Array(NC).keys()].filter(c => !(drop && c === BAD));
+  if (meth === 'raw') { out = R; labels = R.map((_, c) => `${c + 1}`); truth = SIM.local; }
+  else if (meth === 'car') { const avg = Float64Array.from({ length: NS }, (_, i) => use.reduce((s, c) => s + R[c][i], 0) / use.length); out = R.map(x => Float64Array.from(x, (v, i) => v - avg[i])); labels = R.map((_, c) => `${c + 1}`); const tavg = Float64Array.from({ length: NS }, (_, i) => use.reduce((s, c) => s + SIM.local[c][i], 0) / use.length); truth = SIM.local.map(x => Float64Array.from(x, (v, i) => v - tavg[i])); }
+  else if (meth === 'bip') { const pairs = []; for (let c = 0; c < NC - 1; c++) pairs.push([c, c + 1]); out = pairs.map(([a, b]) => Float64Array.from(R[a], (v, i) => v - R[b][i])); labels = pairs.map(([a, b]) => `${a + 1}−${b + 1}`); truth = pairs.map(([a, b]) => Float64Array.from(SIM.local[a], (v, i) => v - SIM.local[b][i])); }
+  else { const sub = use.map(c => R[c]), cl = removePC1(sub); out = R.map((x, c) => use.includes(c) ? cl[use.indexOf(c)] : x); labels = R.map((_, c) => `${c + 1}`); truth = SIM.local; }
+  const show = out.map((_, k) => k).filter(k => meth === 'bip' ? !(drop && (k === BAD || k === BAD - 1)) : !(drop && k === BAD));
+  // traces: 4 s window
+  const t0 = FS * 6, w = FS * 4, svg = clear($('trSvg')), H = 330, rowH = (H - 30) / out.length;
+  const sds = show.map(k => sd(Array.from(out[k].slice(t0, t0 + w)))).sort((u, v) => u - v), scale = 3 * (sds[Math.floor(sds.length / 2)] || 1);
+  out.forEach((x, k) => { const seg = Array.from(x.slice(t0, t0 + w)), s = scale, y0 = 14 + rowH * (k + 0.5); let d = ''; seg.forEach((v, i) => { if (i % 2) return; d += (d ? 'L' : 'M') + (40 + i / w * 370).toFixed(1) + ' ' + (y0 - Math.max(-rowH * 0.48, Math.min(rowH * 0.48, v / s * rowH * 0.5))).toFixed(1); }); svg.appendChild(el('path', { d, fill: 'none', stroke: show.includes(k) ? COL.sky : '#4a5a6a', 'stroke-width': 0.8 })); svg.appendChild(txt(4, y0 + 4, labels[k], { size: 10.5, fill: (meth === 'bip' ? labels[k].includes(String(BAD + 1)) : k === BAD) && $('bad').checked ? COL.orange : COL.text })); });
+  svg.appendChild(txt(40, H - 4, '4 seconds, all channels on one scale (clipped at the row edges)', { size: 10.5 }));
+  // correlation matrix
+  const C = corrMat(out), cs = clear($('cmSvg')), cell = Math.min(28, 220 / out.length);
+  C.forEach((row, a) => row.forEach((v, b) => { const c = v < 0 ? `rgba(78,154,216,${Math.min(1, -v)})` : `rgba(226,121,63,${Math.min(1, v)})`; cs.appendChild(el('rect', { x: 30 + b * cell, y: 20 + a * cell, width: cell - 1, height: cell - 1, fill: a === b ? '#33475b' : c })); }));
+  labels.forEach((l, k) => { cs.appendChild(txt(26, 20 + k * cell + cell / 2 + 4, l, { size: 9.5, anchor: 'end' })); });
+  cs.appendChild(txt(30, 14, 'correlation between channels', { size: 11, fill: COL.text }));
+  cs.appendChild(txt(30, 20 + out.length * cell + 16, 'orange: positive · blue: negative', { size: 10 }));
+  const off = []; show.forEach(a => show.forEach(b => { if (a < b) off.push(C[a][b]); }));
+  const rec = show.map(k => pearson(out[k], truth[k])), share = pc1Share(show.map(k => out[k]));
+  $('refTable').innerHTML = '<tr><th>Measure (channels in blue)</th><th class="num">Value</th></tr>' +
+    `<tr><td>Average correlation between channels</td><td class="num">${f2(mean(off))}</td></tr><tr><td>Variance on the first principal component</td><td class="num">${(100 * share).toFixed(0)}%</td></tr><tr><td>Average correlation with the true signal for this method</td><td class="num">${f2(mean(rec))}</td></tr>`;
+  $('ro1').innerHTML = { raw: 'As recorded, the reference noise and mains dominate: the channels look alike and match the true brain signal poorly.', car: 'The common average subtracts what all channels share. Watch what happens to the good channels when the loose contact is included in the average, then leave it out.', bip: 'Each bipolar channel is the difference of two neighbors, so anything common to both cancels, including shared reference noise. What remains is very local.', pc1: 'Regressing out the first principal component removes the single pattern that most channels share. It works when the noise is the largest shared signal.' }[meth] + (drop ? ' Gray traces are left out of the summary.' : '');
+}
+
+let emgT;
+function step2() {
+  const ratio = +$('ratio').value, A = +$('mainsA').value, clean = $('clean').value; $('ratioL').textContent = ratio.toFixed(1); $('mainsL').textContent = A.toFixed(1);
+  const fs = 1000, half = fs * 10, n = 2 * half, r = rng(33);
+  const m = shapedNoise(n, fs, f => f > 20 && f < 450 ? 1 : 0, r), drift = shapedNoise(n, fs, f => f > 0.1 && f < 4 ? 1 / f : 0, r);
+  let x = Float64Array.from({ length: n }, (_, i) => (i < half ? 1 : ratio) * m[i] + 1.5 * drift[i] + A * (Math.sin(2 * Math.PI * 60 * i / fs) + 0.3 * Math.sin(2 * Math.PI * 180 * i / fs)));
+  if (clean === 'notch') x = notch(x, fs, [60, 120, 180]); if (clean === 'hp') x = notch(highpass(x, fs, 20), fs, [60, 120, 180]);
+  const w = fs / 4, env = new Float64Array(n); let s = 0; for (let i = 0; i < n; i++) { s += Math.abs(x[i]); if (i >= w) s -= Math.abs(x[i - w]); env[i] = s / Math.min(i + 1, w); }
+  const rest = mean(Array.from(env.slice(w, half))), task = mean(Array.from(env.slice(half + w, n))), idx = task / rest;
+  const svg = clear($('emgSvg')), step = 20, X = [], Y = [], E = []; for (let i = 0; i < n; i += step) { X.push(i / fs); Y.push(x[i]); E.push(env[i]); }
+  const lim = Math.max(...Y.map(Math.abs)) * 1.05, a = axes(svg, { x0: 0, x1: 20, y0: -lim, y1: lim, H: 260, xt: [0, 5, 10, 15, 20], fx: v => v + ' s', yt: [], xlab: 'time (rest 0–10 s, task 10–20 s)' });
+  path(svg, a.xs, a.ys, X, Y, '#5f7a94', 0.6); path(svg, a.xs, a.ys, X, E, COL.yellow, 2);
+  svg.appendChild(el('line', { x1: a.xs(10), x2: a.xs(10), y1: a.T, y2: a.ys(-lim), stroke: AX, 'stroke-dasharray': '4 4' }));
+  legend(svg, 70, 30, [['signal', '#5f7a94', 'line'], ['envelope', COL.yellow, 'line']]);
+  const trueDb = 20 * Math.log10(ratio);
+  $('ro2').innerHTML = `Mean envelope: rest ${rest.toFixed(2)}, task ${task.toFixed(2)}. Tension index = <strong>${idx.toFixed(2)}</strong> (${(20 * Math.log10(idx)).toFixed(1)} dB); the true muscle ratio is ${ratio.toFixed(1)} (${trueDb.toFixed(1)} dB). ${Math.abs(20 * Math.log10(idx) - trueDb) > 1 ? 'The index is pulled toward 1 (0 dB), because noise adds the same amount to both envelopes.' : 'Within 1 dB of the truth.'}`;
+}
+
+(async () => {
+  simulate(); step1();
+  ['ref', 'notch', 'bad', 'dropBad'].forEach(id => $(id).addEventListener('change', step1));
+  step2(); ['ratio', 'mainsA'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(emgT); emgT = setTimeout(step2, 80); })); $('clean').addEventListener('change', step2);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

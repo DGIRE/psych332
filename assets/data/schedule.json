@@ -11,7 +11,8 @@
    "title": "Course introduction; tour of the website",
    "sub": "Practice quiz assigned (not graded)",
    "module": 1,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-1-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-1-tuesday-walkthrough",
+   "lesson": "lessons/01-maps-as-tables/"
   },
   {
    "week": 2,
@@ -19,7 +20,8 @@
    "title": "Getting ready for the brain demo: the course atlas regions in 3D",
    "sub": "No quiz this week",
    "module": 1,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-2-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-2-tuesday-walkthrough",
+   "lesson": "lessons/02-regions-and-z-scores/"
   },
   {
    "week": 3,
@@ -27,7 +29,8 @@
    "title": "Reading and comparing gene maps",
    "sub": "Quiz 1 assigned",
    "module": 1,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-3-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-3-tuesday-walkthrough",
+   "lesson": "lessons/03-comparing-two-maps/"
   },
   {
    "week": 4,
@@ -35,7 +38,8 @@
    "title": "Organization and function",
    "sub": "Quiz 2 assigned",
    "module": 1,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-4-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-4-tuesday-walkthrough",
+   "lesson": "lessons/04-structure-and-best-of-many/"
   },
   {
    "week": 5,
@@ -43,7 +47,8 @@
    "title": "Wiring and drugs; proposal feedback",
    "sub": "Quiz 3 assigned",
    "module": 1,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-5-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-5-tuesday-walkthrough",
+   "lesson": "lessons/05-wiring-receptors-drugs/"
   },
   {
    "week": 6,
@@ -51,7 +56,8 @@
    "title": "Report figure clinic; Module 2 launch: reading a spectrum and rhythm maps",
    "sub": "Module 2 warm-up and Quiz 4 assigned",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-6-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-6-tuesday-walkthrough",
+   "lesson": "lessons/06-figures-and-spectra/"
   },
   {
    "week": 7,
@@ -59,7 +65,8 @@
    "title": "Rhythm–gene, rhythm–fMRI and rhythm–DTI bridges; parvalbumin interneurons and fast rhythms",
    "sub": "Quiz 5 assigned",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-tuesday-walkthrough",
+   "lesson": "lessons/07-rhythms-meet-module-1/"
   },
   {
    "week": 8,
@@ -67,7 +74,8 @@
    "title": "The MAZE task and session; behavior; mains peaks in your pilot file",
    "sub": "Quiz 6 assigned",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-tuesday-walkthrough",
+   "lesson": "lessons/08-behavior-has-states/"
   },
   {
    "week": 9,
@@ -75,7 +83,8 @@
    "title": "Noise reduction: referencing notebook; the tension index and noise in your day-1 file",
    "sub": "Quiz 7 assigned",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-tuesday-walkthrough",
+   "lesson": "lessons/09-noise-and-references/"
   },
   {
    "week": 10,
@@ -83,7 +92,8 @@
    "title": "Contacts and task: event-locked averages and decoding; EMG statistics; proposal feedback",
    "sub": "Quiz 8 assigned",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-tuesday-walkthrough"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-tuesday-walkthrough",
+   "lesson": "lessons/10-contacts-and-the-task/"
   }
  ],
  "thursdays": [

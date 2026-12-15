@@ -2,6 +2,15 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Interactive lessons — 15 December 2026
+
+- **New section, Lessons** (in the site menu after This Week): ten guided, interactive lessons, one for each Tuesday session from January 5 to March 9. Each walks through that week's methods step by step and ends with what to be ready for in that week's quiz, with links to the quiz workspace, the data pages and the tutorials.
+- Module 1 lessons (1–5) run on the course data release: maps as tables, regions and z-scores, comparing two maps with shuffles and spatially matched random maps, PCA, clustering and the best of many tests, and wiring with distance removed, mRNA against PET and how drug maps are built. Lesson 6 covers report figures and reading a spectrum; Lesson 7 the rhythm maps and their bridges to Module 1.
+- Module 2 lessons (8–10) use simulated data with known answers where the real data are students' own or not in the release: behavioral states with k-means and an HMM, choosing the number of states, shifted-event nulls, mains peaks, referencing and bad contacts, the EMG tension index, event-locked averages, corrections for 72 tests, decoding without leakage, and Friedman and Wilcoxon tests.
+- Lessons do not give quiz answers: maps that a quiz asks about are left out of their menus, and Lesson 6 uses practice band maps built from shuffled values.
+- The week schedule now links each Tuesday to its lesson. Added to site search.
+- Spatial autocorrelation tutorial: the strategies table now tests both maps against their spatially matched random maps and reports the larger p, like the Compare page.
+
 ## Spatial autocorrelation tutorial — 15 December 2026
 
 - **New tutorial, Learn › Spatial autocorrelation.** Built on the real course data: how a correlogram is made (every pair of regions, product of z-scores against distance), correlograms for all ten datasets with a summary table, autocorrelation painted on the brain from the cuneus (distance, correlogram prediction and observed similarity across every map in a dataset; any region can be the seed), a real map beside a shuffled map and a spatially matched random map, and nine strategies for reducing the impact of autocorrelation with a live comparison (ordinary p, shuffles, effective n, spatially matched maps, cortex only, spatial eigenvectors removed).

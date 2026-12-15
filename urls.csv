@@ -66,3 +66,14 @@ Learn,learn/hmm/,Hidden Markov models explainer,2027-02-23
 Learn,learn/neural-decoding/,Neural decoding explainer,2027-03-04
 Learn,learn/glossary/,Glossary,2027-01-04
 Learn,learn/figures/,Exporting a figure,2027-01-05
+Lessons,lessons/,Lessons index: one interactive lesson per Tuesday,2027-01-04
+Lessons,lessons/01-maps-as-tables/,"Lesson 1: A brain map is a data table",2027-01-05
+Lessons,lessons/02-regions-and-z-scores/,"Lesson 2: Regions, z-scores and neighbors",2027-01-12
+Lessons,lessons/03-comparing-two-maps/,"Lesson 3: Comparing two maps: how many observations?",2027-01-19
+Lessons,lessons/04-structure-and-best-of-many/,"Lesson 4: Structure across many maps, and the best of many",2027-01-26
+Lessons,lessons/05-wiring-receptors-drugs/,"Lesson 5: Wiring, distance, receptors and drugs",2027-02-02
+Lessons,lessons/06-figures-and-spectra/,"Lesson 6: Figures that carry their statistics; reading a spectrum",2027-02-09
+Lessons,lessons/07-rhythms-meet-module-1/,"Lesson 7: Rhythm maps meet the Module 1 maps",2027-02-16
+Lessons,lessons/08-behavior-has-states/,"Lesson 8: Behavior has states",2027-02-23
+Lessons,lessons/09-noise-and-references/,"Lesson 9: Noise, references and the shared signal",2027-03-02
+Lessons,lessons/10-contacts-and-the-task/,"Lesson 10: Contacts and the task",2027-03-09

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Figures that carry their statistics; reading a spectrum &middot; PSYCH 332</title>
+<meta name="description" content="Build a figure a reader can judge from its caption, read the slope, rhythm peaks and mains peak of a power spectrum, and see how normalization decides where a band is strongest.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 6</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 6 &middot; Tuesday, February 9 &middot; Module 2</div>
+  <h1>Figures that carry their statistics; reading a spectrum</h1>
+  <p>Build a figure a reader can judge from its caption, read the slope, rhythm peaks and mains peak of a power spectrum, and see how normalization decides where a band is strongest.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 6</span><span class="chip"><a href="../../quizzes/4/">Module 2 warm-up and Quiz 4: Rhythm maps</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Build a figure that a reader can judge without you in the room, one element at a time.</li>
+    <li>Read a power spectrum: the 1/f slope, the rhythm peaks, and the narrow mains peak that is not brain.</li>
+    <li>Practice finding where a band is strongest on a brain map, and see why the answer depends on how the maps were normalized.</li>
+  </ul>
+  <p class="muted">Quiz 4 asks where each real band is strongest. The maps in Step 3 are practice maps built from shuffled course values, so their answers are not the real ones.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>Figure clinic: what a reader needs</h2>
+  <p>Every figure you hand in for Module 1 is a scatter of two maps. Tick each element to add it, and watch the caption build itself. A figure is ready when a reader could check your claim from the figure and caption alone.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a figure, one element at a time</div>
+    <div class="controls" id="checks">
+      <label><input type="checkbox" data-k="axes"> Axis labels with units</label>
+      <label><input type="checkbox" data-k="groups"> Regions colored by group, with a key</label>
+      <label><input type="checkbox" data-k="stat"> Statistic, n and spatial p</label>
+      <label><input type="checkbox" data-k="title"> A title that states the finding</label>
+      <label><input type="checkbox" data-k="label"> The most extreme regions named</label>
+    </div>
+    <div class="controls"><label>Map A <select id="fa"></select></label> <label>Map B <select id="fb"></select></label></div>
+    <svg id="figSvg" viewBox="0 0 700 380"></svg>
+    <div class="readout" id="cap"></div>
+  </div>
+  <p>More on this in the <a href="../../learn/figures/">figure tutorial</a>.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Reading a power spectrum</h2>
+  <p>Module 2 starts from a spectrum: how much power a recording has at each frequency. Brain signals have a falling background (power roughly proportional to 1/f<sup>χ</sup>) with bumps on top where a rhythm is present. Build a synthetic spectrum and read it.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a synthetic spectrum</div>
+    <div class="controls">
+      <label>1/f exponent χ <input type="range" id="chi" min="0.5" max="3" step="0.1" value="1.8"> <span id="chiL"></span></label>
+      <label>Alpha frequency <input type="range" id="af" min="7" max="13" step="0.5" value="10"> <span id="afL"></span></label>
+      <label>Alpha strength <input type="range" id="aa" min="0" max="12" step="0.5" value="5"> <span id="aaL"></span></label>
+      <label>Beta strength <input type="range" id="ba" min="0" max="8" step="0.5" value="2"> <span id="baL"></span></label>
+      <label><input type="checkbox" id="mains" checked> Mains (60 Hz)</label>
+      <label><input type="checkbox" id="loglog" checked> Log frequency axis</label>
+    </div>
+    <svg id="spSvg" viewBox="0 0 700 320"></svg>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Think about it: why is a peak at 60 Hz not a gamma rhythm?</summary><p>It is far too narrow. Brain rhythms vary a little from cycle to cycle, which spreads their power over a few hertz. The electrical supply in North America runs at exactly 60 Hz, so its peak is one bin wide, and it often has partners at 120 and 180 Hz. You will meet it again in your own recordings in Week 8.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Where is a band strongest? It depends on the normalization</h2>
+  <p>The Rhythms page offers each band three ways: raw power share, z across regions, and centered log-ratio. These five practice bands follow the same recipe, with values shuffled among regions so the answers are not the real ones. Pick a band and a view and see which regions come out on top.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; practice band maps</div>
+    <div class="controls">
+      <label>Band <select id="band"><option>delta</option><option>theta</option><option>alpha</option><option>beta</option><option>gamma</option></select></label>
+      <label>View <select id="view"><option value="raw">Share of total power</option><option value="z">z across regions</option><option value="clr">Centered log-ratio</option></select></label>
+    </div>
+    <div class="mapbox" id="mP"></div>
+    <div class="readout" id="ro3"></div>
+    <div class="tablewrap"><table id="bandTable"></table></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> In the share view, which band is largest in every region? Now switch to z across regions. What question does each view answer?</p></div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 4</h2>
+  <p>The warm-up asks you to read a spectrum; Quiz 4 asks where each real band is strongest and compares the gamma map with a gene. You should now be able to:</p>
+  <ul>
+    <li>name the slope, the rhythm peaks and the mains peak on a spectrum;</li>
+    <li>say which view of a band map answers &ldquo;where is this band relatively strongest&rdquo;;</li>
+    <li>make a scatter figure whose caption gives n, the statistic and the spatial p-value.</li>
+  </ul>
+  <p><a href="../../quizzes/4/">Quiz 4 workspace</a> &middot; <a href="../../data/rhythms/">Rhythm maps</a> &middot; <a href="../../learn/spectrogram/">Tutorial: spectrograms and band z-scores</a> &middot; <a href="../../learn/z-scores/">Tutorial: z-scores</a></p>
+</div>
+
+<div class="lnav"><a href="../05-wiring-receptors-drugs/">&larr; Lesson 5: Wiring, distance, receptors and drugs</a><a href="../07-rhythms-meet-module-1/">Lesson 7: Rhythm maps meet the Module 1 maps &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, AX, rng, mapPanel, paint, fillSelect, ready, fail, num, spearman, legend, pq, pFromNull, path, shapedNoise, welch, mean, sd } from '../kit.js';
+import { loadIndex, loadDataset, isCortex, surrogatesFor } from '../../assets/js/data.js';
+
+const QUIZ_EXCLUDE = ['PVALB', 'SST', 'HTR2A', 'DRD2'], FN_EXCLUDE = ['vision', 'reward'];
+const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'];
+let IDX, REG, G, F, RH, PP, PRACTICE;
+const GROUP_COL = g => isCortex(g) ? COL.sky : /thalam|hypothal/i.test(g) ? COL.green : /basal|striat|pallid/i.test(g) ? COL.pink : COL.orange;
+
+async function spatialP(x, y, idx, dsx, nx, dsy, ny) {
+  const rho = spearman(idx.map(i => x[i]), idx.map(i => y[i])); let p = 0;
+  for (const [ds, nm, v, first] of [[dsx, nx, x, true], [dsy, ny, y, false]]) {
+    const S = await surrogatesFor(ds, nm, v); if (!S) continue; const nul = [];
+    for (let s = 0; s < S.n; s++) { const sv = S.get(s), ok = idx.filter(i => fin(sv[i])); nul.push(first ? spearman(ok.map(i => sv[i]), ok.map(i => y[i])) : spearman(ok.map(i => x[i]), ok.map(i => sv[i]))); }
+    p = Math.max(p, pFromNull(rho, nul));
+  }
+  return { rho, p };
+}
+let figCache = {};
+const niceT = (lo, hi) => { const st = [0.5, 1, 2, 5, 10, 20].find(v => (hi - lo) / v <= 6) || 50, out = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(+v.toFixed(2)); return out; };
+async function step1() {
+  const on = {}; document.querySelectorAll('#checks input').forEach(c => on[c.dataset.k] = c.checked);
+  const an = $('fa').value, bn = $('fb').value, x = num(G.maps[an]), y = num(F.maps[bn]);
+  const idx = REG.map((_, i) => i).filter(i => fin(x[i]) && fin(y[i])), key = an + '|' + bn;
+  if (!figCache[key]) figCache[key] = await spatialP(x, y, idx, 'genes', an, 'functions', bn);
+  const { rho, p } = figCache[key], svg = clear($('figSvg'));
+  const xv = idx.map(i => x[i]), yv = idx.map(i => y[i]), pad = v => (Math.max(...v) - Math.min(...v)) * 0.06;
+  const a = axes(svg, { x0: Math.min(...xv) - pad(xv), x1: Math.max(...xv) + pad(xv), y0: Math.min(...yv) - pad(yv), y1: Math.max(...yv) + pad(yv), W: 700, H: 380, T: on.title ? 40 : 16, R: on.groups ? 170 : 14,
+    xt: on.axes ? niceT(Math.min(...xv), Math.max(...xv)) : [], yt: on.axes ? niceT(Math.min(...yv), Math.max(...yv)) : [],
+    xlab: on.axes ? `${an} expression (z across regions)` : 'A', ylab: on.axes ? `fMRI "${bn}" association (z)` : 'B' });
+  idx.forEach(i => { const c = el('circle', { cx: a.xs(x[i]), cy: a.ys(y[i]), r: 4.5, fill: on.groups ? GROUP_COL(IDX.groups[REG[i]]) : COL.muted, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = REG[i]; c.appendChild(t); svg.appendChild(c); });
+  if (on.groups) legend(svg, 545, 50, [['cortex', COL.sky, 'dot'], ['thalamus / hypothalamus', COL.green, 'dot'], ['basal ganglia', COL.pink, 'dot'], ['other', COL.orange, 'dot']]);
+  if (on.label) { const sc = idx.map(i => [Math.abs(x[i]) + Math.abs(y[i]), i]).sort((u, v) => v[0] - u[0]).slice(0, 3); sc.forEach(([, i]) => svg.appendChild(txt(a.xs(x[i]) + 7, a.ys(y[i]) - 6, REG[i], { size: 10.5, fill: COL.text }))); }
+  if (on.stat) svg.appendChild(txt(a.L + 8, a.T + 14, `ρ = ${f2(rho)}, n = ${idx.length} regions, spatial p ${pq(p)}`, { size: 11.5, fill: COL.yellow }));
+  const finding = Math.abs(rho) < 0.2 ? `${an} expression shows little relation to the "${bn}" map` : `Regions with more ${an} expression ${rho > 0 ? 'tend to have stronger' : 'tend to have weaker'} "${bn}" activation${p >= 0.05 ? ', but not beyond spatial autocorrelation' : ''}`;
+  if (on.title) svg.appendChild(txt(a.L, 22, finding, { size: 13, fill: COL.text }));
+  const parts = [];
+  parts.push(on.title ? `<strong>${finding}.</strong>` : '<strong>Figure 1.</strong>');
+  parts.push(on.axes ? `Each point is a brain region: ${an} mRNA (Allen Human Brain Atlas, z across regions) against the meta-analytic fMRI map for "${bn}" (z).` : 'Each point is a region.');
+  if (on.groups) parts.push('Colors mark anatomical groups (key).');
+  parts.push(on.stat ? `Spearman ρ = ${f2(rho)} over n = ${idx.length} regions with both values; p ${pq(p)} against 200 spatially matched random maps of each map (the larger p reported).` : '');
+  if (on.label) parts.push('The three most extreme regions are named.');
+  const missing = Object.entries({ axes: 'what is on each axis and its units', groups: 'which kind of region each point is', stat: 'how strong the relation is and whether it beats chance', title: 'what the reader should conclude', label: 'which regions drive the pattern' }).filter(([k]) => !on[k]).map(([, v]) => v);
+  $('cap').innerHTML = parts.filter(Boolean).join(' ') + (missing.length ? `<br><span class="muted">Still missing for a reader: ${missing.join('; ')}.</span>` : '<br><span class="muted">A reader can now judge the claim from the figure and caption alone.</span>');
+}
+
+let spT;
+function step2() {
+  const chi = +$('chi').value, af = +$('af').value, aa = +$('aa').value, ba = +$('ba').value, mains = $('mains').checked, loglog = $('loglog').checked;
+  $('chiL').textContent = chi.toFixed(1); $('afL').textContent = af + ' Hz'; $('aaL').textContent = aa; $('baL').textContent = ba;
+  const fs = 500, n = fs * 40, r = rng(6);
+  const amp = f => Math.sqrt(f ** -chi * (1 + aa * Math.exp(-(((f - af) / 1.3) ** 2)) + ba * Math.exp(-(((f - 21) / 4) ** 2))));
+  const x = shapedNoise(n, fs, f => f < 0.5 ? 0 : amp(f), r);
+  if (mains) { const s = sd(x); for (let i = 0; i < n; i++) x[i] += 0.12 * s * Math.sin(2 * Math.PI * 60 * i / fs) + 0.05 * s * Math.sin(2 * Math.PI * 120 * i / fs); }
+  const { f, P } = welch(x, fs, 2), keep = f.map((v, i) => i).filter(i => f[i] >= 1 && f[i] <= 150);
+  const F = keep.map(i => f[i]), L = keep.map(i => Math.log10(P[i]));
+  // slope fit on 2–40 Hz away from the rhythm peaks
+  const fit = keep.filter(i => f[i] >= 2 && f[i] <= 40 && Math.abs(f[i] - af) > 3 && (ba === 0 || Math.abs(f[i] - 21) > 7));
+  const lx = fit.map(i => Math.log10(f[i])), ly = fit.map(i => Math.log10(P[i])), mx = mean(lx), my = mean(ly);
+  const b = lx.reduce((s, v, k) => s + (v - mx) * (ly[k] - my), 0) / lx.reduce((s, v) => s + (v - mx) ** 2, 0), a0 = my - b * mx;
+  const svg = clear($('spSvg')), X = loglog ? F.map(Math.log10) : F, y0 = Math.min(...L) - 0.2, y1 = Math.max(...L) + 0.2;
+  const ticks = loglog ? [1, 2, 5, 10, 20, 50, 100] : [0, 30, 60, 90, 120, 150];
+  const ax = axes(svg, { x0: loglog ? 0 : 0, x1: loglog ? Math.log10(150) : 150, y0, y1, H: 320, xt: loglog ? ticks.map(Math.log10) : ticks, fx: v => loglog ? String(Math.round(10 ** v)) : String(v), yt: Array.from({ length: Math.floor(y1) - Math.ceil(y0) + 1 }, (_, k) => Math.ceil(y0) + k), fy: v => '10' + String(v).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), xlab: 'frequency (Hz)', ylab: 'power (log scale)' });
+  path(svg, ax.xs, ax.ys, X, L, COL.sky, 1.6);
+  const fitX = loglog ? [Math.log10(1), Math.log10(150)] : F, fitY = loglog ? fitX.map(v => a0 + b * v) : F.map(v => a0 + b * Math.log10(v));
+  path(svg, ax.xs, ax.ys, fitX, fitY, COL.yellow, 1.3, { 'stroke-dasharray': '5 4' });
+  legend(svg, 90, 228, [['spectrum', COL.sky, 'line'], ['fitted 1/f background', COL.yellow, 'line']]);
+  // peaks above the background
+  const resid = keep.map((i, k) => L[k] - (a0 + b * Math.log10(f[i])));
+  const peaks = [];
+  for (let k = 2; k < keep.length - 2; k++) if (resid[k] > 0.25 && resid[k] >= resid[k - 1] && resid[k] >= resid[k + 1]) {
+    let lo = k, hi = k; const half = resid[k] - Math.log10(2); while (lo > 0 && resid[lo - 1] > half) lo--; while (hi < resid.length - 1 && resid[hi + 1] > half) hi++;
+    const pk = { f: F[k], h: resid[k], width: F[hi] - F[lo] + (F[1] - F[0]) }; pk.wide = pk.width > 1.5;
+    if (peaks.length && F[k] - peaks[peaks.length - 1].f < 5) { if (pk.h > peaks[peaks.length - 1].h) peaks[peaks.length - 1] = pk; } else peaks.push(pk);
+  }
+  peaks.forEach(pk => svg.appendChild(txt(ax.xs(loglog ? Math.log10(pk.f) : pk.f), ax.ys(Math.max(...L)) - 2 + 0, '▼', { size: 11, anchor: 'middle', fill: pk.wide ? COL.green : COL.orange })));
+  $('ro2').innerHTML = `Fitted background slope on log–log axes: <strong>${f2(b)}</strong> (the true χ is ${chi.toFixed(1)}; the slope is −χ). Peaks above the background: ${peaks.length ? peaks.map(pk => `${pk.f.toFixed(1)} Hz (${pk.width.toFixed(1)} Hz wide: ${pk.wide ? 'a rhythm' : 'too narrow for a brain rhythm'})`).join(', ') : 'none'}. Green marks are broad peaks, orange are narrow ones.`;
+}
+
+async function buildPractice() {
+  // shuffle each real band's values among regions with spatially matched surrogates, then renormalize so the bands sum to 1 per region
+  const raw = {}; for (const b of BANDS) { const v = num(RH.maps[b]), S = await surrogatesFor('rhythms', b, v); raw[b] = S ? Array.from(S.get(17 + BANDS.indexOf(b) * 31)) : v; }
+  const tot = REG.map((_, i) => BANDS.reduce((s, b) => s + raw[b][i], 0)), share = {};
+  for (const b of BANDS) share[b] = raw[b].map((v, i) => fin(v) && fin(tot[i]) ? v / tot[i] : NaN);
+  const z = {}, clr = {};
+  for (const b of BANDS) { const m = mean(share[b]), s = sd(share[b]); z[b] = share[b].map(v => (v - m) / s); }
+  for (const b of BANDS) clr[b] = REG.map((_, i) => { const g = BANDS.reduce((s, c) => s + Math.log(share[c][i]), 0) / BANDS.length; return Math.log(share[b][i]) - g; });
+  PRACTICE = { raw: share, z, clr };
+}
+async function step3() {
+  const b = $('band').value, v = $('view').value, vals = PRACTICE[v][b];
+  await paint(PP, vals, { scale: v === 'raw' ? 'sequential' : 'diverging', names: REG, unit: v === 'raw' ? 'share of total power' : v === 'z' ? 'z across regions' : 'log-ratio to the region’s average band', fmt: x => v === 'raw' ? x.toFixed(2) : f2(x) });
+  const idx = REG.map((_, i) => i).filter(i => fin(vals[i])), top = idx.slice().sort((p, q) => vals[q] - vals[p]).slice(0, 3);
+  $('ro3').innerHTML = `Practice ${b}, ${$('view').selectedOptions[0].text.toLowerCase()}: highest in ${top.map(i => `<strong>${REG[i]}</strong> (${v === 'raw' ? vals[i].toFixed(2) : f2(vals[i])})`).join(', ')}. ${v === 'raw' ? 'The share view answers “how much of this region’s power is in this band”.' : v === 'z' ? 'The z view answers “in which regions is this band’s share unusually high compared with other regions”.' : 'The log-ratio view compares each band with the other bands inside the same region, on a scale where shares can be compared fairly.'}`;
+  const rows = BANDS.map(c => { const s = PRACTICE.raw[c]; return `<tr><td>practice ${c}</td><td class="num">${mean(s).toFixed(2)}</td><td class="num">${Math.min(...s.filter(fin)).toFixed(2)}–${Math.max(...s.filter(fin)).toFixed(2)}</td></tr>`; }).join('');
+  $('bandTable').innerHTML = '<tr><th>Band</th><th class="num">Average share</th><th class="num">Range over regions</th></tr>' + rows;
+}
+
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions;
+  [G, F, RH] = await Promise.all(['genes', 'functions', 'rhythms'].map(loadDataset));
+  PP = mapPanel('mP');
+  fillSelect('fa', Object.keys(G.maps).sort(), 'CRH', QUIZ_EXCLUDE); fillSelect('fb', Object.keys(F.maps).sort(), 'arousal', FN_EXCLUDE);
+  document.querySelectorAll('#checks input').forEach(c => c.addEventListener('change', step1)); $('fa').addEventListener('change', step1); $('fb').addEventListener('change', step1);
+  await step1();
+  ['chi', 'af', 'aa', 'ba'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(spT); spT = setTimeout(step2, 60); })); ['mains', 'loglog'].forEach(id => $(id).addEventListener('change', step2));
+  step2();
+  await buildPractice(); await step3(); $('band').addEventListener('change', step3); $('view').addEventListener('change', step3);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

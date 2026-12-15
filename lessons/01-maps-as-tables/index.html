@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: A brain map is a data table &middot; PSYCH 332</title>
+<meta name="description" content="Read a course map as a table of 60 rows, rank regions, and decide what counts as one observation.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 1</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 1 &middot; Tuesday, January 5 &middot; Module 1</div>
+  <h1>A brain map is a data table</h1>
+  <p>Read a course map as a table of 60 rows, rank regions, and decide what counts as one observation.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 1</span><span class="chip"><a href="../../quizzes/practice/">Practice quiz: finding your way</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Read one brain map as a table of 60 rows.</li>
+    <li>Rank regions and read a map&rsquo;s distribution.</li>
+    <li>Decide what counts as one observation, and why copies of a value do not add information.</li>
+    <li>Find the parts of the website this module uses.</li>
+  </ul>
+  <p class="muted">Before you start: nothing to install. Keep the <a href="../../data/">Data</a> page open in another tab.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>A map and its table are the same thing</h2>
+  <p>Every map on this site gives one number to each of the course regions. Colored on the brain, it is a map; written as rows, it is a table. Click any row to outline that region on the map.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; one map, two views</div>
+    <div class="controls"><label>Dataset <select id="ds"></select></label><label>Map <select id="mp"></select></label><label><input type="checkbox" id="sortV" checked> sort by value</label></div>
+    <div class="mapbox" id="mapA"></div>
+    <div class="scrolltable"><table id="tbl"></table></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Find the three highest and three lowest regions. Then switch to the fMRI dataset and pick a term you care about. Do the top regions match where you would expect that function?</p></div>
+  <details class="think"><summary>Think about it: what does a value of 0 mean?</summary><p>Gene and fMRI values here are relative: positive means above that map&rsquo;s own average across regions, negative below. A 0 is &ldquo;average for this map&rdquo;, not &ldquo;absent&rdquo;. The <a href="../../learn/z-scores/">z-scores</a> tutorial explains why.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>The shape of a map: its distribution and ranks</h2>
+  <p>Before comparing maps, look at how one map&rsquo;s values are spread. A few regions far from the rest can dominate a Pearson correlation; ranks are not bothered by them.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; distribution of the map above</div>
+    <svg id="dist" viewBox="0 0 700 260"></svg>
+    <div class="fig-cap">Each dot is one region (hover for its name). The bar chart behind the dots counts regions in each range of values.</div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Find a map with one or two regions far from the others. Which regions are they, and are they small, deep structures or large cortical ones?</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>What counts as one observation?</h2>
+  <p>In a psychology study one participant is one observation. Here one <strong>region</strong> is one observation, and each value is already an average over donors, scans or studies. But some regions carry a copy of another region&rsquo;s value, because the data had only one measurement for them together. Copies are not new information.</p>
+  <p>The rhythm maps of Module 2 are a clear example: several course regions were matched to the same intracranial-EEG source region, so they share one value. The map below marks them.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; regions that share one measurement (rhythm maps)</div>
+    <div class="mapbox" id="mapDup"></div>
+    <div class="readout" id="roDup"></div>
+  </div>
+  <p>What happens if you count copies as separate observations? Below, 20 made-up regions have no relationship between two measures. Copy the five points that happen to lean the same way, as if five regions were each counted several times, and watch the p-value.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; copies make a weak pattern look strong (made-up data)</div>
+    <div class="controls"><label>Copies of five points <input type="range" id="copies" min="0" max="6" value="0"> <span id="copiesLab">0</span></label><button class="sec" id="redraw">New random data</button></div>
+    <svg id="dupSvg" viewBox="0 0 700 300"></svg>
+    <div class="readout" id="roCopies"></div>
+  </div>
+  <details class="think"><summary>Think about it: why is the p-value shrinking?</summary><p>The formula for a correlation&rsquo;s p-value uses <em>n</em>. Copies raise <em>n</em> without adding independent information, so the test becomes overconfident. This is called pseudoreplication. Several course datasets have regions that share a measurement; the site merges them before any test, and you should do the same in your own analyses.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>Find your way around the site</h2>
+  <table>
+    <tr><th>You want to&hellip;</th><th>Go to</th></tr>
+    <tr><td>See this week&rsquo;s sessions and what is due</td><td><a href="../../this-week/">This Week</a></td></tr>
+    <tr><td>Open a map, its ranked list and its table; download a CSV</td><td><a href="../../data/">Data</a> (for example <a href="../../data/genes/">Genes</a>)</td></tr>
+    <tr><td>Learn why there are 60 course regions</td><td><a href="../../data/regions/">Course regions</a></td></tr>
+    <tr><td>Compare two maps</td><td><a href="../../data/compare/">Compare two maps</a></td></tr>
+    <tr><td>Read an explainer</td><td><a href="../../learn/">Tutorials</a> and the <a href="../../learn/glossary/">glossary</a></td></tr>
+    <tr><td>Do a quiz</td><td><a href="../../quizzes/">Quizzes</a> (each quiz has a workspace of tools)</td></tr>
+    <tr><td>Find anything</td><td>Press <code>/</code> for site search</td></tr>
+  </table>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for the practice quiz</h2>
+  <p>The practice quiz uses the same skills on a different map (DRD2 is left out of this lesson&rsquo;s menus). You should now be able to:</p>
+  <ul>
+    <li>open a gene map and read its values as a table, and download the CSV;</li>
+    <li>count how many regions have a value;</li>
+    <li>spot regions that carry one shared measurement, and say why they count once;</li>
+    <li>find dates on This Week and tools through site search.</li>
+  </ul>
+  <p><a href="../../quizzes/practice/">Open the practice quiz workspace</a> &middot; <a href="../../learn/z-scores/">Tutorial: z-scores</a></p>
+</div>
+
+<div class="lnav"><span></span><a href="../02-regions-and-z-scores/">Lesson 2: Regions, z-scores and neighbors &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, fp, COL, rng, randn, pearson, corrP, mapPanel, paint, fillSelect, ready, fail, quantile, num, pq } from '../kit.js';
+import { loadIndex, loadDataset, loadDuplicateGroups } from '../../assets/js/data.js';
+
+const SETS = [['genes', 'Gene expression (150 genes)'], ['functions', 'fMRI functions (50 terms)'], ['receptors', 'PET receptors (18 maps)']];
+const EXCLUDE = ['DRD2']; // the practice quiz's map
+let IDX, REG, P1, PD, sel = null, cur = null;
+
+async function loadMap() {
+  const ds = await loadDataset($('ds').value), nm = $('mp').value;
+  cur = { ds, nm, v: num(ds.maps[nm]) }; sel = null; await draw();
+}
+async function fillMaps() {
+  const ds = await loadDataset($('ds').value), names = Object.keys(ds.maps);
+  fillSelect('mp', names, $('ds').value === 'genes' ? 'GAD1' : $('ds').value === 'functions' ? 'memory' : names[0], EXCLUDE);
+  await loadMap();
+}
+async function draw() {
+  const { ds, nm, v } = cur, scale = ds.entry.scale || 'diverging';
+  await paint(P1, v, { scale, names: REG, ring: sel != null ? sel : undefined, label: nm, onClick: k => { sel = k; draw(); } });
+  const order = REG.map((_, i) => i); if ($('sortV').checked) order.sort((a, b) => (v[b] ?? -1e9) - (v[a] ?? -1e9));
+  const rk = REG.map((_, i) => i).filter(i => fin(v[i])).sort((a, b) => v[b] - v[a]); const rank = {}; rk.forEach((i, k) => rank[i] = k + 1);
+  $('tbl').innerHTML = '<tr><th>Region</th><th>Group</th><th class="num">Value</th><th class="num">Rank</th></tr>' + order.map(i => `<tr data-i="${i}" class="${i === sel ? 'hl' : ''}"><td>${REG[i]}</td><td>${IDX.groups[REG[i]]}</td><td class="num">${fin(v[i]) ? v[i].toFixed(2) : '—'}</td><td class="num">${rank[i] || '—'}</td></tr>`).join('');
+  $('tbl').querySelectorAll('tr[data-i]').forEach(tr => tr.addEventListener('click', () => { sel = +tr.dataset.i; draw(); }));
+  const nv = v.filter(fin).length;
+  $('ro1').innerHTML = `${nm}: ${nv} of ${REG.length} regions have a value. ${sel != null ? `Selected: <strong>${REG[sel]}</strong>, value ${f2(v[sel])}, rank ${rank[sel]} of ${nv}.` : 'Click a row or a region to select it.'}`;
+  drawDist();
+}
+function drawDist() {
+  const { v, nm } = cur, svg = clear($('dist')), vals = v.filter(fin), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.05 || 1;
+  const a = axes(svg, { x0: lo - pad, x1: hi + pad, y0: 0, y1: 1, H: 260, xt: [lo, (lo + hi) / 2, hi].map(x => +x.toFixed(2)), xlab: nm + ' (value)' });
+  const nb = 20, cnt = new Array(nb).fill(0); vals.forEach(x => cnt[Math.min(nb - 1, Math.floor((x - lo) / (hi - lo || 1) * nb))]++); const mx = Math.max(...cnt);
+  cnt.forEach((c, i) => { const x0 = lo + i * (hi - lo) / nb, x1 = x0 + (hi - lo) / nb; svg.appendChild(el('rect', { x: a.xs(x0), y: a.ys(c / mx * 0.9), width: Math.max(1, a.xs(x1) - a.xs(x0) - 1), height: a.ys(0) - a.ys(c / mx * 0.9), fill: 'rgba(78,154,216,.35)' })); });
+  const r = rng(3); v.forEach((x, i) => { if (!fin(x)) return; const c = el('circle', { cx: a.xs(x), cy: a.ys(0.1 + 0.25 * r()), r: i === sel ? 6 : 4, fill: i === sel ? COL.yellow : COL.orange, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = `${REG[i]}: ${x.toFixed(2)}`; c.appendChild(t); svg.appendChild(c); });
+  svg.appendChild(txt(a.W - a.R, 26, `median ${f2(quantile(vals, 0.5))} · ${vals.length} regions`, { anchor: 'end', size: 11, fill: COL.text }));
+}
+async function drawDup() {
+  const dupes = await loadDuplicateGroups(), groups = (dupes && dupes.groups && dupes.groups.rhythms) || [], ds = await loadDataset('rhythms');
+  const v = num(ds.maps[Object.keys(ds.maps)[0]]), shared = new Set(groups.flat());
+  await paint(PD, v, { scale: 'sequential', names: REG, marked: shared, ring: [...shared], unit: 'relative power (first band)', label: 'Rhythm map with shared regions outlined' });
+  const nv = v.filter(fin).length, units = nv - groups.reduce((s, g) => s + g.length - 1, 0);
+  $('roDup').innerHTML = `Outlined regions share a value with at least one other: ${groups.map(g => g.map(i => REG[i]).join(' = ')).join('; ')}. ${nv} regions have a value, but they hold only <strong>${units}</strong> independent measurements. Faded regions keep their own value; gray regions have no intracranial recordings.`;
+}
+let DUPR = 1;
+function drawCopies() {
+  const k = +$('copies').value; $('copiesLab').textContent = k;
+  const r = rng(40 + DUPR), x = [], y = []; for (let i = 0; i < 20; i++) { x.push(randn(r)); y.push(randn(r)); }
+  const ext = x.map((_, i) => i).sort((a, b) => x[b] * y[b] - x[a] * y[a]).slice(0, 5); // five points that happen to lean the same way
+  const X = x.slice(), Y = y.slice(); for (let c = 0; c < k; c++) for (const i of ext) { X.push(x[i]); Y.push(y[i]); }
+  const rr = pearson(X, Y), p = corrP(rr, X.length), r0 = pearson(x, y), p0 = corrP(r0, 20);
+  const svg = clear($('dupSvg')), a = axes(svg, { x0: -3, x1: 3, y0: -3, y1: 3, xt: [-2, 0, 2], yt: [-2, 0, 2], xlab: 'measure A (made up)', ylab: 'measure B (made up)', R: 220 });
+  x.forEach((_, i) => svg.appendChild(el('circle', { cx: a.xs(x[i]), cy: a.ys(y[i]), r: ext.includes(i) ? 4 + 1.5 * k : 4.5, fill: ext.includes(i) && k ? COL.orange : COL.sky, opacity: 0.85, stroke: '#0b1a2a' })));
+  svg.appendChild(txt(500, 60, `n = ${X.length}`, { size: 14, fill: COL.text })); svg.appendChild(txt(500, 84, `r = ${f2(rr)}`, { size: 14, fill: COL.text }));
+  svg.appendChild(txt(500, 108, `p ${pq(p)}`, { size: 14, fill: p < 0.05 ? COL.green : COL.text })); svg.appendChild(txt(500, 140, `without copies: r = ${f2(r0)}, p ${pq(p0)}`, { size: 11 }));
+  svg.appendChild(txt(500, 160, 'orange dots are copied; size = copies', { size: 11 }));
+  $('roCopies').innerHTML = k ? `Copying the same five points ${k} time${k > 1 ? 's' : ''} adds ${5 * k} rows but no new information. The p-value moved from ${fp(p0)} to ${fp(p)}.` : 'No copies: 20 independent points.';
+}
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions; P1 = mapPanel('mapA'); PD = mapPanel('mapDup');
+  $('ds').innerHTML = SETS.map(([id, l]) => `<option value="${id}">${l}</option>`).join('');
+  await fillMaps(); await drawDup(); drawCopies();
+  $('ds').addEventListener('change', fillMaps); $('mp').addEventListener('change', loadMap); $('sortV').addEventListener('change', draw);
+  $('copies').addEventListener('input', drawCopies); $('redraw').addEventListener('click', () => { DUPR++; drawCopies(); });
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

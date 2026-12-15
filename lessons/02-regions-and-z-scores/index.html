@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Regions, z-scores and neighbors &middot; PSYCH 332</title>
+<meta name="description" content="Find the course regions and their groups, read z-scores against different reference groups, see why small regions are noisier, and see that neighbors look alike.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 2</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 2 &middot; Tuesday, January 12 &middot; Module 1</div>
+  <h1>Regions, z-scores and neighbors</h1>
+  <p>Find the course regions and their groups, read z-scores against different reference groups, see why small regions are noisier, and see that neighbors look alike.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 2</span><span class="chip">No quiz this week</span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Find the course regions and the structural groups they belong to, before you see them on real brains on Thursday.</li>
+    <li>Read a z-scored gene map, and see how the reference group changes it.</li>
+    <li>See why regions measured from few tissue samples give noisier values, and how reliable a gene&rsquo;s pattern is across donors.</li>
+    <li>See that neighboring regions look alike.</li>
+  </ul>
+  <p class="muted">Useful alongside: the <a href="../../reports/topic-finder/">3D brain explorer</a> and the <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>The regions and their groups</h2>
+  <p>The 60 course regions come from the Allen Human Brain Atlas. Each belongs to a larger group (a lobe, a deep nucleus, part of the brainstem). The map shows how many Allen tissue samples each region rests on; pick a group to highlight its members.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; regions, groups and sample counts</div>
+    <div class="controls"><label>Highlight group <select id="grp"></select></label></div>
+    <div class="mapbox" id="mapG"></div>
+    <div class="readout" id="roG"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> For Thursday&rsquo;s brain lab, pick three groups (one lobe, one deep nucleus, one brainstem part). For each member region, write which view of the map shows it (outer surface, inner surface, deep slice or brainstem) and which neighbor you will use to find it on a real brain.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>A z-score is relative to a reference group</h2>
+  <p>Gene values on this site are z-scores across the course regions: how far above or below its own average a gene is in each region. Change the reference group and the same gene tells a different story. On the right, the gene is z-scored again using only cortical regions.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; one gene, two reference groups</div>
+    <div class="controls"><label>Gene <select id="gene"></select></label></div>
+    <div class="maphead">z across all 60 regions (as released)</div><div class="mapbox" id="mapZ1"></div>
+    <div class="maphead">z across cortical regions only (other regions gray)</div><div class="mapbox" id="mapZ2"></div>
+    <div class="readout" id="roZ"></div>
+  </div>
+  <details class="think"><summary>Think about it: when would you want the cortex-only version?</summary><p>When your question is about differences <em>within</em> cortex (for example, sensory against association cortex). In the all-region version, the large difference between cortex and deep structures can hide those. The <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial works through this.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>How much should you trust a region&rsquo;s value?</h2>
+  <p>A region&rsquo;s value is an average over the tissue samples taken from it. Small regions have few samples, so their averages are noisier and more often extreme. Each dot below is a region: its number of Allen samples against how extreme its values are, on average, over all 150 genes.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; sample counts and extreme values</div>
+    <svg id="noiseSvg" viewBox="0 0 700 320"></svg>
+    <div class="readout" id="roN"></div>
+  </div>
+  <p>A second question is whether a gene&rsquo;s pattern is the same in different donors. The atlas gives each gene a <strong>differential stability</strong> score: the average correlation of its regional pattern between pairs of donors. High stability (near 1) means the map is reproducible; low stability means it is mostly noise.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; stability of the 150 course genes (gene from Step 2 marked)</div>
+    <svg id="stabSvg" viewBox="0 0 700 240"></svg>
+    <div class="readout" id="roS"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> In Step 2, pick a gene with low stability and one with high stability. Which map looks smoother on the brain? Which would you trust in a report?</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>Neighbors look alike</h2>
+  <p>Pick a region on the map (the cuneus to start). Each dot is another region: how far it is from your region, and how similar their values are across all 150 gene maps. Close regions tend to be similar. This is <strong>spatial autocorrelation</strong>, and Week 3 shows why it matters for every comparison.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; similarity to a chosen region</div>
+    <div class="mapbox" id="mapS"></div>
+    <svg id="nbSvg" viewBox="0 0 700 300"></svg>
+    <div class="readout" id="roNb"></div>
+  </div>
+  <p class="muted">More: the <a href="../../learn/spatial-autocorrelation/">spatial autocorrelation</a> tutorial does this for every dataset.</p>
+</div>
+
+<div class="prep">
+  <h2>Getting ready</h2>
+  <p>No quiz this week. Thursday is Lab 1 with real human brains: bring your list from Step 1. Quiz 1 (next week) will ask you to read a gene map, rank regions and judge how reliable a gene&rsquo;s pattern is, on genes this lesson leaves out of its menus. You should now be able to:</p>
+  <ul>
+    <li>say what a z-score across regions means, and how the reference group changes it;</li>
+    <li>find a region&rsquo;s sample count and a gene&rsquo;s stability, and say what each tells you;</li>
+    <li>explain why neighboring regions are not independent.</li>
+  </ul>
+  <p><a href="../../labs/lab-1/">Lab 1 page</a> &middot; <a href="../../data/regions/">Course regions</a> &middot; <a href="../../learn/z-scores/">Tutorial: z-scores</a></p>
+</div>
+
+<div class="lnav"><a href="../01-maps-as-tables/">&larr; Lesson 1: A brain map is a data table</a><a href="../03-comparing-two-maps/">Lesson 3: Comparing two maps: how many observations? &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, fp, COL, mapPanel, paint, fillSelect, ready, fail, num, mean, spearman, corrP, pearson } from '../kit.js';
+import { loadIndex, loadDataset, loadDistances, isCortex } from '../../assets/js/data.js';
+
+const EXCLUDE = ['PVALB', 'SST', 'DRD2']; // left for the quizzes
+let IDX, REG, D, G, CNT, PG, PZ1, PZ2, PS, SEED;
+
+async function drawGroups() {
+  const g = $('grp').value, members = REG.map((_, i) => i).filter(i => IDX.groups[REG[i]] === g);
+  await paint(PG, CNT, { scale: 'sequential', names: REG, marked: new Set(members), ring: members, unit: 'Allen samples', fmt: v => v.toFixed(0), label: 'Sample counts' });
+  $('roG').innerHTML = `<strong>${g}</strong>: ${members.map(i => `${REG[i]} (${CNT[i]} samples)`).join(', ')}.`;
+}
+async function drawZ() {
+  const nm = $('gene').value, v = num(G.maps[nm]), ctx = REG.map((_, i) => isCortex(IDX.groups[REG[i]]));
+  const cv = v.filter((_, i) => ctx[i]), m = mean(cv), s = Math.sqrt(cv.reduce((a, x) => a + (x - m) ** 2, 0) / cv.length);
+  const z2 = v.map((x, i) => ctx[i] ? (x - m) / s : NaN);
+  const mx = Math.max(...v.map(Math.abs), ...z2.filter(fin).map(Math.abs));
+  await paint(PZ1, v, { scale: 'diverging', vmin: -mx, vmax: mx, names: REG, unit: 'z (all regions)' });
+  await paint(PZ2, z2, { scale: 'diverging', vmin: -mx, vmax: mx, names: REG, unit: 'z (cortex only)' });
+  const top = arr => arr.map((x, i) => [x, i]).filter(p => fin(p[0])).sort((a, b) => b[0] - a[0]);
+  const cortexRank = top(v.map((x, i) => ctx[i] ? x : NaN)), t2 = top(z2);
+  $('roZ').innerHTML = `Top 3 cortical regions are the same in both (${t2.slice(0, 3).map(p => REG[p[1]]).join(', ')}): z-scoring again keeps the order within cortex. What changes is the sign and size. ${nm} is ${f2(m)} on average in cortex in the released map, so cortex as a whole is ${m > 0 ? 'above' : 'below'} the all-region average; within cortex, ${cortexRank.filter(p => p[0] < 0 && z2[p[1]] > 0).length} regions go from negative to positive and ${cortexRank.filter(p => p[0] > 0 && z2[p[1]] < 0).length} from positive to negative.`;
+  drawStab();
+}
+function drawNoise() {
+  const absz = REG.map((_, i) => mean(Object.values(G.maps).map(m => Math.abs(m[i]))));
+  const svg = clear($('noiseSvg')), lx = CNT.map(c => Math.log10(c)), a = axes(svg, { x0: 0, x1: Math.log10(Math.max(...CNT)) + 0.15, y0: 0, y1: Math.max(...absz) * 1.1, H: 320, xt: [0, 1, 2, 3].filter(x => x <= Math.log10(Math.max(...CNT)) + 0.15), fx: x => String(10 ** x), yt: [0, 0.5, 1, 1.5].filter(y => y <= Math.max(...absz) * 1.1), xlab: 'Allen tissue samples in the region (log scale)', ylab: 'mean |value| over 150 genes' });
+  REG.forEach((r, i) => { const c = el('circle', { cx: a.xs(lx[i]), cy: a.ys(absz[i]), r: 5, fill: isCortex(IDX.groups[r]) ? COL.sky : COL.orange, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = `${r}: ${CNT[i]} samples, mean |value| ${absz[i].toFixed(2)}`; c.appendChild(t); svg.appendChild(c); });
+  svg.appendChild(el('circle', { cx: 540, cy: 30, r: 5, fill: COL.sky })); svg.appendChild(txt(552, 34, 'cortical regions', { size: 11, fill: COL.text }));
+  svg.appendChild(el('circle', { cx: 540, cy: 50, r: 5, fill: COL.orange })); svg.appendChild(txt(552, 54, 'other regions', { size: 11, fill: COL.text }));
+  const cx = REG.map((_, i) => i).filter(i => isCortex(IDX.groups[REG[i]])), few = cx.slice().sort((a, b) => CNT[a] - CNT[b]).slice(0, 3);
+  const rhoC = spearman(cx.map(i => lx[i]), cx.map(i => absz[i]));
+  $('roN').innerHTML = `Two things show. First, deep regions (orange) are more extreme than cortex (blue) whatever their sample count: that is biology, the cortex-against-the-rest difference. Second, <em>within</em> cortex, the regions with the fewest samples are the most extreme (Spearman ρ = ${f2(rhoC)} over ${cx.length} cortical regions); the fewest are ${few.map(i => `${REG[i]} (${CNT[i]})`).join(', ')}. That part is likely noise. A low sample count is a reason for caution when one of those regions tops a ranking, not something to correct. Hover a dot for its name.`;
+}
+function drawStab() {
+  const info = G.map_info || {}, st = Object.keys(G.maps).map(k => [k, info[k] ? info[k].stability : NaN]).filter(p => fin(p[1])), nm = $('gene').value, mine = info[nm] ? info[nm].stability : NaN;
+  const svg = clear($('stabSvg')), a = axes(svg, { x0: -0.2, x1: 1, y0: 0, y1: 1, H: 240, xt: [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1], fx: v => v.toFixed(1), xlab: 'differential stability (agreement of the gene’s pattern between donors)' });
+  const nb = 24, cnt = new Array(nb).fill(0); st.forEach(([, s]) => cnt[Math.max(0, Math.min(nb - 1, Math.floor((s + 0.2) / 1.2 * nb)))]++); const mx = Math.max(...cnt);
+  cnt.forEach((c, i) => svg.appendChild(el('rect', { x: a.xs(-0.2 + i * 1.2 / nb) + 1, y: a.ys(c / mx * 0.9), width: (a.xs(1.2 / nb) - a.xs(0)) - 2, height: a.ys(0) - a.ys(c / mx * 0.9), fill: 'rgba(78,154,216,.6)' })));
+  if (fin(mine)) { svg.appendChild(el('line', { x1: a.xs(mine), y1: 20, x2: a.xs(mine), y2: a.ys(0), stroke: COL.yellow, 'stroke-width': 2.5 })); svg.appendChild(txt(a.xs(mine) + 5, 30, nm, { fill: COL.yellow, size: 12 })); }
+  const below = st.filter(p => p[1] < mine).length;
+  $('roS').innerHTML = fin(mine) ? `${nm}: stability ${mine.toFixed(2)}, higher than ${below} of the ${st.length} course genes. The median is ${f2(st.map(p => p[1]).sort((x, y) => x - y)[Math.floor(st.length / 2)])}.` : `${nm}: no stability score.`;
+}
+async function drawNb() {
+  const names = Object.keys(G.maps), Z = names.map(n => num(G.maps[n]));
+  const prof = i => Z.map(z => z[i]), sp = prof(SEED);
+  const sim = REG.map((_, i) => i === SEED ? NaN : pearson(sp, prof(i)));
+  const mx = Math.max(...sim.filter(fin).map(Math.abs));
+  await paint(PS, sim, { scale: 'diverging', vmin: -mx, vmax: mx, seed: SEED, names: REG, unit: 'similarity (r across 150 genes)', onClick: k => { SEED = k; drawNb(); } });
+  const svg = clear($('nbSvg')), a = axes(svg, { x0: 0, x1: 170, y0: -1, y1: 1, H: 300, xt: [0, 40, 80, 120, 160], fx: v => v + ' mm', yt: [-1, -0.5, 0, 0.5, 1], xlab: `distance from ${REG[SEED]}`, ylab: 'similarity (r)', zero: true, R: 200 });
+  REG.forEach((r, i) => { if (i === SEED) return; const c = el('circle', { cx: a.xs(D.M[SEED][i]), cy: a.ys(sim[i]), r: 4.5, fill: isCortex(IDX.groups[r]) ? COL.sky : COL.orange, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = `${r}: ${Math.round(D.M[SEED][i])} mm, r = ${sim[i].toFixed(2)}`; c.appendChild(t); svg.appendChild(c); });
+  const near = REG.map((_, i) => i).filter(i => i !== SEED).sort((x, y) => D.M[SEED][x] - D.M[SEED][y]).slice(0, 5);
+  svg.appendChild(txt(520, 30, 'Nearest regions:', { size: 11, fill: COL.text })); near.forEach((i, k) => { svg.appendChild(txt(520, 50 + k * 34, REG[i], { size: 10.5 })); svg.appendChild(txt(520, 64 + k * 34, `${Math.round(D.M[SEED][i])} mm · r = ${sim[i].toFixed(2)}`, { size: 10.5, fill: COL.green })); });
+  const okI = REG.map((_, i) => i).filter(i => i !== SEED), rho = spearman(okI.map(i => D.M[SEED][i]), okI.map(i => sim[i]));
+  $('roNb').innerHTML = `Seed: <strong>${REG[SEED]}</strong> (click the map to change it). Similarity falls with distance (Spearman ρ = ${f2(rho)} between distance and similarity). Blue dots are cortex, orange are other regions: at the same distance, regions of the same kind are more alike.`;
+}
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions; D = await loadDistances(); G = await loadDataset('genes');
+  const R = await loadDataset('regions'); CNT = num(R.maps['Allen samples (six donors)']);
+  PG = mapPanel('mapG'); PZ1 = mapPanel('mapZ1'); PZ2 = mapPanel('mapZ2'); PS = mapPanel('mapS'); SEED = REG.indexOf('cuneus');
+  const groups = [...new Set(REG.map(r => IDX.groups[r]))].sort(); fillSelect('grp', groups, 'occipital lobe');
+  fillSelect('gene', Object.keys(G.maps).sort(), 'SLC17A7', EXCLUDE);
+  await drawGroups(); await drawZ(); drawNoise(); await drawNb();
+  $('grp').addEventListener('change', drawGroups); $('gene').addEventListener('change', drawZ);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

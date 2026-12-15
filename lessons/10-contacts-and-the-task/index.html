@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: Contacts and the task &middot; PSYCH 332</title>
+<meta name="description" content="Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EMG within participants.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 10</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 10 &middot; Tuesday, March 9 &middot; Module 2</div>
+  <h1>Contacts and the task</h1>
+  <p>Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EMG within participants.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 10</span><span class="chip"><a href="../../quizzes/8/">Quiz 8: Individual contacts and the task</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Build an event-locked average of band power at one contact, with a baseline and a random-time null.</li>
+    <li>Run 72 tests at once and compare four ways of handling multiple comparisons.</li>
+    <li>Decode the task phase from band power, and see how splitting the data the wrong way inflates accuracy.</li>
+    <li>Test EMG tension across load levels and between days with rank-based statistics.</li>
+  </ul>
+  <p class="muted">All data on this page are simulated with known effects, so every test can be checked against the truth. Quiz 8 uses the real MAZE contacts and your own EMG.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>An event-locked average</h2>
+  <p>Cut the band-power envelope around every reward, line the pieces up at time 0, and average. Subtract the average of the second before the event (the baseline) so the trace shows change. Then ask whether a change this large happens around random times too.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; band power around rewards at one simulated contact</div>
+    <div class="controls"><label>Contact <select id="ch"></select></label> <label>Band <select id="bd"></select></label></div>
+    <div class="two">
+      <div class="svgwrap"><svg id="elSvg" viewBox="0 0 360 280"></svg></div>
+      <div class="svgwrap"><svg id="elNull" viewBox="0 0 340 280"></svg></div>
+    </div>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Seventy-two tests</h2>
+  <p>Twelve contacts times six bands is 72 tests. At p &lt; 0.05 about 3.6 of them come out &ldquo;significant&rdquo; by chance alone. Choose a correction and compare its hits with the effects the simulation really contains (outlined).</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; every contact and band</div>
+    <div class="controls"><label>Correction <select id="corr"><option value="none">none (p &lt; 0.05)</option><option value="bonf">Bonferroni</option><option value="bh">Benjamini–Hochberg (false discovery rate 5%)</option><option value="max">maximum statistic over random times</option></select></label></div>
+    <svg id="gridSvg" viewBox="0 0 700 330"></svg>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Think about it: why does the maximum-statistic method often find more than Bonferroni?</summary><p>Bonferroni assumes the 72 tests are unrelated. Here neighboring contacts and bands move together, so there are effectively fewer independent tests. The maximum statistic builds its threshold from the largest effect among all 72 at each set of random times, which automatically accounts for how the tests are correlated.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Decoding, and the leak</h2>
+  <p>Can band power tell whether the player is searching or returning? A classifier (five nearest neighbors) learns from some time bins and predicts others. The honest version holds out blocks of whole rounds. If test bins sit next to training bins in time, slow drifts shared by neighbors give the answer away.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; decoding accuracy under three schemes</div>
+    <div class="controls"><label>Phase signal strength <input type="range" id="dsig" min="0" max="1" step="0.05" value="0.6"> <span id="dsigL"></span></label></div>
+    <svg id="decSvg" viewBox="0 0 700 260"></svg>
+    <div class="readout" id="ro3"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Set the phase signal to 0. Which scheme still reports well above 50%?</p></div>
+  <p>More in the <a href="../../learn/neural-decoding/">decoding tutorial</a>.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>Statistics on EMG</h2>
+  <p>Each student gives a tension index (dB) at three load levels, early and late in a session, on two days. With about 20 students and values that are not normally distributed, use rank tests: the Friedman test across the three loads, and the Wilcoxon signed-rank test for two paired conditions.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a simulated class</div>
+    <div class="controls">
+      <label>Load effect <input type="range" id="load" min="0" max="3" step="0.1" value="1"> <span id="loadL"></span></label>
+      <label>Day 2 change <input type="range" id="day" min="-3" max="1" step="0.1" value="-0.8"> <span id="dayL"></span></label>
+      <label>Students <input type="range" id="nst" min="6" max="40" value="20"> <span id="nstL"></span></label>
+    </div>
+    <svg id="emgSvg" viewBox="0 0 700 260"></svg>
+    <div class="tablewrap"><table id="emgTable"></table></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 8</h2>
+  <p>Quiz 8 asks about event-locked averages and decoding at the real contacts, and about statistics on your EMG. You should now be able to:</p>
+  <ul>
+    <li>build an event-locked average with a baseline and test it against random times;</li>
+    <li>choose and explain a correction for many tests;</li>
+    <li>say why decoding must hold out whole rounds, and compare accuracy with a shifted-label null;</li>
+    <li>pick the Friedman or Wilcoxon test and report its result.</li>
+  </ul>
+  <p><a href="../../quizzes/8/">Quiz 8 workspace</a> &middot; <a href="../../data/maze/">MAZE session</a> &middot; <a href="../../data/your-emg/">Your EMG</a></p>
+</div>
+
+<div class="lnav"><a href="../09-noise-and-references/">&larr; Lesson 9: Noise, references and the shared signal</a><a href="../">All lessons</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, mean, sd, rng, randn, ready, fail, pq, bh, wilcoxon, friedman } from '../kit.js';
+
+const BANDS = ['delta', 'theta', 'alpha', 'beta', 'low gamma', 'high gamma'], NC = 12, FS = 10, T = FS * 60 * 20, PRE = 20, POST = 30;
+// true effects: [contact, band, size in SD]
+const TRUE = [[2, 5, 0.9], [3, 5, 1.1], [4, 4, 0.6], [3, 4, 0.5], [8, 2, -0.8], [9, 2, -0.6], [10, 5, 0.45]];
+let ENV, EV, RES;
+function simulate() {
+  const r = rng(404); EV = []; for (let t = 400; t < T - 400; t += 160 + Math.floor(r() * 240)) EV.push(t);
+  const shared = Array.from({ length: BANDS.length }, () => { const x = new Float64Array(T); let a = 0; for (let t = 0; t < T; t++) { a = 0.97 * a + Math.sqrt(1 - 0.97 ** 2) * randn(r); x[t] = a; } return x; });
+  const resp = t => t < 0 ? 0 : t < 6 ? t / 6 : Math.exp(-(t - 6) / 8); // rises over 0.6 s, decays
+  ENV = Array.from({ length: NC }, (_, c) => Array.from({ length: BANDS.length }, (_, b) => {
+    const x = new Float64Array(T); let a = 0; const eff = (TRUE.find(e => e[0] === c && e[1] === b) || [0, 0, 0])[2];
+    for (let t = 0; t < T; t++) { a = 0.9 * a + Math.sqrt(1 - 0.81) * randn(r); x[t] = 0.6 * a + 0.55 * shared[b][t] + 0.25 * (c > 0 ? 0 : 0); }
+    if (eff) for (const e of EV) for (let k = 0; k < POST; k++) x[e + k] += eff * resp(k);
+    return x;
+  }));
+  // neighboring contacts share some signal
+  for (let c = NC - 1; c > 0; c--) for (let b = 0; b < BANDS.length; b++) { const x = ENV[c][b], y = ENV[c - 1][b]; for (let t = 0; t < T; t++) x[t] = 0.8 * x[t] + 0.35 * y[t]; }
+}
+function stat(x, times) { const d = times.map(e => { let b = 0, p = 0; for (let k = -10; k < 0; k++) b += x[e + k]; for (let k = 2; k < 12; k++) p += x[e + k]; return p / 10 - b / 10; }); return mean(d) / (sd(d) / Math.sqrt(d.length)); }
+function runTests() {
+  const r = rng(7), NN = 200, obs = [], nul = Array.from({ length: NC * BANDS.length }, () => []), mx = [];
+  for (let c = 0; c < NC; c++) for (let b = 0; b < BANDS.length; b++) obs.push(stat(ENV[c][b], EV));
+  for (let s = 0; s < NN; s++) { const times = EV.map(() => 400 + Math.floor(r() * (T - 800))); let m = 0; for (let c = 0; c < NC; c++) for (let b = 0; b < BANDS.length; b++) { const v = stat(ENV[c][b], times); nul[c * BANDS.length + b].push(v); m = Math.max(m, Math.abs(v)); } mx.push(m); }
+  const p = obs.map((o, i) => (1 + nul[i].filter(v => Math.abs(v) >= Math.abs(o)).length) / (NN + 1)), pmax = obs.map(o => (1 + mx.filter(v => v >= Math.abs(o)).length) / (NN + 1));
+  RES = { obs, nul, p, pmax, q: bh(p) };
+}
+function step1() {
+  const c = +$('ch').value, b = +$('bd').value, x = ENV[c][b], lags = []; for (let k = -PRE; k < POST; k++) lags.push(k / FS);
+  const avg = lags.map((_, j) => mean(EV.map(e => x[e - PRE + j]))), base = mean(avg.slice(PRE - 10, PRE)), y = avg.map(v => v - base);
+  const se = lags.map((_, j) => sd(EV.map(e => x[e - PRE + j])) / Math.sqrt(EV.length));
+  const svg = clear($('elSvg')), lim = Math.max(0.4, ...y.map((v, j) => Math.abs(v) + se[j])) * 1.1;
+  const a = axes(svg, { x0: -2, x1: 3, y0: -lim, y1: lim, W: 360, H: 280, L: 46, xt: [-2, -1, 0, 1, 2, 3], fx: v => v + ' s', yt: [-1, 0, 1].filter(v => Math.abs(v) < lim), xlab: 'time from reward', ylab: 'change from baseline (SD)', zero: true });
+  svg.appendChild(el('rect', { x: a.xs(-1), y: a.T, width: a.xs(0) - a.xs(-1), height: a.ys(-lim) - a.T, fill: 'rgba(160,190,220,.08)' }));
+  svg.appendChild(el('rect', { x: a.xs(0.2), y: a.T, width: a.xs(1.2) - a.xs(0.2), height: a.ys(-lim) - a.T, fill: 'rgba(255,212,122,.08)' }));
+  let d = ''; lags.forEach((l, j) => d += (j ? 'L' : 'M') + a.xs(l) + ' ' + a.ys(y[j] + se[j])); for (let j = lags.length - 1; j >= 0; j--) d += 'L' + a.xs(lags[j]) + ' ' + a.ys(y[j] - se[j]);
+  svg.appendChild(el('path', { d: d + 'Z', fill: 'rgba(111,195,255,.25)' })); path(svg, a.xs, a.ys, lags, y, COL.sky, 2);
+  svg.appendChild(el('line', { x1: a.xs(0), x2: a.xs(0), y1: a.T, y2: a.ys(-lim), stroke: COL.yellow, 'stroke-dasharray': '3 3' }));
+  const i = c * BANDS.length + b, o = RES.obs[i], nul = RES.nul[i], ns = clear($('elNull')), hi = Math.max(4, Math.abs(o) * 1.1, ...nul.map(Math.abs));
+  const a2 = axes(ns, { x0: -hi, x1: hi, y0: 0, y1: 1, W: 340, H: 280, L: 20, xt: [-hi, 0, hi].map(v => +v.toFixed(1)), xlab: 'effect statistic (t)' });
+  const nb = 24, cnt = new Array(nb).fill(0); nul.forEach(v => cnt[Math.max(0, Math.min(nb - 1, Math.floor((v + hi) / (2 * hi) * nb)))]++); const m = Math.max(...cnt), bw = (a2.xs(hi) - a2.xs(-hi)) / nb;
+  cnt.forEach((k, j) => ns.appendChild(el('rect', { x: a2.xs(-hi) + j * bw, y: a2.ys(k / m), width: bw - 1, height: a2.ys(0) - a2.ys(k / m), fill: COL.blue, opacity: 0.8 })));
+  ns.appendChild(el('line', { x1: a2.xs(o), x2: a2.xs(o), y1: 20, y2: a2.ys(0), stroke: COL.yellow, 'stroke-width': 2.5 })); ns.appendChild(txt(a2.L, 14, 'random event times (blue) and rewards (yellow)', { size: 10.5, fill: COL.text }));
+  $('ro1').innerHTML = `Contact ${c + 1}, ${BANDS[b]}: ${EV.length} rewards. The gray band is the baseline (−1 to 0 s), the yellow band the test window (0.2 to 1.2 s); the shaded line is ±1 standard error. Effect statistic t = ${f2(o)}; 200 sets of random times give p ${pq(RES.p[i])}.`;
+}
+function step2() {
+  const mode = $('corr').value, sig = RES.p.map((p, i) => mode === 'none' ? p < 0.05 : mode === 'bonf' ? p * 72 < 0.05 : mode === 'bh' ? RES.q[i] < 0.05 : RES.pmax[i] < 0.05);
+  const svg = clear($('gridSvg')), cw = 46, ch = 40, x0 = 110, y0 = 30;
+  BANDS.forEach((bn, b) => svg.appendChild(txt(x0 - 8, y0 + b * ch + ch / 2 + 4, bn, { size: 11, anchor: 'end', fill: COL.text })));
+  for (let c = 0; c < NC; c++) svg.appendChild(txt(x0 + c * cw + cw / 2, y0 - 8, String(c + 1), { size: 11, anchor: 'middle' }));
+  svg.appendChild(txt(x0 - 8, y0 - 8, 'contact', { size: 10.5, anchor: 'end' }));
+  let hit = 0, fa = 0;
+  for (let c = 0; c < NC; c++) for (let b = 0; b < BANDS.length; b++) {
+    const i = c * BANDS.length + b, t = RES.obs[i], real = TRUE.some(e => e[0] === c && e[1] === b), s = sig[i];
+    if (s && real) hit++; if (s && !real) fa++;
+    const fill = s ? (t > 0 ? COL.orange : COL.blue) : `rgba(160,190,220,${Math.min(0.35, Math.abs(t) / 12)})`;
+    const rc = el('rect', { x: x0 + c * cw + 2, y: y0 + b * ch + 2, width: cw - 4, height: ch - 4, rx: 4, fill, stroke: real ? COL.yellow : 'none', 'stroke-width': 2.5 });
+    const tt = el('title'); tt.textContent = `contact ${c + 1}, ${BANDS[b]}: t = ${f2(t)}, p = ${RES.p[i].toFixed(3)}`; rc.appendChild(tt); svg.appendChild(rc);
+    svg.appendChild(txt(x0 + c * cw + cw / 2, y0 + b * ch + ch / 2 + 4, f2(t, 1), { size: 10, anchor: 'middle', fill: s ? '#0b1a2a' : COL.muted }));
+  }
+  legend(svg, x0, y0 + 6 * ch + 26, [['significant increase', COL.orange, 'dot']]); legend(svg, x0 + 190, y0 + 6 * ch + 26, [['significant decrease', COL.blue, 'dot']]); legend(svg, x0 + 380, y0 + 6 * ch + 26, [['real effect (outline)', COL.yellow, 'line']]);
+  $('ro2').innerHTML = `${sig.filter(Boolean).length} of 72 tests significant: <strong>${hit}</strong> of the ${TRUE.length} real effects found, <strong>${fa}</strong> false alarms. Numbers in the cells are t; hover for p.`;
+}
+
+// ---- decoding: search vs return phase from 1-s band power ----
+let DEC;
+function decSim(strength) {
+  const r = rng(55), nR = 30, X = [], y = [], round = [];
+  const drift = Array.from({ length: 24 }, () => 0); const P = 24;
+  for (let k = 0; k < nR; k++) { const ns = 15 + Math.floor(r() * 10), nr = 15 + Math.floor(r() * 10); for (let t = 0; t < ns + nr; t++) { const lab = t < ns ? 0 : 1; const f = []; for (let j = 0; j < P; j++) { drift[j] = 0.96 * drift[j] + Math.sqrt(1 - 0.96 ** 2) * randn(r); f.push(drift[j] + 0.5 * randn(r) + (j < 6 ? strength * (lab ? 1 : -1) : 0)); } X.push(f); y.push(lab); round.push(k); } }
+  return { X, y, round };
+}
+// ORD[i]: every other bin sorted by distance from bin i, computed once; a fold only skips its own test bins
+function cvAcc(ORD, y, folds) { const K = 5; let ok = 0, n = 0; for (const test of folds) { const ts = new Set(test); for (const i of test) { let s = 0, k = 0; for (const j of ORD[i]) { if (ts.has(j)) continue; s += y[j]; if (++k === K) break; } ok += (s / K > 0.5 ? 1 : 0) === y[i]; n++; } } return ok / n; }
+let decT;
+async function step3() {
+  const s = +$('dsig').value; $('dsigL').textContent = s.toFixed(2); $('ro3').textContent = 'Decoding…'; await new Promise(r => setTimeout(r, 20));
+  const { X, y, round } = decSim(s), n = X.length;
+  const D = X.map(a => X.map(b => { let d = 0; for (let j = 0; j < a.length; j++) d += (a[j] - b[j]) ** 2; return d; })), ORD = D.map((row, i) => row.map((v, j) => j).filter(j => j !== i).sort((p, q) => row[p] - row[q]));
+  const r = rng(3), perm = y.map((_, i) => i).sort(() => r() - 0.5), randFolds = Array.from({ length: 5 }, (_, f) => perm.filter((_, k) => k % 5 === f));
+  const roundFolds = Array.from({ length: 6 }, (_, f) => y.map((_, i) => i).filter(i => Math.floor(round[i] / 5) === f));
+  const accRand = cvAcc(ORD, y, randFolds), accRound = cvAcc(ORD, y, roundFolds), nul = [];
+  for (let k = 0; k < 30; k++) { const sh = 40 + Math.floor(r() * (n - 80)), ys = y.map((_, i) => y[(i + sh) % n]); nul.push(cvAcc(ORD, ys, roundFolds)); }
+  const p = (1 + nul.filter(v => v >= accRound).length) / 31, svg = clear($('decSvg'));
+  const a = axes(svg, { x0: 0, x1: 3, y0: 0.3, y1: 1, H: 260, L: 54, xt: [], yt: [0.5, 0.75, 1], fy: v => Math.round(v * 100) + '%', ylab: 'accuracy' });
+  svg.appendChild(el('line', { x1: a.xs(0), x2: a.xs(3), y1: a.ys(0.5), y2: a.ys(0.5), stroke: AX, 'stroke-dasharray': '4 4' }));
+  [['random bins', accRand, COL.orange], ['held-out rounds', accRound, COL.sky], ['held-out rounds, shifted labels (median)', [...nul].sort((u, v) => u - v)[15], COL.muted]].forEach(([lab, v, c], k) => {
+    svg.appendChild(el('rect', { x: a.xs(k + 0.2), y: a.ys(v), width: a.xs(0.6) - a.xs(0), height: a.ys(0.3) - a.ys(v), fill: c, opacity: 0.85 }));
+    svg.appendChild(txt(a.xs(k + 0.5), a.ys(v) - 6, Math.round(v * 100) + '%', { size: 12, anchor: 'middle', fill: COL.text })); svg.appendChild(txt(a.xs(k + 0.5), a.ys(0.3) + 16, lab, { size: 10.5, anchor: 'middle' }));
+  });
+  $('ro3').innerHTML = `${n} one-second bins in 30 rounds. Random-bin folds: ${Math.round(accRand * 100)}%. Held-out rounds: <strong>${Math.round(accRound * 100)}%</strong>, against shifted labels p ${pq(p)} (30 shifts). The gap between the first two bars is the leak: neighbors in time share slow drifts, so a test bin's nearest neighbors are its own neighbors in time, which carry its label.`;
+}
+
+function step4() {
+  const L = +$('load').value, Dy = +$('day').value, n = +$('nst').value; $('loadL').textContent = L.toFixed(1) + ' dB per level'; $('dayL').textContent = (Dy > 0 ? '+' : '') + Dy.toFixed(1) + ' dB'; $('nstL').textContent = n;
+  const r = rng(12), rows = [];
+  for (let s = 0; s < n; s++) { const base = 4 + 2.5 * randn(r), gain = 1 + 0.6 * randn(r), noise = () => 1.2 * randn(r) * (r() < 0.15 ? 2.5 : 1); const d1 = [0, 1, 2].map(k => base + gain * L * k + noise()); const d2 = d1.map(v => v + Dy + noise() * 0.7); const early = base + L + noise(), late = early + 0.6 + noise() * 0.6; rows.push({ d1, d2, early, late }); }
+  const svg = clear($('emgSvg')), all = rows.flatMap(o => o.d1), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1;
+  const a = axes(svg, { x0: -0.3, x1: 2.3, y0: lo, y1: hi, H: 260, R: 200, xt: [0, 1, 2], fx: v => ['low load', 'medium', 'high'][v], yt: [Math.ceil(lo), Math.floor(hi)], fy: v => v + ' dB', ylab: 'tension index, day 1' });
+  rows.forEach(o => path(svg, a.xs, a.ys, [0, 1, 2], o.d1, 'rgba(111,195,255,.45)', 1));
+  path(svg, a.xs, a.ys, [0, 1, 2], [0, 1, 2].map(k => [...rows.map(o => o.d1[k])].sort((u, v) => u - v)[Math.floor(n / 2)]), COL.yellow, 3);
+  legend(svg, 520, 40, [['one student', 'rgba(111,195,255,.8)', 'line'], ['median', COL.yellow, 'line']]);
+  const F = friedman(rows.map(o => o.d1)), W1 = wilcoxon(rows.map(o => mean(o.d2) - mean(o.d1))), W2 = wilcoxon(rows.map(o => o.late - o.early));
+  const med = a => { const s = a.slice().sort((u, v) => u - v); return s[Math.floor(s.length / 2)]; };
+  $('emgTable').innerHTML = '<tr><th>Question</th><th>Test</th><th class="num">Statistic</th><th class="num">p</th></tr>' +
+    `<tr><td>Does tension change with load (day 1)?</td><td>Friedman, 3 loads, ${n} students</td><td class="num">χ² = ${F.Q.toFixed(1)}, df 2</td><td class="num">${pq(F.p).replace('= ', '')}</td></tr>` +
+    `<tr><td>Day 2 against day 1 (median change ${f2(med(rows.map(o => mean(o.d2) - mean(o.d1))), 1)} dB)</td><td>Wilcoxon signed-rank</td><td class="num">z = ${f2(W1.z)}</td><td class="num">${pq(W1.p).replace('= ', '')}</td></tr>` +
+    `<tr><td>Late against early in a session</td><td>Wilcoxon signed-rank</td><td class="num">z = ${f2(W2.z)}</td><td class="num">${pq(W2.p).replace('= ', '')}</td></tr>`;
+}
+
+(async () => {
+  simulate(); runTests();
+  $('ch').innerHTML = Array.from({ length: NC }, (_, c) => `<option value="${c}">${c + 1}</option>`).join(''); $('ch').value = '3';
+  $('bd').innerHTML = BANDS.map((b, k) => `<option value="${k}">${b}</option>`).join(''); $('bd').value = '5';
+  step1(); $('ch').addEventListener('change', step1); $('bd').addEventListener('change', step1);
+  step2(); $('corr').addEventListener('change', step2);
+  await step3(); $('dsig').addEventListener('input', () => { clearTimeout(decT); decT = setTimeout(step3, 150); });
+  step4(); ['load', 'day', 'nst'].forEach(id => $(id).addEventListener('input', step4));
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

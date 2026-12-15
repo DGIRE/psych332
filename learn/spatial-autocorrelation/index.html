@@ -488,9 +488,11 @@ async function draw5() {
   const U = G5.U, neff = effectiveNUnits(unitValues(x, U.groups), unitValues(y, U.groups), U.Du), pEff = corrP(rho, neff);
   // surrogates
   const sur = await surrogatesFor('genes', gx, x); let pSur = NaN; if (sur) { const st = []; for (let s = 0; s < sur.n; s++) st.push(pearson(ranks(Array.from(sur.get(s))), ry)); pSur = surrogateP(rho, st); }
+  const surY = await surrogatesFor('functions', ty, y); if (surY) { const st = []; for (let s = 0; s < surY.n; s++) st.push(pearson(rx, ranks(Array.from(surY.get(s))))); pSur = Math.max(fin(pSur) ? pSur : 0, surrogateP(rho, st)); }
   // cortex only
   const ctx = REG.map((_, i) => i).filter(i => isCortex(IDX.groups[REG[i]])), cx = ctx.map(i => x[i]), cy = ctx.map(i => y[i]), rhoC = pearson(ranks(cx), ranks(cy)), pCn = corrP(rhoC, ctx.length);
   const surC = await surrogatesOver('genes', gx, x, new Set(ctx), 'cortex'); let pCs = NaN; if (surC) { const st = []; for (let s = 0; s < surC.n; s++) { const v = Array.from(surC.get(s)); st.push(pearson(ranks(ctx.map(i => v[i])), ranks(cy))); } pCs = surrogateP(rhoC, st); }
+  const surCY = await surrogatesOver('functions', ty, y, new Set(ctx), 'cortex'); if (surCY) { const st = []; for (let s = 0; s < surCY.n; s++) { const v = Array.from(surCY.get(s)); st.push(pearson(ranks(cx), ranks(ctx.map(i => v[i])))); } pCs = Math.max(fin(pCs) ? pCs : 0, surrogateP(rhoC, st)); }
   // spatial eigenvectors
   const cols = MEM.slice(0, k), ex = residualOn(rx, cols), ey = residualOn(ry, cols), rhoM = pearson(ex, ey), pM = corrP(rhoM, n - k);
   const sig = p => fin(p) && p < 0.05 ? 'good' : 'bad';
@@ -499,7 +501,7 @@ async function draw5() {
     row('Ignore it (ordinary p-value)', rho, n, pN, 'regions are independent') +
     row('Shuffle permutation test (1,000)', rho, n, pShuf, 'the same: shuffling destroys autocorrelation') +
     row('Effective sample size', rho, neff.toFixed(1), pEff, 'regions worth fewer independent observations') +
-    row('Spatially matched random maps (200)', rho, n, pSur, 'random maps as smooth as the gene map') +
+    row('Spatially matched random maps (200 per map)', rho, n, pSur, 'random maps as smooth as the real ones; the larger p of the two maps’ tests') +
     row('Cortex only, ordinary p', rhoC, ctx.length, pCn, 'changes the question; still assumes independence') +
     row('Cortex only, cortex-matched random maps', rhoC, ctx.length, pCs, 'changes the question; allows for autocorrelation') +
     row(`After removing ${k} spatial pattern${k === 1 ? '' : 's'}`, rhoM, `${n} − ${k}`, pM, 'shared smooth gradients are not the question');

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Wiring, distance, receptors and drugs &middot; PSYCH 332</title>
+<meta name="description" content="Remove distance from wiring comparisons, ask whether clusters are just neighborhoods, compare mRNA with protein, and see how a drug map is built.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 5</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 5 &middot; Tuesday, February 2 &middot; Module 1</div>
+  <h1>Wiring, distance, receptors and drugs</h1>
+  <p>Remove distance from wiring comparisons, ask whether clusters are just neighborhoods, compare mRNA with protein, and see how a drug map is built.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 5</span><span class="chip"><a href="../../quizzes/3/">Quiz 3: Wiring and drugs</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>See how strongly white-matter wiring falls off with distance, and remove distance from a comparison.</li>
+    <li>Ask whether regions that cluster together on their connections are simply neighbors.</li>
+    <li>Compare where a receptor&rsquo;s gene is expressed (mRNA) with where the receptor protein is (PET), across all regions and inside cortex.</li>
+    <li>See how a drug&rsquo;s target map is built from gene maps.</li>
+  </ul>
+  <p class="muted">Quiz 3 asks these questions with its own seed region and receptor; the hippocampus seed and the 5-HT2A receptor are left out of this lesson&rsquo;s menus.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>Wiring falls off with distance</h2>
+  <p>A DTI wiring map shows how strongly one seed region is connected by white-matter tracts to every other region (from 207 adults in the Human Connectome Project). Near regions are almost always more strongly wired than far ones, partly because tracts between near regions are short and easy to follow.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; one seed&rsquo;s wiring, and distance</div>
+    <div class="controls"><label>Seed region <select id="seed"></select></label></div>
+    <div class="mapbox" id="mW"></div>
+    <svg id="wdSvg" viewBox="0 0 700 280"></svg>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Wiring against resting connectivity, with distance removed</h2>
+  <p>Regions wired together should also have correlated activity at rest (functional connectivity, FC). But both fall with distance, so they would correlate even if wiring had nothing to do with activity. Removing distance from both (partial correlation) asks whether they still agree once that shared cause is gone.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; DTI against FC for the seed above</div>
+    <div class="two">
+      <div class="svgwrap"><svg id="dfSvg" viewBox="0 0 340 300"></svg></div>
+      <div class="svgwrap"><svg id="dfResSvg" viewBox="0 0 340 300"></svg></div>
+    </div>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Think about it: is the partial correlation the &ldquo;true&rdquo; relationship?</summary><p>Not necessarily. Part of the real biological link between wiring and activity runs through distance too, and removing distance removes that part. The partial correlation is a cautious lower bound: what remains when distance cannot explain it.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Communities or neighborhoods?</h2>
+  <p>Cluster regions on their resting connectivity (Ward&rsquo;s method on each region&rsquo;s connectivity profile) and they fall into groups. Are those groups functional networks, or just regions that sit near each other? Compare how close together the members of each cluster are with random groupings of the same sizes.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; clusters on resting connectivity</div>
+    <div class="controls"><label>Clusters <input type="range" id="k" min="2" max="7" value="4"> <span id="kLab">4</span></label></div>
+    <div class="mapbox" id="mC"></div>
+    <svg id="clSvg" viewBox="0 0 700 240"></svg>
+    <div class="readout" id="ro3"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>mRNA is not protein</h2>
+  <p>A gene map shows where messenger RNA is made; a PET map shows where the protein ends up. For some receptors the two agree; for others the protein is carried far from where it is made (along axons to the terminals), or the PET tracer binds more than one target.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a receptor&rsquo;s PET map against its gene</div>
+    <div class="controls"><label>Receptor <select id="rec"></select></label></div>
+    <svg id="rgSvg" viewBox="0 0 700 300"></svg>
+    <div class="tablewrap"><table id="rgTable"></table></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5</div>
+  <h2>How a drug map is built</h2>
+  <p>A drug map on this site is the average of the gene maps of the drug&rsquo;s curated targets. It shows where the drug&rsquo;s targets are expressed, not where the drug goes.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a drug map and its target genes</div>
+    <div class="controls"><label>Drug <select id="drug"></select></label></div>
+    <div class="mapbox" id="mD"></div>
+    <div class="readout" id="ro5"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Varenicline (a smoking-cessation drug) targets the &alpha;4&beta;2 nicotinic receptor. Compare its drug map with the A4B2 PET map in Step 4. Do they agree?</p></div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 3</h2>
+  <p>Quiz 3 asks these questions on the <a href="../../data/wiring/">DTI wiring</a>, <a href="../../data/receptors/">Receptors</a> and <a href="../../data/drugs/">Drugs</a> pages with its own seed and receptor. You should now be able to:</p>
+  <ul>
+    <li>show how a seed&rsquo;s wiring depends on distance, and remove distance from a comparison;</li>
+    <li>test whether clusters are more compact in space than random groupings;</li>
+    <li>compare a PET map with its gene across all regions and inside cortex, with the spatial p-value;</li>
+    <li>say what a drug map does and does not show.</li>
+  </ul>
+  <p><a href="../../quizzes/3/">Quiz 3 workspace</a> &middot; <a href="../../data/compare/">Compare two maps</a> &middot; <a href="../../learn/spatial-autocorrelation/">Tutorial: spatial autocorrelation</a></p>
+</div>
+
+<div class="lnav"><a href="../04-structure-and-best-of-many/">&larr; Lesson 4: Structure across many maps, and the best of many</a><a href="../06-figures-and-spectra/">Lesson 6: Figures that carry their statistics; reading a spectrum &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, rng, shuffled, mapPanel, paint, fillSelect, ready, fail, num, spearman, pearson, corrP, ranks, residualize, hclust, ward, legend, pq, quantile, pFromNull } from '../kit.js';
+import { loadIndex, loadDataset, loadDistances, isCortex, surrogatesFor, surrogatesOver } from '../../assets/js/data.js';
+
+const EXCLUDE_SEEDS = ['hippocampus'], EXCLUDE_REC = ['5HT2a_cimbi_hc29_beliveau'];
+const REC_GENE = { '5HT1a_way_hc36_savli': 'HTR1A', '5HT1b_p943_hc65_gallezot': 'HTR1B', '5HT4_sb20_hc59_beliveau': 'HTR4', '5HT6_gsk_hc30_radhakrishnan': 'HTR6', 'A4B2_flubatine_hc30_hillmer': 'CHRNA4', 'CB1_omar_hc77_normandin': 'CNR1', 'D1_SCH23390_hc13_kaller': 'DRD1', 'D2_flb457_hc55_sandiego': 'DRD2', 'GABAa-bz_flumazenil_hc16_norgaard': 'GABRA1', 'M1_lsn_hc24_naganawa': 'CHRM1', 'MU_carfentanil_hc204_kantonen': 'OPRM1', 'NMDA_ge179_hc29_galovic': 'GRIN1' };
+let IDX, REG, D, W, FC, G, P, DR, PW, PC, PD;
+
+function scatter(svg, xs_, ys_, idx, o) {
+  const pad = v => (Math.max(...v) - Math.min(...v)) * 0.06 || 1;
+  const a = axes(svg, { x0: Math.min(...xs_) - pad(xs_), x1: Math.max(...xs_) + pad(xs_), y0: Math.min(...ys_) - pad(ys_), y1: Math.max(...ys_) + pad(ys_), W: o.W || 700, H: o.H || 280, L: o.L || 54, xt: o.xt, yt: o.yt, xlab: o.xlab, ylab: o.ylab, R: o.R || 14 });
+  idx.forEach((i, k) => { const c = el('circle', { cx: a.xs(xs_[k]), cy: a.ys(ys_[k]), r: 4.5, fill: isCortex(IDX.groups[REG[i]]) ? COL.sky : COL.orange, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = `${REG[i]}: ${xs_[k].toFixed(2)}, ${ys_[k].toFixed(2)}`; c.appendChild(t); svg.appendChild(c); });
+  return a;
+}
+async function step12() {
+  const s = REG.indexOf($('seed').value), w = num(W.maps[$('seed').value]), fc = num(FC.maps[$('seed').value]);
+  await paint(PW, w, { scale: 'sequential', seed: s, names: REG, unit: 'log streamline density' });
+  const idx = REG.map((_, i) => i).filter(i => i !== s && fin(w[i])), dist = idx.map(i => D.M[s][i]), wv = idx.map(i => w[i]);
+  scatter(clear($('wdSvg')), dist, wv, idx, { xlab: `distance from ${REG[s]} (mm)`, ylab: 'wiring strength', xt: [0, 50, 100, 150], yt: [0, Math.round(Math.max(...wv))] });
+  const rd = spearman(dist, wv), zero = wv.filter(v => v === 0).length;
+  $('ro1').innerHTML = `Seed: <strong>${REG[s]}</strong> (violet). Wiring against distance: Spearman ρ = ${f2(rd)} over ${idx.length} regions. ${zero} regions have no traced connection at all (0). Gray regions are not in the connectome.`;
+  // step 2
+  const j = idx.filter(i => fin(fc[i])), xd = j.map(i => w[i]), yf = j.map(i => fc[i]), dj = j.map(i => D.M[s][i]);
+  scatter(clear($('dfSvg')), xd, yf, j, { W: 340, H: 300, L: 44, xlab: 'DTI wiring', ylab: 'resting FC', xt: [0], yt: [0] });
+  $('dfSvg').appendChild(txt(50, 14, 'as measured', { size: 11, fill: COL.text }));
+  const rx = residualize(ranks(xd), [ranks(dj)]), ry = residualize(ranks(yf), [ranks(dj)]);
+  scatter(clear($('dfResSvg')), rx, ry, j, { W: 340, H: 300, L: 44, xlab: 'DTI rank, distance removed', ylab: 'FC rank, distance removed', xt: [0], yt: [0] });
+  $('dfResSvg').appendChild(txt(50, 14, 'distance removed from both', { size: 11, fill: COL.text }));
+  const r0 = spearman(xd, yf), r1 = pearson(rx, ry), rDF = spearman(dj, yf);
+  $('ro2').innerHTML = `As measured, DTI and FC agree: ρ = ${f2(r0)} over ${j.length} regions. FC also falls with distance (ρ = ${f2(rDF)}). With distance removed from both, the partial ρ = <strong>${f2(r1)}</strong> (p ${pq(corrP(r1, j.length - 1))}, assuming independent regions). The difference between the two numbers is the part of the agreement that distance alone can explain.`;
+}
+async function step3() {
+  const k = +$('k').value; $('kLab').textContent = k;
+  const seeds = Object.keys(FC.maps).filter(n => !n.includes('average removed')), idx = seeds.map(n => REG.indexOf(n));
+  const M = idx.map(i => idx.map(j => i === j ? NaN : +FC.maps[REG[i]][j] || 0)), top = Math.max(...M.flat().filter(fin));
+  const X = M.map(r => r.map(v => fin(v) ? v : top)), labels = ward(X, k);
+  const vals = REG.map(() => NaN); idx.forEach((i, r) => vals[i] = labels[r] + 1);
+  await paint(PC, vals, { scale: 'sequential', vmin: 0.5, vmax: k + 0.5, names: REG, unit: 'cluster', fmt: v => String(Math.max(1, Math.floor(v))) });
+  const within = lab => { let s = 0, n = 0; for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) if (lab[a] === lab[b]) { s += D.M[idx[a]][idx[b]]; n++; } return s / n; };
+  const obs = within(labels), r = rng(5), nul = []; for (let t = 0; t < 1000; t++) nul.push(within(shuffled(labels, r)));
+  const svg = clear($('clSvg')), lo = Math.min(...nul, obs) * 0.95, hi = Math.max(...nul, obs) * 1.05;
+  const a = axes(svg, { x0: lo, x1: hi, y0: 0, y1: 1, H: 240, xt: [lo, (lo + hi) / 2, hi].map(v => Math.round(v)), fx: v => v + ' mm', xlab: 'average distance between two members of the same cluster' });
+  const nb = 30, cnt = new Array(nb).fill(0); nul.forEach(v => cnt[Math.min(nb - 1, Math.floor((v - lo) / (hi - lo) * nb))]++); const mx = Math.max(...cnt), bw = (a.xs(hi) - a.xs(lo)) / nb;
+  cnt.forEach((c, i) => svg.appendChild(el('rect', { x: a.xs(lo) + i * bw, y: a.ys(c / mx), width: bw - 1, height: a.ys(0) - a.ys(c / mx), fill: COL.blue, opacity: 0.8 })));
+  svg.appendChild(el('line', { x1: a.xs(obs), y1: 16, x2: a.xs(obs), y2: a.ys(0), stroke: COL.yellow, 'stroke-width': 2.5 })); svg.appendChild(txt(a.xs(obs) + 6, 26, `clusters: ${obs.toFixed(0)} mm`, { size: 11.5, fill: COL.yellow }));
+  const p = (1 + nul.filter(v => v <= obs).length) / 1001;
+  $('ro3').innerHTML = `Members of the same cluster are on average ${obs.toFixed(0)} mm apart; random groupings of the same sizes give ${quantile(nul, 0.5).toFixed(0)} mm (blue). p ${pq(p)} for clusters this compact by chance. ${p < 0.05 ? 'These clusters are more compact than chance: they are partly neighborhoods, and distance helps decide who groups with whom (which does not make them only neighborhoods).' : 'These clusters are no more compact than random groupings: they are not just neighborhoods. Change the number of clusters to see whether that holds.'} Run the same check on any clustering you report, including the DTI clustergram on the Patterns page.`;
+}
+async function step4() {
+  const rk = $('rec').value, gene = REC_GENE[rk], y = num(P.maps[rk]), x = num(G.maps[gene]);
+  const idx = REG.map((_, i) => i).filter(i => fin(x[i]) && fin(y[i])), ctx = idx.filter(i => isCortex(IDX.groups[REG[i]]));
+  const svg = clear($('rgSvg')), a = scatter(svg, idx.map(i => x[i]), idx.map(i => y[i]), idx, { xlab: `${gene} mRNA (z)`, ylab: `${P.map_labels[rk].split(' (')[0]} PET binding`, xt: [], yt: [], R: 170 });
+  legend(svg, 545, 30, [['cortex', COL.sky, 'dot'], ['other regions', COL.orange, 'dot']]);
+  const test = async (set, which) => {
+    const rho = spearman(set.map(i => x[i]), set.map(i => y[i])); let p = 0;
+    for (const [ds, nm, v, first] of [['genes', gene, x, true], ['receptors', rk, y, false]]) {
+      const S = which === 'all' ? await surrogatesFor(ds, nm, v) : await surrogatesOver(ds, nm, v, new Set(set), 'cortex'); if (!S) continue;
+      const nul = []; for (let s = 0; s < S.n; s++) { const sv = S.get(s), ok = set.filter(i => fin(sv[i])); nul.push(first ? spearman(ok.map(i => sv[i]), ok.map(i => y[i])) : spearman(ok.map(i => x[i]), ok.map(i => sv[i]))); }
+      p = Math.max(p, pFromNull(rho, nul));
+    }
+    return { rho, p: p || NaN, n: set.length };
+  };
+  const A = await test(idx, 'all'), C = await test(ctx, 'cortex');
+  $('rgTable').innerHTML = '<tr><th>Regions</th><th class="num">ρ</th><th class="num">n</th><th class="num">spatial p</th></tr>' + [['All regions', A], ['Cortex only', C]].map(([l, r]) => `<tr><td>${l}</td><td class="num">${f2(r.rho)}</td><td class="num">${r.n}</td><td class="num">${pq(r.p).replace('= ', '')}</td></tr>`).join('');
+}
+async function step5() {
+  const nm = $('drug').value, info = DR.map_info[nm] || {}, targets = (info.targets || '').split(';').filter(t => G.maps[t]);
+  const v = num(DR.maps[nm]); await paint(PD, v, { scale: 'diverging', names: REG, unit: 'average z of target genes' });
+  const avg = REG.map((_, i) => targets.reduce((s, t) => s + (+G.maps[t][i]), 0) / targets.length);
+  $('ro5').innerHTML = `<strong>${nm}</strong> (${DR.map_groups[nm] || ''}): curated targets ${info.targets ? info.targets.split(';').join(', ') : '—'}. ${targets.length} of them are among the 150 course genes; their average map correlates with the drug map at r = ${f2(pearson(avg, v))}. ${info.note ? 'Note: ' + info.note + '.' : ''}`;
+}
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions; D = await loadDistances();
+  [W, FC, G, P, DR] = await Promise.all(['wiring', 'connectivity', 'genes', 'receptors', 'drugs'].map(loadDataset));
+  PW = mapPanel('mW'); PC = mapPanel('mC'); PD = mapPanel('mD');
+  fillSelect('seed', Object.keys(W.maps).sort(), 'cuneus', EXCLUDE_SEEDS);
+  $('rec').innerHTML = Object.keys(REC_GENE).filter(k => !EXCLUDE_REC.includes(k)).map(k => `<option value="${k}">${P.map_labels[k].split(' (')[0]} PET against ${REC_GENE[k]}</option>`).join(''); $('rec').value = 'MU_carfentanil_hc204_kantonen';
+  const multi = Object.keys(DR.maps).filter(k => DR.map_info[k] && DR.map_info[k].targets && DR.map_info[k].targets.includes(';')).sort();
+  fillSelect('drug', multi, 'VARENICLINE');
+  await step12(); await step3(); await step4(); await step5();
+  $('seed').addEventListener('change', step12); $('k').addEventListener('input', step3); $('rec').addEventListener('change', step4); $('drug').addEventListener('change', step5);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

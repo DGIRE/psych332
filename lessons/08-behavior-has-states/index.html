@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Behavior has states &middot; PSYCH 332</title>
+<meta name="description" content="Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, test a link to rewards against shifted event times, and measure mains peaks.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 8</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 8 &middot; Tuesday, February 23 &middot; Module 2</div>
+  <h1>Behavior has states</h1>
+  <p>Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, test a link to rewards against shifted event times, and measure mains peaks.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 8</span><span class="chip"><a href="../../quizzes/6/">Quiz 6: The MAZE session</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Treat a behavior session as a time series, and see why its time points are not independent.</li>
+    <li>Find behavioral states with k-means and with a hidden Markov model (HMM), and choose how many states to keep.</li>
+    <li>Test whether a state goes with an event, using shifted event times as the null.</li>
+    <li>Find and measure the mains peaks in a recording&rsquo;s spectrum.</li>
+  </ul>
+  <p class="muted">All data on this page are simulated, built to resemble a MAZE session and a pilot recording, so the true states are known. Quiz 6 uses the real session and your own pilot file.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>A session is a time series</h2>
+  <p>The MAZE game logs movement four times a second: walking speed, turning speed, where the view points and how fast it tilts. The colored band shows the true state the simulation was in.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; the first rounds of a simulated session</div>
+    <div class="controls"><label>Feature <select id="feat"></select></label> <label>Rounds shown <input type="range" id="nr" min="1" max="6" value="2"> <span id="nrL"></span></label></div>
+    <svg id="tsSvg" viewBox="0 0 700 250"></svg>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Neighboring time points repeat each other</h2>
+  <p>A quarter second later you are usually doing what you were doing before. The autocorrelation shows how alike the series is with itself shifted by a lag. With lag-1 correlation r, n time points carry roughly n(1&minus;r)/(1+r) independent observations.</p>
+  <div class="fig">
+    <div class="fig-title">Autocorrelation of the feature above</div>
+    <svg id="acfSvg" viewBox="0 0 700 240"></svg>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <p>This is the same problem as spatial autocorrelation in Module 1, in time instead of space (<a href="../../learn/spatial-autocorrelation/">tutorial</a>).</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>k-means against an HMM</h2>
+  <p>k-means groups time points by how alike they look, ignoring order. An HMM also learns how states follow one another, so a single odd time point does not flip the state. Both are fitted to z-scored features.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; states found by each method</div>
+    <div class="controls"><label>Number of states K <input type="range" id="K" min="2" max="6" value="4"> <span id="KL"></span></label></div>
+    <svg id="stSvg" viewBox="0 0 700 170"></svg>
+    <div class="tablewrap"><table id="stTable"></table></div>
+    <div class="readout" id="ro3"></div>
+  </div>
+  <details class="think"><summary>Think about it: with real data you have no true states. How do you name what the HMM found?</summary><p>By what each state looks like: its average speed, turning and view, and when it happens in the task. A state with near-zero speed and fast view movement is &ldquo;standing and looking around&rdquo; whatever number the model gave it. The <a href="../../learn/hmm/">HMM tutorial</a> walks through this.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>How many states?</h2>
+  <p>More states always fit the data the model was trained on better. Fit on half the rounds and score on the other half: the held-out fit stops improving once extra states only describe noise.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; held-out fit against K</div>
+    <div class="controls"><button id="kcurve" class="btn">Fit K = 2 to 7</button> <span id="kProg" class="muted"></span></div>
+    <svg id="kSvg" viewBox="0 0 700 250"></svg>
+    <div class="readout" id="ro4"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5</div>
+  <h2>Does a state go with an event?</h2>
+  <p>After each reward, how much time is spent in the slowest HMM state? To judge whether that is more than chance, slide all the reward times along the session by a random amount, keeping their spacing and the state sequence intact, and recompute. That keeps the autocorrelation that a plain shuffle would destroy.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; the slowest state after rewards, against shifted reward times</div>
+    <div class="controls"><label>Window after reward <input type="range" id="win" min="4" max="40" value="12"> <span id="winL"></span></label></div>
+    <svg id="shSvg" viewBox="0 0 700 240"></svg>
+    <div class="readout" id="ro5"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6</div>
+  <h2>Mains peaks in a pilot file</h2>
+  <p>Your pilot recording picks up the building&rsquo;s 60 Hz supply. Measure each peak as its height above the neighboring background in decibels (dB = 10&middot;log<sub>10</sub> of the power ratio). Then try a notch filter.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a simulated pilot recording</div>
+    <div class="controls"><label>Cable and grounding <select id="ground"><option value="good">good</option><option value="loose" selected>loose ground</option></select></label> <label><input type="checkbox" id="notch"> Notch 60, 120, 180 Hz</label></div>
+    <svg id="mnSvg" viewBox="0 0 700 280"></svg>
+    <div class="tablewrap"><table id="mnTable"></table></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 6</h2>
+  <p>Quiz 6 asks about the real MAZE session and your own pilot file. You should now be able to:</p>
+  <ul>
+    <li>describe the session&rsquo;s states by what they look like, and say why time points are not independent;</li>
+    <li>compare a state&rsquo;s timing with task events using shifted event times;</li>
+    <li>read the frequency and height of each mains peak in a spectrum.</li>
+  </ul>
+  <p><a href="../../quizzes/6/">Quiz 6 workspace</a> &middot; <a href="../../data/maze/">MAZE session</a> &middot; <a href="../../data/your-recordings/">Your recordings: spectrum viewer</a> &middot; <a href="../../learn/hmm/">Tutorial: HMM</a></p>
+</div>
+
+<div class="lnav"><a href="../07-rhythms-meet-module-1/">&larr; Lesson 7: Rhythm maps meet the Module 1 maps</a><a href="../09-noise-and-references/">Lesson 9: Noise, references and the shared signal &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, pq, mean, sd, welch, shapedNoise, rng, ready, fail, fft, nextPow2 } from '../kit.js';
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rand = mulberry32(332);
+const randn = () => { let u = 0, v = 0; while (u === 0) u = rand(); v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const choice = p => { let r = rand(), c = 0; for (let i = 0; i < p.length; i++) { c += p[i]; if (r < c) return i; } return p.length - 1; };
+const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+function permutations(n) { const out = [], a = [...Array(n).keys()]; const rec = k => { if (k === n) { out.push([...a]); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; rec(0); return out; }
+
+
+// ---------------- the simulated session ----------------
+const STATES = ['walk and look around', 'walk straight', 'start or stop', 'stand and scan'];
+const COLS = ['#2fb592', '#b6e388', '#ffc94d', '#4e9ad8'];
+const FEAT = ['speed', 'turning speed', 'view elevation', 'view tilt speed'];
+const UNITS = ['m/s', 'deg/s', 'deg', 'deg/s'];
+// emission means and SDs per state (raw units)
+const MU = [[1.05, 38, -6, 9], [1.25, 6, 1, 2.5], [0.5, 22, -4, 8], [0.06, 55, -17, 16]];
+const SD = [[0.22, 14, 5, 4], [0.18, 5, 4, 2], [0.28, 13, 6, 5], [0.08, 18, 7, 7]];
+// transition matrices (search, return); rows: from, cols: to
+const T_SEARCH = [[0.86, 0.05, 0.09, 0], [0.13, 0.81, 0.06, 0], [0.24, 0.08, 0.48, 0.20], [0, 0, 0.11, 0.89]];
+const T_RETURN = [[0.80, 0.14, 0.06, 0], [0.05, 0.91, 0.04, 0], [0.12, 0.42, 0.40, 0.06], [0, 0, 0.22, 0.78]];
+const NROUND = 30, BIN = 0.25;
+
+function simulate(seed) {
+  rand = mulberry32(seed);
+  const S = [], X = [], ROUND = [], EPOCH = []; const events = [];
+  const ar = [0, 0, 0, 0]; const phi = 0.55;
+  let s = 3;
+  for (let r = 0; r < NROUND; r++) {
+    events.push({ t: S.length, type: 'start', round: r });
+    let rewards = 0, phase = 0, returnLeft = 0, forced = [3, 3, 3, 3, 3, 3]; // begin each round standing and scanning
+    let afterReward = 0;
+    while (true) {
+      if (forced.length) s = forced.shift();
+      else s = choice(phase === 0 ? T_SEARCH[s] : T_RETURN[s]);
+      // rewards happen while walking during search
+      if (phase === 0 && (s === 0 || s === 1) && S.length - events[events.length - 1].t > 40 && rand() < 0.02) {
+        rewards++; events.push({ t: S.length, type: 'reward', round: r }); afterReward = 8;
+        forced = [2, 2, 3, 3, 3];
+        if (rewards === 2) { phase = 1; returnLeft = 50 + Math.floor(rand() * 60); events.push({ t: S.length + 9, type: 'return', round: r }); }
+      }
+      const ep = afterReward > 0 ? 1 : (phase === 0 ? 0 : 2);
+      if (afterReward > 0) afterReward--;
+      const x = [];
+      for (let j = 0; j < 4; j++) { ar[j] = phi * ar[j] + Math.sqrt(1 - phi * phi) * randn(); x.push(MU[s][j] + SD[s][j] * ar[j]); }
+      x[0] = Math.max(0, x[0]); x[1] = Math.abs(x[1]); x[3] = Math.abs(x[3]);
+      S.push(s); X.push(x); ROUND.push(r); EPOCH.push(ep);
+      if (phase === 1) { returnLeft--; if (returnLeft <= 0 && (s === 1 || s === 0)) { break; } }
+      if (S.length > 60000) break;
+    }
+    // arrive: stop
+    for (let k = 0; k < 2; k++) { const x = MU[2].map((m, j) => m + SD[2][j] * randn()); S.push(2); X.push(x); ROUND.push(r); EPOCH.push(2); }
+  }
+  return { S, X, ROUND, EPOCH, events, N: S.length };
+}
+
+function zscore(X) {
+  const D = X[0].length, N = X.length, m = Array(D).fill(0), sd = Array(D).fill(0);
+  for (const x of X) for (let j = 0; j < D; j++) m[j] += x[j] / N;
+  for (const x of X) for (let j = 0; j < D; j++) sd[j] += (x[j] - m[j]) ** 2 / N;
+  for (let j = 0; j < D; j++) sd[j] = Math.sqrt(sd[j]);
+  return X.map(x => x.map((v, j) => (v - m[j]) / sd[j]));
+}
+
+function kmeans(Z, K, seed, iters = 60) {
+  const r = mulberry32(seed), N = Z.length, D = Z[0].length;
+  const C = [Z[Math.floor(r() * N)].slice()];
+  while (C.length < K) { // k-means++
+    const d2 = Z.map(z => Math.min(...C.map(c => c.reduce((s, v, j) => s + (v - z[j]) ** 2, 0))));
+    let tot = d2.reduce((a, b) => a + b, 0), u = r() * tot, i = 0; for (; i < N - 1; i++) { u -= d2[i]; if (u <= 0) break; }
+    C.push(Z[i].slice());
+  }
+  let L = new Array(N).fill(0);
+  for (let it = 0; it < iters; it++) {
+    let changed = 0;
+    for (let i = 0; i < N; i++) { let b = 0, bd = Infinity; for (let k = 0; k < K; k++) { let d = 0; for (let j = 0; j < D; j++) d += (Z[i][j] - C[k][j]) ** 2; if (d < bd) { bd = d; b = k; } } if (L[i] !== b) { changed++; L[i] = b; } }
+    const S = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(0);
+    for (let i = 0; i < N; i++) { n[L[i]]++; for (let j = 0; j < D; j++) S[L[i]][j] += Z[i][j]; }
+    for (let k = 0; k < K; k++) if (n[k]) for (let j = 0; j < D; j++) C[k][j] = S[k][j] / n[k];
+    if (!changed) break;
+  }
+  return { L, C };
+}
+
+// ---------------- HMM (diagonal Gaussian emissions) ----------------
+const LOG2PI = Math.log(2 * Math.PI);
+function initFromLabels(Z, L, K) {
+  const D = Z[0].length, mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(1e-9);
+  for (let i = 0; i < Z.length; i++) { n[L[i]]++; for (let j = 0; j < D; j++) mu[L[i]][j] += Z[i][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= n[k];
+  for (let i = 0; i < Z.length; i++) for (let j = 0; j < D; j++) va[L[i]][j] += (Z[i][j] - mu[L[i]][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / n[k], 0.01);
+  const A = transCount(L, K, 1);
+  return { K, D, pi: Array(K).fill(1 / K), A, mu, va };
+}
+function logEmis(m, Z) {
+  const N = Z.length, K = m.K, D = m.D, out = new Array(N);
+  const c = m.va.map(v => -0.5 * v.reduce((s, x) => s + Math.log(x) + LOG2PI, 0));
+  for (let t = 0; t < N; t++) { const row = new Float64Array(K); for (let k = 0; k < K; k++) { let s = c[k]; for (let j = 0; j < D; j++) s -= 0.5 * (Z[t][j] - m.mu[k][j]) ** 2 / m.va[k][j]; row[k] = s; } out[t] = row; }
+  return out;
+}
+function forwardBackward(m, Z, segs) {
+  // segs: list of [start, end) sequences treated as independent (rounds or halves)
+  const K = m.K, N = Z.length, LE = logEmis(m, Z);
+  const alpha = Array.from({ length: N }, () => new Float64Array(K)), beta = Array.from({ length: N }, () => new Float64Array(K));
+  const scale = new Float64Array(N); let ll = 0;
+  const B = new Array(N);
+  for (let t = 0; t < N; t++) { let mx = -Infinity; for (let k = 0; k < K; k++) mx = Math.max(mx, LE[t][k]); const b = new Float64Array(K); for (let k = 0; k < K; k++) b[k] = Math.exp(LE[t][k] - mx); B[t] = b; ll += mx; }
+  for (const [s0, s1] of segs) {
+    for (let t = s0; t < s1; t++) {
+      let tot = 0;
+      for (let k = 0; k < K; k++) { let a = 0; if (t === s0) a = m.pi[k]; else for (let i = 0; i < K; i++) a += alpha[t - 1][i] * m.A[i][k]; alpha[t][k] = a * B[t][k]; tot += alpha[t][k]; }
+      tot = tot || 1e-300; scale[t] = tot; for (let k = 0; k < K; k++) alpha[t][k] /= tot; ll += Math.log(tot);
+    }
+    for (let k = 0; k < K; k++) beta[s1 - 1][k] = 1;
+    for (let t = s1 - 2; t >= s0; t--) for (let i = 0; i < K; i++) { let b = 0; for (let k = 0; k < K; k++) b += m.A[i][k] * B[t + 1][k] * beta[t + 1][k]; beta[t][i] = b / scale[t + 1]; }
+  }
+  return { alpha, beta, B, scale, ll };
+}
+function emStep(m, Z, segs) {
+  const K = m.K, D = m.D, N = Z.length, fb = forwardBackward(m, Z, segs);
+  const G = Array.from({ length: N }, () => new Float64Array(K));
+  for (let t = 0; t < N; t++) { let s = 0; for (let k = 0; k < K; k++) { G[t][k] = fb.alpha[t][k] * fb.beta[t][k]; s += G[t][k]; } for (let k = 0; k < K; k++) G[t][k] /= s || 1; }
+  const Xi = Array.from({ length: K }, () => Array(K).fill(0)), pi = Array(K).fill(0);
+  for (const [s0, s1] of segs) {
+    for (let k = 0; k < K; k++) pi[k] += G[s0][k];
+    const xi = new Float64Array(K * K);
+    for (let t = s0; t < s1 - 1; t++) {
+      let tot = 0; const at = fb.alpha[t], bn = fb.B[t + 1], be = fb.beta[t + 1];
+      for (let i = 0; i < K; i++) { const Ai = m.A[i], ai = at[i]; for (let k = 0; k < K; k++) { const v = ai * Ai[k] * bn[k] * be[k]; xi[i * K + k] = v; tot += v; } }
+      tot = tot || 1;
+      for (let i = 0; i < K; i++) for (let k = 0; k < K; k++) Xi[i][k] += xi[i * K + k] / tot;
+    }
+  }
+  const A = Xi.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => Math.max(v / s, 1e-6)); }).map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(v => v / s); });
+  const gs = Array(K).fill(1e-9), mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0));
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) { gs[k] += G[t][k]; for (let j = 0; j < D; j++) mu[k][j] += G[t][k] * Z[t][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= gs[k];
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] += G[t][k] * (Z[t][j] - mu[k][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / gs[k], 0.01);
+  const ps = pi.reduce((a, b) => a + b, 0);
+  return { model: { K, D, pi: pi.map(v => Math.max(v / ps, 1e-6)), A, mu, va }, ll: fb.ll, G };
+}
+function fitHMM(Z, segs, K, seed, maxIt = 60) {
+  const km = kmeans(Z, K, seed);
+  let m = initFromLabels(Z, km.L, K), prev = -Infinity, ll = -Infinity;
+  for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; }
+  return { m, ll };
+}
+const SEEDS = [3, 7, 11, 13, 17, 19];
+function inertia(Z, r) { let s = 0; for (let i = 0; i < Z.length; i++) { const c = r.C[r.L[i]]; for (let j = 0; j < c.length; j++) s += (Z[i][j] - c[j]) ** 2; } return s; }
+function kmeansStarts(Z, K) { const sols = []; for (const sd of SEEDS) { const r = kmeans(Z, K, sd); const I = inertia(Z, r); if (!sols.some(x => Math.abs(x.I - I) < 1e-6 * I)) sols.push({ L: r.L, C: r.C, I }); } return sols.sort((a, b) => a.I - b.I); }
+function fitFrom(Z, segs, L, K, maxIt = 60) { let m = initFromLabels(Z, L, K), prev = -Infinity, ll = -Infinity; for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; } return { m, ll }; }
+function fitMulti(Z, segs, K, maxIt = 60) { let best = null; for (const s of kmeansStarts(Z, K)) { const f = fitFrom(Z, segs, s.L, K, maxIt); if (!best || f.ll > best.ll) best = Object.assign(f, { init: s.L }); } return best; }
+function logLik(m, Z, segs) { return forwardBackward(m, Z, segs).ll; }
+function viterbi(m, Z, segs) {
+  const K = m.K, N = Z.length, LE = logEmis(m, Z), lA = m.A.map(r => r.map(v => Math.log(v))), out = new Array(N);
+  for (const [s0, s1] of segs) {
+    let dp = m.pi.map((p, k) => Math.log(p) + LE[s0][k]); const bp = [];
+    for (let t = s0 + 1; t < s1; t++) {
+      const nd = [], b = [];
+      for (let k = 0; k < K; k++) { let best = -Infinity, bi = 0; for (let i = 0; i < K; i++) { const v = dp[i] + lA[i][k]; if (v > best) { best = v; bi = i; } } nd.push(best + LE[t][k]); b.push(bi); }
+      dp = nd; bp.push(b);
+    }
+    let k = dp.indexOf(Math.max(...dp)); out[s1 - 1] = k;
+    for (let t = s1 - 1; t > s0; t--) { k = bp[t - s0 - 1][k]; out[t - 1] = k; }
+  }
+  return out;
+}
+
+// ---------------- scoring helpers ----------------
+function transCount(L, K, prior = 0, segs = null) {
+  const C = Array.from({ length: K }, () => Array(K).fill(prior));
+  for (let t = 1; t < L.length; t++) if (!segs || !segStarts.has(t)) C[L[t - 1]][L[t]]++;
+  return C.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => v / s); });
+}
+function matchLabels(truth, L, K, Kt = 4) {
+  // returns map from label -> truth state maximizing agreement (allows K != Kt: greedy for extra labels)
+  const C = Array.from({ length: K }, () => Array(Kt).fill(0));
+  for (let i = 0; i < L.length; i++) C[L[i]][truth[i]]++;
+  if (K === Kt) { let best = null, bs = -1; for (const p of permutations(K)) { let s = 0; for (let k = 0; k < K; k++) s += C[k][p[k]]; if (s > bs) { bs = s; best = p; } } return best; }
+  return C.map(r => r.indexOf(Math.max(...r)));
+}
+const relabel = (L, map) => L.map(v => map[v]);
+const accuracy = (a, b) => a.reduce((s, v, i) => s + (v === b[i]), 0) / a.length;
+const switches = L => { let s = 0; for (let t = 1; t < L.length; t++) if (L[t] !== L[t - 1]) s++; return s; };
+const dwells = L => { const d = []; let n = 1; for (let t = 1; t < L.length; t++) { if (L[t] === L[t - 1]) n++; else { d.push(n); n = 1; } } d.push(n); return d; };
+function cramersV(a, b, Ka, Kb) {
+  const N = a.length, C = Array.from({ length: Ka }, () => Array(Kb).fill(0));
+  for (let i = 0; i < N; i++) C[a[i]][b[i]]++;
+  const ra = C.map(r => r.reduce((x, y) => x + y, 0)), cb = Array(Kb).fill(0); C.forEach(r => r.forEach((v, j) => cb[j] += v));
+  let chi = 0; for (let i = 0; i < Ka; i++) for (let j = 0; j < Kb; j++) { const e = ra[i] * cb[j] / N; if (e > 0) chi += (C[i][j] - e) ** 2 / e; }
+  return Math.sqrt(chi / (N * (Math.min(Ka, Kb) - 1)));
+}
+function acf(x, maxLag) { const n = x.length, m = x.reduce((a, b) => a + b, 0) / n; let v = 0; for (const u of x) v += (u - m) ** 2; const out = []; for (let l = 0; l <= maxLag; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += (x[i] - m) * (x[i + l] - m); out.push(s / v); } return out; }
+function shuffled(a, r) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+
+const SES = simulate(11), Z = zscore(SES.X), N = SES.N, BINS = 0.25;
+const SEGS = []; { let s0 = 0; for (let t = 1; t <= N; t++) if (t === N || SES.ROUND[t] !== SES.ROUND[t - 1]) { SEGS.push([s0, t]); s0 = t; } }
+const roundStart = r => SEGS[r][0];
+
+function stateBand(svg, a, t0, t1, L, y, h, cols) { let s = t0; for (let t = t0 + 1; t <= t1; t++) if (t === t1 || L[t] !== L[s]) { svg.appendChild(el('rect', { x: a.xs(s * BINS), y, width: Math.max(0.5, a.xs(t * BINS) - a.xs(s * BINS)), height: h, fill: cols[L[s]] })); s = t; } }
+function step1() {
+  const j = +$('feat').value, nr = +$('nr').value; $('nrL').textContent = nr;
+  const t1 = SEGS[nr - 1][1], X = [], Y = []; for (let t = 0; t < t1; t++) { X.push(t * BINS); Y.push(SES.X[t][j]); }
+  const svg = clear($('tsSvg')), lo = Math.min(...Y), hi = Math.max(...Y);
+  const a = axes(svg, { x0: 0, x1: t1 * BINS, y0: lo, y1: hi + (hi - lo) * 0.25, H: 250, xt: [0, Math.round(t1 * BINS / 2), Math.round(t1 * BINS)], fx: v => v + ' s', yt: [lo, hi].map(v => +v.toFixed(1)), xlab: 'time in session', ylab: `${FEAT[j]} (${UNITS[j]})` });
+  stateBand(svg, a, 0, t1, SES.S, a.T, 10, COLS);
+  path(svg, a.xs, a.ys, X, Y, COL.text, 1);
+  SES.events.filter(e => e.t < t1 && e.type === 'reward').forEach(e => { svg.appendChild(el('line', { x1: a.xs(e.t * BINS), x2: a.xs(e.t * BINS), y1: a.T + 12, y2: a.ys(lo), stroke: COL.yellow, 'stroke-dasharray': '3 3' })); });
+  $('ro1').innerHTML = `True states: ${STATES.map((s, k) => `<span style="color:${COLS[k]}">■</span> ${s}`).join(' &nbsp; ')}. Dashed lines mark rewards. The whole session has ${N.toLocaleString()} time points (${(N * BINS / 60).toFixed(0)} minutes) in ${SEGS.length} rounds.`;
+  step2();
+}
+function step2() {
+  const j = +$('feat').value, x = SES.X.map(v => v[j]), A = acf(x, 120), svg = clear($('acfSvg'));
+  const a = axes(svg, { x0: 0, x1: 120 * BINS, y0: -0.2, y1: 1, H: 240, xt: [0, 5, 10, 15, 20, 25, 30], fx: v => v + ' s', yt: [0, 0.5, 1], xlab: 'lag', ylab: 'autocorrelation', zero: true });
+  path(svg, a.xs, a.ys, A.map((_, l) => l * BINS), A, COL.sky, 2);
+  const r1 = A[1], neff = N * (1 - r1) / (1 + r1), half = A.findIndex(v => v < 0.5);
+  $('ro2').innerHTML = `Lag-1 (0.25 s) autocorrelation r = <strong>${f2(r1)}</strong>; it falls below 0.5 after ${(half * BINS).toFixed(2)} s. ${N.toLocaleString()} time points ≈ <strong>${Math.round(neff).toLocaleString()}</strong> independent observations. A test that counts every time point as independent would be far too confident.`;
+}
+
+const fits = {};
+function fitK(K) { if (!fits[K]) { const km = kmeans(Z, K, 3), h = fitMulti(Z, SEGS, K, 50), V = viterbi(h.m, Z, SEGS); fits[K] = { km: km.L, hmm: V, m: h.m }; } return fits[K]; }
+function nameStates(L, K) { return Array.from({ length: K }, (_, k) => { const idx = []; for (let t = 0; t < N; t++) if (L[t] === k) idx.push(t); return { k, n: idx.length, speed: mean(idx.map(t => SES.X[t][0])), turn: mean(idx.map(t => SES.X[t][1])) }; }); }
+async function step3() {
+  const K = +$('K').value; $('KL').textContent = K; $('ro3').textContent = 'Fitting…'; await new Promise(r => setTimeout(r, 20));
+  const F = fitK(K), svg = clear($('stSvg')), t1 = SEGS[1][1];
+  const a = axes(svg, { x0: 0, x1: t1 * BINS, y0: 0, y1: 1, H: 170, B: 30, L: 78, xt: [0, Math.round(t1 * BINS)], fx: v => v + ' s', yt: [] });
+  // color each fitted state by the true state it overlaps most
+  const pal = ['#2fb592', '#b6e388', '#ffc94d', '#4e9ad8', '#f0a0c8', '#c9a0ff'];
+  const colorOf = L => { const mp = matchLabels(SES.S, L, K); return Array.from({ length: K }, (_, k) => mp[k] < 4 && K <= 4 ? COLS[mp[k]] : pal[k]); };
+  [['true states', SES.S, COLS], ['k-means', F.km, colorOf(F.km)], ['HMM', F.hmm, colorOf(F.hmm)]].forEach(([lab, L, cols], r) => { stateBand(svg, a, 0, t1, L, a.T + r * 38, 26, cols); svg.appendChild(txt(4, a.T + r * 38 + 17, lab, { size: 10.5, fill: COL.text })); });
+  const row = (lab, L) => { const mp = matchLabels(SES.S, L, K), acc = accuracy(L.map(v => mp[v]), SES.S), sw = switches(L) / (N * BINS / 60), dw = dwells(L); return `<tr><td>${lab}</td><td class="num">${(100 * acc).toFixed(0)}%</td><td class="num">${sw.toFixed(1)}</td><td class="num">${(median(dw) * BINS).toFixed(2)} s</td></tr>`; };
+  $('stTable').innerHTML = '<tr><th>Method</th><th class="num">Agreement with truth</th><th class="num">State switches per minute</th><th class="num">Median time in a state</th></tr>' + row('k-means', F.km) + row('HMM', F.hmm) + `<tr><td>True states</td><td class="num">100%</td><td class="num">${(switches(SES.S) / (N * BINS / 60)).toFixed(1)}</td><td class="num">${(median(dwells(SES.S)) * BINS).toFixed(2)} s</td></tr>`;
+  const desc = nameStates(F.hmm, K).sort((u, v) => u.speed - v.speed).map(s => `${s.speed.toFixed(2)} m/s, ${s.turn.toFixed(0)} deg/s`);
+  $('ro3').innerHTML = `HMM states from slowest to fastest walking: ${desc.join('; ')}. ${K === 4 ? 'With the true number of states, the HMM switches about as often as the truth; k-means flickers.' : 'Agreement is computed after matching each fitted state to the true state it overlaps most, so it is only meaningful near K = 4.'}`;
+  step5();
+}
+async function kCurve() {
+  const train = SEGS.filter((_, r) => r % 2 === 0), test = SEGS.filter((_, r) => r % 2 === 1), nTest = test.reduce((s, [a, b]) => s + b - a, 0), out = [];
+  for (let K = 2; K <= 7; K++) {
+    $('kProg').textContent = `fitting K = ${K}…`; await new Promise(r => setTimeout(r, 20));
+    // fit on the training rounds only
+    const idx = []; train.forEach(([a, b]) => { for (let t = a; t < b; t++) idx.push(t); });
+    const Ztr = idx.map(t => Z[t]), segTr = []; let o = 0; train.forEach(([a, b]) => { segTr.push([o, o + b - a]); o += b - a; });
+    let best = null; for (const sd0 of [3, 7]) { const km = kmeans(Ztr, K, sd0), f = fitFrom(Ztr, segTr, km.L, K, 50); if (!best || f.ll > best.ll) best = f; }
+    out.push({ K, train: best.ll / idx.length, test: logLik(best.m, Z, test) / nTest });
+  }
+  $('kProg').textContent = '';
+  const svg = clear($('kSvg')), all = out.flatMap(o => [o.train, o.test]), lo = Math.min(...all), hi = Math.max(...all);
+  const a = axes(svg, { x0: 1.6, x1: 7.4, y0: lo - (hi - lo) * 0.1, y1: hi + (hi - lo) * 0.1, H: 250, R: 180, xt: [2, 3, 4, 5, 6, 7], yt: [lo, hi].map(v => +v.toFixed(2)), xlab: 'number of states K', ylab: 'log-likelihood per time point' });
+  for (const [key, c] of [['train', COL.muted], ['test', COL.yellow]]) { path(svg, a.xs, a.ys, out.map(o => o.K), out.map(o => o[key]), c, 2); out.forEach(o => svg.appendChild(el('circle', { cx: a.xs(o.K), cy: a.ys(o[key]), r: 4, fill: c }))); }
+  legend(svg, 540, 40, [['rounds used to fit', COL.muted, 'line'], ['held-out rounds', COL.yellow, 'line']]);
+  const gains = out.slice(1).map((o, i) => o.test - out[i].test);
+  $('ro4').innerHTML = `Held-out gain for each added state: ${gains.map((g, i) => `${i + 2}→${i + 3}: ${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(3)}`).join(', ')}. Look for where the gains become small compared with the early ones; past that point extra states mostly split real states into pieces. The simulation has 4.`;
+}
+function step5() {
+  const K = +$('K').value, F = fits[K]; if (!F) return; const w = +$('win').value; $('winL').textContent = (w * BINS).toFixed(1) + ' s';
+  const slow = nameStates(F.hmm, K).sort((u, v) => u.speed - v.speed)[0].k, rew = SES.events.filter(e => e.type === 'reward').map(e => e.t);
+  const frac = times => { let s = 0, n = 0; for (const t0 of times) for (let t = t0 + 1; t <= t0 + w && t < N; t++) { s += F.hmm[t] === slow; n++; } return s / n; };
+  const obs = frac(rew), base = F.hmm.filter(v => v === slow).length / N, r = rng(8), nul = [];
+  for (let i = 0; i < 1000; i++) { const sh = 40 + Math.floor(r() * (N - 80)); nul.push(frac(rew.map(t => (t + sh) % N))); }
+  const p = (1 + nul.filter(v => v >= obs).length) / 1001, svg = clear($('shSvg')), lo = 0, hi = Math.max(obs, ...nul) * 1.1;
+  const a = axes(svg, { x0: lo, x1: hi, y0: 0, y1: 1, H: 240, xt: [0, hi / 2, hi].map(v => +v.toFixed(2)), fx: v => Math.round(v * 100) + '%', xlab: 'share of the window spent in the slowest state' });
+  const nb = 30, cnt = new Array(nb).fill(0); nul.forEach(v => cnt[Math.min(nb - 1, Math.floor(v / hi * nb))]++); const mx = Math.max(...cnt), bw = (a.xs(hi) - a.xs(0)) / nb;
+  cnt.forEach((c, i) => svg.appendChild(el('rect', { x: a.xs(0) + i * bw, y: a.ys(c / mx), width: bw - 1, height: a.ys(0) - a.ys(c / mx), fill: COL.blue, opacity: 0.8 })));
+  svg.appendChild(el('line', { x1: a.xs(obs), x2: a.xs(obs), y1: 16, y2: a.ys(0), stroke: COL.yellow, 'stroke-width': 2.5 })); svg.appendChild(txt(a.xs(obs) - 6, 26, `after rewards: ${(100 * obs).toFixed(0)}%`, { size: 11.5, fill: COL.yellow, anchor: 'end' }));
+  $('ro5').innerHTML = `${rew.length} rewards. In the ${(w * BINS).toFixed(1)} s after a reward, ${(100 * obs).toFixed(0)}% of time is in the slowest state, against ${(100 * base).toFixed(0)}% over the whole session; shifted reward times (blue) give a median of ${(100 * quantileN(nul, 0.5)).toFixed(0)}%. p ${pq(p)}.`;
+}
+const quantileN = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(q * (s.length - 1))]; };
+
+function step6() {
+  const fs = 1000, n = fs * 30, r = rng(21), loose = $('ground').value === 'loose';
+  const x = shapedNoise(n, fs, f => f < 0.5 ? 0 : Math.sqrt(f ** -1.6 * (1 + 4 * Math.exp(-(((f - 10) / 1.5) ** 2)))), r), s0 = sd(x);
+  const lines = loose ? [[60, 0.5], [120, 0.12], [180, 0.2]] : [[60, 0.04], [120, 0.005], [180, 0.01]];
+  for (let i = 0; i < n; i++) for (const [f, A] of lines) x[i] += A * s0 * Math.sin(2 * Math.PI * f * i / fs + f);
+  let y = x;
+  if ($('notch').checked) { const NP = nextPow2(n), re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < n; i++) re[i] = x[i]; fft(re, im); for (let k = 0; k < NP; k++) { const f = Math.min(k, NP - k) * fs / NP; if ([60, 120, 180].some(h => Math.abs(f - h) < 1)) { re[k] = 0; im[k] = 0; } } fft(re, im, true); y = Float64Array.from({ length: n }, (_, i) => re[i]); }
+  const { f, P } = welch(y, fs, 4), keep = f.map((_, i) => i).filter(i => f[i] >= 1 && f[i] <= 250), L = keep.map(i => 10 * Math.log10(P[i]));
+  const svg = clear($('mnSvg')), lo = Math.min(...L), hi = Math.max(...L);
+  const a = axes(svg, { x0: 0, x1: 250, y0: lo - 2, y1: hi + 4, H: 280, xt: [0, 50, 60, 100, 120, 150, 180, 200, 250].filter(v => ![50, 150].includes(v)), yt: [Math.round(lo), Math.round(hi)], fy: v => v + ' dB', xlab: 'frequency (Hz)', ylab: 'power (dB)' });
+  path(svg, a.xs, a.ys, keep.map(i => f[i]), L, COL.sky, 1.4);
+  const rows = [60, 120, 180].map(h => { const k = keep.reduce((b, i) => Math.abs(f[i] - h) < Math.abs(f[b] - h) ? i : b, keep[0]); const nb = keep.filter(i => Math.abs(f[i] - h) > 1.5 && Math.abs(f[i] - h) < 6).map(i => P[i]).sort((u, v) => u - v); const bg = nb[Math.floor(nb.length / 2)]; return [h, 10 * Math.log10(P[k] / bg)]; });
+  rows.forEach(([h, db]) => svg.appendChild(txt(a.xs(h), a.T + 10, `${db.toFixed(0)} dB`, { size: 10.5, anchor: 'middle', fill: db > 6 ? COL.orange : COL.muted })));
+  $('mnTable').innerHTML = '<tr><th>Peak</th><th class="num">Height above neighboring background</th><th>Reading</th></tr>' + rows.map(([h, db]) => `<tr><td>${h} Hz${h > 60 ? ' (harmonic)' : ''}</td><td class="num">${db.toFixed(1)} dB</td><td>${db > 10 ? 'clear mains contamination' : db > 3 ? 'small peak' : 'no visible peak'}</td></tr>`).join('');
+}
+
+(async () => {
+  $('feat').innerHTML = FEAT.map((n, j) => `<option value="${j}">${n}</option>`).join('');
+  step1(); $('feat').addEventListener('change', step1); $('nr').addEventListener('input', step1);
+  await step3(); $('K').addEventListener('change', step3); $('K').addEventListener('input', () => $('KL').textContent = $('K').value);
+  $('win').addEventListener('input', step5); $('kcurve').addEventListener('click', kCurve);
+  step6(); $('ground').addEventListener('change', step6); $('notch').addEventListener('change', step6);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ export const DATA = ROOT + 'data/release/' + RELEASE + '/';
 
 const SECTIONS = [
   ['this-week/', 'This Week'],
+  ['lessons/', 'Lessons'],
   ['quizzes/', 'Quizzes'],
   ['labs/', 'Labs'],
   ['data/', 'Data'],

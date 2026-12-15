@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: Rhythm maps meet the Module 1 maps &middot; PSYCH 332</title>
+<meta name="description" content="Treat band power as shares of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 7</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 7 &middot; Tuesday, February 16 &middot; Module 2</div>
+  <h1>Rhythm maps meet the Module 1 maps</h1>
+  <p>Treat band power as shares of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 7</span><span class="chip"><a href="../../quizzes/5/">Quiz 5: Module 1 and Module 2 connections</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>See why the five band maps are tied to each other: they are shares of one total.</li>
+    <li>Count the independent measurements behind a rhythm map, and merge regions that share one.</li>
+    <li>Build a bridge from a rhythm map to a gene, fMRI or wiring map, and test it against spatially matched random maps.</li>
+  </ul>
+  <p class="muted">Quiz 5 asks about particular bridges, including parvalbumin and fast rhythms. PVALB, SST and the fMRI &ldquo;vision&rdquo; map are left out of this lesson&rsquo;s menus.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>Five bands, one total</h2>
+  <p>Each region&rsquo;s rhythm map values are the share of its resting power in each band, so the five shares add up to 1. The map shows the theta share; click a region to see all five of its shares. If one band takes more, the others must take less, so band maps are pushed apart even with no biology behind it.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a region&rsquo;s band shares, and how the bands correlate across regions</div>
+    <div class="mapbox" id="mS"></div>
+    <svg id="stackSvg" viewBox="0 0 700 90"></svg>
+    <div class="controls"><label>View <select id="cview"><option value="share">Share of total power</option><option value="clr">Centered log-ratio</option></select></label></div>
+    <div class="tablewrap"><table id="corrTable"></table></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+  <details class="think"><summary>Think about it: what does the centered log-ratio fix, and what does it not?</summary><p>It moves each share onto a log scale relative to the region&rsquo;s average band, which removes the hard ceiling of 1 and makes the bands comparable. It cannot invent independent information: the five values in a region still carry only four numbers&rsquo; worth of information. That is why the site does not offer a band against another band as a comparison.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>How many measurements?</h2>
+  <p>The rhythm maps come from electrode contacts, assigned to the course regions. Where one recording site covers several course regions, those regions carry the same value. Colored regions below share their measurement with at least one other region.</p>
+  <div class="fig">
+    <div class="fig-title">Rhythm map coverage</div>
+    <div class="mapbox" id="mD"></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Build a bridge</h2>
+  <p>A bridge compares a rhythm map with a Module 1 map. Use the z-across-regions or log-ratio version of the band (the question is where a band is relatively strong), merge regions that share a measurement, and test against random maps with the same spatial smoothness. For a wiring map, distance from the seed is removed first.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a rhythm map against a Module 1 map</div>
+    <div class="controls">
+      <label>Rhythm map <select id="band"></select></label>
+      <label>Compare with <select id="pds"><option value="genes">a gene</option><option value="functions">an fMRI term</option><option value="wiring">a DTI wiring seed</option></select></label>
+      <label><select id="pmap"></select></label>
+    </div>
+    <svg id="brSvg" viewBox="0 0 700 300"></svg>
+    <div class="tablewrap"><table id="brTable"></table></div>
+    <div class="readout" id="ro3"></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 5</h2>
+  <p>Quiz 5 asks you to build particular bridges on the <a href="../../data/rhythms/">Rhythm maps</a> and <a href="../../data/compare/">Compare</a> pages. You should now be able to:</p>
+  <ul>
+    <li>say why two band maps are not compared with each other;</li>
+    <li>choose the band view that answers your question;</li>
+    <li>report a bridge with its merged n, ρ and spatial p, and say what a significant bridge does and does not show about mechanism.</li>
+  </ul>
+  <p><a href="../../quizzes/5/">Quiz 5 workspace</a> &middot; <a href="../../learn/spatial-nulls/">Tutorial: spatial nulls</a> &middot; <a href="../../learn/spatial-autocorrelation/">Tutorial: spatial autocorrelation</a></p>
+</div>
+
+<div class="lnav"><a href="../06-figures-and-spectra/">&larr; Lesson 6: Figures that carry their statistics; reading a spectrum</a><a href="../08-behavior-has-states/">Lesson 8: Behavior has states &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, mapPanel, paint, fillSelect, ready, fail, num, spearman, pq, pFromNull, mean } from '../kit.js';
+import { loadIndex, loadDataset, loadDistances, loadDuplicateGroups, collapseGroups, collapsePair, isCortex, surrogatesOver, corrAdjusted, unitDistances, effectiveNUnits, smallestDetectable } from '../../assets/js/data.js';
+
+const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'], BCOL = ['#4e9ad8', '#6fc3ff', '#9ae08a', '#ffd47a', '#e2793f'];
+const EXCLUDE = { genes: ['PVALB', 'SST'], functions: ['vision'], wiring: [] };
+let IDX, REG, D, DUP, RH, DS = {}, PS, PD, selRegion;
+
+const nv = v => v == null ? NaN : +v;
+function shares(i) { return BANDS.map(b => nv(RH.maps[b][i])); }
+async function step1() {
+  const s = shares(selRegion), svg = clear($('stackSvg'));
+  if (!s.every(fin)) { svg.appendChild(txt(10, 40, `${REG[selRegion]} has no rhythm recording. Click a colored region.`, { size: 12, fill: COL.text })); }
+  else {
+    let x = 10; const W = 680;
+    s.forEach((v, k) => { const w = v * W; svg.appendChild(el('rect', { x, y: 30, width: w, height: 28, fill: BCOL[k] })); if (w > 44) svg.appendChild(txt(x + w / 2, 49, `${BANDS[k]} ${v.toFixed(2)}`, { size: 11, anchor: 'middle', fill: '#0b1a2a' })); x += w; });
+    svg.appendChild(txt(10, 20, `${REG[selRegion]}: the five shares add up to ${s.reduce((a, b) => a + b, 0).toFixed(2)}`, { size: 12, fill: COL.text }));
+  }
+  await paint(PS, num(RH.maps.theta), { scale: 'sequential', names: REG, seed: selRegion, unit: 'theta share of total power (click a region)', fmt: v => v.toFixed(2), onClick: i => { selRegion = i; step1(); } });
+}
+function corrTable() {
+  const v = $('cview').value, idx = REG.map((_, i) => i).filter(i => fin(nv(RH.maps.delta[i])));
+  const M = BANDS.map(b => idx.map(i => v === 'share' ? nv(RH.maps[b][i]) : nv(RH.maps[`${b} (centered log-ratio)`][i])));
+  let off = [], h = '<tr><th></th>' + BANDS.map(b => `<th class="num">${b}</th>`).join('') + '</tr>';
+  BANDS.forEach((b, r) => { h += `<tr><td>${b}</td>` + BANDS.map((_, c) => { const rho = spearman(M[r], M[c]); if (c > r) off.push(rho); const bg = r === c ? '' : `background:rgba(${rho < 0 ? '78,154,216' : '226,121,63'},${Math.min(0.7, Math.abs(rho))})`; return `<td class="num" style="${bg}">${r === c ? '—' : f2(rho)}</td>`; }).join('') + '</tr>'; });
+  $('corrTable').innerHTML = h;
+  $('ro1').innerHTML = `Spearman ρ between band maps across ${idx.length} regions (${v === 'share' ? 'shares' : 'log-ratios'}). Average of the 10 pairs: <strong>${f2(mean(off))}</strong>; ${off.filter(x => x < 0).length} of 10 are negative. Five shares of one total must, on average, correlate negatively; that is arithmetic, not biology.`;
+}
+async function step2() {
+  const g = DUP.groups.rhythms, shared = new Set(g.flat()), have = REG.map((_, i) => fin(nv(RH.maps.delta[i])));
+  const vals = REG.map((_, i) => !have[i] ? NaN : shared.has(i) ? 1 + g.findIndex(x => x.includes(i)) % 6 : 0);
+  await paint(PD, vals, { scale: 'sequential', vmin: 0, vmax: 5, names: REG, unit: 'measurement group (0: its own measurement)', fmt: v => v === 0 ? 'own measurement' : 'shared, group ' + v });
+  const units = have.filter(Boolean).length - shared.size + g.length;
+  $('ro2').innerHTML = `${have.filter(Boolean).length} regions have a rhythm value, but ${shared.size} of them share a measurement in ${g.length} groups, so there are <strong>${units}</strong> independent measurements. Counting the copies as separate points would make any bridge look more certain than it is (Lesson 1, Step 4).`;
+}
+
+function pairStats(x, y, ds, name) {
+  const idx = REG.map((_, i) => i).filter(i => fin(x[i]) && fin(y[i])), keep = new Set(idx);
+  const groups = collapseGroups(DUP, REG.length, 'rhythms', ds).map(g => g.filter(i => keep.has(i))).filter(g => g.length);
+  const col = collapsePair(x, y, groups);
+  if (ds === 'wiring') { const s = REG.indexOf(name), cov = col.groups.map(g => mean(g.map(i => D.M[s][i]))); const a = corrAdjusted(col.xs, col.ys, [cov], 'spearman'); return { ...col, r: a.r, rRaw: spearman(col.xs, col.ys), px: a.rx, py: a.ry, idx }; }
+  return { ...col, r: spearman(col.xs, col.ys), px: col.xs, py: col.ys, idx };
+}
+let brT = 0;
+const niceT = (lo, hi) => { const st = [0.5, 1, 2, 5, 10, 20].find(v => (hi - lo) / v <= 6) || 50, out = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(+v.toFixed(2)); return out; };
+async function step3() {
+  const my = ++brT, bn = $('band').value, ds = $('pds').value, pn = $('pmap').value;
+  const x = num(RH.maps[bn]), y = num(DS[ds].maps[pn]), P = pairStats(x, y, ds, pn);
+  const naive = spearman(P.idx.map(i => x[i]), P.idx.map(i => y[i]));
+  const used = new Set(P.groups.flat()); let p = 0, tested = [];
+  // z across regions is a monotone rescaling of the share, so it uses the share map's random versions
+  for (const [d, nm, v, first] of [['rhythms', bn.replace(' (z across regions)', ''), x, true], [ds, pn, y, false]]) {
+    const S = await surrogatesOver(d, nm, v, used, 'all'); if (!S) continue; const nul = [];
+    for (let s = 0; s < S.n; s++) { const sv = S.get(s); nul.push((first ? pairStats(sv, y, ds, pn) : pairStats(x, sv, ds, pn)).r); }
+    p = Math.max(p, pFromNull(P.r, nul)); tested.push(first ? 'the rhythm map' : 'the other map');
+  }
+  if (my !== brT) return;
+  const nEff = effectiveNUnits(P.px, P.py, unitDistances(D.M, P.groups));
+  const svg = clear($('brSvg')), xs = P.px, ys = P.py, pad = v => (Math.max(...v) - Math.min(...v)) * 0.06 || 1;
+  const a = axes(svg, { x0: Math.min(...xs) - pad(xs), x1: Math.max(...xs) + pad(xs), y0: Math.min(...ys) - pad(ys), y1: Math.max(...ys) + pad(ys), xt: ds === 'wiring' ? [] : niceT(Math.min(...xs), Math.max(...xs)), yt: ds === 'wiring' ? [] : niceT(Math.min(...ys), Math.max(...ys)), xlab: bn + (ds === 'wiring' ? ' (distance removed, rank)' : ''), ylab: pn + (ds === 'wiring' ? ' wiring (distance removed, rank)' : '') });
+  P.groups.forEach((g, k) => { const c = el('circle', { cx: a.xs(xs[k]), cy: a.ys(ys[k]), r: 4 + 1.5 * (g.length - 1), fill: g.length > 1 ? COL.yellow : isCortex(IDX.groups[REG[g[0]]]) ? COL.sky : COL.orange, stroke: '#0b1a2a', opacity: 0.9 }); const t = el('title'); t.textContent = g.map(i => REG[i]).join(' + '); c.appendChild(t); svg.appendChild(c); });
+  const rows = [['Every region as its own point', naive, P.idx.length, '—'], ['Shared measurements merged' + (ds === 'wiring' ? ', distance from seed removed' : ''), P.r, P.xs.length, p ? pq(p).replace('= ', '') : '—']];
+  $('brTable').innerHTML = '<tr><th>Points</th><th class="num">ρ</th><th class="num">n</th><th class="num">spatial p</th></tr>' + rows.map(r => `<tr><td>${r[0]}</td><td class="num">${f2(r[1])}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
+  $('ro3').innerHTML = `Yellow points are merged measurements (larger = more regions); hover a point to see its regions. Tested against 200 spatially matched random versions of ${tested.join(' and ') || 'neither map (none fit these regions)'}${tested.length > 1 ? '; the larger p is reported' : ''}. Effective sample size ≈ ${nEff.toFixed(1)}, so only |ρ| above about ${f2(smallestDetectable(Math.max(4, Math.round(nEff))))} could reach p &lt; 0.05.`;
+}
+function fillPartner() {
+  const ds = $('pds').value, names = Object.keys(DS[ds].maps).filter(n => !n.includes('(')).sort();
+  fillSelect('pmap', names, { genes: 'GRIN2B', functions: 'memory', wiring: 'thalamus' }[ds], EXCLUDE[ds]);
+}
+
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions; D = await loadDistances(); DUP = await loadDuplicateGroups();
+  [RH, DS.genes, DS.functions, DS.wiring] = await Promise.all(['rhythms', 'genes', 'functions', 'wiring'].map(loadDataset));
+  PS = mapPanel('mS'); PD = mapPanel('mD'); selRegion = REG.indexOf('cuneus'); if (!fin(nv(RH.maps.delta[selRegion]))) selRegion = REG.findIndex((_, i) => fin(nv(RH.maps.delta[i])));
+  await step1(); corrTable(); $('cview').addEventListener('change', corrTable);
+  await step2();
+  fillSelect('band', Object.keys(RH.maps).filter(n => n.includes('(')), 'theta (z across regions)');
+  fillPartner(); await step3();
+  $('band').addEventListener('change', step3); $('pmap').addEventListener('change', step3); $('pds').addEventListener('change', () => { fillPartner(); step3(); });
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Structure across many maps, and the best of many &middot; PSYCH 332</title>
+<meta name="description" content="Find the main structure across many maps with PCA and clustering, see why shared structure makes maps correlate, and correct for picking the strongest of many tests.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Lessons</a><span class="bc-sep">&#8250;</span><span class="bc-current">Lesson 4</span></nav>
+<div class="hero">
+  <div class="overline">Lesson 4 &middot; Tuesday, January 26 &middot; Module 1</div>
+  <h1>Structure across many maps, and the best of many</h1>
+  <p>Find the main structure across many maps with PCA and clustering, see why shared structure makes maps correlate, and correct for picking the strongest of many tests.</p>
+  <div class="meta"><span class="chip">Tuesday walkthrough, Week 4</span><span class="chip"><a href="../../quizzes/2/">Quiz 2: Organization and function</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>Today you will</h2>
+  <ul>
+    <li>Find the main pattern shared by many maps with principal component analysis (PCA).</li>
+    <li>Group regions with hierarchical clustering, and see what the linkage choice changes.</li>
+    <li>See why maps that share a pattern correlate with each other even when they have nothing else in common.</li>
+    <li>Correct a p-value for picking the strongest of many comparisons.</li>
+  </ul>
+  <p class="muted">Quiz 2 does these steps on the gene maps. To leave those answers to you, this lesson works on the PET receptor and fMRI maps, and leaves HTR2A, DRD2 and PVALB out of its menus.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>PCA: the main axes along which regions differ</h2>
+  <p>Treat each region as a point described by many maps (18 receptor maps, or 50 fMRI maps). PCA finds the direction along which regions differ most (PC1), then the next (PC2), and so on. The <strong>loadings</strong> say which maps define each component.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; regions in PC space</div>
+    <div class="controls"><label>Maps <select id="ds"><option value="receptors">PET receptors (18)</option><option value="functions">fMRI terms (50)</option></select></label></div>
+    <div class="two">
+      <div class="svgwrap"><svg id="pcSvg" viewBox="0 0 340 320"></svg></div>
+      <div class="svgwrap"><svg id="loadSvg" viewBox="0 0 340 320"></svg></div>
+    </div>
+    <div class="maphead">PC1 score of each region</div><div class="mapbox" id="mPC"></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Name PC1 in your own words from the map and the loadings. Then switch datasets. Do receptors and fMRI terms have a similar PC1?</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Clustering: which regions group together?</h2>
+  <p>Hierarchical clustering joins the two most similar regions, then the next, until everything is one group. Cutting the tree gives clusters. How &ldquo;similarity between two groups&rdquo; is defined is the <strong>linkage</strong>; it can change the result.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; clusters of regions (same maps as Step 1)</div>
+    <div class="controls"><label>Linkage <select id="link"><option>average</option><option>complete</option><option>single</option><option>ward</option></select></label><label>Clusters <input type="range" id="k" min="2" max="6" value="3"> <span id="kLab">3</span></label></div>
+    <div class="mapbox" id="mCl"></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Think about it: why does single linkage often give one huge cluster?</summary><p>Single linkage joins two groups if <em>any</em> pair of their members is close, so clusters grow by chaining through intermediate regions. Average and complete linkage are more cautious. If your conclusion changes with the linkage, it is not a robust conclusion.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>A shared pattern is a common cause</h2>
+  <p>If two maps both follow PC1, they correlate with each other through PC1, even if they share nothing else. The histogram shows every pairwise correlation among the maps, as measured and after removing the first few shared components from each map.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; correlations among all pairs of maps</div>
+    <div class="controls"><label>Shared components removed <input type="range" id="kpc" min="1" max="3" value="1"> <span id="kpcLab">1</span></label></div>
+    <svg id="ccSvg" viewBox="0 0 700 280"></svg>
+    <div class="readout" id="ro3"></div>
+  </div>
+  <details class="think"><summary>Think about it: what does this mean for a gene compared with an fMRI map?</summary><p>Gene maps have a strong PC1 too. Any gene that follows it will correlate with any fMRI term that follows it. A strong correlation can therefore mean &ldquo;both follow the brain&rsquo;s main axis&rdquo; rather than &ldquo;this gene is related to this function&rdquo;. Spatially matched random maps keep each map&rsquo;s smoothness, which takes some of this into account.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>The best of many</h2>
+  <p>Compare one gene with all 50 fMRI terms and pick the strongest positive correlation (the Compare page&rsquo;s &ldquo;Strongest positive&rdquo; button does this). That correlation will look impressive even for a gene with no real link to any function, because you picked it out of 50. The fair test asks: how often would a spatially matched random version of the gene produce a <em>best</em> correlation this strong?</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; one gene against 50 fMRI terms</div>
+    <div class="controls"><label>Gene <select id="gene"></select></label></div>
+    <svg id="bestSvg" viewBox="0 0 700 300"></svg>
+    <div class="tablewrap"><table id="bestTable"></table></div>
+    <div class="readout" id="ro4"></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>Getting ready for Quiz 2</h2>
+  <p>Quiz 2 asks the same questions of the gene maps on the <a href="../../data/explorer/?view=patterns">Patterns</a> page and on Compare. You should now be able to:</p>
+  <ul>
+    <li>read a PCA plot and its loadings, and name a component;</li>
+    <li>read a clustering and say what changes with the linkage (and, for UMAP, with the random seed);</li>
+    <li>explain how a shared pattern makes unrelated maps correlate;</li>
+    <li>tell the ordinary p-value of the strongest match from the p-value that allows for picking it.</li>
+  </ul>
+  <p><a href="../../quizzes/2/">Quiz 2 workspace</a> &middot; <a href="../../learn/pca/">Tutorial: PCA</a> &middot; <a href="../../learn/clustering/">Tutorial: clustering</a> &middot; <a href="../../learn/umap/">Tutorial: UMAP</a></p>
+</div>
+
+<div class="lnav"><a href="../03-comparing-two-maps/">&larr; Lesson 3: Comparing two maps: how many observations?</a><a href="../05-wiring-receptors-drugs/">Lesson 5: Wiring, distance, receptors and drugs &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../">all lessons</a> &middot; <a href="../../learn/">tutorials</a> &middot; <a href="../../this-week/">this week</a></p>
+</div>
+</div>
+<script type="module">
+import { $, el, txt, clear, axes, fin, f2, COL, mapPanel, paint, fillSelect, ready, fail, num, spearman, pearson, corrP, pcaRows, hclust, ward, residualize, ranks, legend, pq, quantile } from '../kit.js';
+import { loadIndex, loadDataset, isCortex, surrogatesFor } from '../../assets/js/data.js';
+
+const EXCLUDE = ['HTR2A', 'DRD2', 'PVALB']; // Quiz 2 and 3 maps
+let IDX, REG, DS, PPC, PCL, PC;
+const short = (id, k) => id === 'receptors' && DS.map_labels ? DS.map_labels[k].split(' (')[0] : k;
+
+async function load() {
+  const id = $('ds').value; DS = await loadDataset(id);
+  const names = Object.keys(DS.maps), rows = REG.map((_, i) => i).filter(i => names.every(n => fin(num(DS.maps[n])[i])));
+  const X = rows.map(i => names.map(n => +DS.maps[n][i]));
+  PC = { id, names, rows, X, ...pcaRows(X, 4) };
+  // orient PC1 so that cortex is positive
+  const ctx = rows.map(i => isCortex(IDX.groups[REG[i]]));
+  for (let c = 0; c < 1; c++) { const m = PC.scores[c].reduce((s, v, k) => s + (ctx[k] ? v : -v), 0); if (c === 0 && m < 0) { PC.scores[c] = PC.scores[c].map(v => -v); PC.loadings[c] = PC.loadings[c].map(v => -v); } }
+  await step1(); await step2(); step3();
+}
+async function step1() {
+  const s = PC.scores, svg = clear($('pcSvg')), ext = v => Math.max(...v.map(Math.abs)) * 1.1;
+  const a = axes(svg, { x0: -ext(s[0]), x1: ext(s[0]), y0: -ext(s[1]), y1: ext(s[1]), W: 340, H: 320, L: 40, xt: [0], yt: [0], xlab: `PC1 (${Math.round(100 * PC.frac[0])}% of variance)`, ylab: `PC2 (${Math.round(100 * PC.frac[1])}%)` });
+  PC.rows.forEach((i, k) => { const c = el('circle', { cx: a.xs(s[0][k]), cy: a.ys(s[1][k]), r: 4.5, fill: isCortex(IDX.groups[REG[i]]) ? COL.sky : COL.orange, stroke: '#0b1a2a' }); const t = el('title'); t.textContent = `${REG[i]} (${IDX.groups[REG[i]]})`; c.appendChild(t); svg.appendChild(c); });
+  legend(svg, 220, 24, [['cortex', COL.sky, 'dot'], ['other', COL.orange, 'dot']]);
+  // loadings of PC1: top 12 by size
+  const L1 = PC.loadings[0].map((v, j) => [v, j]).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 12).sort((x, y) => y[0] - x[0]);
+  const s2 = clear($('loadSvg')), mx = Math.max(...L1.map(p => Math.abs(p[0]))), x0 = 200, ys = i => 26 + i * 23, xs = v => x0 + v / mx * 120;
+  s2.appendChild(txt(10, 14, 'PC1 loadings (largest 12)', { size: 11, fill: COL.text }));
+  s2.appendChild(el('line', { x1: x0, y1: 20, x2: x0, y2: 26 + 12 * 23, stroke: 'rgba(160,190,220,.35)' }));
+  L1.forEach(([v, j], i) => { s2.appendChild(el('rect', { x: Math.min(x0, xs(v)), y: ys(i) + 2, width: Math.abs(xs(v) - x0), height: 16, fill: v > 0 ? COL.orange : COL.blue })); s2.appendChild(txt(x0 - 8, ys(i) + 14, short(PC.id, PC.names[j]).slice(0, 26), { anchor: 'end', size: 10.5, fill: COL.text })); });
+  const vals = REG.map(() => NaN); PC.rows.forEach((i, k) => vals[i] = PC.scores[0][k]); const m = Math.max(...PC.scores[0].map(Math.abs));
+  await paint(PPC, vals, { scale: 'diverging', vmin: -m, vmax: m, names: REG, unit: 'PC1 score' });
+  const ctxMean = PC.rows.filter(i => isCortex(IDX.groups[REG[i]])).length;
+  $('ro1').innerHTML = `${PC.names.length} maps, ${PC.rows.length} regions with every map. PC1 explains ${Math.round(100 * PC.frac[0])}% of the variation and PC2 ${Math.round(100 * PC.frac[1])}%. Orange loadings rise with PC1, blue fall. Hover a dot to see its region.`;
+}
+async function step2() {
+  const k = +$('k').value, link = $('link').value; $('kLab').textContent = k;
+  const Z = PC.Z, n = Z.length, Dm = Z.map(a => Z.map(b => 1 - pearson(a, b)));
+  const labels = link === 'ward' ? ward(PC.Z, k) : hclust(Dm, k, link).labels, vals = REG.map(() => NaN); PC.rows.forEach((i, r) => vals[i] = labels[r] + 1);
+  await paint(PCL, vals, { scale: 'sequential', vmin: 0.5, vmax: k + 0.5, names: REG, unit: 'cluster number', fmt: v => String(Math.max(1, Math.floor(v))) });
+  const groups = Array.from({ length: k }, (_, c) => PC.rows.filter((_, r) => labels[r] === c));
+  $('ro2').innerHTML = groups.map((g, c) => `<strong>Cluster ${c + 1}</strong> (${g.length} regions, ${Math.round(100 * g.filter(i => isCortex(IDX.groups[REG[i]])).length / g.length)}% cortex): ${g.slice(0, 8).map(i => REG[i]).join(', ')}${g.length > 8 ? ', …' : ''}`).join('<br>') + '<br><span class="muted">Distance between regions: 1 − the correlation of their profiles across the maps.</span>';
+}
+function step3() {
+  const kk = +$('kpc').value; $('kpcLab').textContent = kk;
+  const names = PC.names, cols = names.map((_, j) => PC.Z.map(r => r[j]));
+  const res = cols.map(c => kk ? residualize(c, PC.scores.slice(0, kk)) : c), before = [], after = [];
+  for (let a = 0; a < names.length; a++) for (let b = a + 1; b < names.length; b++) { before.push(spearman(cols[a], cols[b])); after.push(spearman(res[a], res[b])); }
+  const svg = clear($('ccSvg')), a = axes(svg, { x0: -1, x1: 1, y0: 0, y1: 1, H: 280, xt: [-1, -0.5, 0, 0.5, 1], xlab: 'ρ between two maps of the dataset', R: 160 });
+  const nb = 40, hist = v => { const c = new Array(nb).fill(0); v.forEach(x => c[Math.max(0, Math.min(nb - 1, Math.floor((x + 1) / 2 * nb)))]++); return c; }, h1 = hist(before), h2 = hist(after), mx = Math.max(...h1, ...h2);
+  const bw = (a.xs(1) - a.xs(-1)) / nb;
+  h1.forEach((c, i) => svg.appendChild(el('rect', { x: a.xs(-1) + i * bw, y: a.ys(c / mx), width: bw - 1, height: a.ys(0) - a.ys(c / mx), fill: COL.orange, opacity: 0.6 })));
+  h2.forEach((c, i) => svg.appendChild(el('rect', { x: a.xs(-1) + i * bw, y: a.ys(c / mx), width: bw - 1, height: a.ys(0) - a.ys(c / mx), fill: COL.sky, opacity: 0.6 })));
+  legend(svg, 560, 30, [['as measured', COL.orange, 'dot'], [`${kk} PC${kk === 1 ? '' : 's'} removed`, COL.sky, 'dot']]);
+  const big = v => v.filter(x => Math.abs(x) > 0.5).length;
+  const mean = v => v.reduce((s_, x) => s_ + x, 0) / v.length;
+  $('ro3').innerHTML = `${before.length} pairs of maps. As measured: average ρ ${f2(mean(before))}, typical |ρ| ${quantile(before.map(Math.abs), 0.5).toFixed(2)}, and ${big(before)} pairs with |ρ| &gt; 0.5. With ${kk} shared component${kk === 1 ? '' : 's'} removed from every map: average ρ ${f2(mean(after))}, typical |ρ| ${quantile(after.map(Math.abs), 0.5).toFixed(2)}, ${big(after)} pairs with |ρ| &gt; 0.5. Try 1, 2 and 3: for receptors, PC1 makes most pairs positive and PC2 accounts for much of the rest; for fMRI terms, PC1 alone removes much of the strong agreement.`;
+}
+async function step4() {
+  const G = await loadDataset('genes'), F = await loadDataset('functions'), nm = $('gene').value, x = num(G.maps[nm]), terms = Object.keys(F.maps);
+  const rho = terms.map(t => spearman(x, num(F.maps[t]))), order = terms.map((t, j) => j).sort((a, b) => rho[b] - rho[a]);
+  const best = order[0], rBest = rho[best], pNaive = corrP(rBest, x.length);
+  const sur = await surrogatesFor('genes', nm, x); let pAdj = NaN, maxNull = [];
+  if (sur) { const Fy = terms.map(t => ranks(num(F.maps[t]))); for (let k = 0; k < sur.n; k++) { const rs = ranks(Array.from(sur.get(k))); let m = -1; for (const fy of Fy) m = Math.max(m, pearson(rs, fy)); maxNull.push(m); } pAdj = (1 + maxNull.filter(v => v >= rBest).length) / (maxNull.length + 1); }
+  const svg = clear($('bestSvg')), a = axes(svg, { x0: 0, x1: terms.length, y0: -0.8, y1: 0.8, H: 300, yt: [-0.8, -0.4, 0, 0.4, 0.8], ylab: `ρ with ${nm}`, xlab: '50 fMRI terms, sorted', zero: true });
+  const bw = (a.xs(terms.length) - a.xs(0)) / terms.length;
+  order.forEach((j, k) => svg.appendChild(el('rect', { x: a.xs(k) + 1, y: a.ys(Math.max(0, rho[j])), width: bw - 2, height: Math.abs(a.ys(rho[j]) - a.ys(0)), fill: k === 0 ? COL.yellow : rho[j] > 0 ? COL.orange : COL.blue }, ) ));
+  svg.appendChild(txt(a.xs(0) + 4, a.ys(rBest) - 6, `strongest positive: ${terms[best]} (ρ = ${rBest.toFixed(2)})`, { size: 11.5, fill: COL.yellow }));
+  if (maxNull.length) { const q95 = quantile(maxNull, 0.95); svg.appendChild(el('line', { x1: a.xs(0), y1: a.ys(q95), x2: a.xs(terms.length), y2: a.ys(q95), stroke: COL.green, 'stroke-dasharray': '5 4' })); svg.appendChild(txt(a.xs(terms.length) - 4, a.ys(q95) - 6, 'strongest positive ρ reached by 5% of random versions of the gene', { anchor: 'end', size: 10.5, fill: COL.green })); }
+  $('bestTable').innerHTML = '<tr><th>Question</th><th class="num">p</th></tr>' +
+    `<tr><td>Is ρ = ${rBest.toFixed(2)} unusual for one pre-chosen pair, regions independent?</td><td class="num">${pq(pNaive).replace('= ', '')}</td></tr>` +
+    `<tr><td>Bonferroni: the same, times 50 comparisons</td><td class="num">${pq(Math.min(1, pNaive * 50)).replace('= ', '')}</td></tr>` +
+    `<tr><td>How often does a spatially matched random version of ${nm} reach a <em>best</em> ρ this high against the 50 terms?</td><td class="num">${pq(pAdj).replace('= ', '')}</td></tr>`;
+  $('ro4').innerHTML = `The last row is the fair test for a best-of-50 search: it allows for both the search and the smoothness of the maps.`;
+}
+(async () => {
+  IDX = await loadIndex(); REG = IDX.regions; PPC = mapPanel('mPC'); PCL = mapPanel('mCl');
+  const G = await loadDataset('genes'); fillSelect('gene', Object.keys(G.maps).sort(), 'GRIN2B', EXCLUDE);
+  await load(); await step4();
+  $('ds').addEventListener('change', load); $('link').addEventListener('change', step2); $('k').addEventListener('input', step2); $('kpc').addEventListener('input', step3); $('gene').addEventListener('change', step4);
+  ready();
+})().catch(fail);
+
+</script>
+</body>
+</html>
