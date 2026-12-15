@@ -15,6 +15,12 @@ SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["assets/video/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE (videos made with Google NotebookLM)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["assets/vendor/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Plotly, Inc.; Matthew Holt; Meta Platforms, Inc. and affiliates"

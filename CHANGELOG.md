@@ -2,6 +2,11 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Videos now play from the site — 15 December 2026
+
+- **Fixed: "Unable to load video" on the Patterns views.** The seven explainer videos (PCA, PCA loadings, UMAP, clustering, Allen atlas, DTI, fMRI) were embedded with Google Drive's player, which fails in many browsers, for example when the viewer is signed in to a Google account or blocks third-party cookies. They now play from the site itself (`assets/video/`, H.264 720p, 86 MB in all) on the data explorer's Patterns views, the PCA, UMAP and clustering tutorials, and the references page. Each player still links to the Google Drive copy as a fallback.
+- Licenses for `assets/video/` added to `REUSE.toml`; `*.mp4` marked binary in `.gitattributes`.
+
 ## Lessons now published — 15 December 2026
 
 - **Fixed: the Lessons pages were missing from the live site.** The deploy workflow copies an explicit list of folders, and `lessons/` was not on it, so every lesson address returned "Page not found". It is now copied.
