@@ -35,8 +35,19 @@ jobs:
       - name: Assemble the site (only what browsers need)
         run: |
           mkdir _site
-          cp -r index.html 404.html search.json assets data this-week quizzes labs reports info learn _site/
+          cp -r index.html 404.html search.json assets data this-week lessons quizzes labs reports info learn _site/
           touch _site/.nojekyll
+      - name: Check every page made it into the site
+        run: |
+          python - <<'PY'
+          import csv, os, sys
+          missing = [r['address'] for r in csv.DictReader(open('urls.csv', encoding='utf-8'))
+                     if not os.path.exists(os.path.join('_site', r['address'], 'index.html' if r['address'].endswith('/') or r['address'] == '' else ''))]
+          if missing:
+              print('Pages in urls.csv that are not in the published site (add their folder to the cp line above):')
+              print('\n'.join(' - ' + m for m in missing)); sys.exit(1)
+          print('All', sum(1 for _ in open('urls.csv')) - 1, 'addresses in urls.csv are in the published site.')
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload the site

@@ -8,7 +8,7 @@ The website for PSYCH 332 at the University of Washington, Winter 2027: tools an
 
 | Path | What it is |
 |---|---|
-| `index.html`, `this-week/`, `quizzes/`, `labs/`, `data/`, `reports/`, `info/`, `learn/` | The pages. Each page is a folder with an `index.html`, so addresses stay short and permanent (`urls.csv`). |
+| `index.html`, `this-week/`, `lessons/`, `quizzes/`, `labs/`, `data/`, `reports/`, `info/`, `learn/` | The pages. Each page is a folder with an `index.html`, so addresses stay short and permanent (`urls.csv`). |
 | `assets/css/site.css` | The shared design (dark-blue cards, accessible colors and focus). |
 | `assets/js/` | Shared JavaScript modules: `site.js` (navigation, search, footer), `data.js` (data access and statistics), `brainmap.js` (draws any map on the brain), `dataset-page.js` (the dataset page template), `compare.js`, `schedule.js`, `emg.js`. |
 | `assets/data/schedule.json` | The Winter 2027 schedule: sessions, quizzes, labs and deadlines. This Week, the calendar, the quiz and lab pages all read it. |

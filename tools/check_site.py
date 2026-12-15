@@ -63,6 +63,15 @@ for dirpath, dirs, files in os.walk(ROOT):
             if not os.path.exists(target):
                 problems.append(f'{rel}: broken link {link}')
 
+# Every top-level folder with pages must be copied by the deploy workflow, or it is missing from the live site.
+_wf = os.path.join(ROOT, '.github', 'workflows', 'static.yml')
+if os.path.exists(_wf):
+    _cp = next((l for l in open(_wf, encoding='utf-8') if 'cp -r' in l and '_site/' in l), '').split()
+    for d in sorted(os.listdir(ROOT)):
+        if os.path.isdir(os.path.join(ROOT, d)) and not d.startswith('.') and d not in ('tools', 'tests', 'docs', 'LICENSES', 'node_modules', '_site') \
+                and any('index.html' in fs for _, _, fs in os.walk(os.path.join(ROOT, d))) and d not in _cp:
+            problems.append(f'{d}/: has pages but is not copied to the live site by .github/workflows/static.yml')
+
 if problems:
     print('Site problems:'); [print(' -', x) for x in sorted(set(problems))]; sys.exit(1)
 print(f'Site OK: {n_pages} pages, {n_links} internal links checked.')

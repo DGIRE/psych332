@@ -2,6 +2,12 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Lessons now published — 15 December 2026
+
+- **Fixed: the Lessons pages were missing from the live site.** The deploy workflow copies an explicit list of folders, and `lessons/` was not on it, so every lesson address returned "Page not found". It is now copied.
+- **Safeguards:** the deploy now stops if any address in `urls.csv` is missing from the assembled site, and `tools/check_site.py` fails locally if a folder with pages is not on the deploy's copy list.
+- **Home page:** added a Lessons button after This Week.
+
 ## Space and time overview lesson — 15 December 2026
 
 - **New overview page, Lessons › Space and time: when the usual statistics break.** A table of the classical assumptions and how brain maps and recordings break them, then six interactive challenges on simulated data with known answers: unrelated smooth maps (ordinary p, shuffles, effective sample size, spatially matched random maps), unrelated autocorrelated time series (adding the circular shift), copied measurements, shared drifts and gradients, cross-validation leakage through time, and many correlated tests (Bonferroni against the maximum statistic). Each has a classical case where the familiar tests work and a brain or behavior case where they do not, and ends with a checklist that points to the weekly lessons.
