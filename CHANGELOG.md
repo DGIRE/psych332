@@ -2,6 +2,11 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Space and time overview lesson — 15 December 2026
+
+- **New overview page, Lessons › Space and time: when the usual statistics break.** A table of the classical assumptions and how brain maps and recordings break them, then six interactive challenges on simulated data with known answers: unrelated smooth maps (ordinary p, shuffles, effective sample size, spatially matched random maps), unrelated autocorrelated time series (adding the circular shift), copied measurements, shared drifts and gradients, cross-validation leakage through time, and many correlated tests (Bonferroni against the maximum statistic). Each has a classical case where the familiar tests work and a brain or behavior case where they do not, and ends with a checklist that points to the weekly lessons.
+- Listed first on the Lessons page; added to site search.
+
 ## Interactive lessons — 15 December 2026
 
 - **New section, Lessons** (in the site menu after This Week): ten guided, interactive lessons, one for each Tuesday session from January 5 to March 9. Each walks through that week's methods step by step and ends with what to be ready for in that week's quiz, with links to the quiz workspace, the data pages and the tutorials.
