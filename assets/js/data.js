@@ -196,12 +196,13 @@ export function collapsePair(x, y, groups) {
 }
 
 // ---------- Spatial autocorrelation ----------
-// Two p-values are reported for every correlation between brain maps. The ordinary one
-// assumes the 60 regions are 60 independent observations, which they are not: neighboring
-// regions carry similar values in every dataset here, so it is too small. Where the pair is
-// one the release has already tested against variogram-matched surrogate maps, the exact
-// result is used; otherwise an effective sample size is computed from the two maps'
-// correlograms (Clifford, Richardson & Hemon 1989) and the p-value recomputed on it.
+// The ordinary p-value assumes the 60 regions are 60 independent observations, which they are
+// not: neighboring regions carry similar values in every dataset here, so it is too small. The
+// pages test against variogram-matched surrogate maps instead: the release's 1,000-surrogate
+// tests for genes against fMRI, PET and disorder maps, and 200 shipped surrogates of every map
+// (surrogatesFor / surrogatesOver below). Where no surrogates fit the regions compared, an
+// effective sample size is computed from the two maps' correlograms (Clifford, Richardson &
+// Hemon 1989) and the p-value recomputed on it.
 // See /learn/spatial-nulls/ and data/release/<REL>/spatial-nulls/README.md.
 
 const NULL_FAMILY = { functions: 'fmri', receptors: 'pet', disorders: 'disorder' };

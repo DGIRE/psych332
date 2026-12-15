@@ -100,10 +100,13 @@ function shell(el, title, intro) {
   return { tabs: el.querySelector('[role=tablist]'), pick: el.querySelector('.pair-pick'), st: el.querySelector('.status'),
     plots: el.querySelector('.pair-plots'), note: el.querySelector('.pair-note') };
 }
-function plotDivs(U, n) {
-  U.plots.innerHTML = n === 1 ? '<div class="plot"></div>' : `<div class="grid-2">${'<div class="plot"></div>'.repeat(n)}</div>`;
+const FIG = '<div class="pair-fig"><p class="small pair-cap" style="margin:6px 0 0"></p><div class="plot"></div></div>';
+function plotDivs(U, n, { wide = 0 } = {}) {
+  U.plots.innerHTML = n === 1 ? (wide ? `<div style="overflow-x:auto"><div class="plot" style="min-width:${wide}px"></div></div>` : FIG) : `<div class="grid-2">${FIG.repeat(n)}</div>`;
   return [...U.plots.querySelectorAll('.plot')];
 }
+const narrow = div => (div.clientWidth || window.innerWidth) < 600;
+const short = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
 function csvButton(U, filename, header, rows) {
   const b = document.createElement('button'); b.className = 'secondary'; b.textContent = 'Download these results (CSV)';
   b.addEventListener('click', () => downloadCSV(filename, header, rows));
@@ -120,22 +123,26 @@ function scatter(div, res, C, { xTitle, yTitle, title, hollow, hollowName, solid
       hovertemplate: '%{text}<br>x %{x:.3g}<br>y %{y:.3g}<extra></extra>' };
   };
   const traces = hollow ? [pts(k => !hollow[k], solidName, 'circle'), pts(k => hollow[k], hollowName, 'circle-open')] : [pts(() => true, '', 'circle')];
-  Plotly().react(div, traces, { ...LAYOUT, height: 380, title: { text: title, font: { size: 13 }, x: 0.02 },
-    legend: { orientation: 'h', y: -0.22, font: { size: 11 } }, margin: { ...LAYOUT.margin, b: hollow ? 80 : 50 },
+  const cap = div.parentElement && div.parentElement.querySelector('.pair-cap');
+  if (cap) cap.textContent = title || '';
+  Plotly().react(div, traces, { ...LAYOUT, height: 380, margin: { ...LAYOUT.margin, t: 20, b: hollow ? 80 : 50 },
+    legend: { orientation: 'h', y: -0.22, font: { size: 11 } },
     xaxis: { ...AX, title: { text: xTitle, font: { size: 12 } } }, yaxis: { ...AX, title: { text: yTitle, font: { size: 12 } } } }, CFG);
 }
 
 /** Horizontal dot plot of one or two rho values per row; filled when p < 0.05. Click calls onPick(row key). */
 function dotPlot(div, rows, series, { xTitle, onPick }) {
   const order = rows.slice().sort((a, b) => a[series[0].key] - b[series[0].key]);
+  const nar = narrow(div), lab = r => nar ? short(r.label, 22) : r.label;
   const traces = series.map(s => ({
-    type: 'scatter', mode: 'markers', name: s.name, y: order.map(r => r.label), x: order.map(r => r[s.key]), customdata: order.map(r => r.id),
+    type: 'scatter', mode: 'markers', name: s.name, y: order.map(lab), x: order.map(r => r[s.key]), customdata: order.map(r => r.id),
     text: order.map(r => `${r.label}<br>${s.name}: ρ = ${fmt(r[s.key], 2)}, ${pEq(r[s.pKey])}`),
     marker: { size: 10, color: s.color, symbol: order.map(r => r[s.pKey].p < 0.05 ? 'circle' : 'circle-open'), line: { width: 1.5, color: s.color } },
     hovertemplate: '%{text}<extra></extra>' }));
-  Plotly().react(div, traces, { ...LAYOUT, height: Math.max(320, 70 + 17 * rows.length), margin: { l: 210, r: 15, t: 30, b: 50 },
-    legend: { orientation: 'h', y: 1.02, yanchor: 'bottom', font: { size: 11 } },
-    xaxis: { ...AX, title: { text: xTitle, font: { size: 12 } }, range: [-1, 1], zeroline: true }, yaxis: { ...AX, automargin: true, tickfont: { size: 11 } } }, CFG);
+  Plotly().react(div, traces, { ...LAYOUT, height: Math.max(320, 110 + 17 * rows.length), margin: { l: nar ? 120 : 210, r: 10, t: 20, b: 85 },
+    legend: { orientation: 'h', x: 0, y: 0, yref: 'container', yanchor: 'bottom', font: { size: 11 } },
+    xaxis: { ...AX, title: { text: nar ? 'Spearman ρ' : xTitle, font: { size: nar ? 11 : 12 } }, range: [-1, 1], zeroline: true, tickvals: [-1, -0.5, 0, 0.5, 1] },
+    yaxis: { ...AX, automargin: true, tickfont: { size: nar ? 9 : 11 } } }, CFG);
   if (onPick) div.on('plotly_click', ev => ev.points[0] && onPick(ev.points[0].customdata));
 }
 
@@ -319,7 +326,7 @@ async function mountGenePet(el) {
     U.st.textContent = 'Testing against spatially matched random maps…'; await yieldUI();
     const r = await pair(pet, sym);
     const [d] = plotDivs(U, 1);
-    scatter(d, r.res, C, { title: `${escapeHTML(petLabel(pet))} against ${sym}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
+    scatter(d, r.res, C, { title: `${petLabel(pet)} against ${sym}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
       xTitle: `${sym} expression (z)`, yTitle: `${petLabel(pet)} density (tracer units)`,
       hollow: lowCover(cov[pet], r.res), solidName: 'PET volume covers at least a quarter of the region', hollowName: 'PET volume covers less than a quarter of the region' });
     U.st.textContent = '';
@@ -357,7 +364,7 @@ async function mountGenePet(el) {
       }
       matrix = { genes, cell };
     }
-    const [d] = plotDivs(U, 1);
+    const [d] = plotDivs(U, 1, { wide: 760 });
     heatmap(d, pets, pets.map(petLabel), matrix.genes, matrix.genes, matrix.cell, { diagonal: true,
       onPick: (k, g) => { if (g === petGene(k)) { pet = k; setTab('one'); view = 'one'; showOne(); } } });
     U.st.textContent = '';
@@ -397,7 +404,7 @@ async function mountPetDisorder(el) {
     U.st.textContent = 'Testing against spatially matched random maps…'; await yieldUI();
     const r = await pair(pet, dz);
     const [d] = plotDivs(U, 1);
-    scatter(d, r.res, C, { title: `${escapeHTML(petLabel(pet))} against ${escapeHTML(dz)}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
+    scatter(d, r.res, C, { title: `${petLabel(pet)} against ${dz}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
       xTitle: `${petLabel(pet)} density (tracer units)`, yTitle: `${dz}: case-control effect size`,
       hollow: lowCover(cov[pet], r.res), solidName: 'PET volume covers at least a quarter of the region', hollowName: 'PET volume covers less than a quarter of the region' });
     U.st.textContent = '';
@@ -413,7 +420,7 @@ async function mountPetDisorder(el) {
         for (const d of dis) { const r = await pair(pets[a], d); matrix[pets[a]][d] = { r: r.res.r, t: r.t }; }
       }
     }
-    const [d] = plotDivs(U, 1);
+    const [d] = plotDivs(U, 1, { wide: 640 });
     heatmap(d, pets, pets.map(petLabel), dis, dis, matrix, { onPick: (k, x) => { pet = k; dz = x; setTab('one'); view = 'one'; showOne(); } });
     U.st.textContent = '';
     const n = pets.length * dis.length, sig = pets.reduce((s, k) => s + dis.filter(x => matrix[k][x].t.p < 0.05).length, 0);
@@ -459,7 +466,7 @@ async function mountDrugPet(el) {
     U.st.textContent = 'Testing against spatially matched random maps…'; await yieldUI();
     const r = await pair(pet, drug);
     const [d] = plotDivs(U, 1);
-    scatter(d, r.res, C, { title: `${escapeHTML(dname(drug))} map against ${escapeHTML(petLabel(pet))}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
+    scatter(d, r.res, C, { title: `${dname(drug)} map against ${petLabel(pet)}: ρ = ${fmt(r.res.r, 2)}, ${pEq(r.t)}, n = ${r.res.xs.length}`,
       xTitle: `${dname(drug)}: mean target-gene expression (z)`, yTitle: `${petLabel(pet)} density (tracer units)`,
       hollow: lowCover(cov[pet], r.res), solidName: 'PET volume covers at least a quarter of the region', hollowName: 'PET volume covers less than a quarter of the region' });
     U.st.textContent = '';
@@ -475,16 +482,16 @@ async function mountDrugPet(el) {
         for (const d of drugsFor(withDrugs[a])) { const r = await pair(withDrugs[a], d); overview.push({ pet: withDrugs[a], drug: d, rho: r.res.r, t: r.t, k: targets(d).length }); }
       }
     }
-    const cats = withDrugs.map(petLabel), jit = (s => () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.5)(7);
+    const [d] = plotDivs(U, 1), nar = narrow(d);
+    const cats = withDrugs.map(k => nar ? short(petLabel(k), 22) : petLabel(k)), jit = (s => () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.5)(7);
     const tr = (keep, name, symbol) => { const o = overview.filter(keep); return { type: 'scatter', mode: 'markers', name, x: o.map(r => r.rho),
       y: o.map(r => withDrugs.indexOf(r.pet) + jit()), customdata: o.map(r => [r.pet, r.drug]),
       text: o.map(r => `${dname(r.drug)} (${r.k} target gene${r.k === 1 ? '' : 's'}) against ${petLabel(r.pet)}<br>ρ = ${fmt(r.rho, 2)}, ${pEq(r.t)}`),
       marker: { size: 8, color: COL.main, symbol, opacity: 0.85, line: { width: 1.2, color: COL.main } }, hovertemplate: '%{text}<extra></extra>' }; };
-    const [d] = plotDivs(U, 1);
     Plotly().react(d, [tr(r => r.t.p < 0.05, 'p < 0.05', 'circle'), tr(r => !(r.t.p < 0.05), 'not significant', 'circle-open')],
-      { ...LAYOUT, height: 90 + 34 * withDrugs.length, margin: { l: 230, r: 15, t: 30, b: 50 }, legend: { orientation: 'h', y: 1.02, yanchor: 'bottom' },
-        xaxis: { ...AX, range: [-1, 1], title: { text: 'Spearman ρ, drug target map against the PET map', font: { size: 12 } } },
-        yaxis: { ...AX, tickvals: withDrugs.map((_, i) => i), ticktext: cats, autorange: 'reversed', tickfont: { size: 11 } } }, CFG);
+      { ...LAYOUT, height: 130 + 34 * withDrugs.length, margin: { l: nar ? 120 : 230, r: 10, t: 20, b: 85 }, legend: { orientation: 'h', x: 0, y: 0, yref: 'container', yanchor: 'bottom' },
+        xaxis: { ...AX, range: [-1, 1], title: { text: nar ? 'Spearman ρ' : 'Spearman ρ, drug target map against the PET map', font: { size: nar ? 11 : 12 } } },
+        yaxis: { ...AX, tickvals: withDrugs.map((_, i) => i), ticktext: cats, autorange: 'reversed', tickfont: { size: nar ? 9 : 11 } } }, CFG);
     d.on('plotly_click', ev => { const c = ev.points[0] && ev.points[0].customdata; if (c) { pet = c[0]; drug = c[1]; setTab('one'); view = 'one'; showOne(); } });
     U.st.textContent = '';
     U.note.innerHTML = `One point per drug whose curated targets include the PET map's protein (${overview.length} pairs). p: the larger of the tests with each map's spatially matched random versions. Drugs with many targets average many genes, so their maps drift from any one receptor; drugs with one target repeat the gene-against-PET comparison. Click a point to open it.`;
@@ -499,5 +506,8 @@ async function mountDrugPet(el) {
 const MOUNT = { 'dti-fc': mountDtiFc, 'gene-pet': mountGenePet, 'pet-disorder': mountPetDisorder, 'drug-pet': mountDrugPet };
 for (const el of document.querySelectorAll('[data-pair]')) {
   const f = MOUNT[el.dataset.pair];
-  if (f) f(el).catch(err => { el.innerHTML = `<p class="status error">Could not load this comparison: ${escapeHTML(err.message)}</p>`; console.error(err); });
+  if (f) f(el).then(() => {
+    // A link to #dti-fc and the like lands before the map above it has drawn; go there again once it has.
+    if (location.hash === '#' + el.id) setTimeout(() => el.scrollIntoView({ block: 'start' }), 600);
+  }).catch(err => { el.innerHTML = `<p class="status error">Could not load this comparison: ${escapeHTML(err.message)}</p>`; console.error(err); });
 }

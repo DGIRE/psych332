@@ -4,9 +4,11 @@
 //
 // Statistics follow the correlation-adequacy audit of 14 December 2026
 // (Reports/Background Reading/comprehensive/MATH/CORRELATION ADEQUACY):
-//  - the p-value shown is a spatial one: from 200 spatially matched random maps shipped with
-//    the release (1,000 for course genes against fMRI, PET and disorder maps over all regions),
-//    and an effective-sample-size approximation only when neither map has surrogates;
+//  - the p-value shown is a spatial one: from 200 spatially matched random maps of each map,
+//    shipped with the release and generated over the regions compared (and the release's
+//    1,000-surrogate test for course genes against fMRI, PET and disorder maps over all
+//    regions); the largest of the available tests is reported, and an effective-sample-size
+//    approximation is used only when no surrogates fit;
 //  - the effective sample size is computed on merged units, one point per measurement;
 //  - DTI wiring maps have distance from the seed removed before correlating;
 //  - pairings built from the same data (genes and drug maps; rhythm bands with each other)
@@ -237,8 +239,9 @@ async function analyze() {
   const rDetect = smallestDetectable(dfN);
   const pIndependent = corrP(P.r, n - k);
 
-  // The spatial p-value: precomputed 1,000-surrogate test where it applies to exactly this
-  // comparison; otherwise 200 shipped surrogates; otherwise the effective-sample-size approximation.
+  // The spatial p-value: every available test (the precomputed 1,000-surrogate test where it
+  // applies to exactly this comparison, and the 200 shipped surrogates of each map generated over
+  // these regions), reporting the largest; the effective-sample-size approximation if none.
   let p = NaN, pLabel = '', pNote = '', pText = null;
   const setNow = app.querySelector('#set').value;
   if (setNow === 'all' && !adjusted && method() === 'spearman') {
@@ -369,8 +372,8 @@ function drawSpatialNull(ss, nulls, r, sym, adjusted, usePrecomputed, noSurWhy, 
   window.Plotly.react('spatialPlot', [
     { type: 'histogram', x: weak, xbins: bins, autobinx: false, marker: { color: '#9fb8d1' }, name: `weaker than the real pair (${weak.length})` },
     { type: 'histogram', x: strong, xbins: bins, autobinx: false, marker: { color: '#e8743b' }, name: `at least as strong (${strong.length})` }], {
-    barmode: 'stack', height: 300, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
-    showlegend: true, legend: { orientation: 'h', y: 1.14, traceorder: 'normal' },
+    barmode: 'stack', height: 330, margin: { l: 55, r: 10, t: 10, b: 80 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
+    showlegend: true, legend: { orientation: 'h', x: 0, y: 0, yref: 'container', yanchor: 'bottom', traceorder: 'normal' },
     xaxis: { title: `correlation of each random map of ${which}${adjusted ? ', distance from the seed removed' : ''}`, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999' },
     yaxis: { title: 'random maps', gridcolor: 'rgba(255,255,255,0.1)' },
     shapes: [{ type: 'line', x0: r, x1: r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }],
@@ -419,8 +422,8 @@ app.querySelector('#genome').addEventListener('click', async () => {
   window.Plotly.react('nullPlot', [
     { type: 'histogram', x: beat, xbins: bins, autobinx: false, marker: { color: '#3aa0e6' }, name: `${pos ? 'lower' : 'less negative'} than map A (${pct.toFixed(1)}%)` },
     { type: 'histogram', x: rest, xbins: bins, autobinx: false, marker: { color: '#8a97a6' }, name: `${pos ? 'as high or higher' : 'as negative or more negative'} (${(100 - pct).toFixed(1)}%)` }], {
-    barmode: 'stack', height: 320, margin: { l: 55, r: 10, t: 10, b: 45 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
-    legend: { orientation: 'h', y: 1.12 },
+    barmode: 'stack', height: 350, margin: { l: 55, r: 10, t: 10, b: 80 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
+    legend: { orientation: 'h', x: 0, y: 0, yref: 'container', yanchor: 'bottom' },
     xaxis: { title: 'correlation of each gene with map B', gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999' }, yaxis: { title: 'genes', gridcolor: 'rgba(255,255,255,0.1)' },
     shapes: [{ type: 'line', x0: r, x1: r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }],
     annotations: [{ x: r, yref: 'paper', y: 0.95, text: 'map A', showarrow: false, font: { color: '#f2c14e' }, xanchor: pos ? 'left' : 'right' }] }, { displaylogo: false, responsive: true });

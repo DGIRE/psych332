@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Cleanup — 14 December 2026
+
+- "Why a p-value on a brain map is usually too small" now describes what the Compare page does (one spatial p-value from random maps over the regions compared, both maps tested), instead of the two p-values it used to show; the code comments in `compare.js` and `data.js` say the same.
+- Glossary: new entry, *Surrogate map (spatial null)*. Module 1 report instructions ask for the spatial p-value from the summary. The Data page card for Compare mentions it.
+- Site search now finds the two Learn pages it was missing (spatial nulls, binned z-scores) and the four dataset-against-dataset panels.
+- Dataset-against-dataset panels on a phone: captions above the plots instead of in them, shorter labels, legends below the plots, and heatmaps that scroll sideways; a link to a panel (`#dti-fc` and the like) lands on it after the map above has drawn. Compare page histogram legends moved below the plots so the plot toolbar no longer covers them.
+
 ## Spatial p-values over the regions compared — 14 December 2026
 
 - **Random maps generated over the regions actually compared.** Cutting whole-brain random maps down to cortex, or to the regions another map covers, made p-values too small: D2 PET against schizophrenia went from p = 0.244 to 0.050 that way, and HTR2A against 5-HT2A PET over cortex showed p < 0.005 where the release's own test gives 0.09. Every map now also has random maps generated over its cortical regions and over its regions outside the cortex (`spatial-nulls/surrogates/*.cortex.bin`, `*.sub.bin`, 5.2 MB; `tools/build_surrogates.py --set cortex|sub`), and the Compare page and the dataset-against-dataset panels use only random maps generated over the regions compared.

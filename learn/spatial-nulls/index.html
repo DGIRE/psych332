@@ -186,17 +186,19 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">On the site</div>
   <h2>What you will see, and what to write</h2>
-  <p>The <a href="../../data/compare/">Compare two maps</a> page now reports two p-values for every comparison, labeled by what each one assumes:</p>
+  <p>The <a href="../../data/compare/">Compare two maps</a> page reports one p-value for every comparison, and it is the spatial one. The ordinary test that assumes independent regions is quoted in the note under the summary, so you can see the gap.</p>
   <table>
     <tbody>
-      <tr><th>p (assuming the regions are independent)</th><td>The ordinary test. Shown because it is the number you would get anywhere else, and because the gap between the two is the thing worth seeing.</td></tr>
-      <tr><th>p (allowing for the fact that they are not)</th><td>For a gene against an fMRI, PET or disorder map, the exact result from the 1,000-surrogate test stored in the release. For any other pair, the ordinary test recomputed on the effective sample size, marked <em>approx.</em></td></tr>
+      <tr><th>Where the p-value comes from</th><td>200 variogram-matched random versions of a map, shipped with the release and generated over the regions the comparison actually uses (all regions, cortex only, outside the cortex, or the regions the other map covers). A gene against an fMRI, PET or disorder map over all regions also has the release's 1,000-surrogate test.</td></tr>
+      <tr><th>Whose random maps</th><td>Both maps', where both have them, and the larger p-value is reported. The two can differ a lot: HTR2A against the 5-HT2A PET map over cortex gives p&nbsp;=&nbsp;0.005 with random versions of HTR2A and p&nbsp;=&nbsp;0.095 with random versions of the PET map. Reporting the larger means swapping the two maps cannot change the answer.</td></tr>
+      <tr><th>When there are none</th><td>Genes added from the full 20,736-gene repository have no random versions, and DTI, connectivity and rhythm maps have too few regions outside the cortex to model. If neither map has random versions over the regions compared, the page falls back to the ordinary test recomputed on the effective sample size and marks it <em>approximate</em>.</td></tr>
     </tbody>
   </table>
+  <p>Under <em>Is this correlation unusual?</em> the page draws the random maps behind the p-value as a histogram, with the real correlation marked, and the strongest-match buttons report a second p-value that allows for having picked the best of a list.</p>
   <div class="callout">
-    <p>When you write a result up, quote the second one, give &rho; and the number of regions, and say which null you used. &ldquo;&rho;&nbsp;=&nbsp;0.41 across 60 regions, p&nbsp;=&nbsp;0.012 against 1,000 variogram-matched surrogate maps&rdquo; is a sentence a reviewer can check. &ldquo;p&nbsp;&lt;&nbsp;0.001&rdquo; on its own is not.</p>
+    <p>When you write a result up, quote the second one, give &rho; and the number of regions, and say which null you used. &ldquo;&rho;&nbsp;=&nbsp;0.41 across 60 regions, p&nbsp;=&nbsp;0.012 against 200 variogram-matched surrogate maps of each map, the larger of the two&rdquo; is a sentence a reviewer can check. &ldquo;p&nbsp;&lt;&nbsp;0.001&rdquo; on its own is not.</p>
   </div>
-  <p class="muted">Quoting whichever of the two numbers is smaller is the one thing that would make this worse than showing a single number. The labels are there so you cannot do it by accident.</p>
+  <p class="muted">Quoting the ordinary p-value because it is smaller is the one thing that would make this worse than showing a single number. That is why the page puts it in the note, labeled with what it assumes.</p>
 </div>
 
 <div class="section">
