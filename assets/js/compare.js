@@ -16,7 +16,7 @@
 import { ROOT } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
   loadSpatialNulls, loadDistances, spatialLookup, loadDuplicateGroups, collapseGroups, collapsePair,
-  unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogatesOver, surrogateP, notOffered,
+  unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogatesOver, surrogateP, notOffered, mapUnit,
   rng, shuffle, isCortex, downloadCSV, escapeHTML, fmt, fmtP } from './data.js';
 import { mapWidget } from './brainmap.js';
 import { itemsFor, makePicker, seedName } from './catalog.js';
@@ -171,7 +171,7 @@ async function setMap(s, name) {
   pickers[s].set(name);
   // On a connectivity map the seed region has no value of its own; show it in violet, not as no data.
   const seed = seedOf(ds.id, name);
-  await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: ds.unit, seed: seed >= 0 ? seed : null });
+  await widgets[s].update(vals, { scale: ds.scale, label: mapLabel(s, name), unit: mapUnit(ds, name), seed: seed >= 0 ? seed : null });
   return true;
 }
 function seedOf(dsId, name) { return (dsId === 'wiring' || dsId === 'connectivity') ? index.regions.indexOf(seedName(name)) : -1; }

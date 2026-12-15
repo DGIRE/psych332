@@ -436,3 +436,12 @@ export function notOffered(a, b) {
   if (a === 'rhythms' && b === 'rhythms') return 'the five bands are shares of one total power, so they are forced apart by construction';
   return null;
 }
+
+/** The unit to show for one map. Derived maps (z across regions, log-ratios, average removed) are not in the dataset's own unit. */
+export function mapUnit(ds, name) {
+  const n = String(name);
+  if (n.endsWith('(z across regions)')) return 'z across regions';
+  if (n.endsWith('(centered log-ratio)')) return 'log-ratio to the region\u2019s average band';
+  if (n.endsWith('(average removed)')) return `${ds.unit}, minus the region\u2019s average over all seeds`;
+  return ds.unit;
+}

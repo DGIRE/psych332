@@ -2,6 +2,15 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## One color rule for brain maps: red means more — 15 December 2026
+
+- **All-positive maps** (DTI wiring, PET binding, resting connectivity, rhythm band power, Allen sample counts) now run from white (lowest) to dark red (highest), using the red half of the gene-expression scale. Before, they ran from yellow (low) to dark blue (high), so on those maps blue meant *more*.
+- **Signed maps** are always blue–white–red with white at zero, as the gene-expression maps are. This now happens automatically for any map with negative values: 57 maps that were on the old yellow–blue scale move to it (rhythm z-across-regions and log-ratio versions, connectivity with the average removed, and 6 PET maps).
+- So blue now always means below zero; red always means more.
+- Map legends show the right unit for derived maps (for example "z across regions" instead of "relative band power").
+- The data explorer's DTI connectivity matrix now runs white to red instead of green.
+- Applies everywhere maps are drawn: data pages, Compare, lessons and tutorials (`assets/js/brainmap.js`, `lessons/kit.js`).
+
 ## Videos now play from the site — 15 December 2026
 
 - **Fixed: "Unable to load video" on the Patterns views.** The seven explainer videos (PCA, PCA loadings, UMAP, clustering, Allen atlas, DTI, fMRI) were embedded with Google Drive's player, which fails in many browsers, for example when the viewer is signed in to a Google account or blocks third-party cookies. They now play from the site itself (`assets/video/`, H.264 720p, 86 MB in all) on the data explorer's Patterns views, the PCA, UMAP and clustering tutorials, and the references page. Each player still links to the Google Drive copy as a fallback.

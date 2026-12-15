@@ -127,7 +127,7 @@ export async function paint(panel, values, o = {}) {
     a.putImageData(A, 0, 0);
   }
   panel.box.querySelector('.lo').textContent = fmt(r.vmin); panel.box.querySelector('.hi').textContent = fmt(r.vmax);
-  panel.box.querySelector('.bar').style.background = gradientCSS(scale);
+  panel.box.querySelector('.bar').style.background = gradientCSS(r.scale || scale);
   panel.box.querySelector('.unit').textContent = (o.unit || '') + (o.seed != null ? ' · violet: seed' : '') + ' · gray: no data';
   panel.canvas.setAttribute('aria-label', o.label || 'Brain map');
   return r;

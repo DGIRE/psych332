@@ -304,7 +304,7 @@ async function paint(panel, values, { scale = 'diverging', vmin, vmax, seed = nu
     a.putImageData(A, 0, 0);
   }
   panel.box.querySelector('.lo').textContent = fmt(r.vmin); panel.box.querySelector('.hi').textContent = fmt(r.vmax);
-  panel.box.querySelector('.bar').style.background = gradientCSS(scale); panel.box.querySelector('.unit').textContent = unit + (seed != null ? ' · violet: seed region' : '') + ' · gray: no data';
+  panel.box.querySelector('.bar').style.background = gradientCSS(r.scale || scale); panel.box.querySelector('.unit').textContent = unit + (seed != null ? ' · violet: seed region' : '') + ' · gray: no data';
   panel.canvas.setAttribute('aria-label', label);
 }
 // unit-level values back to 60 regions

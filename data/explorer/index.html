@@ -2771,7 +2771,7 @@
                 x: sortedRegions,
                 y: sortedRegions,
                 type: 'heatmap',
-                colorscale: 'Greens',
+                colorscale: [[0, '#f7f7f7'], [0.5, '#f4a582'], [1, '#b2182b']],   // all-positive values: white to red, as on the brain maps
                 hovertemplate: '<b>From:</b> %{y}<br><b>To:</b> %{x}<br><b>Connectivity:</b> %{z:.3f}<extra></extra>'
             };
 

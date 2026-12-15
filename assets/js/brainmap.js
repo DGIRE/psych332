@@ -49,12 +49,19 @@ async function loadBase() {
   return base;
 }
 
-// Color scales: diverging blue–white–red (RdBu reversed) and sequential yellow–green–blue (YlGnBu),
-// both readable by people with color-vision deficiencies; low values stay light so outlines show.
+// Color scales. Across the site red means more and blue means less:
+// - diverging (blue–white–red, RdBu reversed) for signed values, with white at 0;
+// - sequential (white to dark red, the red half of the same scale) for values that are never negative,
+//   so blue only ever means "below zero". Both read for people with color-vision deficiencies,
+//   and low values stay light so region outlines show.
 const SCALES = {
   diverging: ['#2166ac', '#4393c3', '#92c5de', '#d1e5f0', '#f7f7f7', '#fddbc7', '#f4a582', '#d6604d', '#b2182b'],
-  sequential: ['#ffffd9', '#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#253494', '#081d58'],
+  sequential: ['#f7f7f7', '#fddbc7', '#f4a582', '#d6604d', '#b2182b', '#67001f'],
 };
+/** The scale a map is actually drawn with: a map with any negative value is signed, so it gets the diverging scale centered on 0. */
+export function scaleFor(values, scale = 'sequential') {
+  return scale === 'sequential' && values.some(v => v != null && !Number.isNaN(v) && v < 0) ? 'diverging' : scale;
+}
 // The seed region of a connectivity map (its own connection is not measured). Violet keeps it
 // clear of both scales and of the gray used for regions with no data, and it is outlined as well,
 // so it does not depend on color vision.
@@ -84,8 +91,9 @@ export function range(values, scale) {
  */
 export async function drawMap(canvas, values, opts = {}) {
   const b = await loadBase();
-  const scale = opts.scale || 'sequential';
-  const [vmin, vmax] = opts.vmin != null ? [opts.vmin, opts.vmax] : range(values, scale);
+  const asked = opts.scale || 'sequential', scale = scaleFor(values, asked);
+  let [vmin, vmax] = opts.vmin != null ? [opts.vmin, opts.vmax] : range(values, scale);
+  if (scale !== asked) { const m = Math.max(Math.abs(vmin), Math.abs(vmax)) || 1; vmin = -m; vmax = m; } // keep white at 0
   canvas.width = b.W; canvas.height = b.H;
   const ctx = canvas.getContext('2d');
   const out = ctx.createImageData(b.W, b.H);
@@ -131,7 +139,7 @@ export async function drawMap(canvas, values, opts = {}) {
     canvas.addEventListener('click', ev => { const k = pick(ev); if (k != null && canvas._onClick) canvas._onClick(k, ev); });
   }
   canvas._onHover = opts.onHover; canvas._onClick = opts.onClick;
-  return { vmin, vmax };
+  return { vmin, vmax, scale };
 }
 
 function regionAt(b, x, y) {
@@ -171,7 +179,7 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     });
     container.querySelector('.lo').textContent = fmtv(vmin);
     container.querySelector('.hi').textContent = fmtv(vmax);
-    container.querySelector('.bar').style.background = gradientCSS(current.scale);
+    container.querySelector('.bar').style.background = gradientCSS((canvas._map || {}).scale || current.scale);
     container.querySelector('.unit').textContent = current.unit || '';
     const shown = values.map((v, i) => [v, i]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0]);
     const top = shown.slice(0, 3).map(([, i]) => regions[i]).join(', ');
@@ -189,7 +197,7 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(canvas, 0, 0);
     const g = ctx.createLinearGradient(40, 0, 440, 0);
-    SCALES[current.scale].forEach((s, i, a) => g.addColorStop(i / (a.length - 1), s));
+    SCALES[(canvas._map || {}).scale || current.scale].forEach((s, i, a) => g.addColorStop(i / (a.length - 1), s));
     ctx.fillStyle = g; ctx.fillRect(40, H + 14, 400, 18);
     ctx.fillStyle = '#000'; ctx.font = '22px Arial';
     const m = canvas._map || {};

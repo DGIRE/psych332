@@ -3,7 +3,7 @@
 // Usage: <div id="app" data-datasets="drugs,drug-classes,antipsychotics"></div>
 // SPDX-License-Identifier: MIT
 import { ROOT, DATA, RELEASE } from './site.js';
-import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt } from './data.js';
+import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt, mapUnit } from './data.js';
 import { mapWidget, drawMap } from './brainmap.js';
 import { itemsFor, makePicker, petGene, petForGene, petInfo, seedName } from './catalog.js';
 
@@ -142,7 +142,7 @@ export async function mountDatasetPage(app) {
     const rb = app.querySelector('#rankBox');
     if (rb) rb.hidden = dsId !== 'receptors';
     await widget.update(v, { scale: ds.scale, label: label(mapName),
-      unit: rankMode() ? 'percentile within this map' : ds.unit, marked, seed: seed >= 0 ? seed : null });
+      unit: rankMode() ? 'percentile within this map' : mapUnit(ds, mapName), marked, seed: seed >= 0 ? seed : null });
     renderBars(v); renderHist(v); renderTable(v); renderInfo(); renderTargets();
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));
