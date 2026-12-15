@@ -2,6 +2,10 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Compare: all correlations — 14 December 2026
+
+- **All Correlations** button beside Map B on the Compare page: a small histogram of how map A correlates with every map in map B's current list (the chosen category, or the whole dataset), computed exactly as the summary computes the real correlation (same regions, correlation and merged regions; distance from the seed removed for DTI wiring). The map shown as map B is marked in yellow, and the caption gives the number of maps, the median and how many correlate at least as strongly. It stays open and redraws as either map, the category, the region set or the correlation changes.
+
 ## Legible figure text — 14 December 2026
 
 - **Binned z-scores, Figure 1**: the "subcortex and brainstem" and "cerebellum" labels no longer overlap; a label that would run into its neighbor drops to a second row with a line to its bar. Labels over bars in Figures 3 and 4 have a dark outline, and the smallest text is a step larger.

@@ -40,10 +40,15 @@ app.innerHTML = `
       <div class="controls"><div id="pick-${s}" style="display:contents"></div>
         <div class="repo-${s}" hidden><label for="gene-${s}">Or any gene (20,736)</label><span style="display:flex;gap:6px"><input id="gene-${s}" type="search" list="glist-${s}" autocomplete="off" placeholder="e.g. GRIA2" style="width:130px"><datalist id="glist-${s}"></datalist><button class="secondary" id="geneBtn-${s}">Show</button></span></div>
       </div>${s === 'b' ? `
-      <div class="controls best-b"><div><span class="small muted" style="display:block;margin-bottom:4px">Jump to the map in this list that correlates most strongly with map A</span>
+      <div class="controls best-b"><div><span class="small muted" style="display:block;margin-bottom:4px">Jump to the map in this list that correlates most strongly with map A, or see how map A correlates with all of them</span>
         <span style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="secondary" id="bestPos">Strongest positive</button>
-          <button type="button" class="secondary" id="bestNeg">Strongest negative</button></span></div></div>
+          <button type="button" class="secondary" id="bestNeg">Strongest negative</button></span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-top:6px">
+          <button type="button" class="secondary" id="allCorr" aria-pressed="false" aria-controls="allCorrBox">All Correlations</button>
+          <div id="allCorrBox" style="display:none;flex:1 1 200px;max-width:320px;min-width:0">
+            <div id="allCorrPlot" class="plot" style="width:100%;height:160px;min-height:0"></div>
+            <p class="small muted" id="allCorrNote" style="margin:2px 0 0;line-height:1.35"></p></div></div></div></div>
       <p class="small muted" id="bestNote" role="status"></p>` : ''}<div id="mapview-${s}"></div></div>`).join('')}
   </div>
   <div class="panel" id="notOffered">
@@ -341,6 +346,7 @@ async function analyze() {
   const genomeBtn = app.querySelector('#genome'), why = genomeBlocked();
   genomeBtn.disabled = !!why; genomeBtn.title = why;
   drawSpatialNull(shownTest, shownTest ? shownTest.nulls : [], P.r, sym, adjusted, usePrecomputed, noSurWhy, shownTest && shownTest !== chosen && !usePrecomputed);
+  drawAllCorr();
 }
 
 // Genome rank asks how map A's correlation with map B compares with every gene's, so it is
@@ -446,6 +452,48 @@ app.querySelector('#perm').addEventListener('click', () => {
     shapes: [{ type: 'line', x0: current.r, x1: current.r, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 3 } }] }, { displaylogo: false, responsive: true });
 });
 
+// ---------- all correlations: map A against every map in map B's list ----------
+// A small histogram beside the button: each map in the list (the chosen category, or the whole
+// dataset) correlated with map A exactly as the summary computes it (same regions, same
+// correlation, merged regions, distance removed for DTI wiring). The yellow line is the map
+// shown as map B. Redrawn after every change while it is open.
+let allCorrOn = false;
+function drawAllCorr() {
+  const box = app.querySelector('#allCorrBox'), note = app.querySelector('#allCorrNote');
+  if (!allCorrOn || !side.a.values || !side.b.ds) return;
+  const keep = keepFn(), A = side.a, bDs = side.b.ds;
+  const pool = pickers.b.shown().filter(it => !sameAsA(it.value) && bDs.maps[it.value]);
+  const rs = [];
+  for (const it of pool) {
+    const q = pairStats(A.values, bDs.maps[it.value], A.ds.id, bDs.id, A.name, it.value, keep);
+    if (q.xs.length >= 5 && Number.isFinite(q.r)) rs.push(q.r);
+  }
+  const where = pickers.b.category ? `“${escapeHTML(pickers.b.category)}”` : escapeHTML(bDs.title.replace(/\s*\([^)]*\)\s*$/, ''));
+  const sym = method() === 'pearson' ? 'r' : 'ρ';
+  if (!rs.length) { window.Plotly.purge('allCorrPlot'); note.innerHTML = `No map in ${where} shares enough regions with map A to correlate.`; return; }
+  const sorted = [...rs].sort((x, y) => x - y), med = sorted[Math.floor(sorted.length / 2)];
+  const rB = current && Number.isFinite(current.r) ? current.r : null;
+  const above = rB == null ? 0 : rs.filter(v => Math.abs(v) >= Math.abs(rB) - 1e-12).length;
+  window.Plotly.react('allCorrPlot', [{ type: 'histogram', x: rs, xbins: { start: -1, end: 1, size: 0.1 }, marker: { color: '#5aa6dd' },
+      hovertemplate: `${sym} %{x}: %{y} maps<extra></extra>` }], {
+    height: 160, margin: { l: 30, r: 8, t: 6, b: 32 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3', size: 10 },
+    bargap: 0.05, showlegend: false,
+    xaxis: { range: [-1, 1], dtick: 0.5, title: { text: `${sym} with map A`, font: { size: 10 }, standoff: 2 }, gridcolor: 'rgba(255,255,255,0.08)', zeroline: true, zerolinecolor: '#999', ticklabelstandoff: 2 },
+    yaxis: { gridcolor: 'rgba(255,255,255,0.08)', rangemode: 'tozero', ticklabelstandoff: 3 },
+    shapes: rB == null ? [] : [{ type: 'line', x0: rB, x1: rB, yref: 'paper', y0: 0, y1: 1, line: { color: '#f2c14e', width: 2.5 } }]
+  }, { displayModeBar: false, responsive: true });
+  note.innerHTML = `${rs.length} map${rs.length === 1 ? '' : 's'} in ${where}; median ${sym} = ${fmt(med, 2)}.`
+    + (rB == null ? '' : ` Yellow: map B (${sym} = ${fmt(rB, 2)}); ${above - 1 === 0 ? 'no other map in the list correlates as strongly' : `${above - 1} other${above - 1 === 1 ? ' map correlates' : ' maps correlate'} at least as strongly`}, in either direction.`)
+    + ' Maps in one list share structure, so this spread is not a test of chance.';
+}
+app.querySelector('#allCorr').addEventListener('click', e => {
+  allCorrOn = !allCorrOn;
+  e.currentTarget.setAttribute('aria-pressed', String(allCorrOn));
+  e.currentTarget.classList.toggle('secondary', !allCorrOn);
+  app.querySelector('#allCorrBox').style.display = allCorrOn ? 'block' : 'none';
+  if (allCorrOn) drawAllCorr(); else window.Plotly.purge('allCorrPlot');
+});
+
 // ---------- strongest positive or negative match for map A, allowing for the search ----------
 const sameAsA = name => side.b.ds.id === side.a.ds.id && String(name).toUpperCase() === String(side.a.name).toUpperCase();
 async function jumpB(sign) {
@@ -542,6 +590,8 @@ async function jumpB(sign) {
   }
   note.innerHTML = note.innerHTML.replace(' Checking how strong the best of this list looks by chance…', '') + tail;
 }
+// a new category or search in map B's list changes the maps the histogram covers, even when map B stays
+for (const ev of ['change', 'input']) app.querySelector('#pick-b').addEventListener(ev, () => setTimeout(drawAllCorr, 0));
 app.querySelector('#bestPos').addEventListener('click', () => jumpB(1));
 app.querySelector('#bestNeg').addEventListener('click', () => jumpB(-1));
 
