@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural decoding: finding behavior in brain rhythms &middot; PSYCH 332</title>
+<meta name="description" content="A step-by-step decoding tutorial on a simulated maze session with a simulated intracranial recording: hidden Markov model labels, band envelopes, cross-validation that holds out whole rounds, time-shift nulls, maps of where the information is, and one spatial map predicting another.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../learn/">Tutorials</a><span class="bc-sep">&#8250;</span><span class="bc-current">Neural decoding</span></nav>
+
+<div class="hero">
+  <div class="overline">Brain and behavior &middot; Module 2</div>
+  <h1>Neural decoding: finding behavior in brain rhythms</h1>
+  <p>This tutorial puts the last two together. The <a href="../hmm/">hidden Markov model</a> tutorial turned movement in the maze into four behavioral states. The <a href="../spectrogram/">spectrogram</a> tutorial turned voltage into band envelopes. Here we ask whether the envelopes from many contacts can tell us which state the player is in, where on the electrodes that information lives, and how to test it honestly. As before, everything runs on simulated data with known answers, computed in your browser.</p>
+  <div class="subtitle-line"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">The question, in Module 1 terms</div>
+  <h2>Can one kind of data tell us about another?</h2>
+  <p>Much of Module 1 asked whether one map of the brain says something about another map of the same regions. The <a href="../../data/compare/">Compare</a> tool put a rhythm map beside a gene map: regions with more theta tended to have less <em>PVALB</em> expression, and regions with more alpha were the ones active in visual tasks. Two different measurements, one shared set of regions, and a correlation across them.</p>
+  <p>Decoding asks the same kind of question with time as the shared axis. The two measurements are the brain (band envelopes from many contacts) and behavior (the state the player is in). They share a clock: every quarter second has a row in both tables. If brain rows can predict behavior rows they have not seen, the brain carries information about behavior. Later we turn back to space and make <em>maps</em> across contacts, and ask whether one map predicts another, exactly as in Module 1.</p>
+  <table>
+    <tr><th></th><th>Module 1: Compare</th><th>Module 2: decoding</th></tr>
+    <tr><td>Shared rows</td><td>60 brain regions</td><td>about 10,000 quarter seconds</td></tr>
+    <tr><td>Data set 1</td><td>A gene or fMRI map</td><td>Behavioral state (from the HMM)</td></tr>
+    <tr><td>Data set 2</td><td>A rhythm map</td><td>144 band envelopes (24 contacts &times; 6 bands)</td></tr>
+    <tr><td>Neighbors are alike</td><td>Nearby regions</td><td>Nearby moments, and nearby contacts</td></tr>
+    <tr><td>Honest test</td><td>Spatially matched random maps</td><td>Hold out whole rounds; time-shifted labels</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-label">The data</div>
+  <h2>A simulated player and a simulated recording</h2>
+  <p>The player is the same simulated maze player as in the HMM tutorial: 30 rounds of searching for two rewards and returning, in quarter-second bins, with four behavioral states (walk and look around, walk straight, start or stop, stand and scan). The recording has 24 contacts on four electrodes, a rough stand-in for the MAZE montage. We planted these effects:</p>
+  <ul>
+    <li><strong>Strip A, over motor cortex.</strong> While walking, alpha and beta fall and gamma rises; standing does the reverse; beta falls most at starts and stops. Strongest at A3 and A4.</li>
+    <li><strong>Strip B, over parietal cortex.</strong> When the player looks around (walk and look around, stand and scan), alpha falls and gamma rises. Strongest at B4 and B5.</li>
+    <li><strong>Strip C, over temporal cortex.</strong> Responds to the game, not to movement: high gamma rises for two seconds after each reward. Two contacts (C5, C6) also show occasional large transients, as epileptic tissue does.</li>
+    <li><strong>Depth electrode D, toward the hippocampus.</strong> Theta follows running speed, strongest at the deepest contacts (D1, D2).</li>
+    <li><strong>Everywhere: a slow brain-only state.</strong> Every 40 seconds or so the whole brain shifts between two levels of slow and alpha activity, unrelated to the game, like changes in alertness.</li>
+    <li><strong>Noise</strong> that is smooth in time and shared with neighboring contacts on the same electrode.</li>
+  </ul>
+  <div class="fig">
+    <div class="fig-title">Figure 1 &middot; The simulated montage</div>
+    <svg id="montSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">A schematic right hemisphere seen from the side, front to the right. The depth electrode is drawn beside the brain; in a patient it runs inward from the side of the head. Contacts are numbered from one end of each electrode.</div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 2 &middot; Two tables, one clock</div>
+    <div class="controls">
+      <label>Rounds <input type="range" id="round2" min="1" max="29" value="6"> <span id="round2Lab">6&ndash;7</span></label>
+      <button class="sec" id="newSession">New random session</button>
+      <span class="muted" id="sessionInfo"></span>
+    </div>
+    <svg id="tablesSvg" viewBox="0 0 700 520"></svg>
+    <div class="fig-cap">Top: the behavioral state the HMM decoded from movement (as in the HMM tutorial), and running speed. Bottom: the 144 neural features, one row per contact and band, z-scored across the session and shown as a 1-second running mean. Within each contact the rows run from delta (top) to high gamma (bottom). Shaded columns mark the 2 seconds after each reward. Look for strip A changing with walking and the whole array brightening together when the slow brain state shifts.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1 &middot; Labels</div>
+  <h2>The behavior side: states from the HMM</h2>
+  <p>The behavioral labels come from fitting a four-state HMM to the movement measures, exactly as in the HMM tutorial. On real data these labels are all we have, so we decode them and not the hidden truth. Here we can check them: <span id="hmmCheck"></span></p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2 &middot; Look first</div>
+  <h2>What does each state look like in the brain?</h2>
+  <p>Before any decoder, average the 144 features over all bins in each state. This is a set of four maps of contacts &times; bands, one per state, like the state-averaged picture in an event-related analysis.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 3 &middot; Average feature values in each behavioral state</div>
+    <svg id="avgSvg" viewBox="0 0 700 380"></svg>
+    <div class="fig-cap">Each panel: rows are contacts (A1 at top to D6 at bottom), columns are the six bands from delta to high gamma. Red is above the session average, blue below. Strip A&rsquo;s gamma is red in the walking states and blue in stand and scan; strip B&rsquo;s alpha is blue in the two looking states; strip C shows almost nothing, because it responds to rewards, not to movement. The effects are small, a few tenths of a standard deviation: any single bin is mostly noise.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3 &middot; Decode</div>
+  <h2>Train on some rounds, predict the others</h2>
+  <p>A <strong>decoder</strong> learns a rule from bins where it is told the state, then predicts the state of bins it has not seen. We use linear discriminant analysis (LDA): for each state it learns the average feature pattern, allows for how features vary together, and assigns a new bin to the state whose pattern it fits best. LDA is simple, fast, and a standard first choice for band-power decoding.</p>
+  <p>The crucial word is <em>unseen</em>. We split the session into five groups of six consecutive rounds, train on four groups and predict the fifth, and rotate so every round is predicted once by a decoder that never saw it. This is <strong>cross-validation by held-out rounds</strong>. We score with <strong>balanced accuracy</strong>, the average of the percent correct within each state, so that guessing the most common state does not look good. With four states, chance is 25%.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 4 &middot; Decoding the behavioral state from all 144 features</div>
+    <div class="controls">
+      <button id="shiftRun">Test against 100 time-shifted label sequences</button>
+      <span class="muted" id="shiftInfo"></span>
+    </div>
+    <div class="statrow" id="decStats"></div>
+    <div class="two">
+      <div class="svgwrap"><svg id="confSvg" viewBox="0 0 340 300"></svg></div>
+      <div class="svgwrap"><svg id="shiftSvg" viewBox="0 0 340 300"></svg></div>
+    </div>
+    <div class="svgwrap"><svg id="decStripSvg" viewBox="0 0 700 150"></svg></div>
+    <div class="fig-cap">Left: of the bins in each HMM state (rows), the share the decoder assigned to each state (columns). Right: balanced accuracy when the state labels are circularly shifted against the brain data by at least two rounds, which keeps both sequences&rsquo; own timing but breaks their link (the time version of spatially matched random maps). Bottom: one stretch of the session (the rounds chosen in Figure 2) showing the true state, the HMM labels the decoder was trained on, and the decoder&rsquo;s predictions for those held-out bins.</div>
+  </div>
+  <div class="callout"><p><strong>Is 50% good?</strong> It is twice chance and far outside the shifted-label null, so the brain data clearly carry information about behavior. It is also far from perfect: one quarter second of a few dozen noisy envelopes is weak evidence. Decoding accuracy is evidence <em>that</em> information is present, and a lower bound on how much: a better decoder or more contacts might do better.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4 &middot; How not to cross-validate</div>
+  <h2>Neighbors in time leak, as neighbors in space did</h2>
+  <p>It is tempting to split bins at random: put a random 80% in training and test on the rest. But a test bin then almost always has its neighbors, a quarter second before and after, in the training set. Those neighbors share the same slow noise and the same state, so a decoder can &ldquo;recognize&rdquo; the moment instead of learning anything about behavior. Figure 5 tests this on our recording and on a control recording with <em>no</em> behavior effects at all (same noise, same slow brain state, same artifacts).</p>
+  <div class="fig">
+    <div class="fig-title">Figure 5 &middot; Random bins against held-out rounds</div>
+    <div class="controls"><button id="leakRun">Run the comparison</button><span class="muted" id="leakInfo">Takes a few seconds.</span></div>
+    <table id="leakTable"></table>
+    <div class="fig-cap">Balanced accuracy (chance 25%). LDA as in Figure 4. Nearest neighbors (k = 5) assigns each test bin the most common label among the five most similar training bins, using the first 12 principal components; it is the decoder most easily fooled by look-alike neighbors. For nearest neighbors, 400 test bins per fold are scored.</div>
+  </div>
+  <div class="callout m1"><p><strong>The Module 1 parallel.</strong> In Module 1, testing a map correlation as if 60 regions were independent made p-values too small, because neighboring regions share values. Here, testing a decoder on bins whose neighbors it was trained on makes accuracy too high, for the same reason. The fix has the same shape too: keep the dependence intact in the test. Hold out whole rounds (or blocks, or sessions), and compare against nulls that shift time instead of shuffling it.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5 &middot; Where is the information?</div>
+  <h2>Decode from one contact at a time: a map</h2>
+  <p>Now run the same held-out-rounds decoder on each contact alone (its six bands) and color the montage by its balanced accuracy. The result is a map, one value per contact, of where behavior information lives. Switch the question to the game, and the map changes.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 6 &middot; Information maps</div>
+    <div class="controls"><label>Decode <select id="what6"><option value="state">behavioral state (4 states)</option><option value="epoch">the game: the 2 s after a reward against all other times</option></select></label></div>
+    <svg id="mapSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap" id="mapCap"></div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 7 &middot; Which bands carry the behavioral state?</div>
+    <svg id="bandSvg" viewBox="0 0 700 240"></svg>
+    <div class="fig-cap">Balanced accuracy from one band at a time, all 24 contacts, held-out rounds. The dashed line is chance. Delta was given no behavioral effect and decodes at or near chance; any small edge comes from leakage between neighboring bands and from the slow brain state lining up with the game by chance.</div>
+  </div>
+  <div class="callout warn"><p><strong>Choose contacts inside the training folds.</strong> If you pick the &ldquo;best&rdquo; contacts using all the data and then report how well they decode, the test bins helped choose them. That is double dipping. Any selection of contacts, bands or time windows must be repeated inside each training fold, or decided in advance.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6 &middot; One map predicts another</div>
+  <h2>Back to space: does a rhythm map predict the information map?</h2>
+  <p>We now have a map of decoding accuracy across 24 contacts. Suppose we also have a second, independent map: how strong the alpha rhythm is at each contact during quiet rest, measured on a different day. Is information about behavior found where the resting rhythm is strong? This is exactly the Module 1 question, &ldquo;does map X predict map Y across locations?&rdquo;, with contacts as the locations.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 8 &middot; Resting alpha against behavior information, across contacts</div>
+    <div class="two">
+      <div class="svgwrap"><svg id="scatSvg" viewBox="0 0 340 300"></svg></div>
+      <div class="svgwrap"><svg id="spinSvg" viewBox="0 0 340 300"></svg></div>
+    </div>
+    <div class="fig-cap" id="spinCap"></div>
+  </div>
+  <div class="callout m1"><p><strong>Same logic as the Compare tool.</strong> 24 contacts are not 24 independent observations: contacts on one electrode sit millimeters apart and share signal, just as neighboring regions did. Shuffling contacts freely destroys that structure and makes chance look smaller than it is. Shifting each electrode&rsquo;s values along the electrode keeps neighbors together, like the spatially matched random maps of Module 1. With one patient and 24 contacts, a correlation like this is a lead, not a law: it describes this brain and this montage. And if the honest test leaves it short of significance, that is not evidence of no link (we planted one here): 24 contacts that move in groups of six are only a handful of independent observations.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 7 &middot; Let the brain choose</div>
+  <h2>Brain states are not behavior states</h2>
+  <p>Decoding is <em>supervised</em>: we told the decoder which behavior to look for. What if we instead let the brain data group themselves, exactly as the HMM did for movement? First reduce the 144 features with principal components (as with the gene maps in Module 1), then fit a four-state HMM to the components.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 9 &middot; The largest structure in the brain data</div>
+    <div class="two">
+      <div class="svgwrap"><svg id="pcaSvg" viewBox="0 0 340 260"></svg></div>
+      <div class="svgwrap"><svg id="pc1Svg" viewBox="0 0 340 260"></svg></div>
+    </div>
+    <div class="fig-cap" id="pcaCap"></div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 10 &middot; Brain HMM states against behavior and against the slow brain state</div>
+    <div class="controls"><button id="bhmmRun">Fit a four-state HMM to the brain data</button><span class="muted" id="bhmmInfo">Takes a few seconds.</span></div>
+    <div class="two">
+      <div class="svgwrap"><svg id="ctBehSvg" viewBox="0 0 340 280"></svg></div>
+      <div class="svgwrap"><svg id="ctArSvg" viewBox="0 0 340 280"></svg></div>
+    </div>
+    <div class="fig-cap" id="bhmmCap">Fit the model to see which brain states it finds.</div>
+  </div>
+  <div class="callout"><p><strong>What the real MAZE pilot found.</strong> Behavior states could be partly decoded from the brain, but an HMM fitted to the brain alone found states that did not line up with the behavior states. This simulation shows one reason that can happen: the biggest changes in a brain recording need not be about the task at all. Unsupervised states describe the brain&rsquo;s own structure; decoding asks a narrower question. Both are useful, and they answer different questions.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">On real data</div>
+  <h2>Before you decode the MAZE recording</h2>
+  <ul>
+    <li><strong>One patient.</strong> Every result describes one brain with electrodes placed for clinical reasons. The unit of replication for &ldquo;people&rdquo; is people.</li>
+    <li><strong>Labels have errors.</strong> HMM states are estimates. Decoding accuracy against them is capped by how well they match what the player was really doing.</li>
+    <li><strong>Behavior states differ in speed.</strong> A decoder of &ldquo;walking&rdquo; may be decoding speed, or eye and head movement. Ask what simpler variable could explain the result, and test it.</li>
+    <li><strong>Artifacts.</strong> The pilot flagged slow activity on RAHD5&ndash;7 and RPHD2 and sharp transients on RAT2, RAT3 and RPT4, with about 15% of the session inside transient periods. Decide in advance whether to drop those bins or contacts.</li>
+    <li><strong>Muscle.</strong> High gamma on contacts near the temporal muscle can be muscle, not brain; check whether it follows jaw or eye movements.</li>
+    <li><strong>Many tests.</strong> 61 contacts &times; 6 bands is 366 tests for one question. Control the false discovery rate, or test the best one against the best of each null.</li>
+    <li><strong>Choose before looking.</strong> Bands, bin size, reference, decoder and folds should be fixed before you see the accuracy.</li>
+  </ul>
+  <p>Notebook N4 (Contacts and the task) runs these steps on the MAZE session: spectrograms per contact, brain states, event-locked averages with random-time nulls, and decoding with leave-one-round-out.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Reading</div>
+  <h2>Where this comes from</h2>
+  <p>Glaser, J. I., Benjamin, A. S., Chowdhury, R. H., Perich, M. G., Miller, L. E., &amp; Kording, K. P. (2020). Machine learning for neural decoding. <em>eNeuro</em>, 7(4), ENEURO.0506-19.2020. <a href="https://doi.org/10.1523/ENEURO.0506-19.2020">doi:10.1523/ENEURO.0506-19.2020</a> &mdash; a practical guide to decoders and how to evaluate them.</p>
+  <p>Varoquaux, G., Raamana, P. R., Engemann, D. A., Hoyos-Idrobo, A., Schwartz, Y., &amp; Thirion, B. (2017). Assessing and tuning brain decoders: Cross-validation, caveats, and guidelines. <em>NeuroImage</em>, 145, 166&ndash;179. <a href="https://doi.org/10.1016/j.neuroimage.2016.10.038">doi:10.1016/j.neuroimage.2016.10.038</a> &mdash; why held-out data must be independent of training data, and how small test sets mislead.</p>
+  <p>Alexander-Bloch, A. F., Shou, H., Liu, S., Satterthwaite, T. D., Glahn, D. C., Shinohara, R. T., Vandekar, S. N., &amp; Raznahan, A. (2018). On testing for spatial correspondence between maps of human brain structure and function. <em>NeuroImage</em>, 178, 540&ndash;551. <a href="https://doi.org/10.1016/j.neuroimage.2018.05.070">doi:10.1016/j.neuroimage.2018.05.070</a> &mdash; the spatial null behind Module 1&rsquo;s random maps and this page&rsquo;s shifted contacts.</p>
+  <p>Miller, K. J., et al. (2007). Spectral changes in cortical surface potentials during motor movement. <em>Journal of Neuroscience</em>, 27, 2424&ndash;2432. <a href="https://doi.org/10.1523/JNEUROSCI.3886-06.2007">doi:10.1523/JNEUROSCI.3886-06.2007</a> &mdash; the movement effects planted on strip A.</p>
+  <p class="muted">Everything on this page is computed in your browser from simulated data; nothing is downloaded or uploaded. &ldquo;New random session&rdquo; draws a fresh player and recording from the same rules.</p>
+</div>
+
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../learn/">more tutorials</a> &middot; <a href="../hmm/">hidden Markov models</a> &middot; <a href="../spectrogram/">spectrograms</a></p>
+</div>
+</div>
+
+<script>
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rand = mulberry32(332);
+const randn = () => { let u = 0, v = 0; while (u === 0) u = rand(); v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const choice = p => { let r = rand(), c = 0; for (let i = 0; i < p.length; i++) { c += p[i]; if (r < c) return i; } return p.length - 1; };
+const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+function permutations(n) { const out = [], a = [...Array(n).keys()]; const rec = k => { if (k === n) { out.push([...a]); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; rec(0); return out; }
+
+
+// ---------------- the simulated session ----------------
+const STATES = ['walk and look around', 'walk straight', 'start or stop', 'stand and scan'];
+const COLS = ['#2fb592', '#b6e388', '#ffc94d', '#4e9ad8'];
+const FEAT = ['speed', 'turning speed', 'view elevation', 'view tilt speed'];
+const UNITS = ['m/s', 'deg/s', 'deg', 'deg/s'];
+// emission means and SDs per state (raw units)
+const MU = [[1.05, 38, -6, 9], [1.25, 6, 1, 2.5], [0.5, 22, -4, 8], [0.06, 55, -17, 16]];
+const SD = [[0.22, 14, 5, 4], [0.18, 5, 4, 2], [0.28, 13, 6, 5], [0.08, 18, 7, 7]];
+// transition matrices (search, return); rows: from, cols: to
+const T_SEARCH = [[0.86, 0.05, 0.09, 0], [0.13, 0.81, 0.06, 0], [0.24, 0.08, 0.48, 0.20], [0, 0, 0.11, 0.89]];
+const T_RETURN = [[0.80, 0.14, 0.06, 0], [0.05, 0.91, 0.04, 0], [0.12, 0.42, 0.40, 0.06], [0, 0, 0.22, 0.78]];
+const NROUND = 30, BIN = 0.25;
+
+function simulate(seed) {
+  rand = mulberry32(seed);
+  const S = [], X = [], ROUND = [], EPOCH = []; const events = [];
+  const ar = [0, 0, 0, 0]; const phi = 0.55;
+  let s = 3;
+  for (let r = 0; r < NROUND; r++) {
+    events.push({ t: S.length, type: 'start', round: r });
+    let rewards = 0, phase = 0, returnLeft = 0, forced = [3, 3, 3, 3, 3, 3]; // begin each round standing and scanning
+    let afterReward = 0;
+    while (true) {
+      if (forced.length) s = forced.shift();
+      else s = choice(phase === 0 ? T_SEARCH[s] : T_RETURN[s]);
+      // rewards happen while walking during search
+      if (phase === 0 && (s === 0 || s === 1) && S.length - events[events.length - 1].t > 40 && rand() < 0.02) {
+        rewards++; events.push({ t: S.length, type: 'reward', round: r }); afterReward = 8;
+        forced = [2, 2, 3, 3, 3];
+        if (rewards === 2) { phase = 1; returnLeft = 50 + Math.floor(rand() * 60); events.push({ t: S.length + 9, type: 'return', round: r }); }
+      }
+      const ep = afterReward > 0 ? 1 : (phase === 0 ? 0 : 2);
+      if (afterReward > 0) afterReward--;
+      const x = [];
+      for (let j = 0; j < 4; j++) { ar[j] = phi * ar[j] + Math.sqrt(1 - phi * phi) * randn(); x.push(MU[s][j] + SD[s][j] * ar[j]); }
+      x[0] = Math.max(0, x[0]); x[1] = Math.abs(x[1]); x[3] = Math.abs(x[3]);
+      S.push(s); X.push(x); ROUND.push(r); EPOCH.push(ep);
+      if (phase === 1) { returnLeft--; if (returnLeft <= 0 && (s === 1 || s === 0)) { break; } }
+      if (S.length > 60000) break;
+    }
+    // arrive: stop
+    for (let k = 0; k < 2; k++) { const x = MU[2].map((m, j) => m + SD[2][j] * randn()); S.push(2); X.push(x); ROUND.push(r); EPOCH.push(2); }
+  }
+  return { S, X, ROUND, EPOCH, events, N: S.length };
+}
+
+function zscore(X) {
+  const D = X[0].length, N = X.length, m = Array(D).fill(0), sd = Array(D).fill(0);
+  for (const x of X) for (let j = 0; j < D; j++) m[j] += x[j] / N;
+  for (const x of X) for (let j = 0; j < D; j++) sd[j] += (x[j] - m[j]) ** 2 / N;
+  for (let j = 0; j < D; j++) sd[j] = Math.sqrt(sd[j]);
+  return X.map(x => x.map((v, j) => (v - m[j]) / sd[j]));
+}
+
+function kmeans(Z, K, seed, iters = 60) {
+  const r = mulberry32(seed), N = Z.length, D = Z[0].length;
+  const C = [Z[Math.floor(r() * N)].slice()];
+  while (C.length < K) { // k-means++
+    const d2 = Z.map(z => Math.min(...C.map(c => c.reduce((s, v, j) => s + (v - z[j]) ** 2, 0))));
+    let tot = d2.reduce((a, b) => a + b, 0), u = r() * tot, i = 0; for (; i < N - 1; i++) { u -= d2[i]; if (u <= 0) break; }
+    C.push(Z[i].slice());
+  }
+  let L = new Array(N).fill(0);
+  for (let it = 0; it < iters; it++) {
+    let changed = 0;
+    for (let i = 0; i < N; i++) { let b = 0, bd = Infinity; for (let k = 0; k < K; k++) { let d = 0; for (let j = 0; j < D; j++) d += (Z[i][j] - C[k][j]) ** 2; if (d < bd) { bd = d; b = k; } } if (L[i] !== b) { changed++; L[i] = b; } }
+    const S = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(0);
+    for (let i = 0; i < N; i++) { n[L[i]]++; for (let j = 0; j < D; j++) S[L[i]][j] += Z[i][j]; }
+    for (let k = 0; k < K; k++) if (n[k]) for (let j = 0; j < D; j++) C[k][j] = S[k][j] / n[k];
+    if (!changed) break;
+  }
+  return { L, C };
+}
+
+// ---------------- HMM (diagonal Gaussian emissions) ----------------
+const LOG2PI = Math.log(2 * Math.PI);
+function initFromLabels(Z, L, K) {
+  const D = Z[0].length, mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(1e-9);
+  for (let i = 0; i < Z.length; i++) { n[L[i]]++; for (let j = 0; j < D; j++) mu[L[i]][j] += Z[i][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= n[k];
+  for (let i = 0; i < Z.length; i++) for (let j = 0; j < D; j++) va[L[i]][j] += (Z[i][j] - mu[L[i]][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / n[k], 0.01);
+  const A = transCount(L, K, 1);
+  return { K, D, pi: Array(K).fill(1 / K), A, mu, va };
+}
+function logEmis(m, Z) {
+  const N = Z.length, K = m.K, D = m.D, out = new Array(N);
+  const c = m.va.map(v => -0.5 * v.reduce((s, x) => s + Math.log(x) + LOG2PI, 0));
+  for (let t = 0; t < N; t++) { const row = new Float64Array(K); for (let k = 0; k < K; k++) { let s = c[k]; for (let j = 0; j < D; j++) s -= 0.5 * (Z[t][j] - m.mu[k][j]) ** 2 / m.va[k][j]; row[k] = s; } out[t] = row; }
+  return out;
+}
+function forwardBackward(m, Z, segs) {
+  // segs: list of [start, end) sequences treated as independent (rounds or halves)
+  const K = m.K, N = Z.length, LE = logEmis(m, Z);
+  const alpha = Array.from({ length: N }, () => new Float64Array(K)), beta = Array.from({ length: N }, () => new Float64Array(K));
+  const scale = new Float64Array(N); let ll = 0;
+  const B = new Array(N);
+  for (let t = 0; t < N; t++) { let mx = -Infinity; for (let k = 0; k < K; k++) mx = Math.max(mx, LE[t][k]); const b = new Float64Array(K); for (let k = 0; k < K; k++) b[k] = Math.exp(LE[t][k] - mx); B[t] = b; ll += mx; }
+  for (const [s0, s1] of segs) {
+    for (let t = s0; t < s1; t++) {
+      let tot = 0;
+      for (let k = 0; k < K; k++) { let a = 0; if (t === s0) a = m.pi[k]; else for (let i = 0; i < K; i++) a += alpha[t - 1][i] * m.A[i][k]; alpha[t][k] = a * B[t][k]; tot += alpha[t][k]; }
+      tot = tot || 1e-300; scale[t] = tot; for (let k = 0; k < K; k++) alpha[t][k] /= tot; ll += Math.log(tot);
+    }
+    for (let k = 0; k < K; k++) beta[s1 - 1][k] = 1;
+    for (let t = s1 - 2; t >= s0; t--) for (let i = 0; i < K; i++) { let b = 0; for (let k = 0; k < K; k++) b += m.A[i][k] * B[t + 1][k] * beta[t + 1][k]; beta[t][i] = b / scale[t + 1]; }
+  }
+  return { alpha, beta, B, scale, ll };
+}
+function emStep(m, Z, segs) {
+  const K = m.K, D = m.D, N = Z.length, fb = forwardBackward(m, Z, segs);
+  const G = Array.from({ length: N }, () => new Float64Array(K));
+  for (let t = 0; t < N; t++) { let s = 0; for (let k = 0; k < K; k++) { G[t][k] = fb.alpha[t][k] * fb.beta[t][k]; s += G[t][k]; } for (let k = 0; k < K; k++) G[t][k] /= s || 1; }
+  const Xi = Array.from({ length: K }, () => Array(K).fill(0)), pi = Array(K).fill(0);
+  for (const [s0, s1] of segs) {
+    for (let k = 0; k < K; k++) pi[k] += G[s0][k];
+    const xi = new Float64Array(K * K);
+    for (let t = s0; t < s1 - 1; t++) {
+      let tot = 0; const at = fb.alpha[t], bn = fb.B[t + 1], be = fb.beta[t + 1];
+      for (let i = 0; i < K; i++) { const Ai = m.A[i], ai = at[i]; for (let k = 0; k < K; k++) { const v = ai * Ai[k] * bn[k] * be[k]; xi[i * K + k] = v; tot += v; } }
+      tot = tot || 1;
+      for (let i = 0; i < K; i++) for (let k = 0; k < K; k++) Xi[i][k] += xi[i * K + k] / tot;
+    }
+  }
+  const A = Xi.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => Math.max(v / s, 1e-6)); }).map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(v => v / s); });
+  const gs = Array(K).fill(1e-9), mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0));
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) { gs[k] += G[t][k]; for (let j = 0; j < D; j++) mu[k][j] += G[t][k] * Z[t][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= gs[k];
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] += G[t][k] * (Z[t][j] - mu[k][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / gs[k], 0.01);
+  const ps = pi.reduce((a, b) => a + b, 0);
+  return { model: { K, D, pi: pi.map(v => Math.max(v / ps, 1e-6)), A, mu, va }, ll: fb.ll, G };
+}
+function fitHMM(Z, segs, K, seed, maxIt = 60) {
+  const km = kmeans(Z, K, seed);
+  let m = initFromLabels(Z, km.L, K), prev = -Infinity, ll = -Infinity;
+  for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; }
+  return { m, ll };
+}
+const SEEDS = [3, 7, 11, 13, 17, 19];
+function inertia(Z, r) { let s = 0; for (let i = 0; i < Z.length; i++) { const c = r.C[r.L[i]]; for (let j = 0; j < c.length; j++) s += (Z[i][j] - c[j]) ** 2; } return s; }
+function kmeansStarts(Z, K) { const sols = []; for (const sd of SEEDS) { const r = kmeans(Z, K, sd); const I = inertia(Z, r); if (!sols.some(x => Math.abs(x.I - I) < 1e-6 * I)) sols.push({ L: r.L, C: r.C, I }); } return sols.sort((a, b) => a.I - b.I); }
+function fitFrom(Z, segs, L, K, maxIt = 60) { let m = initFromLabels(Z, L, K), prev = -Infinity, ll = -Infinity; for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; } return { m, ll }; }
+function fitMulti(Z, segs, K, maxIt = 60) { let best = null; for (const s of kmeansStarts(Z, K)) { const f = fitFrom(Z, segs, s.L, K, maxIt); if (!best || f.ll > best.ll) best = Object.assign(f, { init: s.L }); } return best; }
+function logLik(m, Z, segs) { return forwardBackward(m, Z, segs).ll; }
+function viterbi(m, Z, segs) {
+  const K = m.K, N = Z.length, LE = logEmis(m, Z), lA = m.A.map(r => r.map(v => Math.log(v))), out = new Array(N);
+  for (const [s0, s1] of segs) {
+    let dp = m.pi.map((p, k) => Math.log(p) + LE[s0][k]); const bp = [];
+    for (let t = s0 + 1; t < s1; t++) {
+      const nd = [], b = [];
+      for (let k = 0; k < K; k++) { let best = -Infinity, bi = 0; for (let i = 0; i < K; i++) { const v = dp[i] + lA[i][k]; if (v > best) { best = v; bi = i; } } nd.push(best + LE[t][k]); b.push(bi); }
+      dp = nd; bp.push(b);
+    }
+    let k = dp.indexOf(Math.max(...dp)); out[s1 - 1] = k;
+    for (let t = s1 - 1; t > s0; t--) { k = bp[t - s0 - 1][k]; out[t - 1] = k; }
+  }
+  return out;
+}
+
+// ---------------- scoring helpers ----------------
+function transCount(L, K, prior = 0, segs = null) {
+  const C = Array.from({ length: K }, () => Array(K).fill(prior));
+  for (let t = 1; t < L.length; t++) if (!segs || !segStarts.has(t)) C[L[t - 1]][L[t]]++;
+  return C.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => v / s); });
+}
+function matchLabels(truth, L, K, Kt = 4) {
+  // returns map from label -> truth state maximizing agreement (allows K != Kt: greedy for extra labels)
+  const C = Array.from({ length: K }, () => Array(Kt).fill(0));
+  for (let i = 0; i < L.length; i++) C[L[i]][truth[i]]++;
+  if (K === Kt) { let best = null, bs = -1; for (const p of permutations(K)) { let s = 0; for (let k = 0; k < K; k++) s += C[k][p[k]]; if (s > bs) { bs = s; best = p; } } return best; }
+  return C.map(r => r.indexOf(Math.max(...r)));
+}
+const relabel = (L, map) => L.map(v => map[v]);
+const accuracy = (a, b) => a.reduce((s, v, i) => s + (v === b[i]), 0) / a.length;
+const switches = L => { let s = 0; for (let t = 1; t < L.length; t++) if (L[t] !== L[t - 1]) s++; return s; };
+const dwells = L => { const d = []; let n = 1; for (let t = 1; t < L.length; t++) { if (L[t] === L[t - 1]) n++; else { d.push(n); n = 1; } } d.push(n); return d; };
+function cramersV(a, b, Ka, Kb) {
+  const N = a.length, C = Array.from({ length: Ka }, () => Array(Kb).fill(0));
+  for (let i = 0; i < N; i++) C[a[i]][b[i]]++;
+  const ra = C.map(r => r.reduce((x, y) => x + y, 0)), cb = Array(Kb).fill(0); C.forEach(r => r.forEach((v, j) => cb[j] += v));
+  let chi = 0; for (let i = 0; i < Ka; i++) for (let j = 0; j < Kb; j++) { const e = ra[i] * cb[j] / N; if (e > 0) chi += (C[i][j] - e) ** 2 / e; }
+  return Math.sqrt(chi / (N * (Math.min(Ka, Kb) - 1)));
+}
+function acf(x, maxLag) { const n = x.length, m = x.reduce((a, b) => a + b, 0) / n; let v = 0; for (const u of x) v += (u - m) ** 2; const out = []; for (let l = 0; l <= maxLag; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += (x[i] - m) * (x[i + l] - m); out.push(s / v); } return out; }
+function shuffled(a, r) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+
+// ---------------- the simulated brain ----------------
+const ELEC = [
+  { id: 'A', name: 'strip over motor cortex' },
+  { id: 'B', name: 'strip over parietal cortex' },
+  { id: 'C', name: 'strip over temporal cortex' },
+  { id: 'D', name: 'depth electrode toward the hippocampus' }];
+const NPER = 6, NC = ELEC.length * NPER;
+const BANDN = ['delta', 'theta', 'alpha', 'beta', 'low gamma', 'high gamma'], NBND = BANDN.length, NFEAT = NC * NBND;
+const CNAME = []; ELEC.forEach(e => { for (let i = 1; i <= NPER; i++) CNAME.push(e.id + i); });
+const PROF = { A: [.2, .6, 1, 1, .6, .2], B: [0, .2, .5, .9, 1, .7], C: [.1, .4, 1, .8, .3, .1], D: [1, .9, .6, .3, .1, 0] };
+// effect templates in SD units, bands [delta, theta, alpha, beta, low gamma, high gamma]
+const MOTOR = [[0, 0, -.4, -.6, .5, .8], [0, 0, -.4, -.6, .5, .8], [0, 0, -.3, -.8, .3, .5], [0, 0, .3, .4, -.3, -.5]];
+const LOOK = [[0, 0, -.7, -.2, .4, .5], [0, 0, .3, 0, -.2, -.2], [0, 0, 0, 0, 0, 0], [0, 0, -.7, -.2, .4, .5]];
+const TASK = [0, .3, 0, -.2, .4, .7];
+const THETA = [.2, .8, 0, 0, .1, .1];
+const AROUSAL = [.6, .5, .8, .3, -.2, -.3];
+const fi = (c, b) => c * NBND + b;
+
+function simulateBrain(D, seed, gain = 1) {
+  const r = mulberry32(seed), rn = () => { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+  const N = D.N;
+  // speed, z-scored
+  const sp = D.X.map(x => x[0]), ms = sp.reduce((a, b) => a + b, 0) / N; let vs = 0; for (const v of sp) vs += (v - ms) ** 2; vs = Math.sqrt(vs / N);
+  const spz = sp.map(v => (v - ms) / vs);
+  // brain-only slow state: two levels, switches about every 40 s
+  const arousal = new Int8Array(N); let a = 1; for (let t = 0; t < N; t++) { if (r() < 1 / 160) a = 1 - a; arousal[t] = a; }
+  // artifacts on temporal contacts
+  const art = new Uint8Array(N); for (let t = 0; t < N; t++) if (r() < 1 / 250) for (let k = 0; k < 3 && t + k < N; k++) art[t + k] = 1;
+  const F = Array.from({ length: NFEAT }, () => new Float64Array(N));
+  const drive = new Float64Array(NFEAT), sm = new Float64Array(NFEAT), noise = new Float64Array(NFEAT), phi = 0.7, q = Math.sqrt(1 - phi * phi);
+  const EI = [], WC = [], PI = []; for (let c = 0; c < NC; c++) { const e = Math.floor(c / NPER); EI.push(e); PI.push(c % NPER); WC.push(PROF[ELEC[e].id][c % NPER]); }
+  const AR = AROUSAL.map(v => 1.4 * v);
+  for (let t = 0; t < N; t++) {
+    const s = D.S[t], coll = D.EPOCH[t] === 1, ar = arousal[t] - 0.5, sz = spz[t] * 0.6;
+    for (let c = 0; c < NC; c++) {
+      const e = EI[c], w = WC[c] * gain, base = c * NBND;
+      for (let b = 0; b < NBND; b++) drive[base + b] = e === 0 ? w * MOTOR[s][b] : e === 1 ? w * LOOK[s][b] : e === 2 ? (coll ? w * TASK[b] : 0) : w * THETA[b] * sz;
+    }
+    if (t === 0) for (let k = 0; k < NFEAT; k++) { sm[k] = drive[k]; noise[k] = rn(); }
+    else for (let k = 0; k < NFEAT; k++) { sm[k] = 0.5 * sm[k] + 0.5 * drive[k]; noise[k] = phi * noise[k] + q * rn(); }
+    const at = art[t];
+    for (let c = 0; c < NC; c++) {
+      const p = PI[c], base = c * NBND, lb = p > 0 ? base - NBND : base, rb = p < NPER - 1 ? base + NBND : base;
+      const extra = at && EI[c] === 2 && p >= 3 ? (p === 3 ? 1.5 : 3) : 0;
+      for (let b = 0; b < NBND; b++) F[base + b][t] = sm[base + b] + (0.5 * noise[base + b] + 0.25 * noise[lb + b] + 0.25 * noise[rb + b]) / 0.612 + AR[b] * ar + extra;
+    }
+  }
+  for (const f of F) { let m = 0; for (const v of f) m += v; m /= N; let s = 0; for (const v of f) s += (v - m) ** 2; s = Math.sqrt(s / N); for (let t = 0; t < N; t++) f[t] = (f[t] - m) / s; }
+  // resting alpha map (log power at rest, arbitrary units), measured separately from the decoding
+  const restAlpha = new Float64Array(NC), rnz = Array.from({ length: NC }, rn);
+  for (let c = 0; c < NC; c++) {
+    const e = ELEC[Math.floor(c / NPER)].id, p = c % NPER, w = PROF[e][p];
+    const base = e === 'A' ? 1.0 * w : e === 'B' ? 0.9 * w : e === 'C' ? 0.15 * w : 0.1 * w;
+    const nb = (0.5 * rnz[c] + 0.25 * (p > 0 ? rnz[c - 1] : rnz[c]) + 0.25 * (p < NPER - 1 ? rnz[c + 1] : rnz[c])) / 0.612;
+    restAlpha[c] = 2 + 0.8 * base + 0.3 * nb;
+  }
+  return { F, arousal, art, restAlpha };
+}
+
+// ---------------- linear algebra ----------------
+function cholInv(A, n) { // A: Float64Array n*n symmetric positive definite -> inverse
+  const L = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = A[i * n + j]; for (let k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k]; if (i === j) L[i * n + i] = Math.sqrt(Math.max(s, 1e-10)); else L[i * n + j] = s / L[j * n + j]; }
+  const Li = new Float64Array(n * n); // inverse of L
+  for (let i = 0; i < n; i++) { Li[i * n + i] = 1 / L[i * n + i]; for (let j = 0; j < i; j++) { let s = 0; for (let k = j; k < i; k++) s -= L[i * n + k] * Li[k * n + j]; Li[i * n + j] = s / L[i * n + i]; } }
+  const Inv = new Float64Array(n * n); // Li^T Li
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = 0; for (let k = i; k < n; k++) s += Li[k * n + i] * Li[k * n + j]; Inv[i * n + j] = Inv[j * n + i] = s; }
+  return Inv;
+}
+// rows: list of bin indices; cols: list of feature indices; returns covariance (shrunk toward its mean variance)
+function covShrink(F, rows, cols, lam = 0.2) {
+  const n = cols.length, m = new Float64Array(n), C = new Float64Array(n * n), R = rows.length;
+  const Xc = cols.map(j => F[j]);
+  for (let a = 0; a < n; a++) { let s = 0; for (const t of rows) s += Xc[a][t]; m[a] = s / R; }
+  const v = new Float64Array(n);
+  for (const t of rows) { for (let a = 0; a < n; a++) v[a] = Xc[a][t] - m[a]; for (let a = 0; a < n; a++) { const va = v[a]; if (va === 0) continue; for (let b = 0; b <= a; b++) C[a * n + b] += va * v[b]; } }
+  let tr = 0; for (let a = 0; a < n; a++) tr += C[a * n + a] / R; tr /= n;
+  for (let a = 0; a < n; a++) for (let b = 0; b <= a; b++) { let c = C[a * n + b] / R * (1 - lam); if (a === b) c += lam * tr; C[a * n + b] = C[b * n + a] = c; }
+  return C;
+}
+// linear discriminant: Sinv fixed (from training bins), class means from training labels
+function ldaPredict(F, cols, Sinv, trRows, labels, K, teRows) {
+  const n = cols.length, Xc = cols.map(j => F[j]), mu = Array.from({ length: K }, () => new Float64Array(n)), cnt = new Float64Array(K);
+  for (const t of trRows) { const k = labels[t]; cnt[k]++; for (let a = 0; a < n; a++) mu[k][a] += Xc[a][t]; }
+  for (let k = 0; k < K; k++) if (cnt[k]) for (let a = 0; a < n; a++) mu[k][a] /= cnt[k];
+  const W = mu.map(m => { const w = new Float64Array(n); for (let a = 0; a < n; a++) { let s = 0; for (let b = 0; b < n; b++) s += Sinv[a * n + b] * m[b]; w[a] = s; } return w; });
+  const c0 = mu.map((m, k) => { let s = 0; for (let a = 0; a < n; a++) s += W[k][a] * m[a]; return -0.5 * s; }); // equal priors, to match balanced accuracy
+  const out = new Int8Array(teRows.length);
+  teRows.forEach((t, i) => { let best = -Infinity, bk = 0; for (let k = 0; k < K; k++) { if (!cnt[k]) continue; let s = c0[k]; const w = W[k]; for (let a = 0; a < n; a++) s += w[a] * Xc[a][t]; if (s > best) { best = s; bk = k; } } out[i] = bk; });
+  return out;
+}
+function balAcc(truth, pred, K) { const hit = new Float64Array(K), tot = new Float64Array(K); truth.forEach((v, i) => { tot[v]++; if (pred[i] === v) hit[v]++; }); let s = 0, n = 0; for (let k = 0; k < K; k++) if (tot[k]) { s += hit[k] / tot[k]; n++; } return s / n; }
+
+// folds
+function roundFolds(ROUND, nFold) { const nR = Math.max(...ROUND) + 1, per = Math.ceil(nR / nFold); const folds = Array.from({ length: nFold }, () => []); ROUND.forEach((r, t) => folds[Math.min(nFold - 1, Math.floor(r / per))].push(t)); return folds; }
+function randomFolds(N, nFold, seed) { const r = mulberry32(seed), folds = Array.from({ length: nFold }, () => []); for (let t = 0; t < N; t++) folds[Math.floor(r() * nFold)].push(t); return folds; }
+function complement(folds, i) { const out = []; folds.forEach((f, j) => { if (j !== i) for (const t of f) out.push(t); }); return out.sort((a, b) => a - b); }
+// cross-validated LDA; returns predictions for every bin
+function cvLDA(F, cols, labels, K, folds, cache = null) {
+  const N = labels.length, pred = new Int8Array(N).fill(-1);
+  folds.forEach((te, i) => {
+    const tr = complement(folds, i);
+    let Sinv = cache && cache[i]; if (!Sinv) { Sinv = cholInv(covShrink(F, tr, cols), cols.length); if (cache) cache[i] = Sinv; }
+    const p = ldaPredict(F, cols, Sinv, tr, labels, K, te); te.forEach((t, j) => pred[t] = p[j]);
+  });
+  return pred;
+}
+// k nearest neighbors on a low-dimensional projection, testing a subsample of each fold
+function cvKNN(P, labels, K, folds, k = 5, nTest = 400, seed = 3) {
+  const r = mulberry32(seed), d = P.length, truth = [], pred = [];
+  folds.forEach((te, i) => {
+    const tr = complement(folds, i), sub = []; for (let j = 0; j < Math.min(nTest, te.length); j++) sub.push(te[Math.floor(r() * te.length)]);
+    for (const t of sub) {
+      const best = []; // [dist, label]
+      for (const u of tr) { let s = 0; for (let a = 0; a < d; a++) { const x = P[a][t] - P[a][u]; s += x * x; } if (best.length < k) { best.push([s, labels[u]]); best.sort((x, y) => x[0] - y[0]); } else if (s < best[k - 1][0]) { best[k - 1] = [s, labels[u]]; best.sort((x, y) => x[0] - y[0]); } }
+      const votes = new Float64Array(K); best.forEach(b => votes[b[1]]++); let bk = 0; for (let q = 1; q < K; q++) if (votes[q] > votes[bk]) bk = q;
+      truth.push(labels[t]); pred.push(bk);
+    }
+  });
+  return balAcc(truth, pred, K);
+}
+// principal components by power iteration with deflation
+function pca(F, nComp, seed = 5) {
+  const n = F.length, N = F[0].length, C = new Float64Array(n * n);
+  for (let a = 0; a < n; a++) for (let b = 0; b <= a; b++) { let s = 0; const fa = F[a], fb = F[b]; for (let t = 0; t < N; t++) s += fa[t] * fb[t]; C[a * n + b] = C[b * n + a] = s / N; }
+  let total = 0; for (let a = 0; a < n; a++) total += C[a * n + a];
+  const r = mulberry32(seed), vecs = [], vals = [];
+  for (let c = 0; c < nComp; c++) {
+    let v = new Float64Array(n).map(() => r() - 0.5), lam = 0;
+    for (let it = 0; it < 300; it++) { const w = new Float64Array(n); for (let a = 0; a < n; a++) { let s = 0; for (let b = 0; b < n; b++) s += C[a * n + b] * v[b]; w[a] = s; } let nr = Math.hypot(...w); const nl = nr; for (let a = 0; a < n; a++) w[a] /= nr; let diff = 0; for (let a = 0; a < n; a++) diff += Math.abs(w[a] - v[a]); v = w; lam = nl; if (diff < 1e-9) break; }
+    vecs.push(v); vals.push(lam);
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) C[a * n + b] -= lam * v[a] * v[b];
+  }
+  const scores = vecs.map(v => { const s = new Float64Array(N); for (let a = 0; a < n; a++) { const fa = F[a], va = v[a]; if (va) for (let t = 0; t < N; t++) s[t] += va * fa[t]; } return s; });
+  return { vecs, vals, frac: vals.map(l => l / total), scores };
+}
+function spearman(a, b) { const rk = x => { const idx = x.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = new Array(x.length); idx.forEach(([, i], k) => r[i] = k); return r; }; const ra = rk(Array.from(a)), rb = rk(Array.from(b)); const n = a.length, ma = (n - 1) / 2; let s = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { s += (ra[i] - ma) * (rb[i] - ma); sa += (ra[i] - ma) ** 2; sb += (rb[i] - ma) ** 2; } return s / Math.sqrt(sa * sb); }
+
+// ---------------- drawing helpers ----------------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+const txt = (x, y, s, o = {}) => { const n = el('text', Object.assign({ x, y, fill: o.fill || '#9fb8ce', 'font-size': o.size || 12, 'text-anchor': o.anchor || 'start', 'font-family': 'Inter,sans-serif', 'font-weight': o.weight || 400 }, o.extra || {})); n.textContent = s; return n; };
+const AX = 'rgba(160,190,220,.35)';
+const clear = s => { while (s.firstChild) s.removeChild(s.firstChild); return s; };
+const $ = id => document.getElementById(id);
+const VIR = [[0, [68, 1, 84]], [0.13, [72, 40, 120]], [0.25, [62, 73, 137]], [0.38, [49, 104, 142]], [0.5, [38, 130, 142]], [0.63, [31, 158, 137]], [0.75, [53, 183, 121]], [0.88, [110, 206, 88]], [1, [253, 231, 37]]];
+const DIV = [[0, [150, 205, 240]], [0.25, [58, 123, 191]], [0.5, [22, 32, 44]], [0.75, [190, 72, 58]], [1, [250, 175, 130]]];
+function cmapAt(stops, v) { v = Math.max(0, Math.min(1, v)); for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (v - a) / (b - a); return ca.map((c, k) => Math.round(c + f * (cb[k] - c))); } return stops[stops.length - 1][1]; }
+const cssRGB = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+function heatImage(svg, x, y, w, h, get, nCols, nRows, lo, hi, stops) { // get(col,row) with row 0 at top
+  const cv = document.createElement('canvas'); cv.width = nCols; cv.height = nRows; const ctx = cv.getContext('2d'), img = ctx.createImageData(nCols, nRows);
+  for (let c = 0; c < nCols; c++) for (let r = 0; r < nRows; r++) { const v = get(c, r), col = Number.isFinite(v) ? cmapAt(stops, (v - lo) / (hi - lo)) : [12, 22, 34], p = (r * nCols + c) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255; }
+  ctx.putImageData(img, 0, 0); svg.appendChild(el('image', { x, y, width: w, height: h, href: cv.toDataURL(), preserveAspectRatio: 'none', style: 'image-rendering:pixelated' }));
+}
+function colorbar(svg, x, y, h, lo, hi, stops, label, fmt = v => v.toFixed(1)) {
+  const n = 40; for (let i = 0; i < n; i++) svg.appendChild(el('rect', { x, y: y + h - (i + 1) * h / n, width: 10, height: h / n + 0.5, fill: cssRGB(cmapAt(stops, i / (n - 1))) }));
+  svg.appendChild(txt(x + 14, y + 8, fmt(hi), { size: 10 })); svg.appendChild(txt(x + 14, y + h, fmt(lo), { size: 10 })); svg.appendChild(txt(x, y - 10, label, { size: 10.5 }));
+}
+const SHORT = ['walk & look', 'walk straight', 'start/stop', 'stand & scan'];
+const EPOCHN = ['searching', 'after a reward', 'returning'];
+const mean = a => { let s = 0; for (const v of a) s += v; return s / a.length; };
+const pct = (a, q) => { const b = Array.from(a).sort((x, y) => x - y); return b[Math.floor(q * (b.length - 1))]; };
+let segStarts;
+
+// ---------------- state ----------------
+let D, Z, roundSegs, LAB, BR, ALLC, BF, curRound = 6, DEC = null, PCA_ = null, BHMM = null;
+
+function setup(seed) {
+  D = simulate(seed); Z = zscore(D.X);
+  roundSegs = []; let s0 = 0; for (let t = 1; t <= D.N; t++) if (t === D.N || D.ROUND[t] !== D.ROUND[t - 1]) { roundSegs.push([s0, t]); s0 = t; }
+  segStarts = new Set(roundSegs.map(s => s[0]));
+  const f = fitMulti(Z, roundSegs, 4), v = viterbi(f.m, Z, roundSegs); LAB = relabel(v, matchLabels(D.S, v, 4));
+  BR = simulateBrain(D, seed + 1, 1); ALLC = [...Array(NFEAT).keys()]; BF = roundFolds(D.ROUND, 5);
+  DEC = null; PCA_ = null; BHMM = null;
+  $('sessionInfo').textContent = `${(D.N * BIN / 60).toFixed(1)} min, ${D.N.toLocaleString('en-US')} bins, ${NC} contacts × ${NBND} bands`;
+  $('hmmCheck').textContent = `the HMM labels agree with the simulation's true states in ${Math.round(100 * accuracy(LAB, D.S))}% of bins.`;
+  $('round2').max = Math.max(...D.ROUND);
+  clear($('shiftSvg')).appendChild(txt(170, 150, 'Press the button above.', { anchor: 'middle', size: 12 })); $('shiftInfo').textContent = '';
+  $('leakTable').innerHTML = ''; $('leakInfo').textContent = 'Takes a few seconds.';
+  clear($('ctBehSvg')); clear($('ctArSvg')); $('bhmmCap').textContent = 'Fit the model to see which brain states it finds.'; $('bhmmInfo').textContent = 'Takes a few seconds.';
+  drawAll();
+}
+
+// ---------------- Figure 1 and 6: montage ----------------
+function contactXY() {
+  const P = [];
+  const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const lines = { A: [[372, 62], [326, 196]], B: [[262, 70], [214, 182]], C: [[250, 248], [420, 262]], D: [[575, 90], [575, 250]] };
+  ELEC.forEach(e => { for (let i = 0; i < NPER; i++) P.push(lerp(lines[e.id][0], lines[e.id][1], i / (NPER - 1))); });
+  return P;
+}
+function drawMontage(svg, values, lo, hi, stops, label, fmt) {
+  clear(svg);
+  svg.appendChild(el('ellipse', { cx: 295, cy: 170, rx: 235, ry: 135, fill: 'rgba(120,150,180,.08)', stroke: 'rgba(160,190,220,.45)' }));
+  svg.appendChild(el('path', { d: 'M360 40 C350 90 330 130 310 210', fill: 'none', stroke: 'rgba(160,190,220,.45)', 'stroke-dasharray': '4 4' }));
+  svg.appendChild(el('path', { d: 'M470 215 C400 210 330 205 250 222', fill: 'none', stroke: 'rgba(160,190,220,.45)', 'stroke-dasharray': '4 4' }));
+  svg.appendChild(txt(355, 30, 'central sulcus', { size: 10 })); svg.appendChild(txt(455, 236, 'lateral fissure', { size: 10, anchor: 'middle' }));
+  svg.appendChild(txt(515, 170, 'front →', { size: 10.5, anchor: 'end' })); svg.appendChild(txt(75, 170, '← back', { size: 10.5 }));
+  svg.appendChild(el('rect', { x: 545, y: 70, width: 60, height: 200, rx: 8, fill: 'none', stroke: 'rgba(160,190,220,.3)', 'stroke-dasharray': '3 3' }));
+  svg.appendChild(txt(575, 290, 'depth D', { anchor: 'middle', size: 11, fill: '#cfe2f3' })); svg.appendChild(txt(575, 306, '(D1 deepest)', { anchor: 'middle', size: 10 }));
+  const P = contactXY(), lab = { A: [398, 46, 'strip A: motor'], B: [196, 60, 'strip B: parietal'], C: [236, 300, 'strip C: temporal'] };
+  for (const k in lab) svg.appendChild(txt(lab[k][0], lab[k][1], lab[k][2], { size: 11, fill: '#cfe2f3' }));
+  ELEC.forEach((e, ei) => { const a = P[ei * NPER], b = P[ei * NPER + NPER - 1]; svg.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgba(200,220,240,.4)', 'stroke-width': 6, 'stroke-linecap': 'round' })); });
+  P.forEach(([x, y], c) => {
+    const fill = values ? cssRGB(cmapAt(stops, (values[c] - lo) / (hi - lo))) : '#cfe2f3';
+    svg.appendChild(el('circle', { cx: x, cy: y, r: 9, fill, stroke: '#0b1a2a', 'stroke-width': 1.5 }));
+    const left = ELEC[Math.floor(c / NPER)].id === 'C' ? 0 : 1, dx = ELEC[Math.floor(c / NPER)].id === 'D' ? 16 : 14;
+    const below = (c % NPER) % 2 === 0; svg.appendChild(txt(x + (left ? dx : 0), y + (left ? 4 : below ? 24 : -14), CNAME[c] + (values && fmt ? ' ' + fmt(values[c]) : ''), { size: 10, anchor: left ? 'start' : 'middle', fill: '#cfe2f3' }));
+  });
+  if (values) colorbar(svg, 648, 90, 150, lo, hi, stops, label, v => fmt ? fmt(v) : v.toFixed(2));
+}
+
+// ---------------- Figure 2 ----------------
+function smoothed(f, t, k = 2) { let s = 0, n = 0; for (let u = t - k; u <= t + k; u++) if (u >= 0 && u < f.length) { s += f[u]; n++; } return s / n; }
+function drawTables() {
+  const r0 = curRound - 1, svg = clear($('tablesSvg')), L = 70, R = 14, W = 700;
+  const t0 = roundSegs[r0][0], t1 = roundSegs[Math.min(r0 + 1, roundSegs.length - 1)][1], n = t1 - t0, xs = t => L + (t - t0) / n * (W - L - R);
+  $('round2Lab').textContent = `${curRound}–${curRound + 1}`;
+  for (let t = t0; t < t1; t++) svg.appendChild(el('rect', { x: xs(t), y: 6, width: (W - L - R) / n + 0.5, height: 18, fill: COLS[LAB[t]] }));
+  svg.appendChild(txt(L - 6, 19, 'state', { anchor: 'end', size: 11 }));
+  let mx = 0; for (let t = t0; t < t1; t++) mx = Math.max(mx, D.X[t][0]);
+  let d = ''; for (let t = t0; t < t1; t++) d += (t === t0 ? 'M' : 'L') + xs(t).toFixed(1) + ' ' + (74 - D.X[t][0] / mx * 40).toFixed(1); svg.appendChild(el('path', { d, fill: 'none', stroke: '#dbe9f6', 'stroke-width': 1.1 }));
+  svg.appendChild(txt(L - 6, 60, 'speed', { anchor: 'end', size: 11 }));
+  const top = 90, rowH = 2.6, H = NFEAT * rowH;
+  heatImage(svg, L, top, W - L - R, H, (c, r) => smoothed(BR.F[r], t0 + c), n, NFEAT, -1.5, 1.5, DIV);
+  ELEC.forEach((e, ei) => { const y = top + ei * NPER * NBND * rowH; svg.appendChild(el('line', { x1: L - 4, y1: y, x2: W - R, y2: y, stroke: 'rgba(255,255,255,.35)' })); svg.appendChild(txt(L - 8, y + NPER * NBND * rowH / 2 - 2, 'strip ' + e.id, { anchor: 'end', size: 11, fill: '#cfe2f3' })); svg.appendChild(txt(L - 8, y + NPER * NBND * rowH / 2 + 12, e.id + '1–' + e.id + '6', { anchor: 'end', size: 9.5 })); });
+  $('tablesSvg').querySelectorAll('text').forEach(tn => { if (tn.textContent === 'strip D') tn.textContent = 'depth D'; });
+  for (let t = t0; t < t1; t++) if (D.EPOCH[t] === 1 && (t === t0 || D.EPOCH[t - 1] !== 1)) { let e = t; while (e < t1 && D.EPOCH[e] === 1) e++; svg.appendChild(el('rect', { x: xs(t), y: top, width: xs(e) - xs(t), height: H, fill: 'rgba(255,212,122,.18)', stroke: 'rgba(255,212,122,.6)', 'stroke-width': 0.8 })); }
+  for (let s = 0; s <= n * BIN; s += 10) svg.appendChild(txt(xs(t0 + s / BIN), top + H + 16, s + ' s', { anchor: 'middle', size: 10 }));
+  SHORT.forEach((s, i) => { svg.appendChild(el('rect', { x: L + i * 120, y: top + H + 26, width: 10, height: 10, fill: COLS[i] })); svg.appendChild(txt(L + 14 + i * 120, top + H + 35, s, { size: 10.5, fill: '#cfe2f3' })); });
+  svg.appendChild(el('rect', { x: L + 480, y: top + H + 26, width: 10, height: 10, fill: 'rgba(255,212,122,.4)' })); svg.appendChild(txt(L + 494, top + H + 35, '2 s after reward', { size: 10.5, fill: '#cfe2f3' }));
+}
+
+// ---------------- Figure 3 ----------------
+function drawAvg() {
+  const svg = clear($('avgSvg')), M = [0, 1, 2, 3].map(() => new Float64Array(NFEAT)), cnt = [0, 0, 0, 0];
+  for (let t = 0; t < D.N; t++) { const s = LAB[t]; cnt[s]++; for (let k = 0; k < NFEAT; k++) M[s][k] += BR.F[k][t]; }
+  M.forEach((m, s) => { for (let k = 0; k < NFEAT; k++) m[k] /= cnt[s]; });
+  const pw = 112, ph = 288, gap = 40, x0 = 60, y0 = 34;
+  M.forEach((m, s) => {
+    const x = x0 + s * (pw + gap);
+    heatImage(svg, x, y0, pw, ph, (c, r) => m[fi(r, c)], NBND, NC, -0.8, 0.8, DIV);
+    svg.appendChild(txt(x + pw / 2, y0 - 12, SHORT[s], { anchor: 'middle', size: 11.5, fill: COLS[s] }));
+    ELEC.forEach((e, ei) => { if (ei) svg.appendChild(el('line', { x1: x, y1: y0 + ei * NPER * ph / NC, x2: x + pw, y2: y0 + ei * NPER * ph / NC, stroke: 'rgba(255,255,255,.4)' })); });
+    ['δ', 'θ', 'α', 'β', 'lγ', 'hγ'].forEach((b, j) => svg.appendChild(txt(x + (j + 0.5) * pw / NBND, y0 + ph + 14, b, { anchor: 'middle', size: 10.5 })));
+  });
+  ELEC.forEach((e, ei) => svg.appendChild(txt(x0 - 6, y0 + (ei + 0.5) * NPER * ph / NC + 4, e.id === 'D' ? 'depth D' : 'strip ' + e.id, { anchor: 'end', size: 10.5, fill: '#cfe2f3' })));
+  svg.appendChild(txt(x0, y0 + ph + 32, 'columns: delta, theta, alpha, beta, low gamma, high gamma', { size: 10.5 }));
+  colorbar(svg, 668, 60, 150, -0.8, 0.8, DIV, 'z');
+}
+
+// ---------------- Figure 4 ----------------
+function runDecode() {
+  const pred = cvLDA(BR.F, ALLC, LAB, 4, BF, (DEC = { cache: [] }).cache);
+  DEC.pred = pred; DEC.ba = balAcc(Array.from(LAB), Array.from(pred), 4); DEC.baTrue = balAcc(Array.from(D.S), Array.from(pred), 4);
+  let hit = 0; for (let t = 0; t < D.N; t++) if (pred[t] === LAB[t]) hit++; DEC.acc = hit / D.N;
+}
+function confMatrix(svg, rowsLab, colsLab, rowNames, colNames, title, x0, y0, size, rowCols, colCols) {
+  const K = rowNames.length, Kc = colNames.length, C = Array.from({ length: K }, () => new Float64Array(Kc));
+  rowsLab.forEach((r, i) => C[r][colsLab[i]]++);
+  const M = C.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return Array.from(r).map(v => v / s); });
+  const cw = size / Kc, ch = size / K;
+  svg.appendChild(txt(x0 + size / 2, y0 - 10, title, { anchor: 'middle', size: 11, fill: '#cfe2f3' }));
+  for (let i = 0; i < K; i++) for (let j = 0; j < Kc; j++) { const v = M[i][j]; svg.appendChild(el('rect', { x: x0 + j * cw, y: y0 + i * ch, width: cw - 2, height: ch - 2, rx: 3, fill: `rgba(78,154,216,${0.08 + 0.92 * v})` })); svg.appendChild(txt(x0 + j * cw + cw / 2 - 1, y0 + i * ch + ch / 2 + 4, v.toFixed(2), { anchor: 'middle', size: 10.5, fill: v > 0.55 ? '#0b1a2a' : '#e8eef5' })); }
+  rowNames.forEach((n, i) => svg.appendChild(txt(x0 - 6, y0 + i * ch + ch / 2 + 4, n, { anchor: 'end', size: 10, fill: rowCols ? rowCols[i] : '#cfe2f3' })));
+  colNames.forEach((n, j) => svg.appendChild(txt(x0 + j * cw + cw / 2, y0 + size + 14, n, { anchor: 'middle', size: 9.5, fill: colCols ? colCols[j] : '#cfe2f3' })));
+  return M;
+}
+function drawDecode() {
+  if (!DEC) runDecode();
+  $('decStats').innerHTML = [[Math.round(100 * DEC.ba) + '%', 'balanced accuracy against the HMM labels (chance 25%)'], [Math.round(100 * DEC.baTrue) + '%', 'balanced accuracy against the true states'], [Math.round(100 * DEC.acc) + '%', 'of all bins correct']].map(([v, l]) => `<div class="stat"><div class="big">${v}</div><div class="lab">${l}</div></div>`).join('');
+  const svg = clear($('confSvg'));
+  confMatrix(svg, Array.from(LAB), Array.from(DEC.pred), SHORT, ['W&L', 'WS', 'S/S', 'S&S'], 'HMM state (rows) → decoded (columns)', 110, 40, 200, COLS, COLS);
+  svg.appendChild(txt(210, 290, 'columns: the same four states, in the same order', { anchor: 'middle', size: 9.5 }));
+  drawDecStrip();
+}
+function drawDecStrip() {
+  if (!DEC) return; const svg = clear($('decStripSvg')), r0 = curRound - 1, t0 = roundSegs[r0][0], t1 = roundSegs[Math.min(r0 + 1, roundSegs.length - 1)][1], n = t1 - t0, L = 150, R = 14, W = 700, xs = t => L + (t - t0) / n * (W - L - R);
+  [[D.S, 'true state'], [LAB, 'HMM labels'], [DEC.pred, 'decoded from brain']].forEach(([arr, lab], k) => { for (let t = t0; t < t1; t++) svg.appendChild(el('rect', { x: xs(t), y: 8 + k * 36, width: (W - L - R) / n + 0.5, height: 26, fill: COLS[arr[t]] })); svg.appendChild(txt(L - 8, 25 + k * 36, lab, { anchor: 'end', size: 11.5, fill: '#cfe2f3' })); });
+  for (let s = 0; s <= n * BIN; s += 10) svg.appendChild(txt(xs(t0 + s / BIN), 132, s + ' s', { anchor: 'middle', size: 10 }));
+}
+function hist(svg, vals, obs, opt) {
+  const { L = 40, R = 14, T = 30, B = 46, W = 340, H = 300, lo, hi, nb = 30, col = '#e2793f', xlab, title } = opt;
+  const xs = v => L + (v - lo) / (hi - lo) * (W - L - R), cnt = new Array(nb).fill(0);
+  vals.forEach(v => cnt[Math.max(0, Math.min(nb - 1, Math.floor((v - lo) / (hi - lo) * nb)))]++);
+  const mx = Math.max(...cnt, 1), bw = (W - L - R) / nb;
+  cnt.forEach((c, i) => svg.appendChild(el('rect', { x: L + i * bw, y: H - B - c / mx * (H - T - B), width: bw - 1, height: c / mx * (H - T - B), fill: col, opacity: 0.8 })));
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
+  if (obs !== null) { svg.appendChild(el('line', { x1: xs(obs), y1: T, x2: xs(obs), y2: H - B, stroke: '#ffd47a', 'stroke-width': 2 })); }
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; svg.appendChild(txt(xs(v), H - B + 15, opt.fmt ? opt.fmt(v) : v.toFixed(2), { anchor: 'middle', size: 10 })); }
+  if (xlab) svg.appendChild(txt((L + W - R) / 2, H - 12, xlab, { anchor: 'middle', size: 11 }));
+  if (title) svg.appendChild(txt(L, 16, title, { size: 11, fill: '#cfe2f3' }));
+  return xs;
+}
+function runShifts() {
+  $('shiftRun').disabled = true; const r = mulberry32(17), minS = Math.round(2 * D.N / roundSegs.length), out = []; let i = 0;
+  const step = () => {
+    for (let k = 0; k < 5 && i < 100; k++, i++) { const off = minS + Math.floor(r() * (D.N - 2 * minS)); const Ls = Array.from(LAB, (_, t) => LAB[(t + off) % D.N]); out.push(balAcc(Ls, Array.from(cvLDA(BR.F, ALLC, Ls, 4, BF, DEC.cache)), 4)); }
+    $('shiftInfo').textContent = `${i} of 100…`;
+    if (i < 100) return setTimeout(step, 0);
+    const p = (1 + out.filter(v => v >= DEC.ba).length) / 101, q95 = pct(out, 0.95);
+    const svg = clear($('shiftSvg')), hi = Math.max(DEC.ba + 0.05, Math.max(...out) + 0.02);
+    const xs = hist(svg, out, DEC.ba, { lo: 0.15, hi, xlab: 'balanced accuracy', title: 'time-shifted labels (100)', fmt: v => Math.round(100 * v) + '%' });
+    svg.appendChild(txt(xs(DEC.ba) - 4, 44, 'observed', { anchor: 'end', size: 10.5, fill: '#ffd47a' }));
+    $('shiftInfo').textContent = `95% of shifted-label accuracies are below ${Math.round(100 * q95)}%; p ${p < 0.01 ? '< 0.01' : '= ' + p.toFixed(2)} (smallest possible with 100 shifts: 0.01).`;
+    $('shiftRun').disabled = false;
+  };
+  step();
+}
+
+// ---------------- Figure 5 ----------------
+function runLeak() {
+  $('leakRun').disabled = true; $('leakInfo').textContent = 'Running…';
+  setTimeout(() => {
+    const RF = randomFolds(D.N, 5, 9), Bn = simulateBrain(D, 999, 0), L = Array.from(LAB);
+    const P = pca(BR.F, 12), Pn = pca(Bn.F, 12);
+    const res = {
+      lda: [balAcc(L, Array.from(DEC.pred), 4), balAcc(L, Array.from(cvLDA(BR.F, ALLC, LAB, 4, RF)), 4), balAcc(L, Array.from(cvLDA(Bn.F, ALLC, LAB, 4, BF)), 4), balAcc(L, Array.from(cvLDA(Bn.F, ALLC, LAB, 4, RF)), 4)],
+      knn: [cvKNN(P.scores, LAB, 4, BF), cvKNN(P.scores, LAB, 4, RF), cvKNN(Pn.scores, LAB, 4, BF), cvKNN(Pn.scores, LAB, 4, RF)]
+    };
+    const f = v => Math.round(100 * v) + '%';
+    $('leakTable').innerHTML = '<tr><th>Decoder</th><th>Recording</th><th class="num">held-out rounds</th><th class="num">random bins</th></tr>' +
+      [['LDA', 'lda'], ['nearest neighbors', 'knn']].map(([n, k]) => `<tr><td>${n}</td><td>with behavior effects</td><td class="num">${f(res[k][0])}</td><td class="num">${f(res[k][1])}</td></tr><tr><td>${n}</td><td>control: no behavior effects</td><td class="num">${f(res[k][2])}</td><td class="num">${f(res[k][3])}</td></tr>`).join('');
+    $('leakInfo').innerHTML = `On the control recording, which holds no information about behavior, random bins give ${f(res.knn[3])} with nearest neighbors and ${f(res.lda[3])} with LDA; held-out rounds give ${f(res.knn[2])} and ${f(res.lda[2])}, close to chance.`;
+    $('leakRun').disabled = false;
+  }, 30);
+}
+
+// ---------------- Figure 6, 7 ----------------
+let MAPS = {};
+function contactAcc(what) {
+  if (MAPS[what]) return MAPS[what];
+  const lab = what === 'state' ? LAB : D.EPOCH.map(e => e === 1 ? 1 : 0), K = what === 'state' ? 4 : 2, L = Array.from(lab);
+  const acc = []; for (let c = 0; c < NC; c++) { const cols = [...Array(NBND).keys()].map(b => fi(c, b)); acc.push(balAcc(L, Array.from(cvLDA(BR.F, cols, lab, K, BF)), K)); }
+  return (MAPS[what] = acc);
+}
+function drawMap() {
+  const what = $('what6').value, acc = contactAcc(what), chance = what === 'state' ? 0.25 : 0.5, hi = Math.max(...acc);
+  drawMontage($('mapSvg'), acc, chance, Math.max(hi, chance + 0.05), VIR, 'accuracy', v => Math.round(100 * v) + '%');
+  const best = acc.map((v, i) => [v, CNAME[i]]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => `${x[1]} (${Math.round(100 * x[0])}%)`).join(', ');
+  $('mapCap').innerHTML = `Each contact colored by balanced accuracy from its six bands alone, with held-out rounds (chance ${Math.round(100 * chance)}%, the darkest color). Best contacts: ${best}. ` + (what === 'state'
+    ? 'The behavioral state is carried by the motor strip, the parietal strip and the deep hippocampal contacts; the temporal strip carries almost none.'
+    : 'Switch to the game and the temporal strip lights up (chance is now 50%): it carries information about rewards, not about movement. In the real MAZE pilot, task information sat on contacts RPT3&ndash;4 while RPT1 tracked behavior.');
+}
+function drawBands() {
+  const svg = clear($('bandSvg')), L = Array.from(LAB), acc = BANDN.map((_, b) => balAcc(L, Array.from(cvLDA(BR.F, [...Array(NC).keys()].map(c => fi(c, b)), LAB, 4, BF)), 4));
+  const x0 = 120, W = 700, R = 40, ys = i => 14 + i * 34, mx = Math.max(...acc, 0.3) * 1.1, xs = v => x0 + v / mx * (W - x0 - R);
+  acc.forEach((v, i) => { svg.appendChild(el('rect', { x: x0, y: ys(i), width: xs(v) - x0, height: 24, rx: 3, fill: '#4e9ad8' })); svg.appendChild(txt(x0 - 8, ys(i) + 16, BANDN[i], { anchor: 'end', size: 11.5, fill: '#cfe2f3' })); svg.appendChild(txt(xs(v) + 6, ys(i) + 16, Math.round(100 * v) + '%', { size: 11, fill: '#e8eef5' })); });
+  svg.appendChild(el('line', { x1: xs(0.25), y1: 6, x2: xs(0.25), y2: 222, stroke: '#ffd47a', 'stroke-dasharray': '4 4' })); svg.appendChild(txt(xs(0.25) + 4, 234, 'chance', { size: 10.5, fill: '#ffd47a' }));
+}
+
+// ---------------- Figure 8 ----------------
+function drawSpin() {
+  const acc = contactAcc('state'), ra = BR.restAlpha, rho = spearman(acc, ra), r = mulberry32(21);
+  const perm = [], rot = [];
+  for (let i = 0; i < 2000; i++) {
+    const idx = [...Array(NC).keys()]; for (let k = NC - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; } perm.push(spearman(acc, idx.map(j => ra[j])));
+    const rv = new Array(NC); for (let e = 0; e < ELEC.length; e++) { const sh = 1 + Math.floor(r() * (NPER - 1)), fl = r() < 0.5; for (let p = 0; p < NPER; p++) { let q = (p + sh) % NPER; if (fl) q = NPER - 1 - q; rv[e * NPER + p] = ra[e * NPER + q]; } } rot.push(spearman(acc, rv));
+  }
+  const pP = (1 + perm.filter(v => Math.abs(v) >= Math.abs(rho)).length) / 2001, pR = (1 + rot.filter(v => Math.abs(v) >= Math.abs(rho)).length) / 2001;
+  // scatter
+  const svg = clear($('scatSvg')), L = 50, R = 14, T = 20, B = 46, W = 340, H = 300;
+  const xlo = Math.min(...ra) - 0.1, xhi = Math.max(...ra) + 0.1, ylo = 0.2, yhi = Math.max(...acc) + 0.03, xs = v => L + (v - xlo) / (xhi - xlo) * (W - L - R), ys = v => T + (1 - (v - ylo) / (yhi - ylo)) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  const ecol = ['#e2793f', '#6fc3ff', '#9ae08a', '#f0a0c8'];
+  acc.forEach((v, c) => svg.appendChild(el('circle', { cx: xs(ra[c]), cy: ys(v), r: 5, fill: ecol[Math.floor(c / NPER)], stroke: '#0b1a2a' })));
+  ELEC.forEach((e, i) => { svg.appendChild(el('circle', { cx: L + 12 + i * 62, cy: T + 4, r: 4, fill: ecol[i] })); svg.appendChild(txt(L + 20 + i * 62, T + 8, e.id === 'D' ? 'depth D' : 'strip ' + e.id, { size: 10, fill: '#cfe2f3' })); });
+  svg.appendChild(txt((L + W - R) / 2, H - 12, 'resting alpha (log power)', { anchor: 'middle', size: 11 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'state decoding accuracy', { anchor: 'middle', size: 11, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  for (const v of [0.25, 0.3, 0.35, 0.4]) if (v <= yhi) svg.appendChild(txt(L - 6, ys(v) + 4, Math.round(100 * v) + '%', { anchor: 'end', size: 10 }));
+  svg.appendChild(el('line', { x1: L, y1: ys(0.25), x2: W - R, y2: ys(0.25), stroke: 'rgba(255,212,122,.5)', 'stroke-dasharray': '3 4' }));
+  svg.appendChild(txt(W - R, H - B - 8, `ρ = ${rho.toFixed(2)}`, { anchor: 'end', size: 12, fill: '#ffd47a' }));
+  // null histograms
+  const s2 = clear($('spinSvg')), lo = -1, hi = 1, nb = 40, Ls = 40, Rs = 14, Ts = 30, Bs = 46, Ws = 340, Hs = 300, xs2 = v => Ls + (v - lo) / (hi - lo) * (Ws - Ls - Rs);
+  const c1 = new Array(nb).fill(0), c2 = new Array(nb).fill(0); perm.forEach(v => c1[Math.min(nb - 1, Math.floor((v - lo) / 2 * nb))]++); rot.forEach(v => c2[Math.min(nb - 1, Math.floor((v - lo) / 2 * nb))]++);
+  const mx = Math.max(...c1, ...c2), bw = (Ws - Ls - Rs) / nb, yh = c => c / mx * (Hs - Ts - Bs);
+  c1.forEach((c, i) => s2.appendChild(el('rect', { x: Ls + i * bw, y: Hs - Bs - yh(c), width: bw - 1, height: yh(c), fill: '#4e9ad8', opacity: 0.8 })));
+  c2.forEach((c, i) => s2.appendChild(el('rect', { x: Ls + i * bw, y: Hs - Bs - yh(c), width: bw - 1, height: yh(c), fill: '#e2793f', opacity: 0.6 })));
+  s2.appendChild(el('line', { x1: Ls, y1: Hs - Bs, x2: Ws - Rs, y2: Hs - Bs, stroke: AX })); s2.appendChild(el('line', { x1: xs2(rho), y1: Ts, x2: xs2(rho), y2: Hs - Bs, stroke: '#ffd47a', 'stroke-width': 2 }));
+  for (const v of [-1, -0.5, 0, 0.5, 1]) s2.appendChild(txt(xs2(v), Hs - Bs + 15, v.toFixed(1), { anchor: 'middle', size: 10 }));
+  s2.appendChild(txt((Ls + Ws - Rs) / 2, Hs - 12, 'ρ under each null', { anchor: 'middle', size: 11 }));
+  s2.appendChild(el('rect', { x: Ls, y: 8, width: 10, height: 10, fill: '#4e9ad8' })); s2.appendChild(txt(Ls + 14, 17, 'contacts shuffled', { size: 10.5, fill: '#cfe2f3' }));
+  s2.appendChild(el('rect', { x: Ls + 130, y: 8, width: 10, height: 10, fill: '#e2793f' })); s2.appendChild(txt(Ls + 144, 17, 'shifted along each electrode', { size: 10.5, fill: '#cfe2f3' }));
+  const q = a => pct(a.map(Math.abs), 0.95).toFixed(2);
+  $('spinCap').innerHTML = `Left: each contact&rsquo;s resting alpha (a separate measurement) against its behavioral-state decoding accuracy from Figure 6; Spearman ρ = ${rho.toFixed(2)}. Right: ρ when the resting-alpha map is shuffled across contacts (blue) or shifted along each electrode, wrapping around, and sometimes flipped end to end (orange). 95% of |ρ| fall below ${q(perm)} for shuffles and ${q(rot)} for shifts; p = ${pP < 0.001 ? '< 0.001' : pP.toFixed(3)} against shuffles and ${pR < 0.001 ? '< 0.001' : pR.toFixed(3)} against shifts. The shifted null is wider because neighboring contacts move together, so chance agreements between two smooth maps are larger.`;
+}
+
+// ---------------- Figure 9, 10 ----------------
+function drawPCA() {
+  if (!PCA_) PCA_ = pca(BR.F, 10);
+  const svg = clear($('pcaSvg')), L = 44, R = 10, T = 20, B = 40, W = 340, H = 260, n = 10, bw = (W - L - R) / n, mx = PCA_.frac[0] * 1.15, ys = v => T + (1 - v / mx) * (H - T - B);
+  PCA_.frac.forEach((v, i) => { svg.appendChild(el('rect', { x: L + i * bw + 3, y: ys(v), width: bw - 6, height: H - B - ys(v), fill: i ? '#4e9ad8' : '#ffd47a' })); svg.appendChild(txt(L + i * bw + bw / 2, H - B + 14, 'PC' + (i + 1), { anchor: 'middle', size: 9 })); });
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
+  for (const v of [0, mx / 1.15 / 2, mx / 1.15]) svg.appendChild(txt(L - 6, ys(v) + 4, Math.round(100 * v) + '%', { anchor: 'end', size: 10 }));
+  svg.appendChild(txt(L, 12, 'share of variance', { size: 11, fill: '#cfe2f3' }));
+  // PC1 over time against the slow brain state and walking
+  const s2 = clear($('pc1Svg')), sc = PCA_.scores[0], sm = 20, pts = []; for (let t = 0; t < D.N; t += sm) { let s = 0; for (let u = t; u < Math.min(D.N, t + sm); u++) s += sc[u]; pts.push([t, s / Math.min(sm, D.N - t)]); }
+  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), xs = t => 40 + t / D.N * (340 - 50), yv = v => 40 + (1 - (v - lo) / (hi - lo)) * 150;
+  for (let t = 0; t < D.N; t++) if (BR.arousal[t] && (t === 0 || !BR.arousal[t - 1])) { let e = t; while (e < D.N && BR.arousal[e]) e++; s2.appendChild(el('rect', { x: xs(t), y: 34, width: xs(e) - xs(t), height: 162, fill: 'rgba(255,212,122,.16)' })); }
+  let d = ''; pts.forEach(([t, v], i) => d += (i ? 'L' : 'M') + xs(t).toFixed(1) + ' ' + yv(v).toFixed(1)); s2.appendChild(el('path', { d, fill: 'none', stroke: '#6fc3ff', 'stroke-width': 1.2 }));
+  for (let m = 0; m <= D.N * BIN / 60; m += 10) s2.appendChild(txt(xs(m * 60 / BIN), 214, m + ' min', { anchor: 'middle', size: 10 }));
+  s2.appendChild(txt(40, 14, 'PC1 over the session (5-s means)', { size: 11, fill: '#cfe2f3' })); s2.appendChild(el('rect', { x: 40, y: 228, width: 10, height: 10, fill: 'rgba(255,212,122,.4)' })); s2.appendChild(txt(54, 237, 'slow brain state high', { size: 10.5, fill: '#cfe2f3' }));
+  const ar = Array.from(BR.arousal), r = (() => { const ma = mean(ar), mp = mean(sc); let s = 0, sa = 0, sp = 0; for (let i = 0; i < D.N; i++) { s += (ar[i] - ma) * (sc[i] - mp); sa += (ar[i] - ma) ** 2; sp += (sc[i] - mp) ** 2; } return s / Math.sqrt(sa * sp); })();
+  const walk = LAB.map(s => s <= 1 ? 1 : 0); let bestK = 1; const rw = (() => { let best = 0; PCA_.scores.slice(1, 6).forEach((p, k) => { const ma = mean(walk), mp = mean(p); let s = 0, sa = 0, sp = 0; for (let i = 0; i < D.N; i++) { s += (walk[i] - ma) * (p[i] - mp); sa += (walk[i] - ma) ** 2; sp += (p[i] - mp) ** 2; } const rr = Math.abs(s / Math.sqrt(sa * sp)); if (rr > Math.abs(best)) { best = rr; bestK = k + 2; } }); return best; })();
+  $('pcaCap').innerHTML = `Left: principal components of the 144 features. PC1 explains ${Math.round(100 * PCA_.frac[0])}% of the variance, several times more than any other. Right: PC1 follows the slow brain state (|r| = ${Math.abs(r).toFixed(2)}), not the game. The largest structure in the recording has nothing to do with behavior. Movement shows up in a smaller component: PC${bestK} correlates with walking at |r| = ${rw.toFixed(2)}. In Module 1, PC1 of the gene maps was cortex against the rest of the brain: the biggest pattern is not always the one you are asking about.`;
+}
+function runBrainHMM() {
+  $('bhmmRun').disabled = true; $('bhmmInfo').textContent = 'Fitting…';
+  setTimeout(() => {
+    if (!PCA_) PCA_ = pca(BR.F, 10);
+    const PC = PCA_.scores.slice(0, 8).map(s => { let q = 0; for (const v of s) q += v * v; q = Math.sqrt(q / s.length); return s.map(v => v / q); });
+    const Zb = Array.from({ length: D.N }, (_, t) => PC.map(p => p[t])), f = fitMulti(Zb, roundSegs, 4, 40), v = viterbi(f.m, Zb, roundSegs);
+    // order brain states by their share of time in the high slow state, then by walking
+    const st = [0, 1, 2, 3].map(k => { let n = 0, a = 0, w = 0; v.forEach((s, t) => { if (s === k) { n++; a += BR.arousal[t]; w += LAB[t] <= 1 ? 1 : 0; } }); return { k, a: a / (n || 1), w: w / (n || 1) }; });
+    st.sort((x, y) => (x.a > 0.5) - (y.a > 0.5) || x.w - y.w); const map = []; st.forEach((s, i) => map[s.k] = i); const vb = v.map(s => map[s]);
+    const names = ['brain 1', 'brain 2', 'brain 3', 'brain 4'];
+    confMatrix(clear($('ctBehSvg')), vb, Array.from(LAB), names, ['W&L', 'WS', 'S/S', 'S&S'], 'brain state (rows) → behavior state', 90, 40, 200, null, COLS);
+    confMatrix(clear($('ctArSvg')), vb, Array.from(BR.arousal), names, ['low', 'high'], 'brain state (rows) → slow brain state', 110, 40, 200);
+    const V1 = cramersV(vb, Array.from(LAB), 4, 4), V2 = cramersV(vb, Array.from(BR.arousal), 4, 2);
+    $('bhmmCap').innerHTML = `Each row shows how one brain state&rsquo;s bins are split. Cramér&rsquo;s V between brain states and behavior states is ${V1.toFixed(2)}; between brain states and the slow brain state it is ${V2.toFixed(2)}. Left to itself, the HMM spends its four states mostly on the slow brain state, split again by whether the player is moving or not. Here it does not separate the two walking states or pick out start or stop, even though the decoder in Step 3 could tell them apart better than chance.`;
+    $('bhmmInfo').textContent = 'Fitted to the first 8 principal components, several starting points, best fit kept.'; $('bhmmRun').disabled = false;
+  }, 30);
+}
+
+// ---------------- wiring ----------------
+function drawAll() {
+  drawMontage($('montSvg'), null); drawTables(); drawAvg(); MAPS = {};
+  drawDecode(); drawMap(); drawBands(); drawSpin(); drawPCA();
+}
+$('round2').addEventListener('input', e => { curRound = +e.target.value; drawTables(); drawDecStrip(); });
+$('newSession').addEventListener('click', () => { $('newSession').disabled = true; setTimeout(() => { setup(Math.floor(Math.random() * 1e9)); $('newSession').disabled = false; }, 20); });
+$('shiftRun').addEventListener('click', runShifts);
+$('leakRun').addEventListener('click', runLeak);
+$('what6').addEventListener('change', drawMap);
+$('bhmmRun').addEventListener('click', runBrainHMM);
+setup(332);
+
+</script>
+</body>
+</html>

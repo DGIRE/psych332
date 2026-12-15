@@ -56,9 +56,13 @@ Course info,info/help/,Getting help,2027-01-04
 Course info,info/about/,About this site,2027-01-04
 Learn,learn/,Learn index,2027-01-04
 Learn,learn/z-scores/,Z-scores explainer (ported),2027-01-14
+Learn,learn/spatial-autocorrelation/,Spatial autocorrelation explainer,2027-01-14
 Learn,learn/pca/,PCA explainer (ported),2027-01-26
 Learn,learn/umap/,UMAP explainer (ported),2027-01-26
 Learn,learn/clustering/,Clustering explainer (ported),2027-01-26
 Learn,learn/signal-processing/,Signal processing (ported),2027-02-09
+Learn,learn/spectrogram/,Spectrograms and band envelopes explainer,2027-02-09
+Learn,learn/hmm/,Hidden Markov models explainer,2027-02-23
+Learn,learn/neural-decoding/,Neural decoding explainer,2027-03-04
 Learn,learn/glossary/,Glossary,2027-01-04
 Learn,learn/figures/,Exporting a figure,2027-01-05

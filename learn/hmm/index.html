@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hidden Markov models: clustering with memory &middot; PSYCH 332</title>
+<meta name="description" content="A step-by-step hidden Markov model tutorial on a simulated maze session with known behavioral states: from Module 1 clustering to transition matrices, fitting, decoding, choosing the number of states and testing against time-shifted data.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../learn/">Tutorials</a><span class="bc-sep">&#8250;</span><span class="bc-current">Hidden Markov models</span></nav>
+
+<div class="hero">
+  <div class="overline">Behavior &middot; Module 2</div>
+  <h1>Hidden Markov models: clustering with memory</h1>
+  <p>In Module 1 you clustered brain regions by their gene profiles. A hidden Markov model (HMM) does the same thing to moments in time, with one addition: it knows that what happens now depends on what happened a moment ago. This page builds an HMM step by step on a simulated maze session in which we know the true behavioral states, so you can check every step against the answer.</p>
+  <div class="subtitle-line"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">The data</div>
+  <h2>A simulated maze session with known states</h2>
+  <p>The simulated player behaves like the patient in the MAZE game. Each round has three parts: <strong>search</strong> for two hidden rewards, a <strong>return</strong> to the start square, and a new round. Every quarter second (one <em>bin</em>), we record four movement measures: <strong>speed</strong>, <strong>turning speed</strong>, <strong>view elevation</strong> (negative means looking down at the floor, where rewards are) and <strong>how fast the view tilts</strong>.</p>
+  <p>Underneath, the player is always in one of four behavioral states, the same four that an HMM found in the real MAZE session: <em>walk and look around</em>, <em>walk straight</em>, <em>start or stop</em> and <em>stand and scan</em>. The states follow rules: standing always ends by starting to move, walking never turns straight into standing, collecting a reward makes the player stop and scan, and the return is mostly straight walking. On real data the states are hidden. Here we keep them, so every method below can be scored against the truth.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 1 &middot; One round of the simulated session</div>
+    <div class="controls">
+      <label>Round <input type="range" id="roundSlider" min="1" max="30" value="6"> <span id="roundLab">6</span></label>
+      <button class="sec" id="newSession">New random session</button>
+      <span class="muted" id="sessionInfo"></span>
+    </div>
+    <div class="key" id="key1"></div>
+    <svg id="traceSvg" viewBox="0 0 700 456"></svg>
+    <div class="fig-cap">The colored band at the top is the true state in each quarter second. Dashed lines mark the round start, the two rewards and the start of the return. The four traces are what an experimenter would actually record. Try other rounds: the states are visible in the traces, but noisily, and they last from a fraction of a second to several seconds.</div>
+  </div>
+  <div class="callout m1">
+    <p><strong>The same table as Module 1, turned on its side.</strong> In Module 1 each row of the table was a brain region and each column a gene. Here each row is a quarter second and each column a movement measure. Clustering groups rows that are alike, so it works on either table. The difference is that these rows have an <em>order</em>, and neighboring rows are alike for the same reason neighboring regions were: they are close together, here in time instead of space.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1 &middot; What you already know</div>
+  <h2>Cluster the moments the way you clustered the regions</h2>
+  <p>First, treat the bins exactly as Module 1 treated regions. <strong>z-score each measure</strong> across all bins (as each gene was z-scored across regions) so that speed in arbitrary units and elevation in degrees count equally. Then cluster.</p>
+  <p>In Module 1 you used hierarchical clustering: join the two closest items, then the next two, and cut the tree into groups. That works on 300 moments (Figure 2), but a session has thousands, and the tree becomes slow. <strong>k-means</strong> finds the same kind of groups faster: place <em>K</em> centers, give each moment to its nearest center, move each center to the mean of its moments, and repeat. Both methods group moments by <em>what they look like</em>, never by <em>when they happened</em>.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 2 &middot; Hierarchical clustering of 300 moments, cut into four groups</div>
+    <svg id="dendroSvg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap" id="dendroCap">The tree (Ward linkage, Euclidean distance on z-scored measures) joins similar moments. The strip under the leaves shows each moment&rsquo;s true state; the dashed line cuts the tree into four groups.</div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 3 &middot; The moments in two of the four measures</div>
+    <div class="controls"><label>Color by <select id="scatterColor"><option value="truth">true state</option><option value="km">k-means cluster</option></select></label></div>
+    <svg id="scatterSvg" viewBox="0 0 700 380"></svg>
+    <div class="fig-cap">Each dot is one quarter second (1,500 drawn at random). The states overlap: a slow step while starting looks like a fast shuffle while scanning. Switch the coloring to k-means: where states overlap, clustering has to guess, and it guesses moment by moment.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2 &middot; What clustering throws away</div>
+  <h2>Clustering ignores order, so it flickers</h2>
+  <p>Put the k-means labels back in time order and compare them with the truth (Figure 4). k-means gets most moments right, but where the states overlap it switches back and forth, producing states that last a single quarter second. Real behavior does not do that.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 4 &middot; True states and k-means clusters in time</div>
+    <div class="controls"><label>Round <input type="range" id="roundSlider2" min="1" max="30" value="6"> <span id="roundLab2">6</span></label></div>
+    <svg id="stripSvg" viewBox="0 0 700 150"></svg>
+    <div class="statrow" id="kmStats"></div>
+    <div class="fig-cap">Percent correct compares each cluster with the true state it matches best (cluster numbers are arbitrary, so they are matched first). Switches count changes of state over the whole session.</div>
+  </div>
+  <p><strong>The missing ingredient is persistence.</strong> Figure 5 shows how alike each measure is with itself a little later (its autocorrelation), and how often the state in one bin is the same as in the next. The true states persist; k-means labels persist less; and if you shuffle the bins, which k-means would not even notice, persistence vanishes.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 5 &middot; Neighbors in time are alike</div>
+    <svg id="acfSvg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap">Left: autocorrelation of each measure from 0 to 10 seconds. Speed a quarter second from now is close to speed now; the resemblance fades over a few seconds. Right: the chance that the next bin has the same state. Shuffling the bins destroys the order but would leave k-means&rsquo; answer unchanged.</div>
+  </div>
+  <div class="callout m1"><p><strong>Module 1 had the same problem in space.</strong> Neighboring regions are alike, so 60 regions are worth fewer than 60 independent observations. Here neighboring moments are alike, so thousands of bins are worth far fewer. In Module 1 we fixed the statistics (spatially matched random maps). Here we can also use the dependence: if states persist, the previous moment tells us something about the current one.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3 &middot; Adding memory</div>
+  <h2>The transition matrix: how states follow each other</h2>
+  <p>Count, for every pair of states, how often state <em>i</em> in one bin is followed by state <em>j</em> in the next, and divide each row by its total. The result is a <strong>transition matrix</strong>: row <em>i</em> gives the probabilities of where state <em>i</em> goes next. The diagonal is the chance of staying, and it sets how long a state lasts: the average dwell time is 1&nbsp;/&nbsp;(1&nbsp;&minus;&nbsp;stay probability) bins.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 6 &middot; Transition matrices from the true states and from k-means</div>
+    <svg id="tmSvg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap">Rows: the state now. Columns: the state a quarter second later. The true matrix has a strong diagonal and empty cells where the rules forbid a jump (standing never turns straight into walking). The k-means matrix is blurred: flicker lowers the diagonal and fills the forbidden cells.</div>
+  </div>
+  <p>The assumption that makes this a <strong>Markov</strong> model is that the next state depends only on the current state, not on the whole history. It is not exactly true of real behavior (here, for instance, the return phase changes the odds), but it captures persistence and the order of states, which is most of what clustering misses.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 7 &middot; The true model as a diagram</div>
+    <svg id="diagSvg" viewBox="0 0 700 360"></svg>
+    <div class="fig-cap">Each circle is a state, sized by the share of time spent in it. Arrows are transitions, drawn thicker for more likely ones (staying put is left out). The cycle stand and scan &rarr; start or stop &rarr; walking &rarr; start or stop &rarr; stand and scan is the structure the HMM should recover.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4 &middot; The full model</div>
+  <h2>Three parts: where to start, how states follow each other, what each state looks like</h2>
+  <ol class="steps">
+    <li><strong>Starting probabilities</strong>: how likely each state is in the first bin.</li>
+    <li><strong>A transition matrix</strong>: Step 3, the memory.</li>
+    <li><strong>An emission model for each state</strong>: what the four measures look like in that state. Here each state has a typical value (mean) and spread (standard deviation) for each measure, exactly like a k-means cluster center with a width.</li>
+  </ol>
+  <p>The states are <strong>hidden</strong> because we only see the measures, never the state itself. A k-means cluster is the special case of an HMM in which every state is equally likely to follow every other, so the order of the moments carries no information.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5 &middot; Fitting</div>
+  <h2>Learning the model from the data: expectation&ndash;maximization</h2>
+  <p>We do not know the states, the transition matrix or the emissions; we only have the measures. The standard fitting method, the Baum&ndash;Welch algorithm, alternates two steps, much as k-means alternates assigning moments and moving centers:</p>
+  <ol class="steps">
+    <li><strong>Expectation.</strong> Given the current model, compute for every bin the probability of each state. Unlike k-means, this uses the bins before and after (the forward&ndash;backward algorithm), so a moment that looks ambiguous on its own is pulled toward the state its neighbors are in.</li>
+    <li><strong>Maximization.</strong> Re-estimate the means, spreads and transition matrix from those probabilities, each bin counted in proportion to how likely it is to belong to each state.</li>
+  </ol>
+  <p>Each round of the two steps can only raise the <strong>log-likelihood</strong>, a measure of how well the model explains the data. We start from a k-means solution and stop when the log-likelihood stops improving. Because the climb can stop on a lower peak, we fit from several k-means starting points and keep the fit with the highest log-likelihood; the figure replays that best fit.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 8 &middot; Fitting a four-state HMM, one iteration at a time</div>
+    <div class="controls">
+      <button id="emStep">Run one iteration</button>
+      <button id="emRun">Run to convergence</button>
+      <button class="sec" id="emReset">Start again</button>
+      <span class="muted" id="emInfo"></span>
+    </div>
+    <div class="two">
+      <div class="svgwrap"><svg id="llSvg" viewBox="0 0 340 250"></svg></div>
+      <div class="svgwrap"><svg id="emTmSvg" viewBox="0 0 340 250"></svg></div>
+    </div>
+    <div class="svgwrap"><svg id="postSvg" viewBox="0 0 700 190"></svg></div>
+    <div class="fig-cap">Left: the log-likelihood per bin after each iteration. Right: the fitted transition matrix, states matched to the true ones. Bottom: for the round chosen in Figure 4, the probability of each state in every bin (stacked), under the true states. Watch the flicker disappear as the transition matrix learns that states persist.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6 &middot; Decoding</div>
+  <h2>The single best sequence of states: the Viterbi path</h2>
+  <p>The state probabilities say how sure the model is about each bin. Often we want one label per bin. The <strong>Viterbi algorithm</strong> finds the single most likely <em>sequence</em> of states given the whole session, rather than the most likely state for each bin on its own. Because it scores whole sequences, it will not jump into a state for one bin unless the evidence is strong.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 9 &middot; Truth, k-means and the HMM</div>
+    <svg id="strip3Svg" viewBox="0 0 700 190"></svg>
+    <table id="scoreTable"></table>
+    <div class="fig-cap">Scored over the whole session. Median dwell is the typical length of a stay in a state. The HMM recovers both what the states look like and how long they last; k-means gets the first mostly right and the second wrong.</div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 10 &middot; Which true states the HMM confused</div>
+    <svg id="confSvg" viewBox="0 0 700 280"></svg>
+    <div class="fig-cap">Each row is a true state; each cell the share of its bins given each HMM state. Most errors are between <em>start or stop</em> and its neighbors, the short in-between state that is hardest to see.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 7 &middot; How many states?</div>
+  <h2>Choosing K, as you chose where to cut the tree</h2>
+  <p>In Module 1 you decided where to cut a dendrogram. An HMM needs the number of states, <em>K</em>, decided in advance. More states always fit the data they were trained on better, so we judge them on data they have <strong>not</strong> seen: fit on half the rounds, compute the log-likelihood of the other half, then swap. We hold out whole <em>rounds</em>, not scattered bins, because neighboring bins are so alike that a held-out bin would be almost a copy of a training bin. We also ask whether the same states come back when each half is fitted on its own.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 11 &middot; Held-out fit and stability for K = 2 to 7</div>
+    <div class="controls"><button id="kRun">Fit all K</button><span class="muted" id="kInfo">Takes a few seconds.</span></div>
+    <svg id="kSvg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap">Blue: held-out log-likelihood per bin, averaged over the two halves; higher is better. Orange: how well the states from the two halves agree when both decode the whole session (percent of bins, after matching state numbers). Choose the smallest K beyond which the held-out fit barely improves and the states stay stable. The real MAZE session gave four by the same rules.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 8 &middot; Testing</div>
+  <h2>Do the states follow the game? Test against time-shifted data</h2>
+  <p>The HMM never saw the game. We can now ask whether its states line up with the game&rsquo;s epochs (searching, the two seconds after a reward, returning) using Cram&eacute;r&rsquo;s V, a 0-to-1 measure of association between two categorical variables. The question is what V would be by chance.</p>
+  <p>Shuffling the bins is the wrong null: it destroys the persistence of both sequences, so chance looks smaller than it is, just as treating 60 regions as independent did in Module 1. The right null keeps each sequence intact and slides one against the other: <strong>circular shifts</strong> of the state sequence by a random offset, the time version of spatially matched random maps.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 12 &middot; State and game epoch against two nulls</div>
+    <div class="controls"><button id="nullRun">Run 500 shifts and 500 shuffles</button><span class="muted" id="nullInfo"></span></div>
+    <svg id="nullSvg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap">The yellow line is the observed Cram&eacute;r&rsquo;s V. Blue: V after shuffling bins. Orange: V after circularly shifting the state sequence by at least two rounds. The shifted null is wider, because two persistent sequences slid past each other still line up by chance for long stretches.</div>
+  </div>
+  <div class="callout"><p>In the real MAZE session the link was weaker (V = 0.12 against 0.06 for time-shifted data) but still beyond chance (p = 0.002). The simulated player follows the game more closely than a person does.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">On real data</div>
+  <h2>What changes when there is no ground truth</h2>
+  <ul>
+    <li><strong>State numbers are arbitrary.</strong> State 2 in one fit may be state 4 in another. Name states by what they look like (their means), never by their number.</li>
+    <li><strong>Fits can stop at a poor solution.</strong> Expectation&ndash;maximization climbs to the nearest peak. Fit from several starting points and keep the best, and check that the same states come back.</li>
+    <li><strong>The model&rsquo;s assumptions are approximate.</strong> Transitions here depend on the game, and the measures are not exactly bell-shaped. The states are a useful description, not a discovery that behavior is made of exactly K parts.</li>
+    <li><strong>One person is one unit.</strong> Thousands of bins from one session describe one player. To say something about people you need more players, as in Module 1 you needed more than one brain.</li>
+    <li><strong>Behavior states are not brain states.</strong> In the real session, the behavior states could be partly decoded from brain activity but did not match the states of an HMM fitted to the brain. That is a finding, not a failure.</li>
+  </ul>
+  <p>In the Module 2 notebooks you fit the same model to the real MAZE behavior (notebook N2) and to brain activity (N4), with the same steps: z-score, k-means, HMM, choose K on held-out rounds, decode, and test against time-shifted data. The <a href="../neural-decoding/">neural decoding</a> tutorial takes the states from this page and looks for them in simulated brain rhythms.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Reading</div>
+  <h2>Where this comes from</h2>
+  <p>Rabiner, L. R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. <em>Proceedings of the IEEE</em>, 77, 257&ndash;286. <a href="https://doi.org/10.1109/5.18626">doi:10.1109/5.18626</a> &mdash; the standard introduction, including forward&ndash;backward, Baum&ndash;Welch and Viterbi.</p>
+  <p>Wiltschko, A. B., Johnson, M. J., Iurilli, G., Peterson, R. E., Katon, J. M., Pashkovski, S. L., Abraira, V. E., Adams, R. P., &amp; Datta, S. R. (2015). Mapping sub-second structure in mouse behavior. <em>Neuron</em>, 88, 1121&ndash;1135. <a href="https://doi.org/10.1016/j.neuron.2015.11.031">doi:10.1016/j.neuron.2015.11.031</a> &mdash; behavior described as short states found with an HMM-type model.</p>
+  <p class="muted">Everything on this page is computed in your browser from a simulated session; nothing is downloaded or uploaded. &ldquo;New random session&rdquo; draws a fresh one from the same rules.</p>
+</div>
+
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../learn/">more tutorials</a> &middot; <a href="../../learn/clustering/">hierarchical clustering</a> &middot; <a href="../neural-decoding/">neural decoding</a></p>
+</div>
+</div>
+
+<script>
+// ---------------- utilities ----------------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+const txt = (x, y, s, o = {}) => { const n = el('text', Object.assign({ x, y, fill: o.fill || '#9fb8ce', 'font-size': o.size || 12, 'text-anchor': o.anchor || 'start', 'font-family': 'Inter,sans-serif', 'font-weight': o.weight || 400 }, o.extra || {})); n.textContent = s; return n; };
+const AX = 'rgba(160,190,220,.35)';
+const clear = s => { while (s.firstChild) s.removeChild(s.firstChild); return s; };
+const $ = id => document.getElementById(id);
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rand = mulberry32(332);
+const randn = () => { let u = 0, v = 0; while (u === 0) u = rand(); v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const choice = p => { let r = rand(), c = 0; for (let i = 0; i < p.length; i++) { c += p[i]; if (r < c) return i; } return p.length - 1; };
+const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+function permutations(n) { const out = [], a = [...Array(n).keys()]; const rec = k => { if (k === n) { out.push([...a]); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; rec(0); return out; }
+
+// ---------------- the simulated session ----------------
+const STATES = ['walk and look around', 'walk straight', 'start or stop', 'stand and scan'];
+const COLS = ['#2fb592', '#b6e388', '#ffc94d', '#4e9ad8'];
+const FEAT = ['speed', 'turning speed', 'view elevation', 'view tilt speed'];
+const UNITS = ['m/s', 'deg/s', 'deg', 'deg/s'];
+// emission means and SDs per state (raw units)
+const MU = [[1.05, 38, -6, 9], [1.25, 6, 1, 2.5], [0.5, 22, -4, 8], [0.06, 55, -17, 16]];
+const SD = [[0.22, 14, 5, 4], [0.18, 5, 4, 2], [0.28, 13, 6, 5], [0.08, 18, 7, 7]];
+// transition matrices (search, return); rows: from, cols: to
+const T_SEARCH = [[0.86, 0.05, 0.09, 0], [0.13, 0.81, 0.06, 0], [0.24, 0.08, 0.48, 0.20], [0, 0, 0.11, 0.89]];
+const T_RETURN = [[0.80, 0.14, 0.06, 0], [0.05, 0.91, 0.04, 0], [0.12, 0.42, 0.40, 0.06], [0, 0, 0.22, 0.78]];
+const NROUND = 30, BIN = 0.25;
+
+function simulate(seed) {
+  rand = mulberry32(seed);
+  const S = [], X = [], ROUND = [], EPOCH = []; const events = [];
+  const ar = [0, 0, 0, 0]; const phi = 0.55;
+  let s = 3;
+  for (let r = 0; r < NROUND; r++) {
+    events.push({ t: S.length, type: 'start', round: r });
+    let rewards = 0, phase = 0, returnLeft = 0, forced = [3, 3, 3, 3, 3, 3]; // begin each round standing and scanning
+    let afterReward = 0;
+    while (true) {
+      if (forced.length) s = forced.shift();
+      else s = choice(phase === 0 ? T_SEARCH[s] : T_RETURN[s]);
+      // rewards happen while walking during search
+      if (phase === 0 && (s === 0 || s === 1) && S.length - events[events.length - 1].t > 40 && rand() < 0.02) {
+        rewards++; events.push({ t: S.length, type: 'reward', round: r }); afterReward = 8;
+        forced = [2, 2, 3, 3, 3];
+        if (rewards === 2) { phase = 1; returnLeft = 50 + Math.floor(rand() * 60); events.push({ t: S.length + 9, type: 'return', round: r }); }
+      }
+      const ep = afterReward > 0 ? 1 : (phase === 0 ? 0 : 2);
+      if (afterReward > 0) afterReward--;
+      const x = [];
+      for (let j = 0; j < 4; j++) { ar[j] = phi * ar[j] + Math.sqrt(1 - phi * phi) * randn(); x.push(MU[s][j] + SD[s][j] * ar[j]); }
+      x[0] = Math.max(0, x[0]); x[1] = Math.abs(x[1]); x[3] = Math.abs(x[3]);
+      S.push(s); X.push(x); ROUND.push(r); EPOCH.push(ep);
+      if (phase === 1) { returnLeft--; if (returnLeft <= 0 && (s === 1 || s === 0)) { break; } }
+      if (S.length > 60000) break;
+    }
+    // arrive: stop
+    for (let k = 0; k < 2; k++) { const x = MU[2].map((m, j) => m + SD[2][j] * randn()); S.push(2); X.push(x); ROUND.push(r); EPOCH.push(2); }
+  }
+  return { S, X, ROUND, EPOCH, events, N: S.length };
+}
+
+function zscore(X) {
+  const D = X[0].length, N = X.length, m = Array(D).fill(0), sd = Array(D).fill(0);
+  for (const x of X) for (let j = 0; j < D; j++) m[j] += x[j] / N;
+  for (const x of X) for (let j = 0; j < D; j++) sd[j] += (x[j] - m[j]) ** 2 / N;
+  for (let j = 0; j < D; j++) sd[j] = Math.sqrt(sd[j]);
+  return X.map(x => x.map((v, j) => (v - m[j]) / sd[j]));
+}
+
+function kmeans(Z, K, seed, iters = 60) {
+  const r = mulberry32(seed), N = Z.length, D = Z[0].length;
+  const C = [Z[Math.floor(r() * N)].slice()];
+  while (C.length < K) { // k-means++
+    const d2 = Z.map(z => Math.min(...C.map(c => c.reduce((s, v, j) => s + (v - z[j]) ** 2, 0))));
+    let tot = d2.reduce((a, b) => a + b, 0), u = r() * tot, i = 0; for (; i < N - 1; i++) { u -= d2[i]; if (u <= 0) break; }
+    C.push(Z[i].slice());
+  }
+  let L = new Array(N).fill(0);
+  for (let it = 0; it < iters; it++) {
+    let changed = 0;
+    for (let i = 0; i < N; i++) { let b = 0, bd = Infinity; for (let k = 0; k < K; k++) { let d = 0; for (let j = 0; j < D; j++) d += (Z[i][j] - C[k][j]) ** 2; if (d < bd) { bd = d; b = k; } } if (L[i] !== b) { changed++; L[i] = b; } }
+    const S = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(0);
+    for (let i = 0; i < N; i++) { n[L[i]]++; for (let j = 0; j < D; j++) S[L[i]][j] += Z[i][j]; }
+    for (let k = 0; k < K; k++) if (n[k]) for (let j = 0; j < D; j++) C[k][j] = S[k][j] / n[k];
+    if (!changed) break;
+  }
+  return { L, C };
+}
+
+// ---------------- HMM (diagonal Gaussian emissions) ----------------
+const LOG2PI = Math.log(2 * Math.PI);
+function initFromLabels(Z, L, K) {
+  const D = Z[0].length, mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0)), n = Array(K).fill(1e-9);
+  for (let i = 0; i < Z.length; i++) { n[L[i]]++; for (let j = 0; j < D; j++) mu[L[i]][j] += Z[i][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= n[k];
+  for (let i = 0; i < Z.length; i++) for (let j = 0; j < D; j++) va[L[i]][j] += (Z[i][j] - mu[L[i]][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / n[k], 0.01);
+  const A = transCount(L, K, 1);
+  return { K, D, pi: Array(K).fill(1 / K), A, mu, va };
+}
+function logEmis(m, Z) {
+  const N = Z.length, K = m.K, D = m.D, out = new Array(N);
+  const c = m.va.map(v => -0.5 * v.reduce((s, x) => s + Math.log(x) + LOG2PI, 0));
+  for (let t = 0; t < N; t++) { const row = new Float64Array(K); for (let k = 0; k < K; k++) { let s = c[k]; for (let j = 0; j < D; j++) s -= 0.5 * (Z[t][j] - m.mu[k][j]) ** 2 / m.va[k][j]; row[k] = s; } out[t] = row; }
+  return out;
+}
+function forwardBackward(m, Z, segs) {
+  // segs: list of [start, end) sequences treated as independent (rounds or halves)
+  const K = m.K, N = Z.length, LE = logEmis(m, Z);
+  const alpha = Array.from({ length: N }, () => new Float64Array(K)), beta = Array.from({ length: N }, () => new Float64Array(K));
+  const scale = new Float64Array(N); let ll = 0;
+  const B = new Array(N);
+  for (let t = 0; t < N; t++) { let mx = -Infinity; for (let k = 0; k < K; k++) mx = Math.max(mx, LE[t][k]); const b = new Float64Array(K); for (let k = 0; k < K; k++) b[k] = Math.exp(LE[t][k] - mx); B[t] = b; ll += mx; }
+  for (const [s0, s1] of segs) {
+    for (let t = s0; t < s1; t++) {
+      let tot = 0;
+      for (let k = 0; k < K; k++) { let a = 0; if (t === s0) a = m.pi[k]; else for (let i = 0; i < K; i++) a += alpha[t - 1][i] * m.A[i][k]; alpha[t][k] = a * B[t][k]; tot += alpha[t][k]; }
+      tot = tot || 1e-300; scale[t] = tot; for (let k = 0; k < K; k++) alpha[t][k] /= tot; ll += Math.log(tot);
+    }
+    for (let k = 0; k < K; k++) beta[s1 - 1][k] = 1;
+    for (let t = s1 - 2; t >= s0; t--) for (let i = 0; i < K; i++) { let b = 0; for (let k = 0; k < K; k++) b += m.A[i][k] * B[t + 1][k] * beta[t + 1][k]; beta[t][i] = b / scale[t + 1]; }
+  }
+  return { alpha, beta, B, scale, ll };
+}
+function emStep(m, Z, segs) {
+  const K = m.K, D = m.D, N = Z.length, fb = forwardBackward(m, Z, segs);
+  const G = Array.from({ length: N }, () => new Float64Array(K));
+  for (let t = 0; t < N; t++) { let s = 0; for (let k = 0; k < K; k++) { G[t][k] = fb.alpha[t][k] * fb.beta[t][k]; s += G[t][k]; } for (let k = 0; k < K; k++) G[t][k] /= s || 1; }
+  const Xi = Array.from({ length: K }, () => Array(K).fill(0)), pi = Array(K).fill(0);
+  for (const [s0, s1] of segs) {
+    for (let k = 0; k < K; k++) pi[k] += G[s0][k];
+    const xi = new Float64Array(K * K);
+    for (let t = s0; t < s1 - 1; t++) {
+      let tot = 0; const at = fb.alpha[t], bn = fb.B[t + 1], be = fb.beta[t + 1];
+      for (let i = 0; i < K; i++) { const Ai = m.A[i], ai = at[i]; for (let k = 0; k < K; k++) { const v = ai * Ai[k] * bn[k] * be[k]; xi[i * K + k] = v; tot += v; } }
+      tot = tot || 1;
+      for (let i = 0; i < K; i++) for (let k = 0; k < K; k++) Xi[i][k] += xi[i * K + k] / tot;
+    }
+  }
+  const A = Xi.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => Math.max(v / s, 1e-6)); }).map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(v => v / s); });
+  const gs = Array(K).fill(1e-9), mu = Array.from({ length: K }, () => Array(D).fill(0)), va = Array.from({ length: K }, () => Array(D).fill(0));
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) { gs[k] += G[t][k]; for (let j = 0; j < D; j++) mu[k][j] += G[t][k] * Z[t][j]; }
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) mu[k][j] /= gs[k];
+  for (let t = 0; t < N; t++) for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] += G[t][k] * (Z[t][j] - mu[k][j]) ** 2;
+  for (let k = 0; k < K; k++) for (let j = 0; j < D; j++) va[k][j] = Math.max(va[k][j] / gs[k], 0.01);
+  const ps = pi.reduce((a, b) => a + b, 0);
+  return { model: { K, D, pi: pi.map(v => Math.max(v / ps, 1e-6)), A, mu, va }, ll: fb.ll, G };
+}
+function fitHMM(Z, segs, K, seed, maxIt = 60) {
+  const km = kmeans(Z, K, seed);
+  let m = initFromLabels(Z, km.L, K), prev = -Infinity, ll = -Infinity;
+  for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; }
+  return { m, ll };
+}
+const SEEDS = [3, 7, 11, 13, 17, 19];
+function inertia(Z, r) { let s = 0; for (let i = 0; i < Z.length; i++) { const c = r.C[r.L[i]]; for (let j = 0; j < c.length; j++) s += (Z[i][j] - c[j]) ** 2; } return s; }
+function kmeansStarts(Z, K) { const sols = []; for (const sd of SEEDS) { const r = kmeans(Z, K, sd); const I = inertia(Z, r); if (!sols.some(x => Math.abs(x.I - I) < 1e-6 * I)) sols.push({ L: r.L, C: r.C, I }); } return sols.sort((a, b) => a.I - b.I); }
+function fitFrom(Z, segs, L, K, maxIt = 60) { let m = initFromLabels(Z, L, K), prev = -Infinity, ll = -Infinity; for (let it = 0; it < maxIt; it++) { const r = emStep(m, Z, segs); m = r.model; ll = r.ll; if (ll - prev < 1e-4 * Math.abs(ll)) break; prev = ll; } return { m, ll }; }
+function fitMulti(Z, segs, K, maxIt = 60) { let best = null; for (const s of kmeansStarts(Z, K)) { const f = fitFrom(Z, segs, s.L, K, maxIt); if (!best || f.ll > best.ll) best = Object.assign(f, { init: s.L }); } return best; }
+function logLik(m, Z, segs) { return forwardBackward(m, Z, segs).ll; }
+function viterbi(m, Z, segs) {
+  const K = m.K, N = Z.length, LE = logEmis(m, Z), lA = m.A.map(r => r.map(v => Math.log(v))), out = new Array(N);
+  for (const [s0, s1] of segs) {
+    let dp = m.pi.map((p, k) => Math.log(p) + LE[s0][k]); const bp = [];
+    for (let t = s0 + 1; t < s1; t++) {
+      const nd = [], b = [];
+      for (let k = 0; k < K; k++) { let best = -Infinity, bi = 0; for (let i = 0; i < K; i++) { const v = dp[i] + lA[i][k]; if (v > best) { best = v; bi = i; } } nd.push(best + LE[t][k]); b.push(bi); }
+      dp = nd; bp.push(b);
+    }
+    let k = dp.indexOf(Math.max(...dp)); out[s1 - 1] = k;
+    for (let t = s1 - 1; t > s0; t--) { k = bp[t - s0 - 1][k]; out[t - 1] = k; }
+  }
+  return out;
+}
+
+// ---------------- scoring helpers ----------------
+function transCount(L, K, prior = 0, segs = null) {
+  const C = Array.from({ length: K }, () => Array(K).fill(prior));
+  for (let t = 1; t < L.length; t++) if (!segs || !segStarts.has(t)) C[L[t - 1]][L[t]]++;
+  return C.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => v / s); });
+}
+function matchLabels(truth, L, K, Kt = 4) {
+  // returns map from label -> truth state maximizing agreement (allows K != Kt: greedy for extra labels)
+  const C = Array.from({ length: K }, () => Array(Kt).fill(0));
+  for (let i = 0; i < L.length; i++) C[L[i]][truth[i]]++;
+  if (K === Kt) { let best = null, bs = -1; for (const p of permutations(K)) { let s = 0; for (let k = 0; k < K; k++) s += C[k][p[k]]; if (s > bs) { bs = s; best = p; } } return best; }
+  return C.map(r => r.indexOf(Math.max(...r)));
+}
+const relabel = (L, map) => L.map(v => map[v]);
+const accuracy = (a, b) => a.reduce((s, v, i) => s + (v === b[i]), 0) / a.length;
+const switches = L => { let s = 0; for (let t = 1; t < L.length; t++) if (L[t] !== L[t - 1]) s++; return s; };
+const dwells = L => { const d = []; let n = 1; for (let t = 1; t < L.length; t++) { if (L[t] === L[t - 1]) n++; else { d.push(n); n = 1; } } d.push(n); return d; };
+function cramersV(a, b, Ka, Kb) {
+  const N = a.length, C = Array.from({ length: Ka }, () => Array(Kb).fill(0));
+  for (let i = 0; i < N; i++) C[a[i]][b[i]]++;
+  const ra = C.map(r => r.reduce((x, y) => x + y, 0)), cb = Array(Kb).fill(0); C.forEach(r => r.forEach((v, j) => cb[j] += v));
+  let chi = 0; for (let i = 0; i < Ka; i++) for (let j = 0; j < Kb; j++) { const e = ra[i] * cb[j] / N; if (e > 0) chi += (C[i][j] - e) ** 2 / e; }
+  return Math.sqrt(chi / (N * (Math.min(Ka, Kb) - 1)));
+}
+function acf(x, maxLag) { const n = x.length, m = x.reduce((a, b) => a + b, 0) / n; let v = 0; for (const u of x) v += (u - m) ** 2; const out = []; for (let l = 0; l <= maxLag; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += (x[i] - m) * (x[i + l] - m); out.push(s / v); } return out; }
+function shuffled(a, r) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+// ---------------- state ----------------
+let D, Z, KM, KMmap, KMlab, roundSegs, segStarts, EM = null, HM = null, HMlab = null, HMinit = null, curRound = 6;
+
+function setup(seed) {
+  D = simulate(seed); Z = zscore(D.X);
+  roundSegs = []; let s0 = 0; for (let t = 1; t <= D.N; t++) if (t === D.N || D.ROUND[t] !== D.ROUND[t - 1]) { roundSegs.push([s0, t]); s0 = t; }
+  segStarts = new Set(roundSegs.map(s => s[0]));
+  const starts = kmeansStarts(Z, 4); KM = starts[0]; KMmap = matchLabels(D.S, KM.L, 4); KMlab = relabel(KM.L, KMmap);
+  const occ = [0, 0, 0, 0]; D.S.forEach(s => occ[s]++);
+  $('sessionInfo').textContent = `${(D.N * BIN / 60).toFixed(1)} min, ${D.N.toLocaleString('en-US')} bins, ${NROUND} rounds · time in each state: ${occ.map(o => Math.round(100 * o / D.N) + '%').join(', ')}`;
+  HM = null; HMlab = null; ensureHMM();
+  resetEM();
+  drawAll();
+}
+
+// ---------------- drawing ----------------
+function keyHtml(id) { $(id).innerHTML = STATES.map((s, i) => `<span style="--c:${COLS[i]}">${s}</span>`).join(''); }
+function roundRange(r) { return roundSegs[r - 1]; }
+
+function drawTrace() {
+  const svg = clear($('traceSvg')), W = 700, L = 104, R = 14, top = 8;
+  const [s0, s1] = roundRange(curRound), n = s1 - s0;
+  const xs = t => L + (t - s0) / (n - 1) * (W - L - R);
+  // state band
+  for (let t = s0; t < s1; t++) svg.appendChild(el('rect', { x: xs(t), y: top, width: (W - L - R) / n + 0.6, height: 22, fill: COLS[D.S[t]] }));
+  svg.appendChild(txt(L - 8, top + 15, 'true state', { anchor: 'end', size: 11 }));
+  const rows = [0, 1, 2, 3], H = 82, y0 = top + 36;
+  rows.forEach((j, ri) => {
+    const vals = []; for (let t = s0; t < s1; t++) vals.push(D.X[t][j]);
+    let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 1e-6) hi = lo + 1;
+    const yb = y0 + ri * (H + 12), ys = v => yb + H - (v - lo) / (hi - lo) * H;
+    svg.appendChild(el('line', { x1: L, y1: yb + H, x2: W - R, y2: yb + H, stroke: AX }));
+    let d = ''; for (let t = s0; t < s1; t++) d += (t === s0 ? 'M' : 'L') + xs(t).toFixed(1) + ' ' + ys(D.X[t][j]).toFixed(1);
+    svg.appendChild(el('path', { d, fill: 'none', stroke: '#dbe9f6', 'stroke-width': 1.1 }));
+    svg.appendChild(txt(L - 8, yb + H / 2, FEAT[j], { anchor: 'end', size: 11, fill: '#cfe2f3' }));
+    svg.appendChild(txt(L - 8, yb + H / 2 + 14, UNITS[j], { anchor: 'end', size: 10 }));
+    svg.appendChild(txt(L - 3, yb + 9, hi.toFixed(j === 0 ? 1 : 0), { anchor: 'end', size: 9 }));
+    svg.appendChild(txt(L - 3, yb + H, lo.toFixed(j === 0 ? 1 : 0), { anchor: 'end', size: 9 }));
+  });
+  const yEnd = y0 + 4 * (H + 12) - 12;
+  D.events.filter(e => e.round === curRound - 1).forEach(e => {
+    if (e.t < s0 || e.t >= s1) return;
+    const c = e.type === 'reward' ? '#ffd47a' : e.type === 'return' ? '#f0a0c8' : '#9fc4e4';
+    svg.appendChild(el('line', { x1: xs(e.t), y1: top, x2: xs(e.t), y2: yEnd, stroke: c, 'stroke-dasharray': '4 3', 'stroke-width': 1.3 }));
+  });
+  for (let sec = 0; sec <= n * BIN; sec += 10) svg.appendChild(txt(xs(s0 + sec / BIN), yEnd + 16, sec + ' s', { anchor: 'middle', size: 10.5 }));
+  svg.appendChild(txt(W - R, yEnd + 16, '', {}));
+  const ky = 450; [['round start', '#9fc4e4'], ['reward', '#ffd47a'], ['return begins', '#f0a0c8']].forEach(([l, c], i) => { svg.appendChild(el('line', { x1: L + i * 150, y1: ky - 4, x2: L + 22 + i * 150, y2: ky - 4, stroke: c, 'stroke-dasharray': '4 3', 'stroke-width': 1.5 })); svg.appendChild(txt(L + 28 + i * 150, ky, l, { size: 11, fill: '#cfe2f3' })); });
+}
+
+function drawDendro() {
+  const svg = clear($('dendroSvg')), W = 700, L = 30, R = 14, T = 10, Hh = 220;
+  const r = mulberry32(11), idx = []; const used = new Set();
+  while (idx.length < 300) { const i = Math.floor(r() * D.N); if (!used.has(i)) { used.add(i); idx.push(i); } }
+  const P = idx.map(i => Z[i]), n = P.length;
+  // Ward linkage with Lance-Williams on squared Euclidean distance
+  const dist = Array.from({ length: n }, (_, i) => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { let s = 0; for (let k = 0; k < 4; k++) s += (P[i][k] - P[j][k]) ** 2; dist[i][j] = dist[j][i] = s; }
+  const size = Array(n).fill(1), active = new Set([...Array(n).keys()]), node = [...Array(n).keys()].map(i => ({ leaf: i, h: 0 }));
+  const merges = [];
+  while (active.size > 1) {
+    let bi = -1, bj = -1, bd = Infinity; const act = [...active];
+    for (let a = 0; a < act.length; a++) for (let b = a + 1; b < act.length; b++) { const d = dist[act[a]][act[b]]; if (d < bd) { bd = d; bi = act[a]; bj = act[b]; } }
+    for (const k of active) if (k !== bi && k !== bj) {
+      const si = size[bi], sj = size[bj], sk = size[k];
+      dist[bi][k] = dist[k][bi] = ((si + sk) * dist[bi][k] + (sj + sk) * dist[bj][k] - sk * bd) / (si + sj + sk);
+    }
+    node[bi] = { l: node[bi], r: node[bj], h: Math.sqrt(bd) }; size[bi] += size[bj]; active.delete(bj); merges.push(Math.sqrt(bd));
+  }
+  const root = node[[...active][0]];
+  const order = []; const walk = nd => { if (nd.leaf !== undefined) order.push(nd.leaf); else { walk(nd.l); walk(nd.r); } }; walk(root);
+  const pos = {}; order.forEach((leaf, i) => pos[leaf] = i);
+  const maxH = root.h, xs = i => L + (i + 0.5) / n * (W - L - R), ys = h => T + Hh - Math.sqrt(h / maxH) * Hh;
+  const cutH = [...merges].sort((a, b) => b - a)[3 - 1] * 0.98; // cut below the 3 highest merges -> 4 groups
+  const draw = nd => { if (nd.leaf !== undefined) return { x: xs(pos[nd.leaf]), h: 0 }; const a = draw(nd.l), b = draw(nd.r); const y = ys(nd.h);
+    svg.appendChild(el('path', { d: `M${a.x} ${ys(a.h)}V${y}H${b.x}V${ys(b.h)}`, fill: 'none', stroke: nd.h > cutH ? 'rgba(200,220,240,.75)' : 'rgba(160,190,220,.5)', 'stroke-width': nd.h > cutH ? 1.4 : 0.8 })); return { x: (a.x + b.x) / 2, h: nd.h }; };
+  draw(root);
+  svg.appendChild(el('line', { x1: L, y1: ys(cutH), x2: W - R, y2: ys(cutH), stroke: '#ffd47a', 'stroke-dasharray': '5 4' }));
+  svg.appendChild(txt(W - R, ys(cutH) - 5, 'cut into 4 groups', { anchor: 'end', fill: '#ffd47a', size: 11 }));
+  order.forEach((leaf, i) => svg.appendChild(el('rect', { x: xs(i) - (W - L - R) / n / 2, y: T + Hh + 6, width: (W - L - R) / n + 0.4, height: 16, fill: COLS[D.S[idx[leaf]]] })));
+  svg.appendChild(txt(L, T + Hh + 44, 'true state of each moment (300 drawn at random from the session)', { size: 11 }));
+  // groups from the cut, scored against truth
+  const grp = new Array(n); let g = 0; const assign = (nd, lab) => { if (nd.leaf !== undefined) { grp[nd.leaf] = lab; return; } assign(nd.l, lab); assign(nd.r, lab); };
+  const cutWalk = nd => { if (nd.leaf !== undefined || nd.h <= cutH) { assign(nd, g++); return; } cutWalk(nd.l); cutWalk(nd.r); }; cutWalk(root);
+  const truthS = idx.map(i => D.S[i]); const mp = matchLabels(truthS, grp, Math.max(g, 4));
+  const acc = accuracy(relabel(grp, mp), truthS); const kmAcc = accuracy(idx.map(i => KMlab[i]), truthS);
+  $('dendroCap').innerHTML = `The tree (Ward linkage, Euclidean distance on z-scored measures) joins similar moments; the strip under the leaves shows each moment&rsquo;s true state, and the dashed line cuts the tree into four groups. Matched to the true states, the four groups are right for <strong>${Math.round(100 * acc)}%</strong> of these moments; k-means is right for <strong>${Math.round(100 * kmAcc)}%</strong> of the same moments. Both use only what each moment looks like.`;
+}
+
+function drawScatter() {
+  const svg = clear($('scatterSvg')), W = 700, H = 380, L = 60, R = 170, T = 14, B = 46;
+  const mode = $('scatterColor').value, r = mulberry32(5);
+  const xs = v => L + v / 1.8 * (W - L - R), ys = v => T + (1 - v / 100) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  for (const v of [0, 0.5, 1, 1.5]) svg.appendChild(txt(xs(v), H - B + 16, v.toFixed(1), { anchor: 'middle' }));
+  for (const v of [0, 25, 50, 75, 100]) svg.appendChild(txt(L - 6, ys(v) + 4, String(v), { anchor: 'end' }));
+  svg.appendChild(txt((L + W - R) / 2, H - 8, 'speed (m/s)', { anchor: 'middle', size: 12.5 }));
+  svg.appendChild(txt(16, (T + H - B) / 2, 'turning speed (deg/s)', { anchor: 'middle', size: 12.5, extra: { transform: `rotate(-90 16 ${(T + H - B) / 2})` } }));
+  for (let k = 0; k < 1500; k++) { const i = Math.floor(r() * D.N); const x = Math.min(D.X[i][0], 1.8), y = Math.min(D.X[i][1], 100); const c = mode === 'truth' ? COLS[D.S[i]] : COLS[KMlab[i]];
+    svg.appendChild(el('circle', { cx: xs(x), cy: ys(y), r: 2.3, fill: c, opacity: 0.75 })); }
+  const lab = mode === 'truth' ? STATES : STATES.map(s => 'cluster matching ' + s);
+  lab.forEach((s, i) => { svg.appendChild(el('rect', { x: W - R + 14, y: T + 10 + i * 40, width: 11, height: 11, fill: COLS[i] }));
+    const words = s.split(' '); const l1 = words.slice(0, 3).join(' '), l2 = words.slice(3).join(' ');
+    svg.appendChild(txt(W - R + 30, T + 20 + i * 40, l1, { fill: '#cfe2f3', size: 11.5 })); if (l2) svg.appendChild(txt(W - R + 30, T + 34 + i * 40, l2, { fill: '#cfe2f3', size: 11.5 })); });
+}
+
+function strip(svg, y, labels, s0, s1, title) {
+  const W = 700, L = 150, R = 14, n = s1 - s0;
+  for (let t = s0; t < s1; t++) svg.appendChild(el('rect', { x: L + (t - s0) / n * (W - L - R), y, width: (W - L - R) / n + 0.6, height: 26, fill: COLS[labels[t]] }));
+  svg.appendChild(txt(L - 10, y + 17, title, { anchor: 'end', size: 12, fill: '#cfe2f3' }));
+}
+function timeAxis(svg, y, s0, s1) { const W = 700, L = 150, R = 14, n = s1 - s0; for (let sec = 0; sec <= n * BIN; sec += 10) svg.appendChild(txt(L + (sec / BIN) / n * (W - L - R), y, sec + ' s', { anchor: 'middle', size: 10.5 })); }
+
+function statHtml(items) { return items.map(([v, l]) => `<div class="stat"><div class="big">${v}</div><div class="lab">${l}</div></div>`).join(''); }
+function drawStrip() {
+  const svg = clear($('stripSvg')), [s0, s1] = roundRange(curRound);
+  strip(svg, 8, D.S, s0, s1, 'true state'); strip(svg, 46, KMlab, s0, s1, 'k-means'); timeAxis(svg, 96, s0, s1);
+  const st = ['walk and look', 'walk straight', 'start or stop', 'stand and scan'];
+  st.forEach((s, i) => { svg.appendChild(el('rect', { x: 150 + i * 135, y: 118, width: 11, height: 11, fill: COLS[i] })); svg.appendChild(txt(166 + i * 135, 128, s, { size: 11, fill: '#cfe2f3' })); });
+  $('kmStats').innerHTML = statHtml([[Math.round(100 * accuracy(KMlab, D.S)) + '%', 'of bins correct (k-means)'], [switches(KMlab).toLocaleString('en-US'), 'switches (k-means)'], [switches(D.S).toLocaleString('en-US'), 'switches (true)'], [median(dwells(KMlab)) * BIN + ' s', 'median stay (k-means)'], [median(dwells(D.S)) * BIN + ' s', 'median stay (true)']]);
+}
+
+function drawACF() {
+  const svg = clear($('acfSvg')), L = 56, W1 = 430, T = 14, H = 300, B = 46, maxLag = 40;
+  const xs = l => L + l / maxLag * (W1 - L - 10), ys = v => T + (1 - (v + 0.1) / 1.1) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W1 - 10, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  for (const v of [0, 0.5, 1]) svg.appendChild(txt(L - 6, ys(v) + 4, v.toFixed(1), { anchor: 'end' }));
+  for (const s of [0, 2.5, 5, 7.5, 10]) svg.appendChild(txt(xs(s / BIN), H - B + 16, s + ' s', { anchor: 'middle', size: 10.5 }));
+  svg.appendChild(txt((L + W1) / 2, H - 10, 'time apart', { anchor: 'middle', size: 12.5 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'autocorrelation', { anchor: 'middle', size: 12.5, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  const fc = ['#6fc3ff', '#ffb55c', '#9ae08a', '#e59ad0'];
+  for (let j = 0; j < 4; j++) { const a = acf(D.X.map(x => x[j]), maxLag); let d = ''; a.forEach((v, l) => d += (l ? 'L' : 'M') + xs(l) + ' ' + ys(v)); svg.appendChild(el('path', { d, fill: 'none', stroke: fc[j], 'stroke-width': 2 }));
+    svg.appendChild(el('line', { x1: W1 - 150, y1: T + 10 + j * 17, x2: W1 - 132, y2: T + 10 + j * 17, stroke: fc[j], 'stroke-width': 2 })); svg.appendChild(txt(W1 - 126, T + 14 + j * 17, FEAT[j], { size: 11, fill: '#cfe2f3' })); }
+  // right: P(same state next bin)
+  const same = L2 => { let s = 0; for (let t = 1; t < L2.length; t++) s += L2[t] === L2[t - 1]; return s / (L2.length - 1); };
+  const shuf = shuffled(D.S, mulberry32(3));
+  const bars = [['true states', same(D.S), '#9fc4e4'], ['k-means', same(KMlab), '#ffb55c'], ['true, shuffled', same(shuf), '#7a8ea3']];
+  const x0 = 480, bw = 50, ysb = v => T + (1 - v) * (H - T - B);
+  svg.appendChild(el('line', { x1: x0 - 6, y1: H - B, x2: 690, y2: H - B, stroke: AX }));
+  bars.forEach(([l, v, c], i) => { const x = x0 + i * 72; svg.appendChild(el('rect', { x, y: ysb(v), width: bw, height: H - B - ysb(v), fill: c, rx: 3 })); svg.appendChild(txt(x + bw / 2, ysb(v) - 6, Math.round(100 * v) + '%', { anchor: 'middle', fill: '#e8eef5', size: 12 }));
+    l.split(', ').forEach((p, k) => svg.appendChild(txt(x + bw / 2, H - B + 16 + k * 13, p, { anchor: 'middle', size: 10.5 }))); });
+  svg.appendChild(txt(585, T + 4, 'same state in the next bin', { anchor: 'middle', size: 12, fill: '#cfe2f3' }));
+}
+
+function heat(svg, M, x0, y0, size, title, labels = true) {
+  const K = M.length, c = size / K;
+  svg.appendChild(txt(x0 + size / 2, y0 - 10, title, { anchor: 'middle', size: 12.5, fill: '#cfe2f3' }));
+  for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) { const v = M[i][j];
+    svg.appendChild(el('rect', { x: x0 + j * c, y: y0 + i * c, width: c - 2, height: c - 2, fill: `rgba(78,154,216,${0.08 + 0.92 * v})`, rx: 3 }));
+    svg.appendChild(txt(x0 + j * c + c / 2 - 1, y0 + i * c + c / 2 + 4, v < 0.005 ? '0' : v.toFixed(2), { anchor: 'middle', size: c > 40 ? 11.5 : 9.5, fill: v > 0.55 ? '#0b1a2a' : '#e8eef5' })); }
+  if (labels) for (let i = 0; i < K; i++) { svg.appendChild(el('rect', { x: x0 - 14, y: y0 + i * c + c / 2 - 5, width: 10, height: 10, fill: COLS[i] })); svg.appendChild(el('rect', { x: x0 + i * c + c / 2 - 6, y: y0 + size + 4, width: 10, height: 10, fill: COLS[i] })); }
+}
+function drawTM() {
+  const svg = clear($('tmSvg'));
+  heat(svg, transCount(D.S, 4, 0, true), 80, 40, 220, 'true states');
+  heat(svg, transCount(KMlab, 4, 0, true), 420, 40, 220, 'k-means clusters');
+  svg.appendChild(txt(80, 290, 'rows: state now · columns: state next · colored squares: the four states in the order of Figure 1', { size: 11 }));
+}
+
+function drawDiagram() {
+  const svg = clear($('diagSvg')), A = transCount(D.S, 4, 0, true), occ = [0, 0, 0, 0]; D.S.forEach(s => occ[s]++);
+  const P = [[200, 90], [500, 90], [350, 250], [120, 250]]; P[3] = [600, 250]; P[2] = [350, 250];
+  // place: walk&look top-left, walk straight top-right, start/stop bottom-middle, stand&scan bottom-left
+  const pos = [[200, 105], [520, 105], [400, 265], [110, 265]];
+  const rad = occ.map(o => 26 + 40 * Math.sqrt(o / D.N));
+  const defs = el('defs', {}); const mk = el('marker', { id: 'arw', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }); mk.appendChild(el('path', { d: 'M0 0L10 5L0 10z', fill: '#cfe2f3' })); defs.appendChild(mk); svg.appendChild(defs);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { if (i === j || A[i][j] < 0.01) continue;
+    const [x1, y1] = pos[i], [x2, y2] = pos[j], dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), nx = -dy / d * 11, ny = dx / d * 11;
+    const sx = x1 + dx / d * rad[i] + nx, sy = y1 + dy / d * rad[i] + ny, ex = x2 - dx / d * (rad[j] + 4) + nx, ey = y2 - dy / d * (rad[j] + 4) + ny;
+    svg.appendChild(el('line', { x1: sx, y1: sy, x2: ex, y2: ey, stroke: '#cfe2f3', 'stroke-width': 1 + 10 * A[i][j], opacity: 0.8, 'marker-end': 'url(#arw)' }));
+    svg.appendChild(txt((sx + ex) / 2 + nx * 1.6, (sy + ey) / 2 + ny * 1.6 + 4, A[i][j].toFixed(2), { anchor: 'middle', size: 11, fill: '#ffd47a' })); }
+  for (let k = 0; k < 4; k++) { svg.appendChild(el('circle', { cx: pos[k][0], cy: pos[k][1], r: rad[k], fill: COLS[k], opacity: 0.9 }));
+    const w = STATES[k].split(' '); const a = w.slice(0, 2).join(' '), b = w.slice(2).join(' ');
+    svg.appendChild(txt(pos[k][0], pos[k][1] - 3, a, { anchor: 'middle', size: 11.5, fill: '#0b1a2a', weight: 600 })); svg.appendChild(txt(pos[k][0], pos[k][1] + 11, b, { anchor: 'middle', size: 11.5, fill: '#0b1a2a', weight: 600 }));
+    const ly = k < 2 ? pos[k][1] - rad[k] - 9 : pos[k][1] + rad[k] + 17; svg.appendChild(txt(pos[k][0], ly, `${Math.round(100 * occ[k] / D.N)}% of the time · stay ${A[k][k].toFixed(2)}`, { anchor: 'middle', size: 10.5 })); }
+}
+
+// ---- EM figure ----
+function resetEM() { const m = initFromLabels(Z, HMinit, 4); EM = { m, lls: [], iter: 0, G: null, done: false }; }
+function emIterate() { const r = emStep(EM.m, Z, roundSegs); EM.m = r.model; EM.G = r.G; EM.lls.push(r.ll / D.N); EM.iter++; const n = EM.lls.length; if (n > 1 && Math.abs(EM.lls[n - 1] - EM.lls[n - 2]) < 1e-5) EM.done = true; }
+function drawEM() {
+  const svg = clear($('llSvg')), L = 54, W = 340, T = 16, H = 250, B = 42;
+  const ll = EM.lls; svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - 10, y2: H - B, stroke: AX })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  svg.appendChild(txt((L + W) / 2, H - 8, 'iteration', { anchor: 'middle', size: 12 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'log-likelihood per bin', { anchor: 'middle', size: 11.5, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  if (ll.length) {
+    const lo = Math.min(...ll), hi = Math.max(...ll), span = Math.max(hi - lo, 0.01), nx = Math.max(ll.length, 10);
+    const xs = i => L + (i + 1) / nx * (W - L - 16), ys = v => T + (1 - (v - lo) / span) * (H - T - B);
+    let d = ''; ll.forEach((v, i) => d += (i ? 'L' : 'M') + xs(i) + ' ' + ys(v)); svg.appendChild(el('path', { d, fill: 'none', stroke: '#6fc3ff', 'stroke-width': 2 }));
+    ll.forEach((v, i) => svg.appendChild(el('circle', { cx: xs(i), cy: ys(v), r: 2.6, fill: '#6fc3ff' })));
+    svg.appendChild(txt(L - 4, T + 6, hi.toFixed(2), { anchor: 'end', size: 9.5 })); svg.appendChild(txt(L - 4, H - B, lo.toFixed(2), { anchor: 'end', size: 9.5 }));
+    for (const i of [1, Math.round(nx / 2), nx]) svg.appendChild(txt(xs(i - 1), H - B + 15, String(i), { anchor: 'middle', size: 10 }));
+  } else svg.appendChild(txt((L + W) / 2, H / 2, 'press “Run one iteration”', { anchor: 'middle', size: 12 }));
+  // matrix (matched to truth using current decoding)
+  const svg2 = clear($('emTmSvg'));
+  const lab = EM.G ? EM.G.map(g => g.indexOf(Math.max(...g))) : HMinit;
+  const mp = matchLabels(D.S, lab, 4), inv = []; mp.forEach((t, k) => inv[t] = k);
+  const A = inv.map(i => inv.map(j => EM.m.A[i][j]));
+  heat(svg2, A, 70, 30, 200, EM.iter ? `fitted transitions, iteration ${EM.iter}` : 'starting point: from k-means');
+  // posterior strip for current round
+  const svg3 = clear($('postSvg')), [s0, s1] = roundRange(curRound), Wp = 700, Lp = 150, Rp = 14, n = s1 - s0, bw = (Wp - Lp - Rp) / n;
+  strip(svg3, 8, D.S, s0, s1, 'true state');
+  if (EM.G) {
+    for (let t = s0; t < s1; t++) { let y = 46; for (let k = 0; k < 4; k++) { const h = EM.G[t][inv[k]] * 90; svg3.appendChild(el('rect', { x: Lp + (t - s0) * bw, y, width: bw + 0.6, height: h, fill: COLS[k] })); y += h; } }
+    svg3.appendChild(txt(Lp - 10, 95, 'state', { anchor: 'end', size: 12, fill: '#cfe2f3' })); svg3.appendChild(txt(Lp - 10, 110, 'probabilities', { anchor: 'end', size: 12, fill: '#cfe2f3' }));
+  } else svg3.appendChild(txt(Lp, 95, 'State probabilities appear after the first iteration.', { size: 12 }));
+  timeAxis(svg3, 156, s0, s1);
+  const acc = accuracy(relabel(lab, mp), D.S);
+  $('emInfo').textContent = EM.iter ? `${EM.iter} iteration${EM.iter > 1 ? 's' : ''} · ${Math.round(100 * acc)}% of bins assigned to the right state${EM.done ? ' · converged' : ''}` : `start: k-means, ${Math.round(100 * acc)}% right`;
+  $('emStep').disabled = EM.done; $('emRun').disabled = EM.done;
+}
+
+// ---- final HMM, decoding and scores ----
+function ensureHMM() {
+  if (HM) return;
+  const f = fitMulti(Z, roundSegs, 4); HM = f.m; HMinit = f.init;
+  const v = viterbi(HM, Z, roundSegs); const mp = matchLabels(D.S, v, 4); HMlab = relabel(v, mp);
+}
+function drawDecoding() {
+  ensureHMM();
+  const svg = clear($('strip3Svg')), [s0, s1] = roundRange(curRound);
+  strip(svg, 8, D.S, s0, s1, 'true state'); strip(svg, 46, KMlab, s0, s1, 'k-means'); strip(svg, 84, HMlab, s0, s1, 'HMM (Viterbi)'); timeAxis(svg, 132, s0, s1);
+  ['walk and look', 'walk straight', 'start or stop', 'stand and scan'].forEach((s, i) => { svg.appendChild(el('rect', { x: 150 + i * 135, y: 160, width: 11, height: 11, fill: COLS[i] })); svg.appendChild(txt(166 + i * 135, 170, s, { size: 11, fill: '#cfe2f3' })); });
+  const At = transCount(D.S, 4, 0, true), Ah = transCount(HMlab, 4, 0, true), Ak = transCount(KMlab, 4, 0, true);
+  const rows = [['Bins in the right state', '—', Math.round(100 * accuracy(KMlab, D.S)) + '%', Math.round(100 * accuracy(HMlab, D.S)) + '%'],
+    ['Switches between states', switches(D.S).toLocaleString('en-US'), switches(KMlab).toLocaleString('en-US'), switches(HMlab).toLocaleString('en-US')],
+    ['Median stay', median(dwells(D.S)) * BIN + ' s', median(dwells(KMlab)) * BIN + ' s', median(dwells(HMlab)) * BIN + ' s'],
+    ['Stay probability, stand and scan', At[3][3].toFixed(2), Ak[3][3].toFixed(2), Ah[3][3].toFixed(2)],
+    ['Jumps from standing straight to walking', (At[3][0] + At[3][1]).toFixed(3), (Ak[3][0] + Ak[3][1]).toFixed(3), (Ah[3][0] + Ah[3][1]).toFixed(3)]];
+  $('scoreTable').innerHTML = '<tr><th></th><th class="num">Truth</th><th class="num">k-means</th><th class="num">HMM</th></tr>' + rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">${v}</td>`).join('')}</tr>`).join('');
+  // confusion
+  const cs = clear($('confSvg')), C = Array.from({ length: 4 }, () => Array(4).fill(0)); D.S.forEach((s, i) => C[s][HMlab[i]]++);
+  const M = C.map(r => { const s = r.reduce((a, b) => a + b, 0) || 1; return r.map(v => v / s); });
+  heat(cs, M, 250, 34, 200, 'share of each true state given each HMM state', true);
+  STATES.forEach((s, i) => cs.appendChild(txt(226, 34 + i * 50 + 29, s, { anchor: 'end', size: 11.5, fill: '#cfe2f3' })));
+  cs.appendChild(txt(350, 270, 'columns: HMM state (matched)', { anchor: 'middle', size: 11 }));
+  cs.appendChild(txt(120, 20, 'rows: true state', { anchor: 'middle', size: 11 }));
+}
+
+// ---- choosing K ----
+function runK() {
+  $('kInfo').textContent = 'Fitting…'; $('kRun').disabled = true;
+  setTimeout(() => {
+    const half = Math.floor(roundSegs.length / 2);
+    const segA = roundSegs.slice(0, half), segB = roundSegs.slice(half);
+    const sub = segs => { const idx = []; const ns = []; let o = 0; for (const [a, b] of segs) { for (let t = a; t < b; t++) idx.push(t); ns.push([o, o + b - a]); o += b - a; } return { Zs: idx.map(t => Z[t]), segs: ns, n: idx.length }; };
+    const A = sub(segA), Bh = sub(segB), out = [];
+    for (let K = 2; K <= 7; K++) {
+      const best = S => fitMulti(S.Zs, S.segs, K, 40).m;
+      const mA = best(A), mB = best(Bh);
+      const hold = (logLik(mA, Bh.Zs, Bh.segs) / Bh.n + logLik(mB, A.Zs, A.segs) / A.n) / 2;
+      const vA = viterbi(mA, Z, roundSegs), vB = viterbi(mB, Z, roundSegs);
+      const mp = matchLabels(vA, vB, K, K); const agree = accuracy(relabel(vB, mp), vA);
+      out.push([K, hold, agree]);
+    }
+    drawK(out); $('kInfo').textContent = 'Done. Each half fitted from several k-means starting points; the best fit kept.'; $('kRun').disabled = false;
+  }, 30);
+}
+function drawK(res) {
+  const svg = clear($('kSvg')), L = 64, R = 64, T = 20, W = 700, H = 300, B = 46;
+  const hl = res.map(r => r[1]), lo = Math.min(...hl), hi = Math.max(...hl), span = Math.max(hi - lo, 0.01);
+  const xs = K => L + (K - 2) / 5 * (W - L - R), ys = v => T + (1 - (v - lo) / span) * (H - T - B), ya = a => T + (1 - a) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: '#6fc3ff' })); svg.appendChild(el('line', { x1: W - R, y1: T, x2: W - R, y2: H - B, stroke: '#ffb55c' }));
+  res.forEach(r => svg.appendChild(txt(xs(r[0]), H - B + 16, 'K = ' + r[0], { anchor: 'middle', size: 11 })));
+  svg.appendChild(txt(L - 6, ys(hi) + 4, hi.toFixed(2), { anchor: 'end', size: 10, fill: '#6fc3ff' })); svg.appendChild(txt(L - 6, ys(lo) + 4, lo.toFixed(2), { anchor: 'end', size: 10, fill: '#6fc3ff' }));
+  for (const a of [0.5, 0.75, 1]) svg.appendChild(txt(W - R + 6, ya(a) + 4, Math.round(a * 100) + '%', { size: 10, fill: '#ffb55c' }));
+  svg.appendChild(txt(16, (T + H - B) / 2, 'held-out log-likelihood per bin', { anchor: 'middle', size: 11.5, fill: '#6fc3ff', extra: { transform: `rotate(-90 16 ${(T + H - B) / 2})` } }));
+  svg.appendChild(txt(W - 12, (T + H - B) / 2, 'agreement between halves', { anchor: 'middle', size: 11.5, fill: '#ffb55c', extra: { transform: `rotate(90 ${W - 12} ${(T + H - B) / 2})` } }));
+  let d = '', d2 = ''; res.forEach((r, i) => { d += (i ? 'L' : 'M') + xs(r[0]) + ' ' + ys(r[1]); d2 += (i ? 'L' : 'M') + xs(r[0]) + ' ' + ya(Math.max(r[2], 0.5)); });
+  svg.appendChild(el('path', { d, fill: 'none', stroke: '#6fc3ff', 'stroke-width': 2.2 })); svg.appendChild(el('path', { d: d2, fill: 'none', stroke: '#ffb55c', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }));
+  res.forEach(r => { svg.appendChild(el('circle', { cx: xs(r[0]), cy: ys(r[1]), r: 4, fill: '#6fc3ff' })); svg.appendChild(el('circle', { cx: xs(r[0]), cy: ya(Math.max(r[2], 0.5)), r: 4, fill: '#ffb55c' })); });
+  svg.appendChild(el('rect', { x: xs(4) - 16, y: T - 6, width: 32, height: H - B - T + 8, fill: 'rgba(255,212,122,.08)', stroke: 'rgba(255,212,122,.4)', 'stroke-dasharray': '3 3' }));
+  svg.appendChild(txt(xs(4), H - B - 8, 'true K', { anchor: 'middle', size: 10.5, fill: '#ffd47a' }));
+}
+
+// ---- nulls ----
+function runNull() {
+  ensureHMM();
+  const obs = cramersV(HMlab, D.EPOCH, 4, 3), r = mulberry32(99), N = D.N, minShift = Math.round(2 * N / NROUND);
+  const sh = [], sf = [];
+  for (let i = 0; i < 500; i++) { const off = minShift + Math.floor(r() * (N - 2 * minShift)); const s = HMlab.map((_, t) => HMlab[(t + off) % N]); sh.push(cramersV(s, D.EPOCH, 4, 3)); sf.push(cramersV(shuffled(HMlab, r), D.EPOCH, 4, 3)); }
+  const p = (1 + sh.filter(v => v >= obs).length) / 501;
+  const svg = clear($('nullSvg')), L = 50, R = 16, T = 30, W = 700, H = 300, B = 46;
+  const hiX = Math.max(obs * 1.15, Math.max(...sh) * 1.1), xs = v => L + v / hiX * (W - L - R), nb = 50, e = v => Math.min(nb - 1, Math.floor(v / hiX * nb));
+  const hs = Array(nb).fill(0), hf = Array(nb).fill(0); sh.forEach(v => hs[e(v)]++); sf.forEach(v => hf[e(v)]++);
+  const mx = Math.max(...hs, ...hf), ys = c => H - B - c / mx * (H - T - B), bw = (W - L - R) / nb;
+  hf.forEach((c, i) => svg.appendChild(el('rect', { x: L + i * bw, y: ys(c), width: bw - 1, height: H - B - ys(c), fill: '#4e9ad8', opacity: 0.85 })));
+  hs.forEach((c, i) => svg.appendChild(el('rect', { x: L + i * bw, y: ys(c), width: bw - 1, height: H - B - ys(c), fill: '#e2793f', opacity: 0.75 })));
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
+  svg.appendChild(el('line', { x1: xs(obs), y1: T - 6, x2: xs(obs), y2: H - B, stroke: '#ffd47a', 'stroke-width': 2.2 }));
+  svg.appendChild(txt(xs(obs) - 6, T + 4, `observed V = ${obs.toFixed(2)}`, { anchor: 'end', fill: '#ffd47a', size: 12 }));
+  for (let k = 0; k <= 5; k++) { const v = hiX * k / 5; svg.appendChild(txt(xs(v), H - B + 16, v.toFixed(2), { anchor: 'middle', size: 10.5 })); }
+  svg.appendChild(txt((L + W - R) / 2, H - 8, "Cramér's V between decoded state and game epoch", { anchor: 'middle', size: 12 }));
+  svg.appendChild(el('rect', { x: L, y: 6, width: 11, height: 11, fill: '#4e9ad8' })); svg.appendChild(txt(L + 16, 16, 'bins shuffled', { size: 12, fill: '#cfe2f3' }));
+  svg.appendChild(el('rect', { x: L + 130, y: 6, width: 11, height: 11, fill: '#e2793f' })); svg.appendChild(txt(L + 146, 16, 'state sequence circularly shifted', { size: 12, fill: '#cfe2f3' }));
+  const q = a => [...a].sort((x, y) => x - y)[Math.floor(0.95 * a.length)];
+  $('nullInfo').textContent = `95% of shuffles below ${q(sf).toFixed(3)}; 95% of shifts below ${q(sh).toFixed(3)}; p against shifts ${p < 0.01 ? '< 0.01' : '= ' + p.toFixed(3)}`;
+}
+
+function drawAll() { keyHtml('key1'); drawTrace(); drawDendro(); drawScatter(); drawStrip(); drawACF(); drawTM(); drawDiagram(); drawEM(); drawDecoding(); clear($('kSvg')).appendChild(txt(350, 150, 'Press “Fit all K”.', { anchor: 'middle', size: 13 })); clear($('nullSvg')).appendChild(txt(350, 150, 'Press “Run 500 shifts and 500 shuffles”.', { anchor: 'middle', size: 13 })); $('nullInfo').textContent = ''; }
+
+function setRound(r) { curRound = r; $('roundSlider').value = r; $('roundSlider2').value = r; $('roundLab').textContent = r; $('roundLab2').textContent = r; drawTrace(); drawStrip(); drawEM(); drawDecoding(); }
+$('roundSlider').addEventListener('input', e => setRound(+e.target.value));
+$('roundSlider2').addEventListener('input', e => setRound(+e.target.value));
+$('scatterColor').addEventListener('change', drawScatter);
+$('newSession').addEventListener('click', () => setup(Math.floor(Math.random() * 1e9)));
+$('emStep').addEventListener('click', () => { emIterate(); drawEM(); });
+$('emRun').addEventListener('click', () => { let k = 0; const go = () => { if (EM.done || k++ > 80) return; emIterate(); drawEM(); setTimeout(go, 60); }; go(); });
+$('emReset').addEventListener('click', () => { resetEM(); drawEM(); });
+$('kRun').addEventListener('click', runK);
+$('nullRun').addEventListener('click', runNull);
+setup(332);
+</script>
+</body>
+</html>

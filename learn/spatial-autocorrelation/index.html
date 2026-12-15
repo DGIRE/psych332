@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spatial autocorrelation: why nearby regions look alike &middot; PSYCH 332</title>
+<meta name="description" content="Spatial autocorrelation in the course data: correlograms for every dataset, autocorrelation painted on the brain from the cuneus, spatially matched random maps, and strategies for reducing its impact on analyses.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}
+.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}
+.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.readout{font-size:.88rem;color:#cfe2f3;margin:10px 0 0}
+.loading{color:#9fb8ce;font-size:.9rem}
+td.good{color:#9ae08a} td.bad{color:#f2a08a}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../learn/">Tutorials</a><span class="bc-sep">&#8250;</span><span class="bc-current">Spatial autocorrelation</span></nav>
+
+<div class="hero">
+  <div class="overline">Statistics &middot; Module 1</div>
+  <h1>Spatial autocorrelation: why nearby regions look alike</h1>
+  <p>Pick any map on this site and look at a region&rsquo;s neighbors: they usually have similar values. That is <strong>spatial autocorrelation</strong>, a map&rsquo;s correlation with itself across space. This page measures it in every course dataset, paints it onto the brain starting from one region, the cuneus, and then sets out what you can do so that it does not mislead your analyses. All figures use the real course data and are computed in your browser.</p>
+  <div class="subtitle-line"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">The idea</div>
+  <h2>Near things are more alike than distant things</h2>
+  <p>Geographers call this the first law of geography, and the brain obeys it too. Neighboring regions share cell types, blood supply, developmental origins and connections, so their gene expression, receptor density and activity tend to be similar. Measurement adds to it: fMRI and PET blur activity over several millimeters, and one electrode picks up its neighbors.</p>
+  <p>Autocorrelation is not a flaw in the data. It is part of how the brain is organized. It becomes a problem only when an analysis assumes it is absent, as the ordinary p-value for a correlation does. The <a href="../spatial-nulls/">spatial nulls</a> tutorial shows what that does to p-values. This page looks at the autocorrelation itself: how to measure it, how strong it is in each dataset, and what to do about it.</p>
+  <div class="callout"><p><strong>Module 2 has the same idea in time.</strong> A quarter second of behavior or brain activity looks like the quarter second before it. The <a href="../hmm/">hidden Markov model</a> and <a href="../neural-decoding/">neural decoding</a> tutorials handle temporal autocorrelation with the same tools you will meet here: nulls that keep the structure, and held-out blocks.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1 &middot; Measure it</div>
+  <h2>The correlogram: similarity as a function of distance</h2>
+  <p>Take one map. Convert each region&rsquo;s value to a z-score (here using ranks, so a few extreme regions cannot dominate). For every pair of regions, multiply their two z-scores. The product is positive when both regions are above average or both are below, and negative when one is above and one below. Plot each pair&rsquo;s product against the distance between the two regions&rsquo; centers. Then average the products within distance bins. That average is the map&rsquo;s correlation with itself at that distance: its <strong>correlogram</strong>.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 1 &middot; One map and its correlogram</div>
+    <div class="controls">
+      <label>Dataset <select id="ds1"></select></label>
+      <label>Map <select id="map1"></select></label>
+    </div>
+    <div class="maphead" id="map1Head"></div>
+    <div class="mapbox" id="map1Box"></div>
+    <svg id="pairSvg" viewBox="0 0 700 340"></svg>
+    <div class="fig-cap" id="pairCap"></div>
+  </div>
+  <div class="callout"><p><strong>Why the line has to dip below zero.</strong> z-scores sum to zero, so the products over <em>all</em> pairs average to slightly below zero (exactly &minus;1/(<em>n</em>&minus;1)). If nearby pairs agree more than average, distant pairs must agree less. A correlogram that is high at short range is low at long range; the distance where it crosses zero is a rough measure of how far the similarity reaches.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2 &middot; Every dataset</div>
+  <h2>Every course dataset is autocorrelated</h2>
+  <p>Figure 2 repeats Step 1 for every map in every dataset on the site. Thin lines are individual maps; the thick line is their average.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 2 &middot; Correlograms of the course datasets</div>
+    <div class="controls"><label><input type="checkbox" id="showMaps" checked> show individual maps</label><span class="muted" id="corrInfo"></span></div>
+    <svg id="multiSvg" viewBox="0 0 700 1000"></svg>
+    <div style="overflow-x:auto"><table id="dsTable"></table></div>
+    <div class="fig-cap">Distance bins are 10 mm wide; a bin is shown when it holds at least 8 pairs of regions. Regions that share one measurement (for example, several regions mapped to one intracranial-EEG source region) are averaged into one unit first, and distances between units are averaged over their members. &ldquo;Within 30 mm&rdquo; is the mean of the first three bins. Rhythm maps use the five raw bands; resting connectivity uses the 43 seed maps without the average removed. The far end of each curve (beyond about 120 mm) rests on few pairs, mostly cerebellum and brainstem against the frontal pole, and is noisy. For DTI wiring and resting connectivity, each map is the connection strength from one seed region, so part of its autocorrelation is simply that connections weaken with distance from the seed.</div>
+  </div>
+  <p>The pattern is the same in every dataset: positive within about 30 mm, crossing zero somewhere between about 30 and 60 mm, negative beyond. The datasets differ in strength. Rhythm maps are the smoothest, followed by PET receptors, fMRI maps and resting connectivity. Maps built by averaging many genes (drugs and drug classes) and the disorder maps are the least smooth on average, and a few individual disorder maps are close to flat. Nearly every other map sits clearly above the zero line at short range, where independent regions would give a flat line.</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3 &middot; Paint it on the brain</div>
+  <h2>Autocorrelation seen from the cuneus</h2>
+  <p>A correlogram averages over all pairs. To see autocorrelation on the brain, fix one region as a <strong>seed</strong> and ask how much every other region resembles it. We use the <strong>cuneus</strong>, the wedge of occipital cortex on the inner surface of the hemisphere, above the calcarine sulcus, where much of primary visual cortex lies. Its nearest neighbors are the superior occipital gyrus (9 mm), the inferior occipital and angular gyri (about 22 mm) and the lingual gyrus (24 mm).</p>
+  <p>Figure 3 shows three maps from the cuneus. The first is plain distance. The second is what the dataset&rsquo;s correlogram predicts from distance alone: the autocorrelation function, painted on the brain. The third is what the data actually show: for each region, the correlation between its values and the cuneus&rsquo;s values across every map in the dataset.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 3 &middot; Similarity to a seed region, predicted and observed</div>
+    <div class="controls">
+      <label>Dataset <select id="ds3"></select></label>
+      <button class="sec" id="resetSeed">Seed: cuneus</button>
+      <span class="muted">Click any region on a map to make it the seed.</span>
+    </div>
+    <div class="maphead">A &middot; Distance from the seed (mm)</div><div class="mapbox" id="m3a"></div>
+    <div class="maphead">B &middot; Predicted similarity: the dataset&rsquo;s correlogram at each region&rsquo;s distance from the seed (the autocorrelation function painted on the brain)</div><div class="mapbox" id="m3b"></div>
+    <div class="maphead">C &middot; Observed similarity: correlation with the seed across all maps in the dataset</div><div class="mapbox" id="m3c"></div>
+    <svg id="seedSvg" viewBox="0 0 700 320"></svg>
+    <div class="fig-cap" id="seedCap"></div>
+  </div>
+  <div class="callout m1"><p><strong>Reading the three maps together.</strong> Map B is smooth by construction: it knows only distance. Map C is the real thing. Where they agree, distance explains the similarity. Where they disagree, the brain&rsquo;s organization does: regions far apart can be alike because they are the same kind of tissue (two sensory cortices), and regions close together can differ because they are different kinds (cortex next to white matter or deep nuclei). That second kind of structure, cortex against everything else, is the largest pattern in most course datasets, which is why the <a href="../binned-z-scores/">binned z-scores</a> tutorial treats it separately.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4 &middot; What &ldquo;random&rdquo; should look like</div>
+  <h2>A real map, a shuffled map and a spatially matched random map</h2>
+  <p>To test whether two maps are related, you compare the real correlation with correlations against random maps. But what should a random map look like? Shuffling regions produces maps with no autocorrelation at all, unlike any real brain map. A <strong>spatially matched random map</strong> (a surrogate) keeps the map&rsquo;s values and its correlogram but scrambles where the high and low patches fall. The site ships 200 of them for every map, generated with the variogram-matching method of Burt and colleagues (2020).</p>
+  <div class="fig">
+    <div class="fig-title">Figure 4 &middot; Three versions of one map</div>
+    <div class="controls">
+      <label>Dataset <select id="ds4"></select></label>
+      <label>Map <select id="map4"></select></label>
+      <button class="sec" id="another4">Another random draw</button>
+    </div>
+    <div class="maphead">Real map (cuneus outlined)</div><div class="mapbox" id="m4a"></div>
+    <div class="maphead">Shuffled: the same values in random regions</div><div class="mapbox" id="m4b"></div>
+    <div class="maphead" id="m4cHead">Spatially matched random map</div><div class="mapbox" id="m4c"></div>
+    <svg id="sur4Svg" viewBox="0 0 700 300"></svg>
+    <div class="fig-cap">Bottom: correlograms of the real map (yellow), the shuffled map (blue) and the spatially matched random map (orange), with all 200 spatially matched maps in faint orange and 200 shuffles in faint blue. Shuffles are flat; the matched maps follow the real map&rsquo;s curve. A test against shuffles asks &ldquo;is this better than a brain with no spatial structure?&rdquo;, which is the wrong question, since no brain map lacks spatial structure.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5 &middot; Strategies</div>
+  <h2>Reducing the impact of spatial autocorrelation</h2>
+  <p>You cannot remove autocorrelation from the brain, and you should not want to: much of it is biology. What you can do is stop it from inflating your confidence. The strategies fall into three families: <em>count honestly</em>, <em>test against the right null</em>, and <em>remove shared spatial structure</em> when the question allows it.</p>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Strategy</th><th>What it does</th><th>Use it when</th><th>Watch out for</th></tr>
+    <tr><td><strong>1. Look first</strong></td><td>Plot each map&rsquo;s correlogram (Step 1).</td><td>Always, before any test.</td><td>A smooth map is expected; it is not itself a finding.</td></tr>
+    <tr><td><strong>2. One measurement, one observation</strong></td><td>Average regions that share a measurement into one unit.</td><td>Whenever regions copy a value (rhythm, disorder and connectivity maps on this site).</td><td>The site does this automatically; do it in your own code too.</td></tr>
+    <tr><td><strong>3. Spatially matched nulls</strong></td><td>Compare the real correlation with correlations against surrogate maps that share the map&rsquo;s autocorrelation (variogram matching, spin tests).</td><td>The default for any map-to-map correlation.</td><td>Surrogates must be built over the regions you compare (cortex-only surrogates for a cortex-only test).</td></tr>
+    <tr><td><strong>4. Effective sample size</strong></td><td>Estimate how many independent observations the regions are worth from the two correlograms, and compute the p-value with that number (Clifford&ndash;Dutilleul).</td><td>Quick checks, or when no surrogates exist.</td><td>An approximation; less exact than surrogates for small or odd region sets.</td></tr>
+    <tr><td><strong>5. Never test against plain shuffles</strong></td><td>&mdash;</td><td>&mdash;</td><td>A shuffle permutation test gives almost the same, too-small p-value as the formula, because it makes the same assumption.</td></tr>
+    <tr><td><strong>6. Compare within a structural class</strong></td><td>Restrict the analysis to cortex, or z-score within classes, or add class as a covariate.</td><td>When the cortex-against-the-rest contrast is not your question.</td><td>Changes the question; autocorrelation within cortex remains and still needs strategy 3 or 4.</td></tr>
+    <tr><td><strong>7. Remove broad spatial patterns</strong></td><td>Regress out the smoothest spatial patterns (spatial eigenvectors) from both maps, then correlate what is left.</td><td>When you want to know whether two maps agree beyond shared gradients.</td><td>Removes real biology along with the confound; choose the number of patterns in advance.</td></tr>
+    <tr><td><strong>8. Replicate in independent data</strong></td><td>Check the result in another dataset, donor or hemisphere, or hold out a lobe.</td><td>For any result you plan to build on.</td><td>Neighboring held-out regions are not independent of training regions; hold out whole lobes.</td></tr>
+    <tr><td><strong>9. Report effect sizes and both p-values</strong></td><td>Give &rho;, the ordinary p, the spatial p and the effective <em>n</em>.</td><td>Always.</td><td>On this site, correlations above about |&rho;| = 0.5 nearly always survive; weaker ones often do not.</td></tr>
+  </table></div>
+  <p>Figure 5 runs strategies 3 to 7 on one pair of maps. The default pair, the <em>HCN1</em> gene against the fMRI map for vision, looks clearly significant if regions are treated as independent and does not survive the spatially matched null.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 5 &middot; The same correlation under each strategy</div>
+    <div class="controls">
+      <label>Gene <select id="geneX"></select></label>
+      <label>fMRI term <select id="termY"></select></label>
+      <label>Spatial patterns removed <input type="range" id="kMem" min="0" max="10" value="3"> <span id="kLab">3</span></label>
+    </div>
+    <div style="overflow-x:auto"><table id="stratTable"></table></div>
+    <div class="two">
+      <div class="svgwrap"><svg id="residSvg" viewBox="0 0 340 280"></svg></div>
+      <div><div class="maphead" id="memHead">Spatial pattern removed last</div><div class="mapbox" id="memBox"></div><div class="fig-cap" style="margin-top:4px">The smoothest spatial patterns are the leading eigenvectors of a matrix of closeness between regions (Moran eigenvector maps). Pattern 1 is the broadest gradient; later patterns are finer.</div></div>
+    </div>
+    <div class="fig-cap" id="stratCap"></div>
+  </div>
+  <div class="callout warn"><p><strong>Choose before you look.</strong> Every strategy above has a setting (which regions, which null, how many patterns to remove). Trying several and keeping the one that gives p &lt; 0.05 brings back exactly the false confidence the strategies exist to remove. Decide on the test when you decide on the question, and report all of it.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">For your report</div>
+  <h2>What to write</h2>
+  <ol class="steps">
+    <li>Say that brain maps are spatially autocorrelated and that ordinary p-values assume they are not.</li>
+    <li>For each correlation you report, give &rho;, the number of independent units, and the spatial p-value from the site (and the ordinary p if you like, labeled as such).</li>
+    <li>If you restricted the regions (cortex only, one class), say so, and use the matching null.</li>
+    <li>If a correlation is significant only under the ordinary p-value, describe it as not established, not as a finding.</li>
+  </ol>
+</div>
+
+<div class="section">
+  <div class="section-label">Reading</div>
+  <h2>Where this comes from</h2>
+  <p>Clifford, P., Richardson, S., &amp; H&eacute;mon, D. (1989). Assessing the significance of the correlation between two spatial processes. <em>Biometrics</em>, 45, 123&ndash;134. <a href="https://doi.org/10.2307/2532039">doi:10.2307/2532039</a> &mdash; the effective sample size from two correlograms.</p>
+  <p>Dray, S., Legendre, P., &amp; Peres-Neto, P. R. (2006). Spatial modelling: a comprehensive framework for principal coordinate analysis of neighbour matrices (PCNM). <em>Ecological Modelling</em>, 196, 483&ndash;493. <a href="https://doi.org/10.1016/j.ecolmodel.2006.02.015">doi:10.1016/j.ecolmodel.2006.02.015</a> &mdash; spatial eigenvectors (strategy 7), from ecology, where spatial autocorrelation was studied long before brain maps.</p>
+  <p>Burt, J. B., Helmer, M., Shinn, M., Anticevic, A., &amp; Murray, J. D. (2020). Generative modeling of brain maps with spatial autocorrelation. <em>NeuroImage</em>, 220, 117038. <a href="https://doi.org/10.1016/j.neuroimage.2020.117038">doi:10.1016/j.neuroimage.2020.117038</a> &mdash; the variogram-matched random maps used on this site.</p>
+  <p>Markello, R. D., &amp; Misic, B. (2021). Comparing spatial null models for brain maps. <em>NeuroImage</em>, 236, 118052. <a href="https://doi.org/10.1016/j.neuroimage.2021.118052">doi:10.1016/j.neuroimage.2021.118052</a> &mdash; how much the choice of null matters, and why shuffles fail.</p>
+  <p>Alexander-Bloch, A. F., et al. (2018). On testing for spatial correspondence between maps of human brain structure and function. <em>NeuroImage</em>, 178, 540&ndash;551. <a href="https://doi.org/10.1016/j.neuroimage.2018.05.070">doi:10.1016/j.neuroimage.2018.05.070</a> &mdash; the spin test.</p>
+  <p class="muted">Distances are between region centers in MNI space (data release v2027.1, region_distances.json). Spatially matched random maps are the 200 per map shipped in the release.</p>
+</div>
+
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../learn/">more tutorials</a> &middot; <a href="../spatial-nulls/">spatial nulls</a> &middot; <a href="../binned-z-scores/">binned z-scores</a> &middot; <a href="../../data/compare/">compare two maps</a></p>
+</div>
+</div>
+
+<script type="module">
+import { drawMap, gradientCSS, SEED_COLOR } from '../../assets/js/brainmap.js';
+import { loadIndex, loadDataset, loadDistances, loadDuplicateGroups, collapseGroups, unitDistances, ranks, pearson, corrP, effectiveNUnits, surrogatesFor, surrogatesOver, surrogateP, isCortex, rng, shuffle } from '../../assets/js/data.js';
+
+// ---------------- helpers ----------------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+const txt = (x, y, s, o = {}) => { const n = el('text', Object.assign({ x, y, fill: o.fill || '#9fb8ce', 'font-size': o.size || 12, 'text-anchor': o.anchor || 'start', 'font-family': 'Inter,sans-serif', 'font-weight': o.weight || 400 }, o.extra || {})); n.textContent = s; return n; };
+const AX = 'rgba(160,190,220,.35)';
+const clear = s => { while (s.firstChild) s.removeChild(s.firstChild); return s; };
+const $ = id => document.getElementById(id);
+const fin = v => v != null && Number.isFinite(v);
+const f2 = v => fin(v) ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) : '—';
+const fp = p => !fin(p) ? '—' : p < 0.001 ? '< 0.001' : p.toFixed(3);
+const BINW = 10, NBIN = 16, MINPAIR = 8;
+const SETS = [ // id, short label, how to pick maps
+  ['genes', 'Gene expression (150 genes)'], ['functions', 'fMRI functions (50 terms)'], ['receptors', 'PET receptors (18 maps)'],
+  ['rhythms', 'Rhythm maps (5 bands)'], ['disorders', 'Cortical thickness in disorders (8)'], ['drugs', 'Drug target maps (273)'],
+  ['drug-classes', 'Drug-class maps (12)'], ['antipsychotics', 'Antipsychotics (43)'], ['wiring', 'DTI wiring (43 seeds)'], ['connectivity', 'Resting connectivity (43 seeds)']];
+const LABEL = Object.fromEntries(SETS);
+
+let IDX, D, DUP, REG, NREG, CUN, DS = {};
+const tip = document.createElement('div'); tip.className = 'maptip'; document.body.appendChild(tip);
+
+function mapNames(id, ds) {
+  let n = Object.keys(ds.maps);
+  if (id === 'rhythms') n = n.slice(0, 5);
+  if (id === 'connectivity') n = n.filter(x => !x.includes('average removed'));
+  return n;
+}
+// units (regions that share a measurement averaged), unit distances, unit values
+function unitsFor(id) {
+  const groups = collapseGroups(DUP, NREG, id);
+  return { groups, Du: unitDistances(D.M, groups) };
+}
+function unitValues(values, groups) { return groups.map(g => { const v = g.map(i => values[i]).filter(fin); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }); }
+function zRank(uv) { const ok = uv.map((v, i) => fin(v) ? i : -1).filter(i => i >= 0), r = ranks(ok.map(i => uv[i])); const m = r.reduce((a, b) => a + b, 0) / r.length, s = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length) || 1; const z = new Float64Array(uv.length).fill(NaN); ok.forEach((i, k) => z[i] = (r[k] - m) / s); return z; }
+function correlogram(z, Du) {
+  const sum = new Float64Array(NBIN), cnt = new Int32Array(NBIN), n = z.length;
+  for (let i = 0; i < n; i++) { if (!fin(z[i])) continue; for (let j = i + 1; j < n; j++) { if (!fin(z[j])) continue; const b = Math.floor(Du[i][j] / BINW); if (b < NBIN) { sum[b] += z[i] * z[j]; cnt[b]++; } } }
+  return Array.from(sum, (s, b) => cnt[b] >= MINPAIR ? s / cnt[b] : NaN);
+}
+const centers = Array.from({ length: NBIN }, (_, b) => (b + 0.5) * BINW);
+function zeroCross(c) { for (let b = 1; b < c.length; b++) if (fin(c[b - 1]) && fin(c[b]) && c[b - 1] > 0 && c[b] <= 0) return centers[b - 1] + BINW * c[b - 1] / (c[b - 1] - c[b]); return NaN; }
+async function dataset(id) {
+  if (DS[id]) return DS[id];
+  const ds = await loadDataset(id), names = mapNames(id, ds), U = unitsFor(id);
+  const curves = {}, z = {};
+  for (const nm of names) { const uv = unitValues(ds.maps[nm], U.groups); if (uv.filter(fin).length < 8) continue; z[nm] = zRank(uv); curves[nm] = correlogram(z[nm], U.Du); }
+  return (DS[id] = { ds, names: Object.keys(curves), U, curves, z });
+}
+function meanCurve(cs) { return centers.map((_, b) => { const v = cs.map(c => c[b]).filter(fin); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : NaN; }); }
+function quant(a, q) { const s = a.filter(fin).sort((x, y) => x - y); return s.length ? s[Math.floor(q * (s.length - 1))] : NaN; }
+
+// ---------------- brain maps ----------------
+function mapPanel(boxId) {
+  const box = $(boxId); box.innerHTML = '<canvas role="img"></canvas><div class="maplegend"><span class="lo"></span><span class="bar"></span><span class="hi"></span><span class="unit"></span></div>';
+  return { box, canvas: box.querySelector('canvas') };
+}
+let OFF = null;
+async function paint(panel, values, { scale = 'diverging', vmin, vmax, seed = null, unit = '', label = '', onClick = null, fmt = v => v.toFixed(2), ring = null } = {}) {
+  const r = await drawMap(panel.canvas, values.map(v => fin(v) ? v : null), {
+    scale, vmin, vmax, seed,
+    onHover: (k, ev) => { if (k == null) { tip.style.display = 'none'; return; } const v = values[k]; tip.textContent = `${REG[k]}: ${k === seed ? 'seed' : fin(v) ? fmt(v) + (unit ? ' ' + unit : '') : 'no data'}`; tip.style.display = 'block'; tip.style.left = (ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 10) + 'px'; },
+    onClick
+  });
+  if (ring != null) { // outline one region without fading the others: draw it marked off-screen and copy its black outline
+    if (!OFF) { OFF = document.createElement('canvas'); OFF.getContext('2d', { willReadFrequently: true }); }
+    await drawMap(OFF, values.map(v => fin(v) ? v : null), { scale, vmin: r.vmin, vmax: r.vmax, marked: new Set([ring]) });
+    const a = panel.canvas.getContext('2d'), A = a.getImageData(0, 0, panel.canvas.width, panel.canvas.height), Bd = OFF.getContext('2d').getImageData(0, 0, OFF.width, OFF.height).data;
+    for (let j = 0; j < A.data.length; j += 4) if (Bd[j] === 0 && Bd[j + 1] === 0 && Bd[j + 2] === 0 && A.data[j] + A.data[j + 1] + A.data[j + 2] > 0) { A.data[j] = 0; A.data[j + 1] = 0; A.data[j + 2] = 0; }
+    a.putImageData(A, 0, 0);
+  }
+  panel.box.querySelector('.lo').textContent = fmt(r.vmin); panel.box.querySelector('.hi').textContent = fmt(r.vmax);
+  panel.box.querySelector('.bar').style.background = gradientCSS(scale); panel.box.querySelector('.unit').textContent = unit + (seed != null ? ' · violet: seed region' : '') + ' · gray: no data';
+  panel.canvas.setAttribute('aria-label', label);
+}
+// unit-level values back to 60 regions
+function toRegions(uvals, groups) { const out = new Array(NREG).fill(NaN); groups.forEach((g, u) => g.forEach(i => out[i] = uvals[u])); return out; }
+
+// ---------------- Figure 1 ----------------
+let P1;
+async function fill1() {
+  const id = $('ds1').value, d = await dataset(id), sel = $('map1');
+  sel.innerHTML = d.names.map(n => `<option>${n}</option>`).join('');
+  if (id === 'functions') sel.value = 'vision';
+  draw1();
+}
+async function draw1() {
+  const id = $('ds1').value, nm = $('map1').value, d = await dataset(id), z = d.z[nm], Du = d.U.Du, svg = clear($('pairSvg'));
+  $('map1Head').textContent = `${LABEL[id]}: ${nm} (cuneus outlined; hover for values)`;
+  await paint(P1, d.ds.maps[nm], { scale: d.ds.entry.scale || 'diverging', ring: CUN, label: nm, fmt: v => Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2) });
+  const L = 56, R = 30, T = 14, B = 44, W = 700, H = 340, xs = x => L + x / 160 * (W - L - R);
+  const pts = []; for (let i = 0; i < z.length; i++) if (fin(z[i])) for (let j = i + 1; j < z.length; j++) if (fin(z[j])) pts.push([Du[i][j], z[i] * z[j]]);
+  const lo = Math.max(-3.5, quant(pts.map(p => p[1]), 0.005)), hi = Math.min(5, quant(pts.map(p => p[1]), 0.995)), ys = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  pts.forEach(([x, y]) => svg.appendChild(el('circle', { cx: xs(x), cy: ys(y), r: 1.6, fill: y > 0 ? 'rgba(242,160,138,.45)' : 'rgba(111,195,255,.45)' })));
+  const c = d.curves[nm]; let path = ''; c.forEach((v, b) => { if (fin(v)) path += (path ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); });
+  svg.appendChild(el('path', { d: path, fill: 'none', stroke: '#ffd47a', 'stroke-width': 3 }));
+  c.forEach((v, b) => { if (fin(v)) svg.appendChild(el('circle', { cx: xs(centers[b]), cy: ys(v), r: 4, fill: '#ffd47a', stroke: '#0b1a2a' })); });
+  for (let x = 0; x <= 160; x += 20) svg.appendChild(txt(xs(x), H - B + 16, x + ' mm', { anchor: 'middle', size: 10.5 }));
+  for (const v of [Math.ceil(lo), 0, Math.floor(hi)]) svg.appendChild(txt(L - 6, ys(v) + 4, String(v), { anchor: 'end', size: 10 }));
+  svg.appendChild(txt((L + W - R) / 2, H - 8, 'distance between the two regions’ centers', { anchor: 'middle', size: 11.5 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'product of the two z-scores', { anchor: 'middle', size: 11.5, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  svg.appendChild(txt(W - R, T + 10, 'yellow: average in each 10-mm bin = the correlogram', { anchor: 'end', size: 11, fill: '#ffd47a' }));
+  const near = c.slice(0, 3).filter(fin), zc = zeroCross(c);
+  $('pairCap').innerHTML = `Top: the map itself, on the course&rsquo;s labeled Allen brain map (lateral and medial surfaces, then deep structures and the brainstem). Bottom: each dot is one pair of regions (${pts.length.toLocaleString('en-US')} pairs); red dots are pairs that agree, blue pairs that disagree. Within 30 mm the pairs agree on average (correlation ${f2(near.reduce((a, b) => a + b, 0) / near.length)}); the curve crosses zero near ${fin(zc) ? Math.round(zc) + ' mm' : '—'}. With independent regions the yellow line would lie flat on zero.`;
+}
+
+// ---------------- Figure 2 ----------------
+async function draw2() {
+  const svg = clear($('multiSvg')), show = $('showMaps').checked, rows = [];
+  const pw = 320, ph = 170, gx = 40, gy = 30, x0 = 10, y0 = 6, lo = -0.6, hi = 0.8;
+  for (let k = 0; k < SETS.length; k++) {
+    const [id, lab] = SETS[k], d = await dataset(id), cs = d.names.map(n => d.curves[n]), mc = meanCurve(cs);
+    const col = k % 2, row = Math.floor(k / 2), X = x0 + col * (pw + gx), Y = y0 + row * (ph + gy), L = X + 34, R = X + pw - 4, T = Y + 18, B = Y + ph - 22;
+    const xs = x => L + x / 160 * (R - L), ys = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (B - T);
+    svg.appendChild(txt(X + 34, Y + 10, lab, { size: 11.5, fill: '#cfe2f3' }));
+    svg.appendChild(el('line', { x1: L, y1: ys(0), x2: R, y2: ys(0), stroke: AX, 'stroke-dasharray': '3 3' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: B, stroke: AX }));
+    // IQR band
+    let up = '', dn = ''; const q1 = centers.map((_, b) => quant(cs.map(c => c[b]), 0.25)), q3 = centers.map((_, b) => quant(cs.map(c => c[b]), 0.75));
+    const okb = centers.map((_, b) => b).filter(b => fin(q1[b]) && fin(q3[b]));
+    okb.forEach((b, i) => { up += (i ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(q3[b]).toFixed(1); }); okb.slice().reverse().forEach(b => { dn += 'L' + xs(centers[b]).toFixed(1) + ' ' + ys(q1[b]).toFixed(1); });
+    if (okb.length) svg.appendChild(el('path', { d: up + dn + 'Z', fill: 'rgba(78,154,216,.22)' }));
+    if (show) { const r = rng(5 + k), pick = cs.length > 60 ? shuffle(cs, r).slice(0, 60) : cs; pick.forEach(c => { let p = ''; c.forEach((v, b) => { if (fin(v)) p += (p ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); }); svg.appendChild(el('path', { d: p, fill: 'none', stroke: 'rgba(200,220,240,.22)', 'stroke-width': 0.8 })); }); }
+    let p = ''; mc.forEach((v, b) => { if (fin(v)) p += (p ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); }); svg.appendChild(el('path', { d: p, fill: 'none', stroke: '#ffd47a', 'stroke-width': 2.4 }));
+    for (const v of [-0.5, 0, 0.5]) svg.appendChild(txt(L - 4, ys(v) + 4, v.toFixed(1), { anchor: 'end', size: 9.5 }));
+    for (const x of [0, 40, 80, 120, 160]) svg.appendChild(txt(xs(x), B + 13, String(x), { anchor: 'middle', size: 9.5 }));
+    const zc = zeroCross(mc); if (fin(zc)) { svg.appendChild(el('line', { x1: xs(zc), y1: ys(0) - 5, x2: xs(zc), y2: ys(0) + 5, stroke: '#ffd47a', 'stroke-width': 1.5 })); }
+    const near = mc.slice(0, 3).filter(fin), nearMean = near.reduce((a, b) => a + b, 0) / near.length;
+    const pos = cs.filter(c => { const v = c.slice(0, 3).filter(fin); return v.length && v.reduce((a, b) => a + b, 0) / v.length > 0; }).length;
+    const nUnits = Math.max(...d.names.map(n => Array.from(d.z[n]).filter(fin).length)); svg.appendChild(txt(R, Y + 10, `${cs.length} maps · ${nUnits} units`, { anchor: 'end', size: 10 }));
+    rows.push(`<tr><td>${lab}</td><td class="num">${cs.length}</td><td class="num">${nUnits}</td><td class="num">${f2(nearMean)}</td><td class="num">${fin(zc) ? Math.round(zc) + ' mm' : '—'}</td><td class="num">${Math.round(100 * pos / cs.length)}%</td></tr>`);
+  }
+  svg.appendChild(txt(350, 996, 'distance between region centers (mm); y: correlation at that distance', { anchor: 'middle', size: 11 }));
+  $('dsTable').innerHTML = '<tr><th>Dataset</th><th class="num">maps</th><th class="num">units</th><th class="num">correlation within 30 mm</th><th class="num">crosses zero near</th><th class="num">maps positive within 30 mm</th></tr>' + rows.join('');
+  $('corrInfo').textContent = 'Yellow: mean; blue band: middle half of the maps; gray: individual maps (up to 60 per dataset); tick: where the mean crosses zero.';
+}
+
+// ---------------- Figure 3 ----------------
+let SEED, P3a, P3b, P3c;
+async function draw3() {
+  const id = $('ds3').value, d = await dataset(id), U = d.U, names = d.names, nu = U.groups.length;
+  const su = U.groups.findIndex(g => g.includes(SEED));
+  $('resetSeed').textContent = SEED === CUN ? 'Seed: cuneus' : `Seed: ${REG[SEED]} (reset to cuneus)`;
+  // observed similarity of each unit with the seed unit across maps
+  const obsU = new Float64Array(nu).fill(NaN);
+  for (let u = 0; u < nu; u++) { const a = [], b = []; for (const n of names) { const z = d.z[n]; if (fin(z[su]) && fin(z[u])) { a.push(z[su]); b.push(z[u]); } } if (a.length >= 4 && u !== su) obsU[u] = pearson(a, b); }
+  const mc = meanCurve(names.map(n => d.curves[n]));
+  const predAt = dist => { const x = dist / BINW - 0.5, b0 = Math.max(0, Math.min(NBIN - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - b0)); let a = mc[b0], b = mc[b0 + 1]; if (!fin(a)) a = b; if (!fin(b)) b = a; if (x < 0) return mc.find(fin); return fin(a) ? a + f * (b - a) : NaN; };
+  const distR = REG.map((_, i) => i === SEED ? NaN : D.M[SEED][i]);
+  const haveData = U.groups.map((_, u) => names.some(n => fin(d.z[n][u])));
+  const predU = U.groups.map((_, u) => u === su || !haveData[u] ? NaN : predAt(U.Du[su][u]));
+  const obs = toRegions(Array.from(obsU), U.groups), pred = toRegions(predU, U.groups); obs[SEED] = NaN; pred[SEED] = NaN;
+  if (su < 0 || !names.some(n => fin(d.z[n][su]))) { $('seedCap').textContent = `${REG[SEED]} has no data in this dataset; pick another seed or dataset.`; }
+  const m = Math.max(0.3, ...obs.filter(fin).map(Math.abs), ...pred.filter(fin).map(Math.abs));
+  const onClick = k => { SEED = k; draw3(); };
+  await paint(P3a, distR, { scale: 'sequential', seed: SEED, unit: 'mm', onClick, fmt: v => v.toFixed(0) });
+  const mb = Math.max(0.05, ...pred.filter(fin).map(Math.abs));
+  await paint(P3b, pred, { scale: 'diverging', vmin: -mb, vmax: mb, seed: SEED, unit: 'predicted r (its own color scale)', onClick });
+  await paint(P3c, obs, { scale: 'diverging', vmin: -m, vmax: m, seed: SEED, unit: 'observed r', onClick });
+  // scatter: observed similarity against distance, with the correlogram
+  const svg = clear($('seedSvg')), L = 56, R = 200, T = 14, B = 44, W = 700, H = 320, xs = x => L + x / 160 * (W - L - R), ys = v => T + (1 - (v + 1) / 2) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  let p = ''; mc.forEach((v, b) => { if (fin(v)) p += (p ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); }); svg.appendChild(el('path', { d: p, fill: 'none', stroke: '#ffd47a', 'stroke-width': 2.4 }));
+  const groups = IDX.groups, pts = [];
+  U.groups.forEach((g, u) => { if (u === su || !fin(obsU[u])) return; const ctx = g.some(i => isCortex(groups[REG[i]])); pts.push([U.Du[su][u], obsU[u], ctx, g]); });
+  pts.forEach(([x, y, ctx, g]) => { const c = el('circle', { cx: xs(x), cy: ys(y), r: 4.5, fill: ctx ? '#6fc3ff' : '#e2793f', stroke: '#0b1a2a' }); const t = el('title', {}); t.textContent = g.map(i => REG[i]).join(', ') + `: ${Math.round(x)} mm, r = ${y.toFixed(2)}`; c.appendChild(t); svg.appendChild(c); });
+  for (let x = 0; x <= 160; x += 20) svg.appendChild(txt(xs(x), H - B + 16, x + ' mm', { anchor: 'middle', size: 10.5 }));
+  for (const v of [-1, -0.5, 0, 0.5, 1]) svg.appendChild(txt(L - 6, ys(v) + 4, v.toFixed(1), { anchor: 'end', size: 10 }));
+  svg.appendChild(txt((L + W - R) / 2, H - 8, `distance from ${REG[SEED]}`, { anchor: 'middle', size: 11.5 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'similarity to the seed (r)', { anchor: 'middle', size: 11.5, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  const lx = W - R + 16; svg.appendChild(el('line', { x1: lx, y1: 24, x2: lx + 18, y2: 24, stroke: '#ffd47a', 'stroke-width': 2.4 })); svg.appendChild(txt(lx + 24, 28, 'dataset correlogram', { size: 10.5, fill: '#cfe2f3' }));
+  svg.appendChild(el('circle', { cx: lx + 9, cy: 46, r: 4.5, fill: '#6fc3ff' })); svg.appendChild(txt(lx + 24, 50, 'cortical regions', { size: 10.5, fill: '#cfe2f3' }));
+  svg.appendChild(el('circle', { cx: lx + 9, cy: 66, r: 4.5, fill: '#e2793f' })); svg.appendChild(txt(lx + 24, 70, 'other regions', { size: 10.5, fill: '#cfe2f3' }));
+  const top = pts.slice().sort((a, b) => b[1] - a[1]).slice(0, 5);
+  svg.appendChild(txt(lx, 100, 'Most similar to the seed:', { size: 10.5, fill: '#cfe2f3' }));
+  top.forEach(([x, y, , g], i) => svg.appendChild(txt(lx, 118 + i * 30, (g.length > 1 ? g.map(j => REG[j]).join(' / ') : REG[g[0]]).slice(0, 30), { size: 10 })) && svg.appendChild(txt(lx, 131 + i * 30, `r = ${y.toFixed(2)} at ${Math.round(x)} mm`, { size: 10, fill: '#9ae08a' })));
+  const okp = pts.filter(q => fin(predAt(q[0]))), rPO = pearson(okp.map(q => predAt(q[0])), okp.map(q => q[1]));
+  const ctxIn = pts.filter(q => q[2]), ctxOut = pts.filter(q => !q[2]), mean = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+  if (su >= 0 && names.some(n => fin(d.z[n][su])))
+    $('seedCap').innerHTML = `Seed: ${REG[SEED]}. Dataset: ${LABEL[id]}. Map C is the correlation, across the ${names.length} maps of the dataset, between the seed&rsquo;s values and each region&rsquo;s (all values ranked and z-scored within each map). Map B&rsquo;s values are smaller, because a correlogram averages over every pair at a given distance while map C correlates whole profiles, so B has its own color scale: compare the patterns, not the sizes. Distance alone (map B) accounts for ${Math.round(100 * rPO * rPO)}% of the variation in map C (r = ${rPO.toFixed(2)}). ` +
+      (isCortex(groups[REG[SEED]]) ? `The seed is cortex: other cortical regions average r = ${f2(mean(ctxIn.map(q => q[1])))} with it, regions outside the cortex r = ${f2(mean(ctxOut.map(q => q[1])))}, at similar distances. That gap is the cortex-against-the-rest structure that distance does not capture.` : `The seed is outside the cortex: cortical regions average r = ${f2(mean(ctxIn.map(q => q[1])))} with it, other regions r = ${f2(mean(ctxOut.map(q => q[1])))}.`);
+}
+
+// ---------------- Figure 4 ----------------
+let P4a, P4b, P4c, draw4n = 0;
+async function fill4() {
+  const id = $('ds4').value, d = await dataset(id); $('map4').innerHTML = d.names.map(n => `<option>${n}</option>`).join('');
+  if (id === 'functions') $('map4').value = 'vision'; draw4n = 0; draw4();
+}
+async function draw4() {
+  const id = $('ds4').value, nm = $('map4').value, d = await dataset(id), vals = d.ds.maps[nm].map(v => fin(v) ? +v : NaN), scale = d.ds.entry.scale || 'diverging', U = d.U;
+  const uv = unitValues(vals, U.groups), okU = uv.map((v, u) => fin(v) ? u : -1).filter(u => u >= 0);
+  const [vmin, vmax] = (() => { const v = uv.filter(fin); if (scale === 'diverging') { const m = Math.max(...v.map(Math.abs)); return [-m, m]; } return [Math.min(...v), Math.max(...v)]; })();
+  const opts = { scale, vmin, vmax, fmt: v => Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2) };
+  const r = rng(100 + draw4n);
+  const shufU = uv.slice(); const perm = shuffle(okU, r); okU.forEach((u, k) => shufU[u] = uv[perm[k]]);
+  const sur = await surrogatesFor(id, nm, vals);
+  let surVals = null; if (sur) surVals = Array.from(sur.get(draw4n % sur.n));
+  await paint(P4a, toRegions(uv, U.groups), { ...opts, label: nm, ring: CUN });
+  await paint(P4b, toRegions(shufU, U.groups), opts);
+  if (surVals) { await paint(P4c, surVals, opts); $('m4cHead').textContent = `Spatially matched random map (number ${draw4n % sur.n + 1} of ${sur.n})`; }
+  else { $('m4cHead').textContent = 'No spatially matched random maps are shipped for this map.'; }
+  // correlograms
+  const svg = clear($('sur4Svg')), L = 56, R = 30, T = 14, B = 44, W = 700, H = 300, lo = -0.8, hi = 0.9, xs = x => L + x / 160 * (W - L - R), ys = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  const line = (c, stroke, w) => { let p = ''; c.forEach((v, b) => { if (fin(v)) p += (p ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); }); svg.appendChild(el('path', { d: p, fill: 'none', stroke, 'stroke-width': w })); };
+  const r2 = rng(7); for (let s = 0; s < 200; s++) { const su_ = uv.slice(); const pm = shuffle(okU, r2); okU.forEach((u, k) => su_[u] = uv[pm[k]]); line(correlogram(zRank(su_), U.Du), 'rgba(111,195,255,.06)', 1); }
+  if (sur) for (let s = 0; s < sur.n; s++) line(correlogram(zRank(unitValues(Array.from(sur.get(s)), U.groups)), U.Du), 'rgba(226,121,63,.07)', 1);
+  line(correlogram(zRank(shufU), U.Du), '#6fc3ff', 2); if (surVals) line(correlogram(zRank(unitValues(surVals, U.groups)), U.Du), '#e2793f', 2); line(correlogram(zRank(uv), U.Du), '#ffd47a', 3);
+  for (let x = 0; x <= 160; x += 20) svg.appendChild(txt(xs(x), H - B + 16, x + ' mm', { anchor: 'middle', size: 10.5 }));
+  for (const v of [-0.5, 0, 0.5]) svg.appendChild(txt(L - 6, ys(v) + 4, v.toFixed(1), { anchor: 'end', size: 10 }));
+  svg.appendChild(txt((L + W - R) / 2, H - 8, 'distance between region centers', { anchor: 'middle', size: 11.5 }));
+  [['real map', '#ffd47a'], ['shuffled', '#6fc3ff'], ['spatially matched', '#e2793f']].forEach(([l, c], i) => { svg.appendChild(el('line', { x1: W - R - 160, y1: T + 10 + i * 18, x2: W - R - 140, y2: T + 10 + i * 18, stroke: c, 'stroke-width': 2.5 })); svg.appendChild(txt(W - R - 134, T + 14 + i * 18, l, { size: 11, fill: '#cfe2f3' })); });
+}
+
+// ---------------- Figure 5 ----------------
+function jacobiEig(A) { // symmetric A (array of Float64Array) -> {vals, vecs (columns)}
+  const n = A.length, a = A.map(r => Float64Array.from(r)), V = Array.from({ length: n }, (_, i) => { const r = new Float64Array(n); r[i] = 1; return r; });
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += a[i][j] * a[i][j]; if (off < 1e-18) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(a[p][q]) < 1e-14) continue;
+      const th = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  return { vals: a.map((r, i) => r[i]), V };
+}
+let MEM = null;
+function mems(Du) { // Moran eigenvector maps on the given units: Gaussian closeness, double-centered
+  const n = Du.length, s = 30, W = Du.map((r, i) => Float64Array.from(r, (d, j) => i === j ? 0 : Math.exp(-((d / s) ** 2))));
+  const rm = W.map(r => r.reduce((a, b) => a + b, 0) / n), gm = rm.reduce((a, b) => a + b, 0) / n;
+  const C = W.map((r, i) => Float64Array.from(r, (w, j) => w - rm[i] - rm[j] + gm));
+  const { vals, V } = jacobiEig(C), order = vals.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(x => x[0] > 1e-9).map(x => x[1]);
+  return order.slice(0, 12).map(k => Float64Array.from(V, row => row[k]));
+}
+function residualOn(y, cols) { // OLS residuals of y on intercept + cols
+  const n = y.length, X = y.map((_, i) => [1, ...cols.map(c => c[i])]), k = cols.length + 1;
+  const A = Array.from({ length: k }, (_, a) => Array.from({ length: k + 1 }, (_, b) => b < k ? X.reduce((s, r) => s + r[a] * r[b], 0) : X.reduce((s, r, i) => s + r[a] * y[i], 0)));
+  for (let c = 0; c < k; c++) { let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; for (let r = 0; r < k; r++) if (r !== c && Math.abs(A[c][c]) > 1e-12) { const f = A[r][c] / A[c][c]; for (let q = c; q <= k; q++) A[r][q] -= f * A[c][q]; } }
+  const beta = A.map((r, i) => Math.abs(r[i]) < 1e-12 ? 0 : r[k] / r[i]);
+  return y.map((v, i) => v - X[i].reduce((s, x, j) => s + x * beta[j], 0));
+}
+let PMEM, G5, F5;
+async function draw5() {
+  const gx = $('geneX').value, ty = $('termY').value, k = +$('kMem').value; $('kLab').textContent = k;
+  const x = G5.ds.maps[gx].map(Number), y = F5.ds.maps[ty].map(Number), n = NREG;
+  const rx = ranks(x), ry = ranks(y), rho = pearson(rx, ry), pN = corrP(rho, n);
+  // shuffle permutation
+  const r = rng(11), sh = []; for (let s = 0; s < 1000; s++) sh.push(pearson(shuffle(rx, r), ry)); const pShuf = surrogateP(rho, sh);
+  // effective n
+  const U = G5.U, neff = effectiveNUnits(unitValues(x, U.groups), unitValues(y, U.groups), U.Du), pEff = corrP(rho, neff);
+  // surrogates
+  const sur = await surrogatesFor('genes', gx, x); let pSur = NaN; if (sur) { const st = []; for (let s = 0; s < sur.n; s++) st.push(pearson(ranks(Array.from(sur.get(s))), ry)); pSur = surrogateP(rho, st); }
+  // cortex only
+  const ctx = REG.map((_, i) => i).filter(i => isCortex(IDX.groups[REG[i]])), cx = ctx.map(i => x[i]), cy = ctx.map(i => y[i]), rhoC = pearson(ranks(cx), ranks(cy)), pCn = corrP(rhoC, ctx.length);
+  const surC = await surrogatesOver('genes', gx, x, new Set(ctx), 'cortex'); let pCs = NaN; if (surC) { const st = []; for (let s = 0; s < surC.n; s++) { const v = Array.from(surC.get(s)); st.push(pearson(ranks(ctx.map(i => v[i])), ranks(cy))); } pCs = surrogateP(rhoC, st); }
+  // spatial eigenvectors
+  const cols = MEM.slice(0, k), ex = residualOn(rx, cols), ey = residualOn(ry, cols), rhoM = pearson(ex, ey), pM = corrP(rhoM, n - k);
+  const sig = p => fin(p) && p < 0.05 ? 'good' : 'bad';
+  const row = (name, rr, nn, p, note) => `<tr><td>${name}</td><td class="num">${f2(rr)}</td><td class="num">${nn}</td><td class="num ${sig(p)}">${fp(p)}</td><td>${note}</td></tr>`;
+  $('stratTable').innerHTML = '<tr><th>Approach</th><th class="num">&rho;</th><th class="num">n</th><th class="num">p</th><th>What it assumes</th></tr>' +
+    row('Ignore it (ordinary p-value)', rho, n, pN, 'regions are independent') +
+    row('Shuffle permutation test (1,000)', rho, n, pShuf, 'the same: shuffling destroys autocorrelation') +
+    row('Effective sample size', rho, neff.toFixed(1), pEff, 'regions worth fewer independent observations') +
+    row('Spatially matched random maps (200)', rho, n, pSur, 'random maps as smooth as the gene map') +
+    row('Cortex only, ordinary p', rhoC, ctx.length, pCn, 'changes the question; still assumes independence') +
+    row('Cortex only, cortex-matched random maps', rhoC, ctx.length, pCs, 'changes the question; allows for autocorrelation') +
+    row(`After removing ${k} spatial pattern${k === 1 ? '' : 's'}`, rhoM, `${n} − ${k}`, pM, 'shared smooth gradients are not the question');
+  // residual correlograms
+  const svg = clear($('residSvg')), L = 44, R = 10, T = 26, B = 40, W = 340, H = 280, lo = -0.5, hi = 0.8, xs = d => L + d / 160 * (W - L - R), ys = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '3 3' })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  const zs = v => { const m = v.reduce((a, b) => a + b, 0) / v.length, s = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; return Float64Array.from(v, q => (q - m) / s); };
+  const line = (c, stroke, w, dash) => { let p = ''; c.forEach((v, b) => { if (fin(v)) p += (p ? 'L' : 'M') + xs(centers[b]).toFixed(1) + ' ' + ys(v).toFixed(1); }); svg.appendChild(el('path', { d: p, fill: 'none', stroke, 'stroke-width': w, 'stroke-dasharray': dash || '' })); };
+  line(correlogram(zs(rx), D.M), '#ffd47a', 1.5, '4 3'); line(correlogram(zs(ry), D.M), '#6fc3ff', 1.5, '4 3');
+  line(correlogram(zs(ex), D.M), '#ffd47a', 2.4); line(correlogram(zs(ey), D.M), '#6fc3ff', 2.4);
+  for (const v of [-0.5, 0, 0.5]) svg.appendChild(txt(L - 4, ys(v) + 4, v.toFixed(1), { anchor: 'end', size: 9.5 }));
+  for (const d of [0, 40, 80, 120, 160]) svg.appendChild(txt(xs(d), H - B + 14, d + ' mm', { anchor: 'middle', size: 9.5 }));
+  svg.appendChild(txt(L, 12, `${gx} (yellow) and ${ty} (blue)`, { size: 10.5, fill: '#cfe2f3' }));
+  svg.appendChild(txt(L, H - 8, `dashed: original; solid: after removing ${k}`, { size: 10 }));
+  if (k > 0) { $('memHead').textContent = `Spatial pattern ${k} of the ${k} removed`; await paint(PMEM, Array.from(MEM[k - 1]), { scale: 'diverging', unit: 'pattern weight' }); }
+  else { $('memHead').textContent = 'No spatial patterns removed (move the slider)'; await paint(PMEM, new Array(NREG).fill(NaN), { scale: 'diverging' }); }
+  $('stratCap').innerHTML = `ρ is Spearman&rsquo;s rank correlation over the 60 course regions. Green p-values are below 0.05. The ordinary p-value and the shuffle test agree with each other, and both are too small. The effective sample size and the spatially matched maps allow for autocorrelation, and usually give much larger p-values. Restricting to cortex removes the cortex-against-the-rest contrast but leaves the autocorrelation within cortex, so it still needs a matched null. Removing spatial patterns flattens both maps&rsquo; correlograms (left) and asks a narrower question: do the maps agree beyond their shared smooth gradients? Its p-value uses ${n} − ${k} regions and is only approximate.`;
+}
+
+// ---------------- start ----------------
+(async () => {
+  IDX = await loadIndex(); D = await loadDistances(); DUP = await loadDuplicateGroups();
+  REG = IDX.regions; NREG = REG.length; CUN = REG.indexOf('cuneus'); SEED = CUN;
+  if (D.regions.join('|') !== REG.join('|')) console.warn('region order differs between distances and datasets');
+  const opts = SETS.map(([id, l]) => `<option value="${id}">${l}</option>`).join('');
+  for (const s of ['ds1', 'ds3', 'ds4']) $(s).innerHTML = opts;
+  $('ds1').value = 'functions'; $('ds3').value = 'genes'; $('ds4').value = 'functions';
+  P1 = mapPanel('map1Box'); P3a = mapPanel('m3a'); P3b = mapPanel('m3b'); P3c = mapPanel('m3c'); P4a = mapPanel('m4a'); P4b = mapPanel('m4b'); P4c = mapPanel('m4c'); PMEM = mapPanel('memBox');
+  await fill1(); await draw3(); await fill4(); await draw2();
+  G5 = await dataset('genes'); F5 = await dataset('functions'); MEM = mems(D.M);
+  $('geneX').innerHTML = G5.names.slice().sort().map(n => `<option>${n}</option>`).join(''); $('termY').innerHTML = F5.names.slice().sort().map(n => `<option>${n}</option>`).join('');
+  $('geneX').value = 'HCN1'; $('termY').value = 'vision';
+  await draw5();
+  $('ds1').addEventListener('change', fill1); $('map1').addEventListener('change', draw1);
+  $('showMaps').addEventListener('change', draw2);
+  $('ds3').addEventListener('change', draw3); $('resetSeed').addEventListener('click', () => { SEED = CUN; draw3(); });
+  $('ds4').addEventListener('change', fill4); $('map4').addEventListener('change', () => { draw4n = 0; draw4(); }); $('another4').addEventListener('click', () => { draw4n++; draw4(); });
+  for (const s of ['geneX', 'termY']) $(s).addEventListener('change', draw5); $('kMem').addEventListener('input', draw5);
+  document.body.dataset.ready = '1';
+})().catch(e => { console.error(e); document.querySelectorAll('.readout').forEach(n => n.textContent = 'Could not load the course data: ' + e.message); });
+
+</script>
+</body>
+</html>

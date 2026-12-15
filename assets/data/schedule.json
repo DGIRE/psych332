@@ -384,7 +384,7 @@
    "due": "2027-01-08",
    "graded": false,
    "module": 1,
-   "focus": "Find your way around the site: the course regions, a gene map, the calendar and where each tool lives.",
+   "focus": "Find your way around the site: the course regions, a gene map, the calendar and where each tool lives; what one observation is.",
    "tools": [
     [
      "Home and site search",
@@ -415,7 +415,7 @@
    "assigned": "2027-01-19",
    "due": "2027-01-22",
    "module": 1,
-   "focus": "Read a gene map, rank regions, check a gene’s stability, and compare two maps with a scatter plot and a rank correlation.",
+   "focus": "Read a gene map, rank regions, check a gene’s stability, compare two maps with a scatter plot and a rank correlation, and count how many independent observations the regions are worth.",
    "tools": [
     [
      "Genes (150 course genes, add any gene)",
@@ -428,8 +428,8 @@
      ""
     ],
     [
-     "Data Explorer: Gene Explorer",
-     "data/explorer/?view=genes",
+     "Is this correlation unusual? (random maps)",
+     "data/compare/?a=genes:PVALB&b=genes:SST#chance",
      ""
     ],
     [
@@ -447,11 +447,11 @@
    "assigned": "2027-01-26",
    "due": "2027-01-29",
    "module": 1,
-   "focus": "Patterns across many maps (heatmap, PCA, UMAP, clustergram), fMRI function maps, and why smooth maps make chance correlations look strong.",
+   "focus": "Structure across many maps (clustergram, PCA, UMAP), gene maps against fMRI function maps, and the best of many: the p-value that allows for picking the strongest match.",
    "tools": [
     [
-     "Patterns: heatmap, PCA, UMAP, clustergram",
-     "data/patterns/",
+     "Patterns: clustergram, PCA, UMAP",
+     "data/explorer/?view=patterns",
      ""
     ],
     [
@@ -460,8 +460,8 @@
      ""
     ],
     [
-     "Compare two maps (genome rank)",
-     "data/compare/?a=genes:PVALB&b=functions:vision",
+     "Compare: Strongest positive and its adjusted p",
+     "data/compare/?a=genes:HTR2A&b=functions:vision",
      ""
     ],
     [
@@ -479,11 +479,11 @@
    "assigned": "2027-02-02",
    "due": "2027-02-05",
    "module": 1,
-   "focus": "DTI wiring between regions and distance as a confound; PET receptor maps against their gene maps; where drug targets are expressed.",
+   "focus": "DTI wiring against functional connectivity with distance removed, and whether wiring clusters are neighborhoods; PET receptor maps against their gene maps; where drug targets are expressed.",
    "tools": [
     [
-     "DTI wiring",
-     "data/wiring/",
+     "DTI wiring against functional connectivity",
+     "data/wiring/#dti-fc",
      ""
     ],
     [

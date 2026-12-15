@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectrograms: trading time for frequency &middot; PSYCH 332</title>
+<meta name="description" content="A step-by-step spectrogram tutorial on a simulated brain recording with planted rhythms: window length and the time-frequency trade-off, wavelets, z-scores per frequency and per band, the choice of reference, and band envelopes for decoding.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../learn/">Tutorials</a><span class="bc-sep">&#8250;</span><span class="bc-current">Spectrograms</span></nav>
+
+<div class="hero">
+  <div class="overline">Neural signals &middot; Module 2</div>
+  <h1>Spectrograms: trading time for frequency</h1>
+  <p>A spectrum tells you which rhythms are in a recording. A spectrogram tells you <em>when</em> they are there. To make one you cut the recording into short windows, and the window length forces a choice: sharp in time or sharp in frequency, never both at once. This page builds spectrograms from a simulated brain recording whose rhythms we planted, so you can see what each choice reveals and hides. It ends with <strong>band envelopes</strong>, the table of numbers used to decode behavior from the brain.</p>
+  <div class="subtitle-line"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">The data</div>
+  <h2>One simulated contact over sensorimotor cortex</h2>
+  <p>The simulation stands in for one intracranial contact over the part of cortex that controls movement. It lasts 60 seconds at 500 samples per second. The &ldquo;patient&rdquo; rests, then moves, three times. We planted five things, each modeled on what real recordings show (see the reading at the end):</p>
+  <ul>
+    <li>a <strong>1/f background</strong>: power falls steadily with frequency, as in every brain recording;</li>
+    <li>a <strong>10 Hz rhythm</strong> (alpha, called mu over motor cortex) that weakens during movement;</li>
+    <li>a <strong>20 Hz rhythm</strong> (beta) that also weakens during movement and briefly <em>rebounds</em> just after it stops;</li>
+    <li><strong>broadband activity above 30 Hz</strong> (gamma) that rises during movement, a stand-in for local firing;</li>
+    <li>a small <strong>60 Hz hum</strong> from the mains, which is not brain at all.</li>
+  </ul>
+  <div class="fig">
+    <div class="fig-title">Figure 1 &middot; The recording and its spectrum</div>
+    <div class="controls">
+      <label>Zoom to 2 s starting at <input type="range" id="zoom1" min="0" max="58" step="0.5" value="15"> <span id="zoom1Lab">15</span> s</label>
+      <button class="sec" id="newSig">New random recording</button>
+    </div>
+    <svg id="sigSvg" viewBox="0 0 700 300"></svg>
+    <div class="two">
+      <div class="svgwrap"><svg id="specRest" viewBox="0 0 340 260"></svg></div>
+      <div class="svgwrap"><svg id="specCmp" viewBox="0 0 340 260"></svg></div>
+    </div>
+    <div class="fig-cap">Top: the whole minute, with movement blocks shaded orange, and a 2-second zoom (move the slider). Bottom left: the spectrum of the whole minute on log&ndash;log axes; the straight fall is the 1/f background, the bumps are the planted rhythms and the mains. Bottom right: the spectrum of rest and of movement separately. The whole-minute spectrum mixes them; it cannot say that the 10 Hz rhythm disappears when the patient moves.</div>
+  </div>
+  <div class="callout"><p>The <a href="../signal-processing/">signal processing</a> tutorial covers sampling, spectra and filters. Here we need one fact from it: a spectrum is computed over a stretch of time and describes that whole stretch.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 1 &middot; Cut the recording into windows</div>
+  <h2>The short-time spectrum and its trade-off</h2>
+  <p>To see change over time, slide a window along the recording, compute a spectrum inside each window, and stack the spectra side by side: time across, frequency up, power as color. That is a <strong>spectrogram</strong> (more exactly, a short-time Fourier transform).</p>
+  <p>The window length <em>T</em> sets both resolutions. Anything that happens inside one window is blurred together in time, so time is resolved to about <em>T</em>. And a window of <em>T</em> seconds can only tell frequencies apart if they differ by at least about 1/<em>T</em> Hz, because a shorter stretch holds fewer cycles to compare. In practice, with the tapered (Hann) windows used here, two rhythms need to be about 2/<em>T</em> apart to show as separate lines. So the product of the two resolutions is fixed: shorten the window to sharpen time, and frequency blurs by the same factor.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 2 &middot; A test signal: two close rhythms and two quick bursts</div>
+    <div class="controls">
+      <label>Window length <select id="win2"></select></label>
+      <span class="muted" id="res2"></span>
+    </div>
+    <svg id="testSvg" viewBox="0 0 700 360"></svg>
+    <div class="fig-cap">The test signal holds two steady rhythms at 10 and 12 Hz, and two 40 Hz bursts 0.2 s apart (at 3.0 and 3.2 s). With short windows the bursts are two separate spots but the two rhythms merge into one smear. With long windows the rhythms are two clean lines but the bursts merge into one blob. No window shows both pairs clearly.</div>
+  </div>
+  <div class="fig">
+    <div class="fig-title">Figure 3 &middot; Every window covers the same area of the time&ndash;frequency plane</div>
+    <svg id="tileSvg" viewBox="0 0 700 260"></svg>
+    <div class="fig-cap">Each box is what one spectrogram value summarizes: a stretch of time (width) and a range of frequencies (height). The box area cannot shrink; the window length only changes its shape. Tall, thin boxes (short windows) catch quick events; short, wide boxes (long windows) separate close rhythms.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2 &middot; The whole recording</div>
+  <h2>Choose the window for the question</h2>
+  <p>Now the simulated contact. Try each window. Which features of the recording does each one show well?</p>
+  <div class="fig">
+    <div class="fig-title">Figure 4 &middot; Spectrogram of the simulated contact</div>
+    <div class="controls">
+      <label>Window length <select id="win4"></select></label>
+      <span class="muted" id="res4"></span>
+    </div>
+    <svg id="spec4Svg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">Color is log power (brighter is more). The orange strip marks movement. With long windows (1&ndash;2 s) the 10 Hz and 20 Hz rhythms are thin lines that fade during each movement block, and the 60 Hz mains is a faint line; but the edges of each block are smeared over a second or two. With short windows (0.05&ndash;0.1 s) the rhythms melt into one thick smear at the bottom. Above all, the bottom of the picture is always brightest: the 1/f background dominates, so the rise above 30 Hz during movement is invisible here. Step 3 fixes that.</div>
+  </div>
+  <div class="callout"><p><strong>A rule of thumb.</strong> A window should hold several cycles of the slowest rhythm you care about (half a second holds five cycles of 10 Hz) and be no longer than the events you want to time. For quarter-second behavior bins, windows of about 0.5 s are a reasonable compromise; that is what the rest of this page uses.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2b &middot; A window that grows with the period</div>
+  <h2>Wavelets: spend the trade-off differently at each frequency</h2>
+  <p>A fixed window treats 4 Hz and 100 Hz alike. But a 0.5-s window holds only two cycles of 4 Hz and fifty of 100 Hz. A <strong>wavelet</strong> transform instead uses a window that always holds the same number of cycles: long windows for slow rhythms, short ones for fast activity. Low frequencies get fine frequency resolution (where bands are narrow, a few hertz wide); high frequencies get fine time resolution (where bands are wide and events are quick). The trade-off has not gone away; it is shared out differently.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 5 &middot; Morlet wavelet spectrogram (frequency on a log scale)</div>
+    <div class="controls">
+      <label>Cycles per window <select id="cyc5"><option>3</option><option>5</option><option selected>7</option><option>10</option><option>15</option></select></label>
+      <span class="muted" id="res5"></span>
+    </div>
+    <svg id="wavSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">Each row uses a window of the chosen number of cycles, so the window at 2 Hz is 75 times longer than at 150 Hz. The frequency axis is logarithmic because the frequency blur grows in proportion to frequency. More cycles: sharper rhythms, blurrier timing. Seven cycles is a common default.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3 &middot; Remove the 1/f slope</div>
+  <h2>z-score each frequency, as you z-scored each gene</h2>
+  <p>In every brain recording, power at 5 Hz is hundreds of times power at 100 Hz. Plotted raw, the spectrogram is dominated by the low frequencies and changes in the high ones vanish. The fix is the same one Module 1 used for genes: <strong>z-score each frequency separately</strong>. For each row of the spectrogram, subtract that row&rsquo;s mean and divide by its standard deviation. Each frequency now shows how far it is above or below its own typical level.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 6 &middot; Three ways to show the same spectrogram</div>
+    <div class="controls">
+      <label>Window <select id="win6"></select></label>
+      <label>Show <select id="mode6"><option value="log">log power</option><option value="zall" selected>z-scored per frequency, whole session as reference</option><option value="zrest">z-scored per frequency, rest as reference</option></select></label>
+    </div>
+    <svg id="zSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">Smoothed over 0.25 s and 3 Hz for display; single spectrogram values are very noisy. Dashed lines mark the band edges used below. Try the window menu here too: the trade-off of Step 1 applies to the z-scored view as well. In the z-scored views, red is above that frequency&rsquo;s reference level and blue below. The movement pattern now shows across the whole range: 10 and 20 Hz fall, everything above 30 Hz rises, and the beta rebound after each block appears as a short red patch near 20 Hz. The mains at 60 Hz is steady, so it disappears in the z-scored views; it has not been removed, only hidden, and it still adds power to any band that includes it.</div>
+  </div>
+  <div class="callout m1">
+    <p><strong>The Module 1 parallel.</strong> A gene map z-scores one gene across regions, so the map shows where that gene is relatively high, whatever its absolute level. Here each frequency is z-scored across time bins, so the spectrogram shows when that frequency is relatively high. Rows were genes, columns regions; now rows are frequencies, columns moments. And just as in Module 1, a z-score is only meaningful relative to its reference set: &ldquo;high compared with what?&rdquo;</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4 &middot; Group frequencies into bands</div>
+  <h2>Bands are to frequencies what broad regions are to regions</h2>
+  <p>Hundreds of frequency rows are too many to analyze one at a time, so neighboring frequencies are grouped into conventional <strong>bands</strong>. This is the same move as grouping 60 regions into broad divisions such as cortex, basal ganglia and midbrain: a summary that is easier to think with, set by convention more than by nature.</p>
+  <table>
+    <tr><th>Band</th><th class="num">Range (Hz)</th><th>Often linked with</th></tr>
+    <tr><td>Delta</td><td class="num">1&ndash;4</td><td>Sleep, slow fluctuations</td></tr>
+    <tr><td>Theta</td><td class="num">4&ndash;8</td><td>Memory and navigation, especially in the hippocampus</td></tr>
+    <tr><td>Alpha (mu)</td><td class="num">8&ndash;13</td><td>Idling: strong at rest, weaker when an area is engaged</td></tr>
+    <tr><td>Beta</td><td class="num">13&ndash;30</td><td>Holding a motor state; drops during movement</td></tr>
+    <tr><td>Low gamma</td><td class="num">30&ndash;55</td><td>Local circuit rhythms</td></tr>
+    <tr><td>High gamma</td><td class="num">70&ndash;150</td><td>Broadband activity that tracks local neuronal firing</td></tr>
+  </table>
+  <p class="muted">55&ndash;70 Hz is left out on purpose: it holds the 60 Hz mains (50 Hz in Europe). The <a href="../../data/rhythms/">rhythm maps</a> of Module 1 use five bands up to 80 Hz; edges differ between studies, so always report yours.</p>
+  <h3>Two choices that change a band&rsquo;s numbers</h3>
+  <p><strong>How to average within the band.</strong> If you average raw power across a band&rsquo;s frequencies, the low end dominates because of the 1/f slope; high gamma &ldquo;power&rdquo; is then mostly 70&ndash;90 Hz. If you z-score each frequency first and then average, every frequency counts equally (Figure 7). In Module 1 the same thing happens if you average raw expression across a division: the regions with the highest expression set the answer.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 7 &middot; Which frequencies make up a band&rsquo;s average</div>
+    <div class="controls"><label>Band <select id="band7"></select></label></div>
+    <svg id="contribSvg" viewBox="0 0 700 260"></svg>
+    <div class="fig-cap" id="contribCap"></div>
+  </div>
+  <p><strong>Which moments form the reference.</strong> A band trace can be z-scored against the whole session, against rest only, or within each block separately. Each answers a different question (Figure 8).</p>
+  <div class="fig">
+    <div class="fig-title">Figure 8 &middot; One band, three reference sets</div>
+    <div class="controls"><label>Band <select id="band8"></select></label></div>
+    <svg id="refSvg" viewBox="0 0 700 360"></svg>
+    <div class="fig-cap">Lines are smoothed over 0.25 s for display. Whole session: moments are high or low relative to the whole minute; movement and rest both differ from zero. Rest only: rest sits near zero and movement shows its change from rest, the usual choice when a clear baseline exists. Within each block: every block is centered on zero, so the difference between rest and movement is erased and only changes inside a block remain (such as the beta rebound at the start of each rest block).</div>
+  </div>
+  <div class="callout m1">
+    <p><strong>The same lesson as <a href="../binned-z-scores/">binned z-scores</a>.</strong> In Module 1, z-scoring a gene within cortex only removed the big difference between cortex and the rest of the brain and showed the differences among cortical regions. z-scoring within each block does exactly that in time: it removes the difference between blocks and shows the differences within them. Neither is wrong. The reference set decides the question, so choose it before you look, and say which one you used.</p>
+  </div>
+  <div class="callout warn"><p><strong>Band edges are conventions.</strong> One person&rsquo;s alpha peak may sit at 8.5 Hz and another&rsquo;s at 11.5 Hz, just as an atlas boundary may not match where a cortical area really ends in one brain. Look at the spectrum before trusting a fixed band.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5 &middot; Band envelopes</div>
+  <h2>From a band to a single number per moment</h2>
+  <p>A spectrogram band average is one way to follow a band over time. The other standard way works directly on the voltage and is what most decoding analyses use:</p>
+  <ol class="steps">
+    <li><strong>Band-pass filter</strong> the recording to keep only the band (for beta, 13&ndash;30 Hz).</li>
+    <li><strong>Take the envelope</strong>: the instantaneous amplitude of the filtered wave, computed with the Hilbert transform. It traces the peaks of the oscillation.</li>
+    <li><strong>Square it</strong> to get power, and <strong>average within time bins</strong> that match the behavior (here 0.25 s).</li>
+    <li><strong>Take the log and z-score</strong> each band, with the reference you chose in Step 4.</li>
+  </ol>
+  <div class="fig">
+    <div class="fig-title">Figure 9 &middot; Filter, then envelope</div>
+    <div class="controls">
+      <label>Band <select id="band9"></select></label>
+      <label>Show 3 s from <input type="range" id="zoom9" min="0" max="57" step="0.5" value="14.5"> <span id="zoom9Lab">14.5</span> s</label>
+    </div>
+    <svg id="envSvg" viewBox="0 0 700 330"></svg>
+    <div class="fig-cap">Top: the recording. Middle: the same stretch filtered to the band (blue) with its envelope (yellow). Bottom: the envelope over the whole minute, with movement shaded. Try alpha and high gamma: one falls during movement, the other rises. The default view starts just before the first block ends, so the beta rebound is visible.</div>
+  </div>
+  <p><strong>The trade-off returns.</strong> A filter that passes a band <em>W</em> Hz wide makes an envelope that cannot change much faster than about <em>W</em> times per second. A narrow filter gives a smooth, slow envelope; a wide one follows quick changes. It is the window trade-off again, in a different form.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 10 &middot; Narrow bands make slow envelopes</div>
+    <svg id="widthSvg" viewBox="0 0 700 250"></svg>
+    <div class="fig-cap">Beta envelopes around the end of the first movement block, from filters 2, 6 and 17 Hz wide, all centered near 20 Hz (each scaled to its own maximum). The 2 Hz envelope rises and falls slowly and rounds off the rebound; the 17 Hz envelope follows fast changes, including fast noise from the background, so it is the most jagged.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6 &middot; The table for decoding</div>
+  <h2>Bands &times; time bins: the neural feature table</h2>
+  <p>Do this for each band and the result is a table with one row per quarter second and one column per band, ready to sit beside the behavior table from the <a href="../hmm/">hidden Markov model</a> tutorial. With many contacts, each contact contributes one column per band.</p>
+  <div class="fig">
+    <div class="fig-title">Figure 11 &middot; Envelope features for the simulated contact</div>
+    <div class="controls"><label>Reference <select id="ref11"><option value="all">whole session</option><option value="rest">rest only</option></select></label><label>Display <select id="smooth11"><option value="1">1-s running mean</option><option value="0">raw 0.25-s bins</option></select></label></div>
+    <svg id="featSvg" viewBox="0 0 700 260"></svg>
+    <table id="featTable"></table>
+    <div class="fig-cap">Each row of the image is one band&rsquo;s log envelope power in 0.25-s bins, z-scored (shown as a 1-s running mean unless you pick raw bins; single bins are noisy, which is why decoders combine many bins and bands). The table gives the mean difference between movement and rest bins, and the correlation between the envelope feature and the spectrogram band average of Step 4 (the two methods should agree). Delta and theta were given no movement effect in this simulation; their differences are small and come from chance and from neighboring bands leaking through the filters. Not every band carries information about every behavior.</div>
+  </div>
+  <div class="callout"><p><strong>Before decoding, a warning about counting.</strong> 240 bins are not 240 independent observations: neighboring bins share the same slow fluctuations, just as neighboring regions did in Module 1. Any test on this table needs temporal nulls (time shifts) or cross-validation that holds out whole blocks. The <a href="../neural-decoding/">neural decoding</a> tutorial takes it from here.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Checklist</div>
+  <h2>Making band envelopes for decoding</h2>
+  <ol class="steps">
+    <li><strong>Look at the spectrum first</strong>: the 1/f slope, peaks, mains and its harmonics, and anything odd (a dead contact is flat; a muscle-contaminated one is bright above 30 Hz).</li>
+    <li><strong>Choose and write down the bands</strong>, leaving out the mains frequency.</li>
+    <li><strong>Filter each band and take the envelope</strong>; drop the first and last second, where filters ring.</li>
+    <li><strong>Square, bin and log</strong>, with bins that match the behavior.</li>
+    <li><strong>z-score each band against a stated reference</strong>, chosen before looking at the results.</li>
+    <li><strong>Flag bins inside artifacts</strong> (transients, movement of the cable) rather than letting them set the mean and spread.</li>
+    <li><strong>Plan the test</strong>: which nulls or which held-out blocks will tell signal from slow chance alignment.</li>
+  </ol>
+  <div class="callout warn"><p><strong>Is high gamma brain?</strong> Muscle activity is broadband and strongest above 30 Hz, so jaw, face and eye movements can look like a high-gamma increase. That is why your own forehead EMG recording in Module 2 is a useful contrast: there, high-frequency power <em>is</em> muscle.</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Reading</div>
+  <h2>Where this comes from</h2>
+  <p>Crone, N. E., et al. (1998). Functional mapping of human sensorimotor cortex with electrocorticographic spectral analysis. II. Event-related synchronization in the gamma band. <em>Brain</em>, 121, 2301&ndash;2315. <a href="https://doi.org/10.1093/brain/121.12.2301">doi:10.1093/brain/121.12.2301</a> &mdash; gamma power rising over motor cortex during movement, recorded from the brain surface.</p>
+  <p>Miller, K. J., Leuthardt, E. C., Schalk, G., Rao, R. P. N., Anderson, N. R., Moran, D. W., Miller, J. W., &amp; Ojemann, J. G. (2007). Spectral changes in cortical surface potentials during motor movement. <em>Journal of Neuroscience</em>, 27, 2424&ndash;2432. <a href="https://doi.org/10.1523/JNEUROSCI.3886-06.2007">doi:10.1523/JNEUROSCI.3886-06.2007</a> &mdash; low-frequency rhythms fall and broadband high-frequency power rises with movement; from the UW epilepsy surgery program.</p>
+  <p>Donoghue, T., et al. (2020). Parameterizing neural power spectra into periodic and aperiodic components. <em>Nature Neuroscience</em>, 23, 1655&ndash;1665. <a href="https://doi.org/10.1038/s41593-020-00744-x">doi:10.1038/s41593-020-00744-x</a> &mdash; separating rhythms from the 1/f background, and why a band&rsquo;s power can change without any rhythm changing.</p>
+  <p class="muted">Everything on this page is computed in your browser from a simulated recording; nothing is downloaded or uploaded.</p>
+</div>
+
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../learn/">more tutorials</a> &middot; <a href="../signal-processing/">signal processing</a> &middot; <a href="../neural-decoding/">neural decoding</a></p>
+</div>
+</div>
+
+<script>
+// ---------------- utilities ----------------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+const txt = (x, y, s, o = {}) => { const n = el('text', Object.assign({ x, y, fill: o.fill || '#9fb8ce', 'font-size': o.size || 12, 'text-anchor': o.anchor || 'start', 'font-family': 'Inter,sans-serif', 'font-weight': o.weight || 400 }, o.extra || {})); n.textContent = s; return n; };
+const AX = 'rgba(160,190,220,.35)';
+const clear = s => { while (s.firstChild) s.removeChild(s.firstChild); return s; };
+const $ = id => document.getElementById(id);
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rand = mulberry32(1);
+const randn = () => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
+const mean = a => { let s = 0; for (const v of a) s += v; return s / a.length; };
+const sd = a => { const m = mean(a); let s = 0; for (const v of a) s += (v - m) ** 2; return Math.sqrt(s / a.length); };
+function corr(a, b) { const ma = mean(a), mb = mean(b); let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); }
+
+function fft(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < h; j++) { const a = i + j, b = a + h; const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr; re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const nc = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nc; } }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+const nextPow2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
+
+// colormaps
+const VIR = [[0, [68, 1, 84]], [0.13, [72, 40, 120]], [0.25, [62, 73, 137]], [0.38, [49, 104, 142]], [0.5, [38, 130, 142]], [0.63, [31, 158, 137]], [0.75, [53, 183, 121]], [0.88, [110, 206, 88]], [1, [253, 231, 37]]];
+const DIV = [[0, [150, 205, 240]], [0.25, [58, 123, 191]], [0.5, [22, 32, 44]], [0.75, [190, 72, 58]], [1, [250, 175, 130]]];
+function cmapAt(stops, v) { v = Math.max(0, Math.min(1, v)); for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (v - a) / (b - a); return ca.map((c, k) => Math.round(c + f * (cb[k] - c))); } return stops[stops.length - 1][1]; }
+function cssRGB(c) { return `rgb(${c[0]},${c[1]},${c[2]})`; }
+
+// draw an image (nCols x nRows, row 0 at bottom) into an svg rect
+function heatImage(svg, x, y, w, h, data, nCols, nRows, lo, hi, stops) {
+  const cv = document.createElement('canvas'); cv.width = nCols; cv.height = nRows;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(nCols, nRows);
+  for (let c = 0; c < nCols; c++) for (let r = 0; r < nRows; r++) {
+    const v = data[c * nRows + r]; const col = Number.isFinite(v) ? cmapAt(stops, (v - lo) / (hi - lo)) : [12, 22, 34];
+    const p = ((nRows - 1 - r) * nCols + c) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  svg.appendChild(el('image', { x, y, width: w, height: h, href: cv.toDataURL(), preserveAspectRatio: 'none' }));
+}
+function colorbar(svg, x, y, h, lo, hi, stops, label, fmt = v => v.toFixed(1)) {
+  const n = 40; for (let i = 0; i < n; i++) { const c = cmapAt(stops, i / (n - 1)); svg.appendChild(el('rect', { x, y: y + h - (i + 1) * h / n, width: 10, height: h / n + 0.5, fill: cssRGB(c) })); }
+  svg.appendChild(txt(x + 14, y + 8, fmt(hi), { size: 10 })); svg.appendChild(txt(x + 14, y + h, fmt(lo), { size: 10 }));
+  if (lo < 0 && hi > 0) svg.appendChild(txt(x + 14, y + h * hi / (hi - lo) + 4, '0', { size: 10 }));
+  svg.appendChild(txt(x, y - 10, label, { size: 10.5 }));
+}
+
+// ---------------- simulation ----------------
+const FS = 500, DUR = 60, N = FS * DUR, NP = nextPow2(N);
+const BLOCKS = [[8, 16], [24, 31], [39, 50]];
+const MOVE = '#e2793f', REST = '#5b7a99';
+const BANDS = [['delta', 1, 4], ['theta', 4, 8], ['alpha', 8, 13], ['beta', 13, 30], ['low gamma', 30, 55], ['high gamma', 70, 150]];
+const BANDCOL = ['#9fb8ce', '#9ae08a', '#6fc3ff', '#ffd47a', '#f0a0c8', '#e2793f'];
+
+function shapedNoise(n, ampFn) { // random-phase noise with amplitude spectrum ampFn(f), unit SD
+  const re = new Float64Array(NP), im = new Float64Array(NP);
+  for (let k = 1; k < NP / 2; k++) { const a = ampFn(k * FS / NP); if (a <= 0) continue; const ph = 2 * Math.PI * rand(), g = a * Math.sqrt(-2 * Math.log(rand() || 1e-12)); re[k] = g * Math.cos(ph); im[k] = g * Math.sin(ph); re[NP - k] = re[k]; im[NP - k] = -im[k]; }
+  fft(re, im, true); const out = new Float64Array(n); for (let i = 0; i < n; i++) out[i] = re[i];
+  const s = sd(out); for (let i = 0; i < n; i++) out[i] /= s; return out;
+}
+const sig = t => 1 / (1 + Math.exp(-t));
+function moveAt(t) { let m = 0; for (const [a, b] of BLOCKS) m += sig((t - a) / 0.12) * sig((b - t) / 0.12); return m; }
+function reboundAt(t) { let r = 0; for (const [, b] of BLOCKS) r += Math.exp(-(((t - b - 0.7) / 0.4) ** 2)); return r; }
+const isMove = t => BLOCKS.some(([a, b]) => t >= a && t < b);
+
+let X, PARTS;
+function simulate(seed) {
+  rand = mulberry32(seed);
+  const bg = shapedNoise(N, f => f < 0.5 ? 0 : 1 / f);
+  const alpha = shapedNoise(N, f => Math.exp(-(((f - 10) / 0.7) ** 2)));
+  const beta = shapedNoise(N, f => Math.exp(-(((f - 20) / 1.6) ** 2)));
+  const broad = shapedNoise(N, f => f < 25 ? 0 : (f < 30 ? (f - 25) / 5 : 1) / f * (f > 200 ? 0 : 1));
+  const slow = shapedNoise(N, f => f > 0 && f < 0.3 ? 1 : 0);
+  X = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const t = i / FS, m = moveAt(t), rb = reboundAt(t);
+    const aA = 0.55 * (1 - 0.75 * m) * (1 + 0.25 * slow[i]);
+    const aB = 0.22 * (1 - 0.7 * m) + 0.5 * rb;
+    const aG = 0.07 * (1 + 1.6 * m);
+    X[i] = bg[i] + aA * alpha[i] + aB * beta[i] + aG * broad[i] + 0.05 * Math.sin(2 * Math.PI * 60 * t);
+  }
+}
+function testSignal() {
+  const n = 6 * FS, x = new Float64Array(n), r = mulberry32(7);
+  for (let i = 0; i < n; i++) {
+    const t = i / FS; let v = Math.sin(2 * Math.PI * 10 * t) + Math.sin(2 * Math.PI * 12 * t + 1);
+    for (const c of [3.0, 3.2]) { const d = Math.abs(t - c); if (d < 0.04) v += 2.5 * 0.5 * (1 + Math.cos(Math.PI * d / 0.04)) * Math.sin(2 * Math.PI * 40 * t); }
+    let u = 0; while (u === 0) u = r(); v += 0.15 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+    x[i] = v;
+  }
+  return x;
+}
+
+// short-time Fourier transform: log10 power, columns = frames, rows = frequency bins up to fmax
+function stft(x, winSec, hopSec, fmax) {
+  const w = Math.round(winSec * FS), nfft = Math.max(nextPow2(w), 512), hop = Math.round(hopSec * FS);
+  const han = new Float64Array(w); let hs = 0; for (let i = 0; i < w; i++) { han[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (w - 1)); hs += han[i] ** 2; }
+  const df = FS / nfft, nF = Math.floor(fmax / df) + 1, frames = [];
+  for (let s = 0; s + w <= x.length; s += hop) frames.push(s);
+  const P = new Float64Array(frames.length * nF), re = new Float64Array(nfft), im = new Float64Array(nfft);
+  frames.forEach((s, c) => { re.fill(0); im.fill(0); for (let i = 0; i < w; i++) re[i] = x[s + i] * han[i]; fft(re, im, false); for (let k = 0; k < nF; k++) P[c * nF + k] = Math.log10((re[k] ** 2 + im[k] ** 2) / hs + 1e-12); });
+  return { P, nT: frames.length, nF, df, t0: (frames[0] + w / 2) / FS, dt: hop / FS, winSec };
+}
+function welch(x, i0, i1, winSec = 2) { // average linear power spectrum of x[i0..i1)
+  const w = Math.round(winSec * FS), nfft = nextPow2(w), han = new Float64Array(w); let hs = 0;
+  for (let i = 0; i < w; i++) { han[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (w - 1)); hs += han[i] ** 2; }
+  const nF = nfft / 2, acc = new Float64Array(nF), re = new Float64Array(nfft), im = new Float64Array(nfft); let n = 0;
+  for (let s = i0; s + w <= i1; s += w >> 1) { re.fill(0); im.fill(0); for (let i = 0; i < w; i++) re[i] = x[s + i] * han[i]; fft(re, im, false); for (let k = 0; k < nF; k++) acc[k] += (re[k] ** 2 + im[k] ** 2) / hs; n++; }
+  for (let k = 0; k < nF; k++) acc[k] /= Math.max(n, 1); return { P: acc, df: FS / nfft };
+}
+function welchMask(x, maskFn, winSec = 2) { // spectrum over the windows that lie fully inside segments where maskFn(t) is true
+  const w = Math.round(winSec * FS), nfft = nextPow2(w), han = new Float64Array(w); let hs = 0;
+  for (let i = 0; i < w; i++) { han[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (w - 1)); hs += han[i] ** 2; }
+  const nF = nfft / 2, acc = new Float64Array(nF), re = new Float64Array(nfft), im = new Float64Array(nfft); let n = 0;
+  for (let s = 0; s + w <= x.length; s += w >> 2) { if (!(maskFn(s / FS) && maskFn((s + w - 1) / FS))) continue; re.fill(0); im.fill(0); for (let i = 0; i < w; i++) re[i] = x[s + i] * han[i]; fft(re, im, false); for (let k = 0; k < nF; k++) acc[k] += (re[k] ** 2 + im[k] ** 2) / hs; n++; }
+  for (let k = 0; k < nF; k++) acc[k] /= Math.max(n, 1); return { P: acc, df: FS / nfft };
+}
+// analytic signal of one band: returns {re, im} over N samples
+function bandAnalytic(x, f1, f2) {
+  const re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < x.length; i++) re[i] = x[i];
+  fft(re, im, false); const tw = Math.max(0.5, Math.min(2, (f2 - f1) * 0.1));
+  for (let k = 0; k < NP; k++) {
+    if (k === 0 || k >= NP / 2) { re[k] = 0; im[k] = 0; continue; }
+    const f = k * FS / NP; let g = 0;
+    if (f >= f1 && f <= f2) g = 1; else if (f > f1 - tw && f < f1) g = 0.5 - 0.5 * Math.cos(Math.PI * (f - f1 + tw) / tw); else if (f > f2 && f < f2 + tw) g = 0.5 + 0.5 * Math.cos(Math.PI * (f - f2) / tw);
+    re[k] *= 2 * g; im[k] *= 2 * g;
+  }
+  fft(re, im, true); return { re: re.subarray(0, x.length), im: im.subarray(0, x.length) };
+}
+function morlet(x, freqs, cycles, dtSec) {
+  const step = Math.round(dtSec * FS), nT = Math.floor(x.length / step), nF = freqs.length, P = new Float64Array(nT * nF);
+  freqs.forEach((f, r) => {
+    const st = cycles / (2 * Math.PI * f), L = Math.ceil(3 * st * FS), kc = new Float64Array(2 * L + 1), ks = new Float64Array(2 * L + 1); let gs = 0;
+    for (let k = -L; k <= L; k++) { const g = Math.exp(-((k / FS) ** 2) / (2 * st * st)); gs += g; kc[k + L] = g * Math.cos(2 * Math.PI * f * k / FS); ks[k + L] = g * Math.sin(2 * Math.PI * f * k / FS); }
+    for (let c = 0; c < nT; c++) { const i0 = c * step + (step >> 1); let a = 0, b = 0; const lo = Math.max(-L, -i0), hi = Math.min(L, x.length - 1 - i0); for (let k = lo; k <= hi; k++) { const v = x[i0 + k]; a += v * kc[k + L]; b += v * ks[k + L]; } P[c * nF + r] = (lo > -L || hi < L) ? NaN : Math.log10((a * a + b * b) / (gs * gs) + 1e-12); }
+  });
+  return { P, nT, nF, dt: dtSec };
+}
+
+// ---------------- figure helpers ----------------
+function pct(arr, q) { const a = Array.from(arr).filter(Number.isFinite).sort((x, y) => x - y); return a[Math.floor(q * (a.length - 1))]; }
+function blockShade(svg, xs, y, h, op = 0.16) { for (const [a, b] of BLOCKS) svg.appendChild(el('rect', { x: xs(a), y, width: xs(b) - xs(a), height: h, fill: MOVE, opacity: op })); }
+function moveStrip(svg, xs, y, h = 8) { svg.appendChild(el('rect', { x: xs(0), y, width: xs(DUR) - xs(0), height: h, fill: REST, opacity: 0.6 })); for (const [a, b] of BLOCKS) svg.appendChild(el('rect', { x: xs(a), y, width: xs(b) - xs(a), height: h, fill: MOVE })); }
+function timeTicks(svg, xs, y, t0, t1, step, unit = ' s') { for (let t = Math.ceil(t0 / step) * step; t <= t1 + 1e-9; t += step) svg.appendChild(txt(xs(t), y, (Math.round(t * 10) / 10) + unit, { anchor: 'middle', size: 10.5 })); }
+function line(svg, xs, ys, arr, i0, i1, stride, color, w = 1) { let d = ''; for (let i = i0; i < i1; i += stride) d += (d ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(arr[i]).toFixed(1); svg.appendChild(el('path', { d, fill: 'none', stroke: color, 'stroke-width': w })); }
+
+const WINS = [0.05, 0.1, 0.25, 0.5, 1, 2];
+function fillWin(id, def) { $(id).innerHTML = WINS.map(w => `<option value="${w}" ${w === def ? 'selected' : ''}>${w} s</option>`).join(''); }
+const resText = w => `Δt ≈ ${w} s · frequency spacing 1/T = ${+(1 / w).toFixed(2)} Hz · rhythms need more than about ${+(2 / w).toFixed(1)} Hz between them to separate`;
+
+// ----- Figure 1 -----
+function drawSignal() {
+  const svg = clear($('sigSvg')), L = 54, R = 14, W = 700;
+  const xs = t => L + t / DUR * (W - L - R), ysA = v => 70 - v * 14;
+  blockShade(svg, xs, 18, 104);
+  line(svg, i => xs(i / FS), ysA, X, 0, N, 10, '#dbe9f6', 0.7);
+  svg.appendChild(txt(L - 8, 74, 'voltage', { anchor: 'end', size: 11 }));
+  timeTicks(svg, xs, 138, 0, 60, 10);
+  const z0 = +$('zoom1').value; svg.appendChild(el('rect', { x: xs(z0), y: 16, width: xs(z0 + 2) - xs(z0), height: 108, fill: 'none', stroke: '#ffd47a', 'stroke-width': 1.5 }));
+  const xz = t => L + (t - z0) / 2 * (W - L - R), yz = v => 222 - v * 22, i0 = Math.round(z0 * FS), i1 = Math.round((z0 + 2) * FS);
+  for (const [a, b] of BLOCKS) { const lo = Math.max(a, z0), hi = Math.min(b, z0 + 2); if (hi > lo) svg.appendChild(el('rect', { x: xz(lo), y: 160, width: xz(hi) - xz(lo), height: 122, fill: MOVE, opacity: 0.16 })); }
+  line(svg, i => xz(i / FS), yz, X, i0, i1, 1, '#dbe9f6', 1);
+  svg.appendChild(txt(L - 8, 226, 'zoom', { anchor: 'end', size: 11 }));
+  timeTicks(svg, xz, 296, z0, z0 + 2, 0.5);
+}
+function loglog(svg, specs, title) {
+  const L = 50, R = 12, T = 26, B = 40, W = 340, H = 260, fmin = 1, fmax = 200;
+  const xs = f => L + Math.log10(f / fmin) / Math.log10(fmax / fmin) * (W - L - R);
+  let lo = Infinity, hi = -Infinity; specs.forEach(s => { for (let k = 1; k * s.df <= fmax; k++) { if (k * s.df < fmin) continue; const v = Math.log10(s.P[k]); lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  const ys = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX })); svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
+  for (const f of [1, 10, 100]) svg.appendChild(txt(xs(f), H - B + 15, f + ' Hz', { anchor: 'middle', size: 10.5 }));
+  for (const f of [10, 20, 60]) svg.appendChild(el('line', { x1: xs(f), y1: T, x2: xs(f), y2: H - B, stroke: AX, 'stroke-dasharray': '2 4' }));
+  svg.appendChild(txt((L + W) / 2, H - 8, 'frequency (log scale)', { anchor: 'middle', size: 11.5 }));
+  svg.appendChild(txt(14, (T + H - B) / 2, 'power (log scale)', { anchor: 'middle', size: 11.5, extra: { transform: `rotate(-90 14 ${(T + H - B) / 2})` } }));
+  svg.appendChild(txt(L, 14, title, { size: 12, fill: '#cfe2f3' }));
+  specs.forEach((s, i) => { let d = ''; for (let k = 1; k * s.df <= fmax; k++) { if (k * s.df < fmin) continue; d += (d ? 'L' : 'M') + xs(k * s.df).toFixed(1) + ' ' + ys(Math.log10(s.P[k])).toFixed(1); } svg.appendChild(el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 1.6 }));
+    if (s.label) { svg.appendChild(el('line', { x1: W - R - 92, y1: T + 6 + i * 16, x2: W - R - 76, y2: T + 6 + i * 16, stroke: s.color, 'stroke-width': 2 })); svg.appendChild(txt(W - R - 72, T + 10 + i * 16, s.label, { size: 11, fill: '#cfe2f3' })); } });
+}
+function drawSpectra() {
+  loglog(clear($('specRest')), [Object.assign(welch(X, 0, N), { color: '#cfe2f3' })], 'whole minute');
+  loglog(clear($('specCmp')), [Object.assign(welchMask(X, t => !isMove(t)), { color: REST, label: 'rest' }), Object.assign(welchMask(X, isMove), { color: MOVE, label: 'movement' })], 'rest and movement');
+  const sv = $('specRest'); [['10', 10], ['20', 20], ['60', 60]].forEach(([l, f]) => { const xs = L => 50 + Math.log10(f) / Math.log10(200) * (340 - 62); sv.appendChild(txt(xs() + 3, 36, l + ' Hz', { size: 10, fill: '#ffd47a' })); });
+}
+
+// ----- Figure 2 -----
+const TEST = testSignal();
+function specPanel(svg, S, x, y, w, h, fmax, tMin, tMax, lo, hi, stops, data = S.P) {
+  // place frames by their center times
+  const nCols = S.nT; const tStart = S.t0 - S.dt / 2, tEnd = S.t0 + (S.nT - 0.5) * S.dt;
+  const xs = t => x + (t - tMin) / (tMax - tMin) * w;
+  svg.appendChild(el('rect', { x, y, width: w, height: h, fill: '#0c1622' }));
+  heatImage(svg, xs(tStart), y, xs(tEnd) - xs(tStart), h, data, nCols, S.nF, lo, hi, stops);
+  return xs;
+}
+function freqAxis(svg, x, y, h, fmax, step) { for (let f = 0; f <= fmax; f += step) { const yy = y + h - f / fmax * h; svg.appendChild(txt(x - 6, yy + 4, String(f), { anchor: 'end', size: 10 })); } svg.appendChild(txt(x - 36, y + h / 2, 'Hz', { anchor: 'middle', size: 11 })); }
+function drawTest() {
+  const w = +$('win2').value, svg = clear($('testSvg')), L = 60, R = 70, W = 700, x0 = L, wPlot = W - L - R;
+  $('res2').textContent = resText(w);
+  const xs = t => x0 + t / 6 * wPlot, ys = v => 40 - v * 9;
+  line(svg, i => xs(i / FS), ys, TEST, 0, TEST.length, 1, '#dbe9f6', 0.8);
+  svg.appendChild(txt(L - 8, 44, 'signal', { anchor: 'end', size: 11 }));
+  const S = stft(TEST, w, Math.min(0.01, w / 4), 60), hi = pct(S.P, 0.995), lo = hi - 3;
+  const top = 84, h = 230; specPanel(svg, S, x0, top, wPlot, h, 60, 0, 6, lo, hi, VIR);
+  freqAxis(svg, x0, top, h, 60, 10); timeTicks(svg, xs, top + h + 16, 0, 6, 1);
+  for (const [f, l] of [[11, '10 and 12 Hz'], [40, '40 Hz bursts']]) svg.appendChild(txt(W - R + 6, top + h - f / 60 * h + 4, l, { size: 10, fill: '#cfe2f3' }));
+  svg.appendChild(txt(x0 + wPlot / 2, top + h + 34, 'time', { anchor: 'middle', size: 11 }));
+}
+function drawTiles() {
+  const svg = clear($('tileSvg')), sets = [[0.1, 'short window (0.1 s)'], [0.5, 'medium (0.5 s)'], [2, 'long window (2 s)']];
+  sets.forEach(([T, lab], i) => {
+    const x0 = 30 + i * 228, y0 = 30, w = 200, h = 180, sx = w / 4, sy = h / 20; // 4 s by 20 Hz
+    svg.appendChild(el('rect', { x: x0, y: y0, width: w, height: h, fill: 'none', stroke: AX }));
+    const bw = T * sx, bh = (1 / T) * sy;
+    for (let t = 0; t + 1e-9 < 4; t += T) for (let f = 0; f + 1e-9 < 20; f += 1 / T) svg.appendChild(el('rect', { x: x0 + t * sx, y: y0 + h - (f + 1 / T) * sy, width: Math.min(bw, w - t * sx), height: Math.min(bh, h - f * sy), fill: 'rgba(78,154,216,.18)', stroke: 'rgba(111,195,255,.55)', 'stroke-width': 0.8 }));
+    svg.appendChild(el('rect', { x: x0 + 1 * sx, y: y0 + h - (8 + 1 / T) * sy, width: bw, height: Math.min(bh, h), fill: 'rgba(255,212,122,.55)' }));
+    svg.appendChild(txt(x0 + w / 2, 20, lab, { anchor: 'middle', size: 12, fill: '#cfe2f3' }));
+    svg.appendChild(txt(x0 + w / 2, y0 + h + 18, `${T} s wide × ${+(1 / T).toFixed(1)} Hz tall`, { anchor: 'middle', size: 11 }));
+    svg.appendChild(txt(x0 + w / 2, y0 + h + 34, 'time (4 s) →', { anchor: 'middle', size: 10 }));
+  });
+  svg.appendChild(txt(14, 120, 'frequency (0–20 Hz) →', { anchor: 'middle', size: 10, extra: { transform: 'rotate(-90 14 120)' } }));
+}
+
+// ----- Figure 4 -----
+function drawSpec4() {
+  const w = +$('win4').value, svg = clear($('spec4Svg')), L = 60, R = 70, W = 700, top = 10, h = 270, wPlot = W - L - R;
+  $('res4').textContent = resText(w);
+  const S = stft(X, w, Math.max(0.02, Math.min(0.05, w / 4)), 150), hi = pct(S.P, 0.995), lo = pct(S.P, 0.02);
+  const xs = specPanel(svg, S, L, top, wPlot, h, 150, 0, DUR, lo, hi, VIR);
+  freqAxis(svg, L, top, h, 150, 25); moveStrip(svg, xs, top + h + 4); timeTicks(svg, xs, top + h + 28, 0, 60, 10);
+  colorbar(svg, W - R + 14, top + 20, 150, lo, hi, VIR, 'log power');
+}
+// ----- Figure 5 -----
+const WFREQ = Array.from({ length: 44 }, (_, i) => 2 * Math.pow(150 / 2, i / 43));
+function drawWav() {
+  const c = +$('cyc5').value, svg = clear($('wavSvg')), L = 60, R = 70, W = 700, top = 10, h = 270, wPlot = W - L - R;
+  const dur = f => +(c / f).toFixed(2);
+  $('res5').textContent = `window ≈ ${dur(4)} s at 4 Hz, ${dur(20)} s at 20 Hz, ${dur(100)} s at 100 Hz`;
+  const M = morlet(X, WFREQ, c, 0.05), hi = pct(M.P, 0.995), lo = pct(M.P, 0.02);
+  const xs = t => L + t / DUR * wPlot;
+  svg.appendChild(el('rect', { x: L, y: top, width: wPlot, height: h, fill: '#0c1622' }));
+  heatImage(svg, L, top, wPlot, h, M.P, M.nT, M.nF, lo, hi, VIR);
+  const yf = f => top + h - Math.log(f / 2) / Math.log(75) * h;
+  for (const f of [2, 4, 8, 13, 30, 60, 150]) svg.appendChild(txt(L - 6, yf(f) + 4, String(f), { anchor: 'end', size: 10 }));
+  svg.appendChild(txt(L - 36, top + h / 2, 'Hz', { anchor: 'middle', size: 11 }));
+  moveStrip(svg, xs, top + h + 4); timeTicks(svg, xs, top + h + 28, 0, 60, 10);
+  colorbar(svg, W - R + 14, top + 20, 150, lo, hi, VIR, 'log power');
+}
+
+// ----- shared 0.5-s spectrogram for Steps 3–6 -----
+let S5, S5z, S5rest, frameT, frameMove;
+function prepSpec() {
+  S5 = stft(X, 0.5, 0.05, 150); frameT = Array.from({ length: S5.nT }, (_, c) => S5.t0 + c * S5.dt); frameMove = frameT.map(isMove);
+  const nF = S5.nF, nT = S5.nT; S5z = new Float64Array(nT * nF); S5rest = new Float64Array(nT * nF);
+  for (let r = 0; r < nF; r++) {
+    const row = [], rest = []; for (let c = 0; c < nT; c++) { row.push(S5.P[c * nF + r]); if (!frameMove[c]) rest.push(S5.P[c * nF + r]); }
+    const m = mean(row), s = sd(row), mr = mean(rest), sr = sd(rest);
+    for (let c = 0; c < nT; c++) { S5z[c * nF + r] = (S5.P[c * nF + r] - m) / s; S5rest[c * nF + r] = (S5.P[c * nF + r] - mr) / sr; }
+  }
+}
+function drawZ() {
+  const mode = $('mode6').value, w6 = +$('win6').value, svg = clear($('zSvg')), L = 60, R = 70, W = 700, top = 10, h = 270, wPlot = W - L - R;
+  const S = w6 === 0.5 ? S5 : stft(X, w6, 0.05, 150), Z = zViews(S), raw = mode === 'log' ? S.P : mode === 'zall' ? Z.all : Z.rest;
+  const nF = S.nF, nT = S.nT, kt = 2, kf = Math.max(1, Math.round(1.5 / S.df)), data = new Float64Array(nT * nF);
+  for (let c = 0; c < nT; c++) for (let r = 0; r < nF; r++) { let s = 0, n = 0; for (let a = Math.max(0, c - kt); a <= Math.min(nT - 1, c + kt); a++) for (let b = Math.max(0, r - kf); b <= Math.min(nF - 1, r + kf); b++) { s += raw[a * nF + b]; n++; } data[c * nF + r] = s / n; }
+  let lo, hi, stops; if (mode === 'log') { hi = pct(data, 0.995); lo = pct(data, 0.02); stops = VIR; } else { hi = 1.5; lo = -1.5; stops = DIV; }
+  const xs = specPanel(svg, S, L, top, wPlot, h, 150, 0, DUR, lo, hi, stops, data);
+  freqAxis(svg, L, top, h, 150, 25); moveStrip(svg, xs, top + h + 4); timeTicks(svg, xs, top + h + 28, 0, 60, 10);
+  for (const [nm, a, b] of BANDS) for (const f of [a, b]) if (f > 1) svg.appendChild(el('line', { x1: L, y1: top + h - f / 150 * h, x2: L + wPlot, y2: top + h - f / 150 * h, stroke: 'rgba(255,255,255,.35)', 'stroke-dasharray': '3 4', 'stroke-width': 0.8 }));
+  colorbar(svg, W - R + 14, top + 20, 150, lo, hi, stops, mode === 'log' ? 'log power' : 'z');
+}
+function zViews(S) {
+  const nF = S.nF, nT = S.nT, all = new Float64Array(nT * nF), rest = new Float64Array(nT * nF), mv = Array.from({ length: nT }, (_, c) => isMove(S.t0 + c * S.dt));
+  for (let r = 0; r < nF; r++) { const row = [], rs = []; for (let c = 0; c < nT; c++) { row.push(S.P[c * nF + r]); if (!mv[c]) rs.push(S.P[c * nF + r]); } const m = mean(row), s = sd(row), mr = mean(rs), sr = sd(rs); for (let c = 0; c < nT; c++) { all[c * nF + r] = (S.P[c * nF + r] - m) / s; rest[c * nF + r] = (S.P[c * nF + r] - mr) / sr; } }
+  return { all, rest };
+}
+// band traces from the 0.5-s spectrogram
+function bandRowRange(a, b) { const r0 = Math.ceil(a / S5.df), r1 = Math.min(S5.nF - 1, Math.floor(b / S5.df)); return [r0, r1]; }
+function bandTraceRaw(bi) { // log10 of mean linear power within the band
+  const [, a, b] = BANDS[bi], [r0, r1] = bandRowRange(a, b), nF = S5.nF;
+  return frameT.map((_, c) => { let s = 0; for (let r = r0; r <= r1; r++) s += Math.pow(10, S5.P[c * nF + r]); return Math.log10(s / (r1 - r0 + 1)); });
+}
+function fillBands(id, def, extra = []) { $(id).innerHTML = BANDS.map((b, i) => `<option value="${i}" ${i === def ? 'selected' : ''}>${b[0]} (${b[1]}–${b[2]} Hz)</option>`).join('') + extra.map(e => `<option value="${e[0]}">${e[1]}</option>`).join(''); }
+
+function drawContrib() {
+  const bi = +$('band7').value, [nm, a, b] = BANDS[bi], [r0, r1] = bandRowRange(a, b), nF = S5.nF, svg = clear($('contribSvg'));
+  const meanLin = []; for (let r = r0; r <= r1; r++) { let s = 0; for (let c = 0; c < S5.nT; c++) s += Math.pow(10, S5.P[c * nF + r]); meanLin.push(s / S5.nT); }
+  const tot = meanLin.reduce((x, y) => x + y, 0), share = meanLin.map(v => 100 * v / tot), eq = 100 / meanLin.length;
+  const L = 60, R = 20, T = 20, B = 44, W = 700, H = 260, n = share.length, bw = (W - L - R) / n, mx = Math.max(...share, eq) * 1.1;
+  const ys = v => T + (1 - v / mx) * (H - T - B);
+  svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
+  share.forEach((v, i) => svg.appendChild(el('rect', { x: L + i * bw + 0.5, y: ys(v), width: Math.max(bw - 1, 0.8), height: H - B - ys(v), fill: '#4e9ad8' })));
+  svg.appendChild(el('line', { x1: L, y1: ys(eq), x2: W - R, y2: ys(eq), stroke: '#ffd47a', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+  svg.appendChild(txt(W - R, ys(eq) - 6, 'each frequency after z-scoring: equal share', { anchor: 'end', size: 11, fill: '#ffd47a' }));
+  svg.appendChild(txt(L + 6, T + 4, 'share of the band average from raw power', { size: 11, fill: '#6fc3ff' }));
+  for (let k = 0; k <= 4; k++) { const f = a + (b - a) * k / 4; svg.appendChild(txt(L + (f - a) / (b - a) * (W - L - R), H - B + 16, Math.round(f) + ' Hz', { anchor: 'middle', size: 10.5 })); }
+  svg.appendChild(txt(L - 6, ys(0) + 4, '0%', { anchor: 'end', size: 10 })); svg.appendChild(txt(L - 6, ys(mx / 1.1) + 4, (mx / 1.1).toFixed(0) + '%', { anchor: 'end', size: 10 }));
+  const q = Math.max(1, Math.round(n / 4)); const lowShare = share.slice(0, q).reduce((x, y) => x + y, 0);
+  $('contribCap').innerHTML = `Each bar is one frequency&rsquo;s share of the ${nm} band&rsquo;s raw average power over the whole recording. The lowest quarter of the band&rsquo;s frequencies supplies <strong>${lowShare.toFixed(0)}%</strong> of it, against 25% if every frequency counted equally. Averaging z-scores instead gives each frequency the yellow line&rsquo;s equal share.`;
+}
+
+function drawRef() {
+  const bi = +$('band8').value, svg = clear($('refSvg')), raw = bandTraceRaw(bi), L = 130, R = 14, W = 700, T = 10, rowH = 100;
+  const all = (() => { const m = mean(raw), s = sd(raw); return raw.map(v => (v - m) / s); })();
+  const rest = (() => { const r = raw.filter((_, c) => !frameMove[c]); const m = mean(r), s = sd(r); return raw.map(v => (v - m) / s); })();
+  const segId = frameT.map(t => { let k = 0; for (const [a, b] of BLOCKS) { if (t >= a) k++; if (t >= b) k++; } return k; });
+  const within = raw.slice(); const segs = new Set(segId); segs.forEach(g => { const idx = []; segId.forEach((v, i) => { if (v === g) idx.push(i); }); const vals = idx.map(i => raw[i]); const m = mean(vals), s = sd(vals) || 1; idx.forEach(i => within[i] = (raw[i] - m) / s); });
+  const xs = t => L + t / DUR * (W - L - R);
+  [[all, 'whole session'], [rest, 'rest only'], [within, 'within each block']].forEach(([z, lab], k) => {
+    const y0 = T + k * (rowH + 8), ys = v => y0 + rowH / 2 - Math.max(-4, Math.min(4, v)) * rowH / 8;
+    blockShade(svg, xs, y0, rowH, 0.2);
+    svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '3 3' }));
+    const zs = z.map((_, c) => { let s = 0, n = 0; for (let k = c - 2; k <= c + 2; k++) if (k >= 0 && k < z.length) { s += z[k]; n++; } return s / n; }); let d = ''; zs.forEach((v, c) => d += (c ? 'L' : 'M') + xs(frameT[c]).toFixed(1) + ' ' + ys(v).toFixed(1)); svg.appendChild(el('path', { d, fill: 'none', stroke: BANDCOL[bi], 'stroke-width': 1.1 }));
+    svg.appendChild(txt(L - 10, y0 + rowH / 2 - 4, lab, { anchor: 'end', size: 11.5, fill: '#cfe2f3' }));
+    svg.appendChild(txt(L - 10, y0 + rowH / 2 + 11, 'z = 0 dashed', { anchor: 'end', size: 9.5 }));
+    const mv = mean(z.filter((_, c) => frameMove[c])), rs = mean(z.filter((_, c) => !frameMove[c]));
+    svg.appendChild(txt(W - R, y0 + 12, `mean: rest ${rs.toFixed(2)}, movement ${mv.toFixed(2)}`, { anchor: 'end', size: 10.5, fill: '#cfe2f3' }));
+  });
+  timeTicks(svg, xs, T + 3 * (rowH + 8) + 8, 0, 60, 10);
+}
+
+// ----- envelopes -----
+let ENV = {};
+function envelopeOf(key) {
+  if (ENV[key]) return ENV[key];
+  const [a, b] = key.split('-').map(Number), an = bandAnalytic(X, a, b), env = new Float64Array(N);
+  for (let i = 0; i < N; i++) env[i] = Math.hypot(an.re[i], an.im[i]);
+  return (ENV[key] = { filt: an.re, env });
+}
+function drawEnv() {
+  const v = $('band9').value, key = v.includes('-') ? v : BANDS[+v][1] + '-' + BANDS[+v][2], E = envelopeOf(key), svg = clear($('envSvg'));
+  const z0 = +$('zoom9').value, L = 70, R = 14, W = 700, i0 = Math.round(z0 * FS), i1 = Math.round((z0 + 3) * FS);
+  const xz = t => L + (t - z0) / 3 * (W - L - R);
+  for (const [a, b] of BLOCKS) { const lo = Math.max(a, z0), hi = Math.min(b, z0 + 3); if (hi > lo) svg.appendChild(el('rect', { x: xz(lo), y: 6, width: xz(hi) - xz(lo), height: 186, fill: MOVE, opacity: 0.14 })); }
+  line(svg, i => xz(i / FS), u => 46 - u * 10, X, i0, i1, 1, '#dbe9f6', 0.9);
+  let m = 0; for (let i = i0; i < i1; i++) m = Math.max(m, E.env[i]); m = m || 1;
+  const yf = u => 140 - u / m * 46;
+  line(svg, i => xz(i / FS), yf, E.filt, i0, i1, 1, '#4e9ad8', 1);
+  line(svg, i => xz(i / FS), yf, E.env, i0, i1, 1, '#ffd47a', 1.8);
+  line(svg, i => xz(i / FS), u => yf(-u), E.env, i0, i1, 1, 'rgba(255,212,122,.45)', 1);
+  svg.appendChild(txt(L - 8, 50, 'recording', { anchor: 'end', size: 11 })); svg.appendChild(txt(L - 8, 136, 'filtered', { anchor: 'end', size: 11, fill: '#6fc3ff' })); svg.appendChild(txt(L - 8, 150, 'envelope', { anchor: 'end', size: 11, fill: '#ffd47a' }));
+  timeTicks(svg, xz, 206, z0, z0 + 3, 0.5);
+  // whole minute envelope, smoothed for display
+  const xs = t => L + t / DUR * (W - L - R), sm = 50, vals = []; for (let i = 0; i < N; i += sm) { let s = 0; for (let k = i; k < i + sm && k < N; k++) s += E.env[k]; vals.push(s / sm); }
+  const mx = Math.max(...vals); blockShade(svg, xs, 220, 86, 0.14);
+  let d = ''; vals.forEach((u, j) => d += (j ? 'L' : 'M') + xs(j * sm / FS).toFixed(1) + ' ' + (304 - u / mx * 80).toFixed(1)); svg.appendChild(el('path', { d, fill: 'none', stroke: '#ffd47a', 'stroke-width': 1.3 }));
+  svg.appendChild(el('rect', { x: xs(z0), y: 220, width: xs(z0 + 3) - xs(z0), height: 86, fill: 'none', stroke: 'rgba(255,255,255,.5)' }));
+  svg.appendChild(txt(L - 8, 266, 'all 60 s', { anchor: 'end', size: 11 })); timeTicks(svg, xs, 322, 0, 60, 10);
+}
+function drawWidth() {
+  const svg = clear($('widthSvg')), keys = [['19-21', '2 Hz wide (19–21)', '#9ae08a'], ['17-23', '6 Hz wide (17–23)', '#6fc3ff'], ['13-30', '17 Hz wide (13–30)', '#ffd47a']];
+  const t0 = 13, t1 = 20, L = 60, R = 180, W = 700, T = 14, H = 210, xs = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+  blockShade(svg, xs, T, H - T, 0.0); for (const [a, b] of BLOCKS) { const lo = Math.max(a, t0), hi = Math.min(b, t1); if (hi > lo) svg.appendChild(el('rect', { x: xs(lo), y: T, width: xs(hi) - xs(lo), height: H - T, fill: MOVE, opacity: 0.14 })); }
+  keys.forEach(([k, lab, col], j) => {
+    const E = envelopeOf(k), sm = 5, vals = []; for (let i = Math.round(t0 * FS); i < Math.round(t1 * FS); i += sm) { let s = 0; for (let q = i; q < i + sm; q++) s += E.env[q]; vals.push([i / FS, s / sm]); }
+    const mx = Math.max(...vals.map(v => v[1])); let d = ''; vals.forEach(([t, u], i) => d += (i ? 'L' : 'M') + xs(t).toFixed(1) + ' ' + (H - u / mx * (H - T - 10)).toFixed(1));
+    svg.appendChild(el('path', { d, fill: 'none', stroke: col, 'stroke-width': j === 2 ? 1.1 : 1.8 }));
+    svg.appendChild(el('line', { x1: W - R + 14, y1: T + 14 + j * 22, x2: W - R + 32, y2: T + 14 + j * 22, stroke: col, 'stroke-width': 2 })); svg.appendChild(txt(W - R + 38, T + 18 + j * 22, lab, { size: 11, fill: '#cfe2f3' }));
+  });
+  svg.appendChild(el('line', { x1: xs(16), y1: T, x2: xs(16), y2: H, stroke: '#ffd47a', 'stroke-dasharray': '3 3' })); svg.appendChild(txt(xs(16) + 4, T + 10, 'movement ends', { size: 10.5, fill: '#ffd47a' }));
+  timeTicks(svg, xs, H + 18, t0, t1, 1);
+}
+// ----- features -----
+const BIN = 0.25, NB = DUR / BIN;
+function features(ref) {
+  const out = [];
+  BANDS.forEach(([, a, b]) => {
+    const E = envelopeOf(a + '-' + b), v = [];
+    for (let k = 0; k < NB; k++) { let s = 0; const i0 = Math.round(k * BIN * FS), i1 = Math.round((k + 1) * BIN * FS); for (let i = i0; i < i1; i++) s += E.env[i] ** 2; v.push(Math.log10(s / (i1 - i0))); }
+    const idx = v.map((_, k) => k).filter(k => k * BIN >= 1 && (k + 1) * BIN <= DUR - 1 && (ref === 'all' || !isMove((k + 0.5) * BIN)));
+    const ref_ = idx.map(k => v[k]), m = mean(ref_), s = sd(ref_);
+    out.push(v.map(u => (u - m) / s));
+  });
+  return out;
+}
+function drawFeat() {
+  const ref = $('ref11').value, sm = $('smooth11').value === '1', F = features(ref), svg = clear($('featSvg')), L = 90, R = 70, W = 700, T = 8, rowH = 30, wPlot = W - L - R;
+  const data = new Float64Array(NB * BANDS.length); for (let k = 0; k < NB; k++) for (let b = 0; b < BANDS.length; b++) data[k * BANDS.length + b] = (k * BIN < 1 || (k + 1) * BIN > DUR - 1) ? NaN : (sm ? mean(F[BANDS.length - 1 - b].slice(Math.max(4, k - 2), Math.min(NB - 4, k + 2) + 1)) : F[BANDS.length - 1 - b][k]);
+  heatImage(svg, L, T, wPlot, rowH * BANDS.length, data, NB, BANDS.length, -2.5, 2.5, DIV);
+  BANDS.forEach(([nm], b) => svg.appendChild(txt(L - 8, T + (b + 0.5) * rowH + 4, nm, { anchor: 'end', size: 11, fill: '#cfe2f3' })));
+  const xs = t => L + t / DUR * wPlot, yb = T + rowH * BANDS.length; moveStrip(svg, xs, yb + 4); timeTicks(svg, xs, yb + 28, 0, 60, 10);
+  colorbar(svg, W - R + 14, T + 16, 130, -2.5, 2.5, DIV, 'z');
+  // table
+  const spec = BANDS.map((_, bi) => bandTraceRaw(bi));
+  const rows = BANDS.map(([nm, a, b], bi) => {
+    const f = F[bi], keep = f.map((_, k) => k).filter(k => k * BIN >= 1 && (k + 1) * BIN <= DUR - 1);
+    const mv = mean(keep.filter(k => isMove((k + 0.5) * BIN)).map(k => f[k])), rs = mean(keep.filter(k => !isMove((k + 0.5) * BIN)).map(k => f[k]));
+    // spectrogram band power averaged into the same bins
+    const sb = keep.map(k => { const vals = []; frameT.forEach((t, c) => { if (t >= k * BIN && t < (k + 1) * BIN) vals.push(Math.pow(10, spec[bi][c])); }); return vals.length ? Math.log10(mean(vals)) : NaN; });
+    const ok = sb.map((v, i) => Number.isFinite(v) ? i : -1).filter(i => i >= 0);
+    const r = corr(ok.map(i => f[keep[i]]), ok.map(i => sb[i]));
+    return `<tr><td>${nm}</td><td class="num">${a}–${b}</td><td class="num">${(mv - rs >= 0 ? '+' : '−') + Math.abs(mv - rs).toFixed(2)}</td><td class="num">${r.toFixed(2)}</td></tr>`;
+  });
+  $('featTable').innerHTML = '<tr><th>Band</th><th class="num">Hz</th><th class="num">movement − rest (z)</th><th class="num">r with spectrogram band power</th></tr>' + rows.join('');
+}
+
+// ---------------- wiring ----------------
+fillWin('win2', 0.25); fillWin('win4', 0.5); fillWin('win6', 0.5); fillBands('band7', 5); fillBands('band8', 3); fillBands('band9', 3);
+function drawAll() { drawSignal(); drawSpectra(); drawTest(); drawTiles(); drawSpec4(); drawWav(); prepSpec(); drawZ(); drawContrib(); drawRef(); drawEnv(); drawWidth(); drawFeat(); }
+function setup(seed) { simulate(seed); ENV = {}; drawAll(); }
+$('zoom1').addEventListener('input', e => { $('zoom1Lab').textContent = e.target.value; drawSignal(); });
+$('newSig').addEventListener('click', () => setup(Math.floor(Math.random() * 1e9)));
+$('win2').addEventListener('change', drawTest); $('win4').addEventListener('change', drawSpec4); $('cyc5').addEventListener('change', drawWav);
+$('mode6').addEventListener('change', drawZ); $('win6').addEventListener('change', drawZ); $('band7').addEventListener('change', drawContrib); $('band8').addEventListener('change', drawRef);
+$('band9').addEventListener('change', drawEnv); $('zoom9').addEventListener('input', e => { $('zoom9Lab').textContent = e.target.value; drawEnv(); });
+$('ref11').addEventListener('change', drawFeat); $('smooth11').addEventListener('change', drawFeat);
+setup(332);
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quiz 2: Organization and function · PSYCH 332</title>
-  <meta name="description" content="Patterns across many maps (heatmap, PCA, UMAP, clustergram), fMRI function maps, and why smooth maps make chance correlations look strong.">
+  <meta name="description" content="Structure across many maps (clustergram, PCA, UMAP), gene maps against fMRI function maps, and the best of many: the p-value that allows for picking the strongest match.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -14,12 +14,14 @@
 <main id="main">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../quizzes/">Quizzes</a></p>
 <h1>Quiz 2: Organization and function</h1>
-<p class="lede">Patterns across many maps (heatmap, PCA, UMAP, clustergram), fMRI function maps, and why smooth maps make chance correlations look strong.</p>
+<p class="lede">Structure across many maps (clustergram, PCA, UMAP), gene maps against fMRI function maps, and the best of many: the p-value that allows for picking the strongest match.</p>
 
 <p><span class="badge m1">Module 1</span>  Assigned Tue Jan 26 · due Fri Jan 29, 11:59 PM · <a href="https://canvas.uw.edu/courses/1949072/quizzes/2471122">Take the quiz in Canvas</a> · after the deadline: <a href="https://canvas.uw.edu/courses/1949072/pages/quiz-2-answers-explained">answers explained</a></p>
-<section class="panel" id="part-a"><h2>Part 2A: Neighbors and similarity</h2><p>Which regions are alike across many genes, and how chance and smooth maps inflate correlations.</p>
-<p class="small muted">Workspace: Part 2A</p><div class="card-grid"><a class="card" href="../../data/patterns/"><h2>Patterns: PCA, UMAP, clustergram</h2><p>Open.</p></a><a class="card" href="../../data/explorer/?view=patterns#pca-principal-component-analysis"><h2>Data Explorer: PCA</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../data/compare/?a=genes:PVALB&b=genes:SST#chance"><h2>Compare: genome rank and shuffled regions</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../learn/pca/"><h2>Explainer: PCA</h2><p>Open.</p></a></div></section><section class="panel" id="part-b"><h2>Part 2B: Genes and functions</h2><p>Gene maps against fMRI function maps.</p>
+<section class="panel" id="part-a"><h2>Part 2A: Structure across many maps</h2><p>Clustergram, PCA and UMAP of the regions on their genes: which regions group together, what PC1 separates, what changes with the linkage or the UMAP seed, and why maps that share this structure correlate by chance.</p>
+<p class="small muted">Workspace: Part 2A</p><div class="card-grid"><a class="card" href="../../data/explorer/?view=patterns#clustergram"><h2>Patterns: clustergram of the regions (try two linkages)</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../data/explorer/?view=patterns#pca-principal-component-analysis"><h2>Patterns: PCA of the regions</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../data/explorer/?view=patterns#umap-uniform-manifold-approximation-and-projection"><h2>Patterns: UMAP of the regions (change the seed)</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../learn/pca/"><h2>Explainers: PCA, UMAP, clustering</h2><p>Open.</p></a></div></section><section class="panel" id="part-b"><h2>Part 2B: Genes and functions</h2><p>Gene maps against fMRI function maps.</p>
 <p class="small muted">Workspace: Part 2B</p><div class="card-grid"><a class="card" href="../../data/functions/"><h2>fMRI functions</h2><p>Open.</p></a><a class="card" href="../../data/compare/?a=genes:PVALB&b=functions:vision"><h2>Compare: a gene against an fMRI term</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../data/explorer/?view=functions"><h2>Data Explorer: fMRI</h2><p>Opens with the quiz’s starting view.</p></a></div></section>
+<section class="panel" id="part-c"><h2>Part 2C: The best of many</h2><p>Use Strongest positive for a gene against the 50 fMRI terms; record the ordinary p-value and the p-value that allows for picking the strongest of 50, and explain the difference.</p>
+<p class="small muted">Workspace: Part 2C</p><div class="card-grid"><a class="card" href="../../data/compare/?a=genes:HTR2A&b=functions:vision"><h2>Compare: HTR2A against the fMRI terms (Strongest positive)</h2><p>Opens with the quiz’s starting view.</p></a><a class="card" href="../../data/compare/?a=functions:reward&b=genes:DRD2"><h2>Compare: reward against all genes (All Correlations)</h2><p>Opens with the quiz’s starting view.</p></a></div></section>
 <div class="panel"><h2>Working method</h2><ol>
 <li>Watch or attend the Tuesday walkthrough; it uses these tools in the same order.</li>
 <li>Answer from the tools: every answer can be read or computed here, from data release v2027.1.</li>

@@ -2,6 +2,28 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Spatial autocorrelation tutorial — 15 December 2026
+
+- **New tutorial, Learn › Spatial autocorrelation.** Built on the real course data: how a correlogram is made (every pair of regions, product of z-scores against distance), correlograms for all ten datasets with a summary table, autocorrelation painted on the brain from the cuneus (distance, correlogram prediction and observed similarity across every map in a dataset; any region can be the seed), a real map beside a shuffled map and a spatially matched random map, and nine strategies for reducing the impact of autocorrelation with a live comparison (ordinary p, shuffles, effective n, spatially matched maps, cortex only, spatial eigenvectors removed).
+- Linked from the Tutorials page (statistics section), the spatial nulls tutorial and the glossary; added to site search.
+
+## Spectrogram and neural decoding tutorials — 15 December 2026
+
+- **New tutorial, Learn › Spectrograms.** A simulated sensorimotor contact with planted rhythms: window length and the time–frequency trade-off (with a test signal), Morlet wavelets, z-scoring each frequency, grouping frequencies into bands and the choice of reference (the time version of binned z-scores), and band envelopes (filter, Hilbert envelope, bin, log, z-score) as the feature table for decoding.
+- **New tutorial, Learn › Neural decoding.** A simulated maze player with a simulated 24-contact recording: behavioral states from an HMM, state-averaged maps, LDA decoding with whole rounds held out, a time-shifted label null, random-bin cross-validation against held-out rounds on a recording with no behavior effects, per-contact information maps, a resting-alpha map against the information map with shuffled and electrode-shifted nulls, and an HMM fitted to the brain data alone.
+- Both are linked from the Tutorials page (Module 2); signal processing links to both, and the HMM tutorial links to neural decoding. Added to site search.
+
+## Hidden Markov models tutorial — 14 December 2026
+
+- **New tutorial, Learn › Hidden Markov models.** Builds an HMM step by step on a simulated maze session whose four behavioral states are known: z-score and cluster the moments as in Module 1 (hierarchical clustering and k-means), see why clustering flickers, add a transition matrix, fit with expectation–maximization, decode with Viterbi, choose the number of states on held-out rounds, and test the states against the game with circularly shifted data. Everything runs in the browser.
+- Linked from the Tutorials page (Module 2) and from the end of the hierarchical clustering tutorial; added to site search.
+
+## Module 1 quizzes follow the lesson plan — 14 December 2026
+
+- **New quiz parts.** Quiz 1 Part 1C *How many observations?* (effective number of observations, smallest detectable correlation, the histogram of random maps, all regions against cortex only); Quiz 2 Part 2A is now *Structure across many maps* (clustergram, PCA and UMAP) and Part 2C *The best of many* (Strongest positive and the p-value that allows for picking it); Quiz 3 Part 3A adds DTI against functional connectivity, distance decay and clustering the wiring; the practice quiz adds *One observation*. Each quiz page has a workspace for the new part.
+- **60 regions.** Quiz wording and answer keys use the 60 regions the site shows (the three cerebellar nuclei counted once); all keys were recomputed on the site from release v2027.1.
+- Schedule (This Week, Quizzes) shows the new quiz focus and tools; the Module 1 report hub's “Builds on” column lists the new parts; site search describes the new parts and no longer says 62 regions.
+
 ## Compare: all correlations — 14 December 2026
 
 - **All Correlations** button beside Map B on the Compare page: a small histogram of how map A correlates with every map in map B's current list (the chosen category, or the whole dataset), computed exactly as the summary computes the real correlation (same regions, correlation and merged regions; distance from the seed removed for DTI wiring). The map shown as map B is marked in yellow, and the caption gives the number of maps, the median and how many correlate at least as strongly. It stays open and redraws as either map, the category, the region set or the correlation changes.

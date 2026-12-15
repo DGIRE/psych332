@@ -106,7 +106,7 @@ a{color:#7fc0f0}
   <div class="fig">
     <div class="fig-title">Figure 2 &middot; How similarity falls off with distance, in the real data</div>
     <svg id="correloSvg" viewBox="0 0 700 320"></svg>
-    <div class="fig-cap">Each line is the average over all maps in that dataset. At short range the correlation is clearly positive in all three; it crosses zero somewhere around 35&ndash;45&nbsp;mm. A dataset with independent regions would sit flat on the dashed line at zero.</div>
+    <div class="fig-cap">Each line is the average over all maps in that dataset. At short range the correlation is clearly positive in all three; it crosses zero somewhere around 35&ndash;45&nbsp;mm. A dataset with independent regions would sit flat on the dashed line at zero. The <a href="../spatial-autocorrelation/">spatial autocorrelation</a> tutorial shows these curves for every dataset, paints them on the brain from the cuneus, and lists strategies for dealing with them.</div>
   </div>
 
   <p>Why this breaks the test is easiest to see by counting. A correlation across <em>n</em> independent points has a known amount of wobble: it is about 1/&radic;(<em>n</em>&minus;1), so across 60 points a correlation of 0.25 is already unusual. But if neighboring regions repeat each other, you do not have 60 separate pieces of information. You have fewer. And with fewer, the wobble is larger, so a correlation of 0.25 is not unusual at all.</p>
