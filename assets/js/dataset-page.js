@@ -250,14 +250,27 @@ export async function mountDatasetPage(app) {
       }
     }
   }
+  // Break a long axis title over two lines on a narrow screen, so it is not cut off at the plot's edge
+  function wrapTitle(t, max) {
+    t = String(t || '');
+    if (t.length <= max) return t;
+    const cut = t.lastIndexOf(' ', Math.min(t.length - 1, Math.round(t.length / 2) + 6));
+    return cut > 0 ? t.slice(0, cut) + '<br>' + t.slice(cut + 1) : t;
+  }
+  const narrowPlot = id => { const el = document.getElementById(id); return !!el && el.clientWidth > 0 && el.clientWidth < 560; };
   function sortedRows(v) { return v.map((x, i) => [x, i]).filter(r => r[0] != null).sort((a, b) => b[0] - a[0]); }
   function renderBars(v) {
     const rows = sortedRows(v).reverse();
+    const nb = narrowPlot('bars');
     window.Plotly.react('bars', [{ type: 'bar', orientation: 'h', x: rows.map(r => r[0]), y: rows.map(r => index.regions[r[1]]),
       marker: { color: rows.map(r => marked.has(r[1]) ? '#ffffff' : groupColor(index.groups[index.regions[r[1]]])), line: { color: rows.map(r => marked.has(r[1]) ? '#ffd166' : 'rgba(0,0,0,0)'), width: 2 } },
       hovertemplate: '%{y}: %{x:.3f}<extra></extra>' }],
-      { margin: { l: 210, r: 20, t: 10, b: 40 }, height: Math.max(420, rows.length * 15 + 60), paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#dbe7f3', size: 11 }, xaxis: { title: ds.unit, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999' }, yaxis: { automargin: true } },
+      { margin: { l: nb ? 100 : 210, r: nb ? 12 : 20, t: 10, b: nb ? 60 : 40 }, height: Math.max(420, rows.length * (nb ? 28 : 15) + 60), paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { color: '#dbe7f3', size: 11 },
+        xaxis: { title: nb ? wrapTitle(ds.unit, 24) : ds.unit, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: '#999', nticks: nb ? 4 : undefined, tickangle: 0 },
+        yaxis: { automargin: true, tickfont: { size: nb ? 10 : 11 },
+                 // on a phone long names break over two lines, leaving the bars room to be read
+                 ...(nb ? { tickmode: 'array', tickvals: rows.map(r => index.regions[r[1]]), ticktext: rows.map(r => wrapTitle(index.regions[r[1]], 16)) } : {}) } },
       { displaylogo: false, responsive: true });
     const el = document.getElementById('bars');
     el.removeAllListeners && el.removeAllListeners('plotly_click');
@@ -267,7 +280,9 @@ export async function mountDatasetPage(app) {
     const vals = v.filter(x => x != null);
     window.Plotly.react('hist', [{ type: 'histogram', x: vals, marker: { color: '#3aa0e6' }, nbinsx: 20, hovertemplate: '%{x}: %{y} regions<extra></extra>' }],
       { margin: { l: 50, r: 10, t: 10, b: 45 }, height: 300, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
-        xaxis: { title: ds.unit, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: 'regions', gridcolor: 'rgba(255,255,255,0.1)' }, bargap: 0.05 },
+        // standoffs keep the first x label and the y axis's 0 apart in the corner
+        xaxis: { title: narrowPlot('hist') ? wrapTitle(ds.unit, 34) : ds.unit, gridcolor: 'rgba(255,255,255,0.1)', ticklabelstandoff: 4 },
+        yaxis: { title: 'regions', gridcolor: 'rgba(255,255,255,0.1)', ticklabelstandoff: 6 }, bargap: 0.05 },
       { displaylogo: false, responsive: true });
   }
   function renderTable(v) {

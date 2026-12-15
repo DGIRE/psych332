@@ -2,6 +2,15 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Legible figure text — 14 December 2026
+
+- **Binned z-scores, Figure 1**: the "subcortex and brainstem" and "cerebellum" labels no longer overlap; a label that would run into its neighbor drops to a second row with a line to its bar. Labels over bars in Figures 3 and 4 have a dark outline, and the smallest text is a step larger.
+- **Spatial nulls**: the key of Figure 3 sits above the plot instead of under the cut-off line, "nominal 60 regions" no longer covers the last bar, and the axis title of Figure 6 no longer overlaps the pair counts.
+- **Signal processing**: the spectrogram diagram was redrawn with room for the band names (they were cut off), separate frequency and time labels ("0 Hz" sat on "0:00"), and larger, higher-contrast text.
+- **Z-scores**: larger labels on the bell-curve icon.
+- **Data Explorer**: point names on the PCA, UMAP and biplot plots are placed so none overlap (names with no free spot are left off and come back on zoom; hover always names a point). Clustergram and heatmap row and column names are sized to the space each row gets, and the clustergram names every second or third gene when there are too many to fit. The last slanted region names on the bar plots are no longer cut off.
+- **On a phone**: figures on the binned z-scores, spatial nulls and signal processing pages keep a readable size and scroll sideways; the Explorer heatmaps and clustergram do the same; PCA and UMAP keys sit under the plot; bar charts on the dataset pages break long region names over two lines; the Compare scatter key sits under the plot; and long axis titles wrap instead of being cut off.
+
 ## Cleanup — 14 December 2026
 
 - "Why a p-value on a brain map is usually too small" now describes what the Compare page does (one spatial p-value from random maps over the regions compared, both maps tested), instead of the two p-values it used to show; the code comments in `compare.js` and `data.js` say the same.

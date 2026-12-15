@@ -36,6 +36,7 @@ label{font-size:.85rem;color:#bcd6ef}
 input[type=range]{vertical-align:middle;width:170px}
 canvas{max-width:100%;height:auto;display:block;border-radius:8px}
 svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg{min-width:600px;max-width:none}}
 table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
 th{color:#9fc4e4;font-weight:600}
@@ -217,6 +218,7 @@ const NS='http://www.w3.org/2000/svg';
 const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n;};
 const txt=(x,y,s,o={})=>{const n=el('text',Object.assign({x,y,fill:o.fill||'#9fb8ce','font-size':o.size||12,'text-anchor':o.anchor||'start','font-family':'Inter,sans-serif'},o.extra||{}));n.textContent=s;return n;};
 const AX='rgba(160,190,220,.35)';
+const HALO={stroke:'#0c1b2b','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
 const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
 
 // Figure 1: sample counts by class
@@ -226,16 +228,27 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
   const cols={CX:'#4e9ad8',BS:'#e2793f',CB:'#7fcf8f'};
   const order=['CX','BS','CB'];
   const tot=order.reduce((s,k)=>s+P2.slabs[k][0],0);
-  let x=L;
+  // Labels sit under their bar; one that would run into the label before it drops to a lower row,
+  // joined to its bar by a thin line, so no two labels ever share space.
+  let x=L, prevEnd=-1e9, tier=0, maxTier=0;
   order.forEach(k=>{
     const w=(P2.slabs[k][0]/tot)*(W-L-R);
     svg.appendChild(el('rect',{x,y:T,width:Math.max(2,w-2),height:40,fill:cols[k],rx:3}));
     svg.appendChild(txt(x+6,T+26,P2.slabs[k][1]+'%',{fill:'#0d1c2c',size:15,extra:{'font-weight':'700'}}));
-    svg.appendChild(txt(x,T+60,lab[k],{fill:'#cfe2f3',size:12.5}));
-    svg.appendChild(txt(x,T+78,P2.slabs[k][0].toLocaleString()+' samples',{size:11.5,fill:'#80a0bd'}));
-    x+=w;
+    const a=txt(0,0,lab[k],{fill:'#cfe2f3',size:13}), b=txt(0,0,P2.slabs[k][0].toLocaleString()+' samples',{size:12,fill:'#9fb8ce'});
+    svg.appendChild(a); svg.appendChild(b);
+    const lw=Math.max(a.getComputedTextLength(),b.getComputedTextLength());
+    let lx=Math.min(x, W-R-lw);                       // keep the label inside the figure
+    tier=(lx<prevEnd+14)?tier+1:0; maxTier=Math.max(maxTier,tier);
+    const ly=T+62+tier*42;
+    a.setAttribute('x',lx); a.setAttribute('y',ly); b.setAttribute('x',lx); b.setAttribute('y',ly+17);
+    if(tier>0||lx!==x){ // run the line down past the end of the label beside it, never through it
+      const bx0=x+3, bx1=x+Math.max(2,w-2)-3, cx=Math.min(bx1,Math.max(bx0,prevEnd+8));
+      svg.appendChild(el('path',{d:`M${cx} ${T+42}V${ly-16}H${Math.min(cx,lx+lw/2)}`,fill:'none',stroke:cols[k],'stroke-width':1.2,opacity:.85})); }
+    prevEnd=Math.max(prevEnd,lx+lw); x+=w;
   });
-  svg.appendChild(txt(L,20,'3,702 Allen tissue samples, six donors',{fill:'#cfe2f3',size:13}));
+  svg.setAttribute('viewBox',`0 0 ${W} ${T+62+maxTier*42+28}`);
+  svg.appendChild(txt(L,20,'3,702 Allen tissue samples, six donors',{fill:'#cfe2f3',size:13.5}));
 })();
 
 // Figure 3: the gradient before and after
@@ -254,10 +267,10 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
   step(o,'#4e9ad8','#4e9ad8'); step(n,'#e2793f','#e2793f');
   svg.appendChild(el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:AX}));
   svg.appendChild(el('line',{x1:xs(0),y1:T,x2:xs(0),y2:H-B,stroke:'#cfe2f3','stroke-dasharray':'4 4',opacity:.55}));
-  svg.appendChild(txt(xs(0),T-6,'no gradient',{anchor:'middle',size:11,fill:'#9fb8ce'}));
+  svg.appendChild(txt(xs(0),T-6,'no gradient',{anchor:'middle',size:12,fill:'#9fb8ce'}));
   const mk=(v,col,lab,dy)=>{
     svg.appendChild(el('path',{d:'M'+xs(v)+' '+(T+dy)+'l-5 -8 l10 0 z',fill:col}));
-    svg.appendChild(txt(xs(v)+10,T+dy-1,lab,{fill:col,size:12}));
+    svg.appendChild(txt(xs(v)+10,T+dy-1,lab,{fill:col,size:12.5,extra:HALO}));
   };
   mk(P2.gradient.old_mean,'#6fc3ff','mean +'+P2.gradient.old_mean.toFixed(3),14);
   mk(P2.gradient.new_mean,'#f0a06a','mean +'+P2.gradient.new_mean.toFixed(3),34);
@@ -280,7 +293,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
   svg.appendChild(txt(W/2,H-12,'correlation between a gene’s map under the two normalizations',{anchor:'middle',size:12.5}));
   const m=P2.per_gene_r.median, xm=L+m*(W-L-R);
   svg.appendChild(el('line',{x1:xm,y1:T,x2:xm,y2:H-B,stroke:'#ffd47a','stroke-width':1.8,'stroke-dasharray':'5 4'}));
-  svg.appendChild(txt(xm-8,T+14,'median '+m.toFixed(2),{anchor:'end',fill:'#ffd47a',size:12}));
+  svg.appendChild(txt(xm-8,T+14,'median '+m.toFixed(2),{anchor:'end',fill:'#ffd47a',size:12.5,extra:HALO}));
 })();
 
 // Figure 5: one gene both ways
@@ -369,19 +382,19 @@ setT('sharedP',P2.shared.shared_probe[1].toFixed(0)+'%');
     svg.appendChild(txt(L - 28, 20, title, { fill: '#cfe2f3', size: 13 }));
     svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: AX }));
     svg.appendChild(el('line', { x1: L, y1: ys(0), x2: W - R, y2: ys(0), stroke: AX, 'stroke-dasharray': '4 4' }));
-    for (const v of [-2, 0, 2]) svg.appendChild(txt(L - 8, ys(v) + 4, String(v), { anchor: 'end', size: 11 }));
+    for (const v of [-2, 0, 2]) svg.appendChild(txt(L - 8, ys(v) + 4, String(v), { anchor: 'end', size: 12 }));
     const col = (x0, x1, vals, fill, lab) => {
       const w = x1 - x0;
       vals.forEach((v, i) => svg.appendChild(el('circle', { cx: x0 + 8 + ((i * 37) % Math.max(1, w - 16)), cy: ys(v), r: 3.4, fill, opacity: .8 })));
       const m = vals.reduce((s, x) => s + x, 0) / vals.length;
       svg.appendChild(el('line', { x1: x0 + 2, y1: ys(m), x2: x1 - 2, y2: ys(m), stroke: fill, 'stroke-width': 2.6 }));
-      svg.appendChild(txt((x0 + x1) / 2, H - B + 18, lab, { anchor: 'middle', size: 11.5, fill: '#cfe2f3' }));
-      svg.appendChild(txt((x0 + x1) / 2, H - B + 34, 'mean ' + (m >= 0 ? '+' : '') + m.toFixed(2), { anchor: 'middle', size: 11, fill }));
+      svg.appendChild(txt((x0 + x1) / 2, H - B + 18, lab, { anchor: 'middle', size: 12.5, fill: '#cfe2f3' }));
+      svg.appendChild(txt((x0 + x1) / 2, H - B + 35, 'mean ' + (m >= 0 ? '+' : '') + m.toFixed(2), { anchor: 'middle', size: 12, fill }));
     };
     const mid = L + (W - L - R) * 0.56;
     col(L + 6, mid - 6, cxZ, '#6fc3ff', 'cortex (' + cxZ.length + ')');
     col(mid + 6, W - R, otZ, '#e2793f', 'rest (' + otZ.length + ')');
-    svg.appendChild(txt(L - 28, 34, note, { fill: '#9fb8ce', size: 11 }));
+    svg.appendChild(txt(L - 28, 35, note, { fill: '#9fb8ce', size: 12 }));
   }
   function run() {
     const gap = Number(document.getElementById('gap').value) / 10;

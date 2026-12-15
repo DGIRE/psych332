@@ -1119,6 +1119,7 @@
 
   <script type="module" src="../../assets/js/site.js"></script>
 <style>#cgDistAC1,#cgDistAC2{max-height:280px;overflow-y:auto}</style>
+<style>.cg-scroll{overflow-x:auto}@media (max-width:1000px){.cg-scroll #clustergramPlot{min-width:1000px}.cg-scroll #geneExpressionHeatmap,.cg-scroll #dtiHeatmap{min-width:900px}}</style>
 </head>
 <body>
     <div class="container">
@@ -1145,7 +1146,7 @@
                 <div class="section-label">Static Visualization</div>
                 <h2>Gene Expression Heatmap</h2>
                 <p style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">Expression of each course gene in each region, as the z-score shown in the Gene Explorer: 0 is the gene&rsquo;s whole-brain average, +1 is one standard deviation above it. Compare regions within a gene (down a column), not genes with each other. Rows sorted by anatomical hierarchy.</p>
-                <div id="geneExpressionHeatmap" class="chart-container"></div>
+                <div class="cg-scroll"><div id="geneExpressionHeatmap" class="chart-container"></div></div>
                 <div class="export-group">
                     <button class="export-btn" onclick="savePlotlyAsPNG('geneExpressionHeatmap', 'gene_expression_heatmap')">&#128190; Save as PNG</button>
                     <button class="export-btn" onclick="savePlotlyAsJPG('geneExpressionHeatmap', 'gene_expression_heatmap')">&#128247; Save as JPG</button>
@@ -1157,7 +1158,7 @@
                 <div class="section-label">Static Visualization</div>
                 <h2>DTI Connectivity Matrix</h2>
                 <p style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">Structural (white-matter) connectivity between brain regions from diffusion MRI tractography: the Human Connectome Project group connectome (207 healthy adults, ENIGMA Toolbox), mapped to the course regions. Values are log streamline density; 0 = no consistent connection. Both axes sorted by anatomical hierarchy.</p>
-                <div id="dtiHeatmap" class="chart-container"></div>
+                <div class="cg-scroll"><div id="dtiHeatmap" class="chart-container"></div></div>
                 <div class="export-group">
                     <button class="export-btn" onclick="savePlotlyAsPNG('dtiHeatmap', 'dti_connectivity_matrix')">&#128190; Save as PNG</button>
                     <button class="export-btn" onclick="savePlotlyAsJPG('dtiHeatmap', 'dti_connectivity_matrix')">&#128247; Save as JPG</button>
@@ -1196,6 +1197,7 @@
                 <p id="dimredColorNote" style="color: #8aacc8; font-size: 13px; margin: -6px 0 14px;"></p>
                 <p id="pcaDescription" style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">PCA of brain areas in gene expression space. Points colored by brain structure.</p>
                 <div id="dimredPlot" class="chart-container"></div>
+                <p style="color: #8aacc8; font-size: 13px; margin: 6px 0 0;">Names that would overlap are left off; hover over a point, or drag to zoom in, to see them.</p>
                 <div class="export-group">
                     <button class="export-btn" onclick="exportPCA()">&#128190; Save as PNG</button>
                     <button class="export-btn" onclick="exportPCAJPG()">&#128247; Save as JPG</button>
@@ -1207,6 +1209,7 @@
                         <h3>PCA Biplot</h3>
                         <p class="aux-desc">Scores (points) overlaid with loading arrows showing which original variables drive the separation. Longer arrows indicate stronger influence on that component. <a href="../../learn/pca/" style="color: #0779be; text-decoration: none; font-size: 11px;">Learn more &rarr;</a></p>
                         <div id="pcaBiplot" class="chart-container" style="min-height: 320px;"></div>
+                        <p style="color: #8aacc8; font-size: 12px; margin: 4px 0 0;">Gene names that would overlap are left off; hover over an arrow tip to see it.</p>
                         <div class="export-group" style="margin-top: 8px;">
                             <button class="export-btn" onclick="exportBiplotPNG()">&#128190; PNG</button>
                             <button class="export-btn" onclick="exportBiplotJPG()">&#128247; JPG</button>
@@ -1317,6 +1320,7 @@
 
                 <p id="umapStatus" style="color: #8aacc8; font-size: 14px; margin-bottom: 12px;">UMAP embedding of brain regions into 2D. Points colored by brain structure. Press <strong>Run UMAP</strong> to compute.</p>
                 <div id="umapPlot" class="chart-container"></div>
+                <p style="color: #8aacc8; font-size: 13px; margin: 6px 0 0;">Names that would overlap are left off; hover over a point, or drag to zoom in, to see them.</p>
                 <div class="export-group">
                     <button class="export-btn" onclick="exportUMAP()">&#128190; Save as PNG</button>
                     <button class="export-btn" onclick="exportUMAPJPG()">&#128247; Save as JPG</button>
@@ -1437,7 +1441,8 @@
                 </div>
 
                 <!-- Single Plotly div for heatmap + dendrograms (zoom-synced) -->
-                <div id="clustergramPlot" class="chart-container" style="min-height: 200px;"></div>
+                <div class="cg-scroll"><div id="clustergramPlot" class="chart-container" style="min-height: 200px;"></div></div>
+                <p id="cgLabelHint" style="color: #8aacc8; font-size: 13px; margin: 6px 0 0;"></p>
                 <div class="export-group">
                     <button class="export-btn" onclick="savePlotlyAsPNG('clustergramPlot', 'clustergram')">&#128190; Save as PNG</button>
                     <button class="export-btn" onclick="exportClustergramJPG()">&#128247; Save as JPG</button>
@@ -2670,7 +2675,7 @@
                 colorscale: [[0, '#0000ff'], [0.25, '#8080ff'], [0.5, '#ffffff'], [0.75, '#ff8080'], [1, '#ff0000']],
                 zmin: -absMax,
                 zmax: absMax,
-                colorbar: { title: { text: 'z', side: 'right' } },
+                colorbar: { title: { text: 'z', side: 'right', font: { size: 13 } } },
                 hovertemplate: '<b>%{y}</b><br>Gene: %{x}<br>Z-score: %{z:.2f}<extra></extra>'
             };
 
@@ -2684,13 +2689,25 @@
                 yaxis: { ...coloredTicks(yticklabels, yticklabelColors), ...sq.y }
             };
 
-            Plotly.newPlot('geneExpressionHeatmap', [trace], layout, PLOTLY_CONFIG);
+            Plotly.newPlot('geneExpressionHeatmap', [trace], layout, PLOTLY_CONFIG).then(() => fitHeatmapLabels('geneExpressionHeatmap'));
             document.getElementById('geneExpressionHeatmap')._squareMargin = margin;
         }
 
         // ========== SQUARE MATRIX DISPLAYS ==========
         // Matrices are drawn in a square plot area: the figure height is set from the container width,
         // and the y axis is tied to the x axis (scaleanchor) so the area stays square at any width.
+        // Size a heatmap's region names to the height each row actually gets, so neighbors do not overlap
+        function fitHeatmapLabels(divId) {
+            const gd = document.getElementById(divId);
+            if (!gd || !gd._fullLayout || !gd.data || !gd.data[0]) return;
+            const fl = gd._fullLayout, z = gd.data[0].z || [];
+            const nR = z.length, nC = (z[0] || []).length;
+            if (!nR) return;
+            const fs = v => Math.max(7, Math.min(12, Math.floor(v * 0.9 * 10) / 10));
+            const upd = { 'yaxis.tickfont.size': fs(fl.yaxis._length / nR) };
+            if (divId === 'dtiHeatmap' && nC) upd['xaxis.tickfont.size'] = fs(fl.xaxis._length / nC * 1.3);   // slanted names have a little more room
+            Plotly.relayout(gd, upd);
+        }
         function squareHeight(divId, margin, fallbackWidth = 1000) {
             const el = document.getElementById(divId);
             const w = (el && el.clientWidth) || fallbackWidth;
@@ -2712,10 +2729,12 @@
                         // width and height together in one step: resizing the width first and the height
                         // afterwards leaves an in-between shape the clustergram's linked axes cannot draw
                         Plotly.relayout(el, { width: el.clientWidth, height: squareHeight(id, el._squareMargin) });
+                        if (id !== 'clustergramPlot') fitHeatmapLabels(id);
                         if (id === 'clustergramPlot' && el._cgKeyW) {
                             const kx = 1 - (el._cgKeyW - 10) / el.clientWidth;
                             Plotly.relayout(el, { 'legend.x': kx, 'legend2.x': kx });
                             Plotly.restyle(el, { 'colorbar.x': 1 - (el._cgKeyW + 50) / el.clientWidth }, [0]);
+                            fitClustergramLabels();
                         }
                     }
                 }
@@ -2766,7 +2785,7 @@
                 yaxis: { ...coloredTicks(sortedRegions, yticklabelColors), ...sq.y }
             };
 
-            Plotly.newPlot('dtiHeatmap', [trace], layout, PLOTLY_CONFIG);
+            Plotly.newPlot('dtiHeatmap', [trace], layout, PLOTLY_CONFIG).then(() => fitHeatmapLabels('dtiHeatmap'));
             document.getElementById('dtiHeatmap')._squareMargin = margin;
         }
 
@@ -3049,6 +3068,98 @@
 
         // One trace per group, so the plot's key lists every color/marker with its meaning.
         // Clicking a key entry hides or shows that group; double-click shows only that group.
+        // ========== READABLE POINT LABELS ==========
+        // Plotly prints every point's name, so in a dense cluster the names pile on top of each other.
+        // This places each name above, below, right or left of its point where it touches no other name
+        // and no other point, isolated points first; a name with no free spot is hidden (hover still
+        // shows it, and zooming in brings it back). With keepAll every name stays, in its least crowded spot.
+        function narrowScreen() { return window.innerWidth < 700; }
+        function declutterLabels(divId, opts = {}) {
+            const gd = document.getElementById(divId);
+            if (!gd || !gd._fullLayout || !gd._fullData) return;
+            const xa = gd._fullLayout.xaxis, ya = gd._fullLayout.yaxis;
+            if (!xa || !ya || !xa.l2p || !ya.l2p) return;
+            const W = xa._length, H = ya._length, pad = 2;
+            // measure names in the font the plot draws them in
+            const ctx = (declutterLabels._c || (declutterLabels._c = document.createElement('canvas'))).getContext('2d');
+            const fam = (gd._fullLayout.font && gd._fullLayout.font.family) || 'sans-serif';
+            const textW = (str, fs) => { ctx.font = `${fs}px ${fam}`; return ctx.measureText(str).width; };
+            const labelled = [], obstacles = [];
+            gd._fullData.forEach((t, ti) => {
+                if (t.visible !== true || !Array.isArray(t.x)) return;
+                const mode = t.mode || '';
+                const fs = (t.textfont && t.textfont.size) || 10;
+                // a name sits next to its marker; with no marker it touches the point itself
+                const r = mode.includes('markers') ? ((t.marker && (Array.isArray(t.marker.size) ? 8 : t.marker.size)) || 8) / 2 + 1 : 0;
+                t.x.forEach((xv, i) => {
+                    const yv = t.y[i];
+                    if (xv == null || yv == null) return;
+                    const px = xa.l2p(xa.d2l ? xa.d2l(xv) : xv), py = ya.l2p(ya.d2l ? ya.d2l(yv) : yv);
+                    if (!(px >= -2 && px <= W + 2 && py >= -2 && py <= H + 2)) return;
+                    if (mode.includes('markers')) obstacles.push({ x0: px - r, x1: px + r, y0: py - r, y1: py + r });
+                    if (mode.includes('text') && Array.isArray(t.text)) labelled.push({ ti, i, px, py, r, fs, s: String(t.text[i] == null ? '' : t.text[i]) });
+                });
+            });
+            // isolated points first: they are the ones a reader can match to a name
+            labelled.forEach(a => { let d = Infinity; for (const b of labelled) if (b !== a) d = Math.min(d, Math.hypot(a.px - b.px, a.py - b.py)); a.nn = d; });
+            labelled.sort((a, b) => b.nn - a.nn);
+            const placed = [];
+            const M = 2.5;   // keep a little air between names
+            const overlaps = (b, list) => list.reduce((n, o) => n + (b.x0 - M < o.x1 && b.x1 + M > o.x0 && b.y0 - M < o.y1 && b.y1 + M > o.y0 ? 1 : 0), 0);
+            const POS = opts.positions || ['top center', 'bottom center', 'middle right', 'middle left'];
+            const choice = new Map();
+            for (const a of labelled) {
+                const w = textW(a.s, a.fs) + 3, h = a.fs * 1.25, g = a.r ? a.r + 1 : 1;
+                const boxFor = p => {
+                    if (p === 'top center') return { x0: a.px - w / 2, x1: a.px + w / 2, y0: a.py - g - h, y1: a.py - g };
+                    if (p === 'bottom center') return { x0: a.px - w / 2, x1: a.px + w / 2, y0: a.py + g, y1: a.py + g + h };
+                    if (p === 'middle right') return { x0: a.px + g + 2, x1: a.px + g + 2 + w, y0: a.py - h / 2, y1: a.py + h / 2 };
+                    if (p === 'middle left') return { x0: a.px - g - 2 - w, x1: a.px - g - 2, y0: a.py - h / 2, y1: a.py + h / 2 };
+                    if (p === 'top right') return { x0: a.px + 1, x1: a.px + 1 + w, y0: a.py - g - h, y1: a.py - g };
+                    if (p === 'top left') return { x0: a.px - 1 - w, x1: a.px - 1, y0: a.py - g - h, y1: a.py - g };
+                    if (p === 'bottom right') return { x0: a.px + 1, x1: a.px + 1 + w, y0: a.py + g, y1: a.py + g + h };
+                    return { x0: a.px - 1 - w, x1: a.px - 1, y0: a.py + g, y1: a.py + g + h };   // bottom left
+                };
+                let best = null, bestScore = Infinity;
+                for (const p of POS) {
+                    const b = boxFor(p);
+                    const out = (b.x0 < -pad || b.x1 > W + pad || b.y0 < -pad || b.y1 > H + pad) ? 1 : 0;
+                    const sc = overlaps(b, placed) * 3 + overlaps(b, obstacles) + out * 2;
+                    if (sc < bestScore) { best = { p, b }; bestScore = sc; }
+                    if (sc === 0) break;
+                }
+                if (bestScore === 0 || opts.keepAll) { placed.push(best.b); choice.set(a.ti + ':' + a.i, best.p); }
+            }
+            const update = { texttemplate: [], textposition: [] }, idx = [];
+            gd._fullData.forEach((t, ti) => {
+                if (!(t.mode || '').includes('text') || !Array.isArray(t.text)) return;
+                const di = t.index;
+                idx.push(di);
+                update.texttemplate.push(t.x.map((_, i) => choice.has(ti + ':' + i) ? '%{text}' : ''));
+                update.textposition.push(t.x.map((_, i) => choice.get(ti + ':' + i) || 'top center'));
+            });
+            if (!idx.length) return;
+            gd._declutterBusy = true;
+            Plotly.restyle(gd, update, idx).then(() => { gd._declutterBusy = false; }, () => { gd._declutterBusy = false; });
+        }
+        // Run after each draw, and again after a zoom, pan, resize or a click on the key
+        function keepLabelsReadable(divId, opts = {}) {
+            const gd = document.getElementById(divId);
+            if (!gd || !gd.on) return;
+            declutterLabels(divId, opts);
+            if (gd._declutterHandler) { gd.removeListener('plotly_relayout', gd._declutterHandler); gd.removeListener('plotly_restyle', gd._declutterHandler); }
+            let timer = null;
+            gd._declutterHandler = () => { if (gd._declutterBusy) return; clearTimeout(timer); timer = setTimeout(() => declutterLabels(divId, opts), 60); };
+            gd.on('plotly_relayout', gd._declutterHandler);
+            gd.on('plotly_restyle', gd._declutterHandler);
+            // and when the plot's size changes (a resize, or a hidden tab being shown)
+            if (window.ResizeObserver && !gd._declutterRO) {
+                let lastW = gd.clientWidth;
+                gd._declutterRO = new ResizeObserver(() => { if (gd.clientWidth !== lastW) { lastW = gd.clientWidth; setTimeout(() => gd._declutterHandler && gd._declutterHandler(), 150); } });
+                gd._declutterRO.observe(gd);
+            }
+        }
+
         function groupedScatterTraces(xs, ys, labels, pg, base) {
             return pg.groups.map(g => {
                 const idx = pg.groupOf.map((k, i) => k === g.key ? i : -1).filter(i => i >= 0);
@@ -3063,6 +3174,16 @@
         }
 
         function groupKeyLayout(pg) {
+            // on a phone the key goes under the plot so the points keep the width
+            if (narrowScreen()) return {
+                showlegend: true,
+                margin: { l: 55, r: 12, t: 40, b: 80 + 22 * Math.ceil(pg.groups.length * 0.7) + 24 },
+                legend: {
+                    orientation: 'h', x: 0, xanchor: 'left', y: 0, yref: 'container', yanchor: 'bottom',
+                    title: { text: pg.title, side: 'top', font: { color: '#b0c4de', size: 12 } },
+                    font: { color: '#e8eef5', size: 11 }, itemsizing: 'constant', bgcolor: 'rgba(0,0,0,0)'
+                }
+            };
             return {
                 showlegend: true,
                 legend: {
@@ -3099,7 +3220,7 @@
                 type: 'scatter',
                 text: pointLabels,
                 textposition: 'top center',
-                textfont: { size: isRegions ? 10 : 9, color: '#e8eef5' },
+                textfont: { size: isRegions ? 11 : 10, color: '#e8eef5' },
                 marker: {
                     size: 8,
                     color: colors,
@@ -3113,14 +3234,15 @@
             const layout = {
                 ...PLOTLY_DARK_LAYOUT,
                 ...groupKeyLayout(pg),
-                height: Math.max(600, 200 + 21 * pg.groups.length),   // room for every key entry
+                height: narrowScreen() ? 440 + 22 * Math.ceil(pg.groups.length * 0.7) : Math.max(600, 200 + 21 * pg.groups.length),   // room for every key entry
                 dragmode: 'zoom',
                 title: { text: titleText, font: { color: '#b0c4de', size: 14 }, x: 0.5 },
                 xaxis: { title: `PC1 (${pc1Var}%)`, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.1)' },
                 yaxis: { title: `PC2 (${pc2Var}%)`, gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.1)' }
             };
 
-            Plotly.newPlot('dimredPlot', groupedScatterTraces(trace.x, trace.y, pointLabels, pg, trace), layout, PLOTLY_CONFIG);
+            Plotly.newPlot('dimredPlot', groupedScatterTraces(trace.x, trace.y, pointLabels, pg, trace), layout, PLOTLY_CONFIG)
+                .then(() => keepLabelsReadable('dimredPlot'));
 
             // Store PCA results for auxiliary plots
             window._lastPCA = { pca, pointLabels, colors, symbols, isRegions, colLabels, dataType, pointsType, modalityLabel, pointsLabel };
@@ -3200,7 +3322,7 @@
                 type: 'scatter',
                 text: arrowText,
                 textposition: 'top center',
-                textfont: { size: 9, color: '#d4a030' },
+                textfont: { size: 10.5, color: '#e0b040' },
                 hovertemplate: '<b>%{text}</b><br>PC1 loading: %{x:.3f}<br>PC2 loading: %{y:.3f}<extra></extra>',
                 showlegend: false
             };
@@ -3219,7 +3341,8 @@
                 annotations: annotations
             };
 
-            Plotly.newPlot('pcaBiplot', [scoreTrace, arrowTrace], layout, PLOTLY_CONFIG);
+            Plotly.newPlot('pcaBiplot', [scoreTrace, arrowTrace], layout, PLOTLY_CONFIG)
+                .then(() => keepLabelsReadable('pcaBiplot', { positions: ['top center', 'middle right', 'middle left', 'bottom center', 'top right', 'top left', 'bottom right', 'bottom left'] }));
         }
 
         // ========== LOADINGS BAR CHART ==========
@@ -3625,7 +3748,7 @@
                         type: 'scatter',
                         text: pointLabels,
                         textposition: 'top center',
-                        textfont: { size: 9, color: '#e8eef5' },
+                        textfont: { size: 10, color: '#e8eef5' },
                         marker: {
                             size: 9,
                             color: colors,
@@ -3639,7 +3762,7 @@
                     const layout = {
                         ...PLOTLY_DARK_LAYOUT,
                         ...groupKeyLayout(pg),
-                        height: Math.max(600, 200 + 21 * pg.groups.length),   // room for every key entry
+                        height: narrowScreen() ? 440 + 22 * Math.ceil(pg.groups.length * 0.7) : Math.max(600, 200 + 21 * pg.groups.length),   // room for every key entry
                         dragmode: 'zoom',
                         title: { text: titleText, font: { color: '#b0c4de', size: 14 }, x: 0.5 },
                         xaxis: { title: 'UMAP 1', gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.1)' },
@@ -3654,7 +3777,8 @@
                         }]
                     };
 
-                    Plotly.newPlot('umapPlot', groupedScatterTraces(trace.x, trace.y, pointLabels, pg, trace), layout, PLOTLY_CONFIG);
+                    Plotly.newPlot('umapPlot', groupedScatterTraces(trace.x, trace.y, pointLabels, pg, trace), layout, PLOTLY_CONFIG)
+                        .then(() => keepLabelsReadable('umapPlot'));
 
                     const ptDesc = isRegions ? 'Points colored by brain structure (key at right).' : `Each point is a ${getFeatureLabel(dataType).toLowerCase().replace(/s$/, '')}, colored by ${lowerFirst(pg.title)} (key at right).`;
                     const kUsed = Math.min(nNeighbors, fullEmbedding.length - 1);
@@ -4541,7 +4665,9 @@
             };
 
             // Traces: 0=heatmap, 1=rowDendroLines, 2=rowDendroMarkers, 3=colDendroLines, 4=colDendroMarkers
-            Plotly.newPlot('clustergramPlot', [heatTrace, rowDendroTrace, rowDendroMarkers, colDendroTrace, colDendroMarkers, ...keyTraces], layout, PLOTLY_CONFIG);
+            plotDiv._cgLabels = { rows: orderedRows, cols: orderedCols, rowColors, colColors, nRowGroups: rowGroups.pg.groups.length };
+            Plotly.newPlot('clustergramPlot', [heatTrace, rowDendroTrace, rowDendroMarkers, colDendroTrace, colDendroMarkers, ...keyTraces], layout, PLOTLY_CONFIG)
+                .then(fitClustergramLabels);
             cgBaseTraces = CG_BASE_TRACES + keyTraces.length;   // red path traces are added after the key
             plotDiv._squareMargin = cgMargin;
 
@@ -4551,28 +4677,7 @@
             clearDendroPath();
 
             // --- Make axis tick labels clickable for distance tracing ---
-            // After Plotly renders, find all tick text elements and add click handlers
-            setTimeout(() => {
-                const plotEl = document.getElementById('clustergramPlot');
-                // Y-axis ticks (row labels = brain areas, on right side)
-                const yTicks = plotEl.querySelectorAll('.yaxislayer-above .ytick text, .yaxislayer-above .y text');
-                yTicks.forEach(el => {
-                    el.style.cursor = 'pointer';
-                    el.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        cgTickClicked(this.textContent.trim());
-                    });
-                });
-                // X-axis ticks (col labels = genes/features, on bottom)
-                const xTicks = plotEl.querySelectorAll('.xaxislayer-above .xtick text, .xaxislayer-above .x text');
-                xTicks.forEach(el => {
-                    el.style.cursor = 'pointer';
-                    el.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        cgTickClicked(this.textContent.trim());
-                    });
-                });
-            }, 300);
+            setTimeout(attachCgTickClicks, 300);
 
             // --- Make dendrogram clickable: click any dendrogram node/branch to select ---
             // Traces: 0=heatmap, 1=rowDendroLines, 2=rowDendroMarkers, 3=colDendroLines, 4=colDendroMarkers, 5+=path
@@ -4591,6 +4696,58 @@
                     cgTickClicked(orderedCols[nearestIdx]);
                 }
             });
+        }
+
+
+        // Tick labels of the clustergram can be clicked to trace a distance (re-run after labels are redrawn)
+        function attachCgTickClicks() {
+            const plotEl = document.getElementById('clustergramPlot');
+            if (!plotEl) return;
+            plotEl.querySelectorAll('.yaxislayer-above .ytick text, .yaxislayer-above .y text, .xaxislayer-above .xtick text, .xaxislayer-above .x text').forEach(el => {
+                if (el.__cgClick) return;
+                el.__cgClick = true;
+                el.style.cursor = 'pointer';
+                el.addEventListener('click', function (e) { e.stopPropagation(); cgTickClicked(this.textContent.trim()); });
+            });
+        }
+        // Size the row and column names to the space each row and column actually gets, so neighbors never
+        // overlap; where a column is too narrow for any readable name, only every second or third is named
+        // (hovering a cell still names it).
+        function fitClustergramLabels() {
+            const gd = document.getElementById('clustergramPlot');
+            if (!gd || !gd._fullLayout || !gd._cgLabels) return;
+            const { rows, cols, rowColors, colColors } = gd._cgLabels;
+            const fl = gd._fullLayout;
+            const fit = (pitch, maxFs) => {
+                const fs = Math.min(maxFs, Math.floor(pitch * 0.92 * 10) / 10);
+                return fs >= 7 ? { fs, step: 1 } : { fs: 8, step: Math.ceil(9.5 / pitch) };
+            };
+            const pick = (labels, colors, step) => {
+                const v = [], t = [];
+                labels.forEach((l, i) => { if (i % step === 0) { v.push(i); t.push(`<span style="color:${readableOnDark(colors[i])}">${escapeHtml(l)}</span>`); } });
+                return [v, t];
+            };
+            // The row names sit in the right margin. Size that margin to the names at the font they will get,
+            // and the square heatmap to what is left; a few rounds settle the font and the margin together.
+            const m = gd.layout.margin, keyW = gd._cgKeyW || 290, Wd = gd.clientWidth || 1200;
+            const longest = Math.max(...rows.map(x => x.length)), dr = 1 - (fl.yaxis.domain[1] - fl.yaxis.domain[0]);
+            let fsR = 11, mr = m.r;
+            for (let k = 0; k < 6; k++) {
+                mr = Math.round(Math.max(120, longest * fsR * 0.56 + 24) + 70 + keyW);
+                const side = Math.max(200, Wd - m.l - mr) * (1 - dr);
+                fsR = Math.max(6, Math.min(11, Math.floor(side / rows.length * 0.92 * 10) / 10));
+            }
+            const H = Math.round(Math.max(320, Wd - m.l - mr) + m.t + m.b);
+            const side = Math.max(200, Wd - m.l - mr) * (1 - dr);
+            const r = fit(side / rows.length, 11), c = fit(side / cols.length, 10);
+            gd._squareMargin = { ...m, r: mr };
+            const [yv, yt] = pick(rows, rowColors, r.step), [xv, xt] = pick(cols, colColors, c.step);
+            const hint = document.getElementById('cgLabelHint');
+            if (hint) hint.textContent = (r.step > 1 || c.step > 1)
+                ? `Too many ${c.step > 1 ? 'columns' : 'rows'} to name them all at this width: every ${Math.max(r.step, c.step) === 2 ? 'second' : Math.max(r.step, c.step) === 3 ? 'third' : Math.max(r.step, c.step) + 'th'} one is named. Hover over a cell, or zoom in, to see the rest.` : '';
+            const keyY = { 'legend.y': 1 - 48 / H, 'legend2.y': 1 - (48 + 19 * (gd._cgLabels.nRowGroups || 0) + 45) / H };
+            return Plotly.relayout(gd, { 'margin.r': mr, height: H, ...keyY, 'yaxis.tickfont.size': r.fs, 'yaxis.tickvals': yv, 'yaxis.ticktext': yt,
+                                         'xaxis.tickfont.size': c.fs, 'xaxis.tickvals': xv, 'xaxis.ticktext': xt }).then(attachCgTickClicks);
         }
 
         // Wrapper for data type change
@@ -4793,8 +4950,8 @@
                 ...PLOTLY_DARK_LAYOUT,
                 height: 300,
                 title: `${geneName} - Expression Distribution`,
-                xaxis: { title: 'Expression Level' },
-                yaxis: { title: 'Count' }
+                xaxis: { title: 'Expression Level', ticklabelstandoff: 4 },
+                yaxis: { title: 'Count', ticklabelstandoff: 6 }
             };
 
             // Bar plot
@@ -4820,7 +4977,7 @@
                 height: 500,
                 hovermode: 'x',
                 margin: { l: 50, r: 50, t: 50, b: 150 },
-                xaxis: { tickangle: 45 },
+                xaxis: { tickangle: narrowScreen() ? 90 : 45, tickfont: { size: narrowScreen() ? 9 : 12 }, automargin: true },
                 yaxis: { title: 'Expression Level' }
             };
 
@@ -4894,8 +5051,8 @@
                 ...PLOTLY_DARK_LAYOUT,
                 height: 300,
                 title: `Connectivity to ${targetRegion} - Distribution`,
-                xaxis: { title: 'Connectivity Value' },
-                yaxis: { title: 'Count' }
+                xaxis: { title: 'Connectivity Value', ticklabelstandoff: 4 },
+                yaxis: { title: 'Count', ticklabelstandoff: 6 }
             };
 
             // Bar plot
@@ -4922,7 +5079,7 @@
                 height: 500,
                 hovermode: 'x',
                 margin: { l: 50, r: 50, t: 50, b: 150 },
-                xaxis: { tickangle: 45 },
+                xaxis: { tickangle: narrowScreen() ? 90 : 45, tickfont: { size: narrowScreen() ? 9 : 12 }, automargin: true },
                 yaxis: { title: 'Connectivity Value' }
             };
 
@@ -4968,8 +5125,8 @@
                 ...PLOTLY_DARK_LAYOUT,
                 height: 300,
                 title: `${funcName} - Distribution`,
-                xaxis: { title: 'Association z (mean)' },
-                yaxis: { title: 'Count' }
+                xaxis: { title: 'Association z (mean)', ticklabelstandoff: 4 },
+                yaxis: { title: 'Count', ticklabelstandoff: 6 }
             };
 
             // Bar plot
@@ -4995,7 +5152,7 @@
                 height: 500,
                 hovermode: 'x',
                 margin: { l: 50, r: 50, t: 50, b: 150 },
-                xaxis: { tickangle: 45 },
+                xaxis: { tickangle: narrowScreen() ? 90 : 45, tickfont: { size: narrowScreen() ? 9 : 12 }, automargin: true },
                 yaxis: { title: 'Association z (mean)' }
             };
 

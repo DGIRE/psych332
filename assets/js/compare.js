@@ -300,11 +300,14 @@ async function analyze() {
   });
   const axisA = adjusted ? `A: ${mapLabel('a', A.name)}, distance from seed removed (${method() === 'pearson' ? 'residual' : 'rank residual'})` : `A: ${mapLabel('a', A.name)} (${A.ds.unit})`;
   const axisB = adjusted ? `B: ${mapLabel('b', B.name)}, distance from seed removed (${method() === 'pearson' ? 'residual' : 'rank residual'})` : `B: ${mapLabel('b', B.name)} (${B.ds.unit})`;
+  // On a narrow screen the key goes under the plot, and long axis titles break over two lines
+  const scEl = document.getElementById('scatter'), narrow = !!scEl && scEl.clientWidth > 0 && scEl.clientWidth < 600;
+  const wrapT = (t, max) => { if (!narrow || t.length <= max) return t; const c = t.lastIndexOf(' ', Math.round(t.length / 2) + 6); return c > 0 ? t.slice(0, c) + '<br>' + t.slice(c + 1) : t; };
   window.Plotly.react('scatter', traces, {
-    height: 460, margin: { l: 60, r: 10, t: 30, b: 55 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
+    height: narrow ? 480 + 19 * traces.length : 460, margin: { l: 60, r: 10, t: 30, b: 55 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#dbe7f3' },
     title: { text: `${sym} = ${fmt(P.r, 2)}${adjusted ? ' (distance from seed removed)' : ''}, n = ${n}`, font: { size: 15 } },
-    xaxis: { title: axisA, gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: axisB, gridcolor: 'rgba(255,255,255,0.1)' },
-    legend: { font: { size: 10 } } }, { displaylogo: false, responsive: true, toImageButtonOptions: { filename: `compare_${A.name}_${B.name}` } });
+    xaxis: { title: wrapT(axisA, 30), gridcolor: 'rgba(255,255,255,0.1)' }, yaxis: { title: wrapT(axisB, 30), gridcolor: 'rgba(255,255,255,0.1)' },
+    legend: narrow ? { font: { size: 10 }, orientation: 'h', x: 0, xanchor: 'left', y: -0.18, yanchor: 'top' } : { font: { size: 10 } } }, { displaylogo: false, responsive: true, toImageButtonOptions: { filename: `compare_${A.name}_${B.name}` } });
 
   // The same comparison over the other region set (decision F): restricting to cortex can strengthen or flip a correlation.
   let otherRow = '';

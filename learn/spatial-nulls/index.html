@@ -39,6 +39,7 @@ label{font-size:.85rem;color:#bcd6ef}
 input[type=range]{vertical-align:middle;width:190px}
 canvas{max-width:100%;height:auto;display:block;border-radius:8px}
 svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg{min-width:600px;max-width:none}}
 table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
 th{color:#9fc4e4;font-weight:600}
@@ -120,7 +121,7 @@ a{color:#7fc0f0}
 
   <div class="fig">
     <div class="fig-title">Figure 3 &middot; Two null distributions for the same pair of maps</div>
-    <svg id="nullSvg" viewBox="0 0 700 340"></svg>
+    <svg id="nullSvg" viewBox="0 0 700 360"></svg>
     <div class="fig-cap">2,000 draws each. Shuffling the regions gives the narrow distribution; keeping each map&rsquo;s own smoothness gives the wide one. The dashed line is the 5% cut-off you would use if you believed the narrow one.</div>
   </div>
 
@@ -176,7 +177,7 @@ a{color:#7fc0f0}
 
   <div class="fig">
     <div class="fig-title">Figure 6 &middot; Survival rate by strength of correlation</div>
-    <svg id="survSvg" viewBox="0 0 700 300"></svg>
+    <svg id="survSvg" viewBox="0 0 700 320"></svg>
     <div class="fig-cap">Of the comparisons reaching each |&rho;|, the percentage still significant once spatial autocorrelation is allowed for.</div>
   </div>
 
@@ -247,7 +248,7 @@ const AX = 'rgba(160,190,220,.35)';
 
 // ---------- Figure 3: the two nulls ----------
 (function () {
-  const svg = document.getElementById('nullSvg'); const W = 700, H = 340, L = 56, R = 16, T = 18, B = 52;
+  const svg = document.getElementById('nullSvg'); const W = 700, H = 360, L = 56, R = 16, T = 44, B = 52;
   const n = PAGE.nulls, e = n.edges, maxc = Math.max(...n.indep, ...n.smooth);
   const xs = v => L + (v + 0.85) / 1.7 * (W - L - R), ys = c => H - B - (c / maxc) * (H - T - B);
   svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
@@ -256,12 +257,13 @@ const AX = 'rgba(160,190,220,.35)';
   const bars = (counts, fill, op) => { for (let i = 0; i < counts.length; i++) { const x0 = xs(e[i]), x1 = xs(e[i + 1]); svg.appendChild(el('rect', { x: x0, y: ys(counts[i]), width: Math.max(1, x1 - x0 - 1), height: (H - B) - ys(counts[i]), fill, opacity: op })); } };
   bars(n.smooth, '#e2793f', .85); bars(n.indep, '#4e9ad8', .8);
   for (const s of [-1, 1]) svg.appendChild(el('line', { x1: xs(s * n.cut95_indep), y1: T, x2: xs(s * n.cut95_indep), y2: H - B, stroke: '#ffd47a', 'stroke-dasharray': '5 4', 'stroke-width': 1.6 }));
-  svg.appendChild(txt(xs(n.cut95_indep) + 6, T + 14, '5% cut-off if you', { fill: '#ffd47a', size: 11.5 }));
-  svg.appendChild(txt(xs(n.cut95_indep) + 6, T + 28, 'assume independence', { fill: '#ffd47a', size: 11.5 }));
-  svg.appendChild(el('rect', { x: L + 6, y: T + 2, width: 11, height: 11, fill: '#4e9ad8' }));
-  svg.appendChild(txt(L + 22, T + 12, 'regions shuffled (independence)', { fill: '#cfe2f3', size: 12 }));
-  svg.appendChild(el('rect', { x: L + 6, y: T + 20, width: 11, height: 11, fill: '#e2793f' }));
-  svg.appendChild(txt(L + 22, T + 30, 'each map keeps its own smoothness', { fill: '#cfe2f3', size: 12 }));
+  svg.appendChild(txt(xs(n.cut95_indep) + 6, T + 14, '5% cut-off if you', { fill: '#ffd47a', size: 12 }));
+  svg.appendChild(txt(xs(n.cut95_indep) + 6, T + 29, 'assume independence', { fill: '#ffd47a', size: 12 }));
+  // key in its own row above the plot, clear of the cut-off lines
+  svg.appendChild(el('rect', { x: L, y: 8, width: 11, height: 11, fill: '#4e9ad8' }));
+  svg.appendChild(txt(L + 16, 18, 'regions shuffled (independence)', { fill: '#cfe2f3', size: 12.5 }));
+  svg.appendChild(el('rect', { x: L + 250, y: 8, width: 11, height: 11, fill: '#e2793f' }));
+  svg.appendChild(txt(L + 266, 18, 'each map keeps its own smoothness', { fill: '#cfe2f3', size: 12.5 }));
 })();
 
 // ---------- Figure 4: before and after ----------
@@ -301,12 +303,13 @@ const AX = 'rgba(160,190,220,.35)';
   svg.appendChild(el('line', { x1: xs(m), y1: T, x2: xs(m), y2: H - B, stroke: '#ffd47a', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }));
   svg.appendChild(txt(xs(m) - 8, T + 14, 'median ' + m, { anchor: 'end', fill: '#ffd47a', size: 12 }));
   svg.appendChild(el('line', { x1: xs(60), y1: T, x2: xs(60), y2: H - B, stroke: '#e2793f', 'stroke-width': 1.8 }));
-  svg.appendChild(txt(xs(60) - 8, T + 32, 'nominal 60 regions', { anchor: 'end', fill: '#f0b184', size: 12 }));
+  svg.appendChild(txt(xs(57) - 8, T + 14, 'nominal 60 regions', { anchor: 'end', fill: '#f0b184', size: 12.5 }));
+  svg.appendChild(el('line', { x1: xs(57) - 4, y1: T + 10, x2: xs(60) - 2, y2: T + 10, stroke: '#f0b184', 'stroke-width': 1 }));
 })();
 
 // ---------- Figure 6: survival by strength ----------
 (function () {
-  const svg = document.getElementById('survSvg'); const W = 700, H = 300, L = 58, R = 20, T = 20, B = 54;
+  const svg = document.getElementById('survSvg'); const W = 700, H = 320, L = 58, R = 20, T = 24, B = 70;
   const d = PAGE.pairs.survive_by_rho;
   const xs = i => L + (i + 0.5) * (W - L - R) / d.length, ys = p => H - B - (p / 100) * (H - T - B);
   svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: AX }));
@@ -317,7 +320,7 @@ const AX = 'rgba(160,190,220,.35)';
     svg.appendChild(el('rect', { x: xs(i) - bw / 2, y: ys(r[2]), width: bw, height: (H - B) - ys(r[2]), fill: '#6fc3ff', rx: 2 }));
     svg.appendChild(txt(xs(i), ys(r[2]) - 7, r[2].toFixed(0) + '%', { anchor: 'middle', fill: '#cfe2f3', size: 12 }));
     svg.appendChild(txt(xs(i), H - B + 18, '≥ ' + r[0].toFixed(1), { anchor: 'middle', size: 12 }));
-    svg.appendChild(txt(xs(i), H - B + 34, r[1].toLocaleString() + ' pairs', { anchor: 'middle', size: 10.5, fill: '#80a0bd' }));
+    svg.appendChild(txt(xs(i), H - B + 35, r[1].toLocaleString() + ' pairs', { anchor: 'middle', size: 11.5, fill: '#9fb8ce' }));
   });
   svg.appendChild(txt(W / 2, H - 8, 'strength of the correlation, |ρ|', { anchor: 'middle', size: 12.5 }));
 })();
