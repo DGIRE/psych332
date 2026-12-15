@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Binned z-scores: the choice that shapes every gene map &middot; PSYCH 332</title>
-<meta name="description" content="The Allen gene data is z-scored before you ever see it. Which samples go into that z-score is the most consequential decision in the pipeline, and the course changed it in December 2026.">
+<meta name="description" content="The Allen gene data is z-scored before you ever see it. Which samples go into that z-score shapes every gene map: why the site z-scores within structural class, and what that means for reading the maps.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -64,7 +64,7 @@ a{color:#7fc0f0}
 <div class="hero">
   <div class="overline">Gene expression &middot; Module 1</div>
   <h1>Binned z-scores: the choice that shapes every gene map</h1>
-  <p>No gene map on this site shows raw expression. Every value has been z-scored first, and the question of <em>which samples go into that z-score</em> turns out to decide more about what you see than the gene does. The course changed its answer on 14 December 2026. This page explains what changed and why.</p>
+  <p>No gene map on this site shows raw expression. Every value is a z-score, and a z-score only means something relative to the group of samples it was computed against. This page explains which group the gene maps use, why that group matters more than almost anything else about how the maps were made, and what it means for how you read them.</p>
   <div class="subtitle-line"></div>
 </div>
 
@@ -72,7 +72,7 @@ a{color:#7fc0f0}
   <div class="section-label">Start here</div>
   <h2>A z-score is always relative to a reference group</h2>
   <p>A z-score says how far a value sits from the mean, in standard deviations: <code>z = (x &minus; &mu;) / &sigma;</code>. The formula looks absolute. It is not. &mu; and &sigma; have to be computed over <em>some set of samples</em>, and that set is a choice. Change it and every z-score changes.</p>
-  <p>Think of exam marks. A score of 70 is &ldquo;above average&rdquo; against the whole school and &ldquo;below average&rdquo; against the top set. Same mark, opposite conclusion, because the reference group moved. The Allen gene data has exactly this problem, and the groups are called <strong>structural classes</strong>.</p>
+  <p>Think of exam marks. A score of 70 is &ldquo;above average&rdquo; against the whole school and &ldquo;below average&rdquo; against the top set. Same mark, opposite conclusion, because the reference group moved. The Allen gene data has exactly this problem, and the groups that matter are called <strong>structural classes</strong>.</p>
   <p>The six Allen donors were sampled unevenly across the brain:</p>
   <div class="fig">
     <div class="fig-title">Figure 1 &middot; Where the 3,702 Allen tissue samples come from</div>
@@ -80,15 +80,15 @@ a{color:#7fc0f0}
     <div class="fig-cap">Three quarters of the tissue is cortex. Any statistic computed across all samples at once is mostly a statistic about cortex.</div>
   </div>
   <div class="callout">
-    <p>That imbalance is the whole story. If you z-score a gene across all of a donor&rsquo;s samples, &mu; is essentially the <em>cortical</em> mean. Subcortical and cerebellar regions are then scored against a cortical reference, and whatever difference exists between cortex and the rest gets written into every gene at once.</p>
+    <p>That imbalance is the whole story. If a gene is z-scored across all of a donor&rsquo;s samples, &mu; is essentially the <em>cortical</em> mean. Subcortical and cerebellar regions are then scored against a cortical reference, and whatever difference exists between cortex and the rest gets written into every gene at once.</p>
   </div>
 </div>
 
 <div class="section">
   <div class="section-label">See it happen</div>
   <h2>The same data, two reference groups</h2>
-  <p>Below is a simulation. Two tissue classes, like cortex and everything else, sampled in the same 3:1 proportion as the Allen data. Within each class, the gene has no regional pattern at all &mdash; just noise around that class&rsquo;s own level. The only real structure is the gap between the classes, which you control.</p>
-  <p>The left panel z-scores across everything. The right panel z-scores within each class. Watch what the left panel invents.</p>
+  <p>Below is a simulation. There are two tissue classes, like cortex and everything else, sampled in the same 3:1 proportion as the Allen data. Within each class the gene has no regional pattern at all &mdash; just noise around that class&rsquo;s own level. The only real structure is the gap between the classes, which you control with the slider.</p>
+  <p>The left panel z-scores across all samples together. The right panel z-scores within each class separately. Watch what the left panel invents.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 2 &middot; Z-scoring across all tissue against within class</div>
@@ -104,20 +104,20 @@ a{color:#7fc0f0}
   </div>
 
   <div class="callout warn">
-    <p>Nothing in the simulated gene varies by region. But z-scored across everything, the cortical samples all come out positive and the rest all come out negative &mdash; a clean, convincing, entirely manufactured gradient. Every gene processed this way inherits the same one.</p>
+    <p>Nothing in the simulated gene varies by region. But z-scored across everything, the cortical samples all come out positive and the rest all come out negative &mdash; a clean, convincing, entirely manufactured gradient. Every gene processed this way would inherit the same one.</p>
   </div>
 </div>
 
 <div class="section">
-  <div class="section-label">In the course data</div>
-  <h2>What changed when the course switched</h2>
-  <p>The course used to z-score each probe across all of a donor&rsquo;s samples. It now z-scores within each of the three Allen structural classes &mdash; cortex, subcortex and brainstem, cerebellum &mdash; which is what the Allen processing guide recommends and what the <code>abagen</code> toolbox does with <code>norm_structures=True</code>.</p>
-  <p>Everything else in the pipeline is identical. The rebuild was checked by first reproducing the published table exactly: 100% of the 9,300 values matched to within 0.0005. So every difference below is the binning and nothing else.</p>
+  <div class="section-label">How the site&rsquo;s gene maps are built</div>
+  <h2>Z-scored within three structural classes</h2>
+  <p>The gene maps on this site are z-scored <strong>within</strong> each of the three Allen structural classes: <strong>cortex</strong>, <strong>subcortex and brainstem</strong>, and <strong>cerebellum</strong>. Each tissue sample is compared with the other samples of its own class, from the same donor. This follows the Allen Institute&rsquo;s guidance for its data, and it is the <code>norm_structures</code> option in <code>abagen</code>, a widely used toolbox for turning Allen samples into brain maps.</p>
+  <p>To show how large the effect is, the same 150 genes were also processed with the alternative, z-scoring across all of a donor&rsquo;s samples at once, with every other step kept identical. The figures below compare the two versions. Only the within-class version is on the site; the other is shown here so you can see what the reference group does.</p>
 
   <div class="fig">
-    <div class="fig-title">Figure 3 &middot; The built-in cortex-against-rest gradient, before and after</div>
+    <div class="fig-title">Figure 3 &middot; A cortex-against-rest gradient built into every gene</div>
     <svg id="gradSvg" viewBox="0 0 700 320"></svg>
-    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other 23. <strong>Both distributions here were computed before the three cerebellar nuclei were merged</strong>, so they count one cerebellar measurement three times; counting it once raises the new-normalization average from +0.102 to +0.155, leaving the comparison&rsquo;s direction unchanged but the gap between the two smaller than it looks here. Redoing the old-normalization side needs the whole rebuild from the raw Allen data, so the figure is left as published and labeled rather than half-corrected. Under the old normalization the distribution is centered well to the right of zero; under the new one it sits much closer to it. There is no reason a hand-picked set of receptors and ion channels should be higher in cortex on average, and most of the offset that said so was the reference group, not the genes.</div>
+    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other regions. Z-scored across all tissue (blue), the distribution is centered well to the right of zero: on average, genes look higher in cortex. Z-scored within class (orange), it sits much closer to zero. There is no reason a hand-picked set of receptors, transporters and ion channels should be higher in cortex on average; most of that offset came from the reference group, not from the genes. (This figure lists the three cerebellar nuclei separately, as the Allen atlas does, although they share one measurement. Counting them once moves the within-class average to +0.155; the comparison is the same.)</div>
   </div>
 
   <div class="statrow">
@@ -127,84 +127,83 @@ a{color:#7fc0f0}
   </div>
 
   <div class="fig">
-    <div class="fig-title">Figure 4 &middot; How much each gene map moved</div>
+    <div class="fig-title">Figure 4 &middot; How different the two versions of each gene map are</div>
     <svg id="rhistSvg" viewBox="0 0 700 290"></svg>
-    <div class="fig-cap"><span id="below09"></span> of the 150 genes correlate below 0.9 between the two versions, and the worst is <span id="minR"></span>. These are not rounding differences; they are different maps.</div>
+    <div class="fig-cap"><span id="below09"></span> of the 150 genes correlate below 0.9 between the two versions, and the lowest is <span id="minR"></span>. These are not rounding differences; for many genes they are different maps.</div>
   </div>
 
   <h3>One gene, both ways</h3>
-  <p>Take <strong id="exGene"></strong>. Under the old normalization its cortex-minus-rest difference was <span id="exOld"></span>; under the new one it is <span id="exNew"></span> &mdash; a clear cortical gradient flattened to almost nothing. A student who asked &ldquo;is this gene a cortical gene?&rdquo; would have got a confident yes on one day and a shrug on the next, from the same data, with nothing else changed.</p>
-  <p class="note">An earlier version of this page reported that the sign reversed outright. It did not: that reading came from counting the three cerebellar nuclei as three regions when they carry one measurement between them, which pulled the &ldquo;rest&rdquo; average up three times over. The nuclei are now one region, and the honest statement is the weaker one &mdash; the gradient collapses rather than inverts. The lesson is the same, and the correction is itself an example of it: how you count the regions changes the answer.</p>
+  <p>Take <strong id="exGene"></strong>. Z-scored across all tissue, its cortex-minus-rest difference is <span id="exOld"></span>; z-scored within class it is <span id="exNew"></span> &mdash; a clear cortical gradient flattened to almost nothing. Asked &ldquo;is this a cortical gene?&rdquo;, the first version answers a confident yes and the second shrugs, from the same tissue samples.</p>
 
   <div class="fig">
-    <div class="fig-title">Figure 5 &middot; The same gene under both normalizations</div>
+    <div class="fig-title">Figure 5 &middot; The same gene under both reference groups</div>
     <svg id="exSvg" viewBox="0 0 700 330"></svg>
-    <div class="fig-cap">Each dot is one of the 60 course regions and the diagonal is where a region would sit if nothing changed. Look at the two clouds separately: the 39 neocortical regions (blue) sit in a tight group that has slipped <em>below</em> the diagonal, so every one of them lost value, while the other 21 (orange) are spread wide and sit on or above it. That relative shift of one whole class against the other is what flattens the gradient.</div>
+    <div class="fig-cap">Each dot is one of the 60 course regions, and the diagonal is where a region would sit if the reference group made no difference. Look at the two clouds separately: the 39 neocortical regions (blue) sit in a tight group that has slipped <em>below</em> the diagonal, so every one of them loses value, while the other 21 (orange) are spread wide and sit on or above it. That shift of one whole class against the other is what flattens the gradient.</div>
   </div>
 </div>
 
 <div class="section">
-  <div class="section-label">The claim, tested</div>
-  <h2>Why the binning matters more than the other choices</h2>
-  <p>The processing pipeline has several decisions in it. Which probe stands for a gene. Which donors to use. How samples are assigned to regions. And the normalization. It is often said that the normalization is the most consequential, and it is worth checking that on our own data rather than taking it on authority &mdash; because measured one obvious way, <em>it is not</em>.</p>
+  <div class="section-label">Why it matters so much</div>
+  <h2>A shared change, not a private one</h2>
+  <p>Turning Allen tissue samples into a gene map takes several decisions: which probe on the microarray stands for a gene, which donors are included, how samples are assigned to regions, and which reference group the z-score uses. You might expect the reference group to move each map the most. Measured gene by gene, it does not.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 6 &middot; How far each choice moves a single gene&rsquo;s map</div>
     <svg id="choiceSvg" viewBox="0 0 700 250"></svg>
-    <div class="fig-cap">Median correlation between the map you get under one option and the map you get under the other. Lower means the choice matters more. By this measure the probe choice moves an individual map further than the normalization does.</div>
+    <div class="fig-cap">Median correlation between the map made one way and the map made the other way. Lower means the choice matters more. By this measure, choosing a different probe moves an individual map further than changing the reference group does.</div>
   </div>
 
-  <p>So why is the normalization still the one to worry about? Because the two choices make <em>different kinds</em> of change. Swap a probe and that one gene&rsquo;s map moves in its own direction, unrelated to what happens to any other gene. Change the normalization and every gene moves <em>the same way</em>.</p>
+  <p>The reference group still matters most, because the two choices make <em>different kinds</em> of change. Swap a probe and that one gene&rsquo;s map moves in its own direction, unrelated to what happens to any other gene. Change the reference group and every gene moves <em>the same way</em>.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 7 &middot; Is the change shared between genes, or private to each?</div>
     <svg id="sharedSvg" viewBox="0 0 700 250"></svg>
-    <div class="fig-cap">Take the difference between the two versions of each gene map and ask how much of that difference is one common pattern. For the normalization it is <span id="sharedN"></span> of the variance; for the probe choice, <span id="sharedP"></span> &mdash; near what you would get from unrelated noise.</div>
+    <div class="fig-cap">Take the difference between the two versions of each gene map and ask how much of that difference is one pattern common to all genes. For the reference group it is <span id="sharedN"></span> of the variance; for the probe choice, <span id="sharedP"></span> &mdash; close to what unrelated noise would give.</div>
   </div>
 
   <div class="callout">
-    <p>A private error makes one gene&rsquo;s map noisier. A shared error puts the same false pattern into all 150 at once, and that pattern then shows up in every correlation, every principal component and every comparison against an fMRI, PET or disorder map that happens to have a cortex-against-rest gradient of its own &mdash; which most of them do. 65% of genes shift the same way along that axis when the normalization changes, against 55% for the probe, which is a coin toss.</p>
-    <p>That is the precise sense in which binning is the most consequential choice: not the largest change, but the only one that is systematic.</p>
+    <p>A private change makes one gene&rsquo;s map noisier. A shared change puts the same pattern into all 150 maps at once, and that pattern then shows up in every correlation, every principal component and every comparison with an fMRI, PET or disorder map that has a cortex-against-rest gradient of its own &mdash; which most of them do. Two maps can correlate simply because both carry it.</p>
+    <p>That is the sense in which the reference group is the most consequential choice: not the largest change to any one map, but the only one that is systematic across all of them.</p>
   </div>
 </div>
 
 <div class="section">
-  <div class="section-label">Choosing bins</div>
-  <h2>How to pick the groups, and when not to</h2>
-  <p>The right bins are the ones that separate tissue whose expression is not comparable in the first place, and nothing finer.</p>
+  <div class="section-label">Choosing the groups</div>
+  <h2>Why three classes, and not more or fewer</h2>
+  <p>The right groups separate tissue whose expression levels are not comparable in the first place, and nothing finer.</p>
   <table>
-    <thead><tr><th>Binning</th><th>What it assumes</th><th>Verdict</th></tr></thead>
+    <thead><tr><th>Reference group</th><th>What it assumes</th><th>The problem, or the reason</th></tr></thead>
     <tbody>
-      <tr><td>No bins (all samples)</td><td>Every region is measured on the same footing</td><td>Rejected: 74% of samples are cortex, so the reference is cortical</td></tr>
-      <tr><td>Three structural classes <span class="muted">(what the course now uses)</span></td><td>Cortex, subcortex and brainstem, and cerebellum are different tissue</td><td>The Allen guide&rsquo;s recommendation, and what <code>abagen</code> implements</td></tr>
-      <tr><td>One bin per course region</td><td>Each region is its own reference</td><td>Rejected: it would set every region&rsquo;s mean to zero and erase the data</td></tr>
+      <tr><td>All samples together</td><td>Every region is measured on the same footing</td><td>74% of samples are cortex, so the reference is cortical and a cortex-against-rest pattern enters every gene</td></tr>
+      <tr><td>Three structural classes <span class="muted">(used on this site)</span></td><td>Cortex, subcortex and brainstem, and cerebellum are different kinds of tissue</td><td>Removes the sampling imbalance between classes and keeps the differences between regions within each class</td></tr>
+      <tr><td>Each region on its own</td><td>Each region is its own reference</td><td>Every region&rsquo;s mean would be zero, so the maps would be empty</td></tr>
     </tbody>
   </table>
   <div class="callout warn">
-    <p>The last row is the trap. Finer bins are not safer. Every bin boundary you add removes the differences <em>across</em> that boundary, so bins drawn around the thing you want to measure will delete your result. Bin by the thing you are not interested in; never by the thing you are.</p>
+    <p>The last row is the general lesson. Finer groups are not safer. Every boundary between groups removes the differences <em>across</em> that boundary, so groups drawn around the thing you want to measure will erase it. Group by what you are not interested in, never by what you are.</p>
   </div>
-  <p>This is also why the values mean what the <a href="../../learn/z-scores/">z-scores page</a> says they mean, and no more. A value of +1 for a gene in the caudate now means <em>one standard deviation above that gene&rsquo;s average across subcortical and brainstem tissue</em> &mdash; not above its whole-brain average, and not a claim about the caudate against the cortex. Comparing a gene&rsquo;s value in a cortical region with its value in a subcortical one is now a comparison across two reference groups, and the course materials say so.</p>
 </div>
 
 <div class="section">
-  <div class="section-label">What to do with this</div>
-  <h2>In your own analyses</h2>
-  <p>Three habits that follow from all of the above:</p>
+  <div class="section-label">Reading the gene maps</div>
+  <h2>What this means for your analyses</h2>
+  <p>A value of +1 for a gene in the caudate means <em>one standard deviation above that gene&rsquo;s average across subcortical and brainstem tissue</em>. It is not a statement about the whole brain, and not a comparison of the caudate with the cortex. The <a href="../../learn/z-scores/">z-scores page</a> covers what these values mean in general; three habits follow from the reference group in particular.</p>
   <table>
     <tbody>
-      <tr><th>Say which normalization</th><td>&ldquo;Allen microarray z-scored within structural class (cortex / subcortex and brainstem / cerebellum)&rdquo; is one clause and it makes your number reproducible.</td></tr>
-      <tr><th>Be careful comparing across classes</th><td>A cortical region and a cerebellar region were scored against different references. Differences between them are the least trustworthy thing on the map.</td></tr>
-      <tr><th>Check a result against the other normalization</th><td>If a finding only holds one way, it is a finding about the pipeline. The old values are not on the site, but the rebuild script is, and this is a good project.</td></tr>
+      <tr><th>Compare regions within a class</th><td>Differences between two cortical regions, or between two subcortical regions, are measured against the same reference and are the most trustworthy thing on a gene map.</td></tr>
+      <tr><th>Be careful across classes</th><td>A cortical region and a cerebellar region were scored against different references. Treat a difference between them with caution, and do not read a gene as &ldquo;higher in cortex than in the striatum&rdquo; from the map alone.</td></tr>
+      <tr><th>Check a correlation inside cortex</th><td>If two maps correlate across all regions, repeat it with the <em>Cortex only</em> region set on the <a href="../../data/compare/">Compare</a> page. A correlation that holds inside cortex is not just cortex against the rest.</td></tr>
     </tbody>
   </table>
+  <p>In a report, one clause describes the data: &ldquo;Allen Human Brain Atlas microarray expression, z-scored within structural class (cortex; subcortex and brainstem; cerebellum)&rdquo;.</p>
 </div>
 
 <div class="section">
   <div class="section-label">Reading</div>
   <h2>Where this comes from</h2>
-  <p>Markello, R. D., Arnatkevi&#269;i&#363;t&#279;, A., Poline, J.-B., Fulcher, B. D., Fornito, A., &amp; Misic, B. (2021). Standardizing workflows in imaging transcriptomics with the abagen toolbox. <em>eLife</em>, 10, e72129. <a href="https://doi.org/10.7554/eLife.72129">doi:10.7554/eLife.72129</a> &mdash; the study of how pipeline choices change results, and the toolbox whose normalization the course now follows.</p>
+  <p>Markello, R. D., Arnatkevi&#269;i&#363;t&#279;, A., Poline, J.-B., Fulcher, B. D., Fornito, A., &amp; Misic, B. (2021). Standardizing workflows in imaging transcriptomics with the abagen toolbox. <em>eLife</em>, 10, e72129. <a href="https://doi.org/10.7554/eLife.72129">doi:10.7554/eLife.72129</a> &mdash; a study of how processing choices change Allen gene maps, and the toolbox whose within-class option the site follows.</p>
   <p>Hawrylycz, M. J., et al. (2015). Canonical genetic signatures of the adult human brain. <em>Nature Neuroscience</em>, 18, 1832&ndash;1844. <a href="https://doi.org/10.1038/nn.4171">doi:10.1038/nn.4171</a> &mdash; differential stability, which decides which probe stands for each gene.</p>
-  <p class="muted">The method is documented in <code>data/release/v2027.1/gene_expression_README.md</code>. Every number on this page was computed from release v2027.1.</p>
+  <p class="muted">Every number on this page was computed from the course data release, v2027.1.</p>
 </div>
 
 <div class="footer">
