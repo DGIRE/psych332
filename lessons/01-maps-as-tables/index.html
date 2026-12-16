@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Decide what counts as one observation, and why copies of a value do not add information.</li>
     <li>Find the parts of the website this module uses.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3)</p>
   <p class="muted">Before you start: nothing to install. Keep the <a href="../../data/">Data</a> page open in another tab.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A map and its table</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 15&ndash;36: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>A map and its table are the same thing</h2>
   <p>Every map on this site gives one number to each of the course regions. Colored on the brain, it is a map; written as rows, it is a table. Click any row to outline that region on the map.</p>
   <div class="fig">
@@ -122,8 +130,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: what does a value of 0 mean?</summary><p>Gene and fMRI values here are relative: positive means above that map&rsquo;s own average across regions, negative below. A 0 is &ldquo;average for this map&rdquo;, not &ldquo;absent&rdquo;. The <a href="../../learn/z-scores/">z-scores</a> tutorial explains why.</p></details>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">The shape of a map</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 36&ndash;58: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>The shape of a map: its distribution and ranks</h2>
   <p>Before comparing maps, look at how one map&rsquo;s values are spread. A few regions far from the rest can dominate a Pearson correlation; ranks are not bothered by them.</p>
   <div class="fig">
@@ -134,8 +143,9 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Find a map with one or two regions far from the others. Which regions are they, and are they small, deep structures or large cortical ones?</p></div>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">What counts as one observation</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 58&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>What counts as one observation?</h2>
   <p>In a psychology study one participant is one observation. Here one <strong>region</strong> is one observation, and each value is already an average over donors, scans or studies. But some regions carry a copy of another region&rsquo;s value, because the data had only one measurement for them together. Copies are not new information.</p>
   <p>The rhythm maps of Module 2 are a clear example: several course regions were matched to the same intracranial-EEG source region, so they share one value. The map below marks them.</p>
@@ -154,8 +164,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: why is the p-value shrinking?</summary><p>The formula for a correlation&rsquo;s p-value uses <em>n</em>. Copies raise <em>n</em> without adding independent information, so the test becomes overconfident. This is called pseudoreplication. Several course datasets have regions that share a measurement; the site merges them before any test, and you should do the same in your own analyses.</p></details>
 </div>
 
+<div class="block-banner quizintro" id="quiz-intro"><span class="block-tag">After the blocks</span><span class="block-title">Quiz introduction</span><span class="block-meta">Step 4 &middot; Tuesday Zoom, minutes 80&ndash;105</span></div>
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Quiz introduction &middot; Step 4</div>
   <h2>Find your way around the site</h2>
   <table>
     <tr><th>You want to&hellip;</th><th>Go to</th></tr>

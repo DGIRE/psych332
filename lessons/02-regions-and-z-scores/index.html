@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>See why regions measured from few tissue samples give noisier values, and how reliable a gene&rsquo;s pattern is across donors.</li>
     <li>See that neighboring regions look alike.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Steps 3&ndash;4)</p>
   <p class="muted">Useful alongside: the <a href="../../reports/topic-finder/">3D brain explorer</a> and the <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Regions and their groups</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>The regions and their groups</h2>
   <p>The 60 course regions come from the Allen Human Brain Atlas. Each belongs to a larger group (a lobe, a deep nucleus, part of the brainstem). The map shows how many Allen tissue samples each region rests on; pick a group to highlight its members.</p>
   <div class="fig">
@@ -120,8 +128,9 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> For Thursday&rsquo;s brain lab, pick three groups (one lobe, one deep nucleus, one brainstem part). For each member region, write which view of the map shows it (outer surface, inner surface, deep slice or brainstem) and which neighbor you will use to find it on a real brain.</p></div>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">A z-score is relative</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>A z-score is relative to a reference group</h2>
   <p>Gene values on this site are z-scores across the course regions: how far above or below its own average a gene is in each region. Change the reference group and the same gene tells a different story. On the right, the gene is z-scored again using only cortical regions.</p>
   <div class="fig">
@@ -134,8 +143,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: when would you want the cortex-only version?</summary><p>When your question is about differences <em>within</em> cortex (for example, sensory against association cortex). In the all-region version, the large difference between cortex and deep structures can hide those. The <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial works through this.</p></details>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Trust and neighbors</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>How much should you trust a region&rsquo;s value?</h2>
   <p>A region&rsquo;s value is an average over the tissue samples taken from it. Small regions have few samples, so their averages are noisier and more often extreme. Each dot below is a region: its number of Allen samples against how extreme its values are, on average, over all 150 genes.</p>
   <div class="fig">
@@ -153,7 +163,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>Neighbors look alike</h2>
   <p>Pick a region on the map (the cuneus to start). Each dot is another region: how far it is from your region, and how similar their values are across all 150 gene maps. Close regions tend to be similar. This is <strong>spatial autocorrelation</strong>, and Week 3 shows why it matters for every comparison.</p>
   <div class="fig">

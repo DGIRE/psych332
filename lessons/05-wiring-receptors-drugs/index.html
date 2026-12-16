@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Compare where a receptor&rsquo;s gene is expressed (mRNA) with where the receptor protein is (PET), across all regions and inside cortex.</li>
     <li>See how a drug&rsquo;s target map is built from gene maps.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Steps 1&ndash;2) &middot; <a href="#block-2">Block 2</a> (Step 3) &middot; <a href="#block-3">Block 3</a> (Steps 4&ndash;5)</p>
   <p class="muted">Quiz 3 asks these questions with its own seed region and receptor; the hippocampus seed and the 5-HT2A receptor are left out of this lesson&rsquo;s menus.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Wiring and distance</span><span class="block-meta">Steps 1&ndash;2 &middot; Tuesday Zoom, minutes 10&ndash;31: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Wiring falls off with distance</h2>
   <p>A DTI wiring map shows how strongly one seed region is connected by white-matter tracts to every other region (from 207 adults in the Human Connectome Project). Near regions are almost always more strongly wired than far ones, partly because tracts between near regions are short and easy to follow.</p>
   <div class="fig">
@@ -121,7 +129,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 1 &middot; Step 2</div>
   <h2>Wiring against resting connectivity, with distance removed</h2>
   <p>Regions wired together should also have correlated activity at rest (functional connectivity, FC). But both fall with distance, so they would correlate even if wiring had nothing to do with activity. Removing distance from both (partial correlation) asks whether they still agree once that shared cause is gone.</p>
   <div class="fig">
@@ -135,8 +143,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: is the partial correlation the &ldquo;true&rdquo; relationship?</summary><p>Not necessarily. Part of the real biological link between wiring and activity runs through distance too, and removing distance removes that part. The partial correlation is a cautious lower bound: what remains when distance cannot explain it.</p></details>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Communities or neighborhoods?</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 31&ndash;53: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 2 &middot; Step 3</div>
   <h2>Communities or neighborhoods?</h2>
   <p>Cluster regions on their resting connectivity (Ward&rsquo;s method on each region&rsquo;s connectivity profile) and they fall into groups. Are those groups functional networks, or just regions that sit near each other? Compare how close together the members of each cluster are with random groupings of the same sizes.</p>
   <div class="fig">
@@ -148,8 +157,9 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">mRNA is not protein; drug maps</span><span class="block-meta">Steps 4&ndash;5 &middot; Tuesday Zoom, minutes 53&ndash;75: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>mRNA is not protein</h2>
   <p>A gene map shows where messenger RNA is made; a PET map shows where the protein ends up. For some receptors the two agree; for others the protein is carried far from where it is made (along axons to the terminals), or the PET tracer binds more than one target.</p>
   <div class="fig">
@@ -161,7 +171,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 5</div>
+  <div class="section-label">Block 3 &middot; Step 5</div>
   <h2>How a drug map is built</h2>
   <p>A drug map on this site is the average of the gene maps of the drug&rsquo;s curated targets. It shows where the drug&rsquo;s targets are expressed, not where the drug goes.</p>
   <div class="fig">

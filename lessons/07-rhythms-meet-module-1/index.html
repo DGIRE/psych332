@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -103,11 +109,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Count the independent measurements behind a rhythm map, and merge regions that share one.</li>
     <li>Build a bridge from a rhythm map to a gene, fMRI or wiring map, and test it against spatially matched random maps.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3)</p>
   <p class="muted">Quiz 5 asks about particular bridges, including parvalbumin and fast rhythms. PVALB, SST and the fMRI &ldquo;vision&rdquo; map are left out of this lesson&rsquo;s menus.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Five bands, one total</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Five bands, one total</h2>
   <p>Each region&rsquo;s rhythm map values are the share of its resting power in each band, so the five shares add up to 1. The map shows the theta share; click a region to see all five of its shares. If one band takes more, the others must take less, so band maps are pushed apart even with no biology behind it.</p>
   <div class="fig">
@@ -121,8 +129,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: what does the centered log-ratio fix, and what does it not?</summary><p>It moves each share onto a log scale relative to the region&rsquo;s average band, which removes the hard ceiling of 1 and makes the bands comparable. It cannot invent independent information: the five values in a region still carry only four numbers&rsquo; worth of information. That is why the site does not offer a band against another band as a comparison.</p></details>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">How many measurements?</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>How many measurements?</h2>
   <p>The rhythm maps come from electrode contacts, assigned to the course regions. Where one recording site covers several course regions, those regions carry the same value. Colored regions below share their measurement with at least one other region.</p>
   <div class="fig">
@@ -132,8 +141,9 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Build a bridge</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>Build a bridge</h2>
   <p>A bridge compares a rhythm map with a Module 1 map. Use the z-across-regions or log-ratio version of the band (the question is where a band is relatively strong), merge regions that share a measurement, and test against random maps with the same spatial smoothness. For a wiring map, distance from the seed is removed first.</p>
   <div class="fig">

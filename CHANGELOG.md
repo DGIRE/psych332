@@ -2,6 +2,11 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Tuesday blocks labeled on the lessons — 16 December 2026
+
+- Lessons 1–10 now mark the three Tuesday Zoom blocks: a “Block 1/2/3” banner before each block's first step (with its steps and minutes in the session), step labels that read “Block 2 · Step 3”, and a one-line plan with links in each “Today you will” box. Lesson 1's Step 4 is marked as the quiz introduction.
+- Lesson 9: Step 1 is split so each block has its own step. The new Step 2, “Removing what contacts share”, uses the Step 1 figure's method menu, notch and loose-contact options; the EMG tension index is now Step 3.
+
 ## Forehead EMG lab pages — 15 December 2026
 
 - `labs/forehead-emg/` Analyze your forehead EMG (Labs 5, 7, 8 and 9): reads Spike Recorder .wav + events and .nwb files, or a synthetic recording of the Lab 7 protocol with known activation. Filters and removes detected mains peaks, compares spectra at rest and under each load, computes tension by block and load (dB relative to rest, as on Your EMG, and % of a maximal frown from the calibration), first against second half of each block, and the envelope's autocorrelation with a task-against-rest test that counts blocks instead of samples.

@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Test it against spatially matched random maps instead.</li>
     <li>Say how many independent observations 60 smooth maps are worth, and the smallest correlation they can tell from chance.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Steps 2&ndash;3) &middot; <a href="#block-3">Block 3</a> (Steps 4&ndash;5)</p>
   <p class="muted">The same comparison is on the <a href="../../data/compare/">Compare</a> page. This lesson takes it apart step by step. PVALB and SST are left out of the menus because Quiz 1 uses them.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Two maps, one scatter plot</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Two maps, one scatter plot</h2>
   <p>Each dot is one region: its value on map A and on map B. Pearson&rsquo;s r measures how close the dots are to a straight line; Spearman&rsquo;s &rho; does the same on ranks, so a few extreme regions matter less.</p>
   <div class="fig">
@@ -120,8 +128,9 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Find a pair where Pearson and Spearman disagree by more than 0.15. Tick &ldquo;leave out the most extreme region&rdquo;. Which statistic changed more?</p></div>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Shuffles against matched random maps</span><span class="block-meta">Steps 2&ndash;3 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>The permutation test you already know</h2>
   <p>Shuffle map B&rsquo;s values among the regions 1,000 times and correlate each shuffle with map A. The shuffles show what &rho; looks like when the two maps are unrelated, if regions were independent.</p>
   <div class="fig">
@@ -133,7 +142,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 2 &middot; Step 3</div>
   <h2>Spatially matched random maps</h2>
   <p>A spatially matched random map keeps map A&rsquo;s values and its smoothness but moves its patches around. The site ships 200 of them for every map. Correlating each with map B shows what &rho; looks like by chance for smooth maps.</p>
   <div class="fig">
@@ -146,8 +155,9 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">How many observations?</span><span class="block-meta">Steps 4&ndash;5 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>How many observations are 60 smooth regions worth?</h2>
   <p>Another way to see the same problem: estimate the <strong>effective number of observations</strong>, how many independent regions would carry as much information as 60 that repeat their neighbors. It comes from both maps&rsquo; smoothness. Fewer observations means a larger correlation is needed before it stands out from chance.</p>
   <div class="fig">
@@ -158,7 +168,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 5</div>
+  <div class="section-label">Block 3 &middot; Step 5</div>
   <h2>The same question inside cortex</h2>
   <p>Much of the agreement between maps comes from the big difference between cortex and everything else. Restricting to cortical regions asks a narrower question. The random maps must then be made over cortex too.</p>
   <div class="fig">

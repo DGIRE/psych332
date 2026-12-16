@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>See why maps that share a pattern correlate with each other even when they have nothing else in common.</li>
     <li>Correct a p-value for picking the strongest of many comparisons.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Steps 3&ndash;4)</p>
   <p class="muted">Quiz 2 does these steps on the gene maps. To leave those answers to you, this lesson works on the PET receptor and fMRI maps, and leaves HTR2A, DRD2 and PVALB out of its menus.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">PCA: the main axes</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>PCA: the main axes along which regions differ</h2>
   <p>Treat each region as a point described by many maps (18 receptor maps, or 50 fMRI maps). PCA finds the direction along which regions differ most (PC1), then the next (PC2), and so on. The <strong>loadings</strong> say which maps define each component.</p>
   <div class="fig">
@@ -124,8 +132,9 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Name PC1 in your own words from the map and the loadings. Then switch datasets. Do receptors and fMRI terms have a similar PC1?</p></div>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Clustering and linkage</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Clustering: which regions group together?</h2>
   <p>Hierarchical clustering joins the two most similar regions, then the next, until everything is one group. Cutting the tree gives clusters. How &ldquo;similarity between two groups&rdquo; is defined is the <strong>linkage</strong>; it can change the result.</p>
   <div class="fig">
@@ -137,8 +146,9 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: why does single linkage often give one huge cluster?</summary><p>Single linkage joins two groups if <em>any</em> pair of their members is close, so clusters grow by chaining through intermediate regions. Average and complete linkage are more cautious. If your conclusion changes with the linkage, it is not a robust conclusion.</p></details>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">A common cause, and the best of many</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>A shared pattern is a common cause</h2>
   <p>If two maps both follow PC1, they correlate with each other through PC1, even if they share nothing else. The histogram shows every pairwise correlation among the maps, as measured and after removing the first few shared components from each map.</p>
   <div class="fig">
@@ -151,7 +161,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>The best of many</h2>
   <p>Compare one gene with all 50 fMRI terms and pick the strongest positive correlation (the Compare page&rsquo;s &ldquo;Strongest positive&rdquo; button does this). That correlation will look impressive even for a gene with no real link to any function, because you picked it out of 50. The fair test asks: how often would a spatially matched random version of the gene produce a <em>best</em> correlation this strong?</p>
   <div class="fig">

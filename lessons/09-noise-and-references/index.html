@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Watch one bad contact spoil a common average.</li>
     <li>Compute an EMG tension index and see how noise biases it.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3)</p>
   <p class="muted">The recordings here are simulated, so the true brain signal at each contact is known and every method can be scored. Quiz 7 uses your own day-1 EMG file.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Eight contacts, one reference</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Eight contacts, one reference</h2>
   <p>Every contact is recorded against the same reference electrode. Anything at the reference (muscle, movement, drift) and anything that reaches all wires (the 60 Hz supply) appears on every channel. The correlation matrix shows how alike the channels are.</p>
   <div class="fig">
@@ -126,12 +134,20 @@ input[type=checkbox]{vertical-align:middle}
     <div class="tablewrap"><table id="refTable"></table></div>
     <div class="readout" id="ro1"></div>
   </div>
+</div>
+
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Removing what contacts share</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="section">
+  <div class="section-label">Block 2 &middot; Step 2</div>
+  <h2>Removing what contacts share</h2>
+  <p>Use the figure in Step 1. Switch the <strong>Method</strong> menu through the common average, bipolar (neighbor minus neighbor) and regression on the first principal component, and turn the 60 Hz notch on and off. Each method removes something different; watch the correlation matrix. Then, with contact 6 loose, compare the common average with and without &ldquo;Leave contact 6 out&rdquo;.</p>
   <details class="think"><summary>Think about it: if the common average removes the reference noise so well, why not always use it?</summary><p>It subtracts whatever all contacts share, including real brain activity that is widespread, and it spreads any single noisy contact into all the others. Bipolar referencing keeps only what differs between neighbors: very local, but it no longer tells you about one contact. Each method changes the question the signal answers.</p></details>
   <p>The <a href="../../learn/signal-processing/">signal processing tutorial</a> covers filters and referencing in more depth.</p>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">The EMG tension index</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>The EMG tension index</h2>
   <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds to both envelopes and pulls the ratio toward 1.</p>
   <div class="fig">

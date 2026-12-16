@@ -83,6 +83,12 @@ details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think
 .readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
 .scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
 input[type=checkbox]{vertical-align:middle}
+.block-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:40px 0 14px;padding:12px 18px;border-radius:12px;border:1px solid rgba(111,195,255,.6);background:rgba(18,58,98,.42)}
+.block-tag{background:#6fc3ff;color:#0b1a29;font-weight:700;border-radius:999px;padding:3px 13px;font-size:.92rem;letter-spacing:.02em}
+.block-title{font-weight:600;font-size:1.05rem;color:#eaf3fb}
+.block-meta{flex-basis:100%;font-size:.8rem;color:#9fb8ce}
+.block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
+.block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
@@ -104,11 +110,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Test whether a state goes with an event, using shifted event times as the null.</li>
     <li>Find and measure the mains peaks in a recording&rsquo;s spectrum.</li>
   </ul>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Steps 1&ndash;2) &middot; <a href="#block-2">Block 2</a> (Steps 3&ndash;4) &middot; <a href="#block-3">Block 3</a> (Steps 5&ndash;6)</p>
   <p class="muted">All data on this page are simulated, built to resemble a MAZE session and a pilot recording, so the true states are known. Quiz 6 uses the real session and your own pilot file.</p>
 </div>
 
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A session is a time series</span><span class="block-meta">Steps 1&ndash;2 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 1</div>
+  <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>A session is a time series</h2>
   <p>The MAZE game logs movement four times a second: walking speed, turning speed, where the view points and how fast it tilts. The colored band shows the true state the simulation was in.</p>
   <div class="fig">
@@ -120,7 +128,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 2</div>
+  <div class="section-label">Block 1 &middot; Step 2</div>
   <h2>Neighboring time points repeat each other</h2>
   <p>A quarter second later you are usually doing what you were doing before. The autocorrelation shows how alike the series is with itself shifted by a lag. With lag-1 correlation r, n time points carry roughly n(1&minus;r)/(1+r) independent observations.</p>
   <div class="fig">
@@ -131,8 +139,9 @@ input[type=checkbox]{vertical-align:middle}
   <p>This is the same problem as spatial autocorrelation in Module 1, in time instead of space (<a href="../../learn/spatial-autocorrelation/">tutorial</a>).</p>
 </div>
 
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">k-means against an HMM</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 3</div>
+  <div class="section-label">Block 2 &middot; Step 3</div>
   <h2>k-means against an HMM</h2>
   <p>k-means groups time points by how alike they look, ignoring order. An HMM also learns how states follow one another, so a single odd time point does not flip the state. Both are fitted to z-scored features.</p>
   <div class="fig">
@@ -146,7 +155,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Block 2 &middot; Step 4</div>
   <h2>How many states?</h2>
   <p>More states always fit the data the model was trained on better. Fit on half the rounds and score on the other half: the held-out fit stops improving once extra states only describe noise.</p>
   <div class="fig">
@@ -157,8 +166,9 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">States, events and mains</span><span class="block-meta">Steps 5&ndash;6 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Step 5</div>
+  <div class="section-label">Block 3 &middot; Step 5</div>
   <h2>Does a state go with an event?</h2>
   <p>After each reward, how much time is spent in the slowest HMM state? To judge whether that is more than chance, slide all the reward times along the session by a random amount, keeping their spacing and the state sequence intact, and recompute. That keeps the autocorrelation that a plain shuffle would destroy.</p>
   <div class="fig">
@@ -170,7 +180,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 6</div>
+  <div class="section-label">Block 3 &middot; Step 6</div>
   <h2>Mains peaks in a pilot file</h2>
   <p>Your pilot recording picks up the building&rsquo;s 60 Hz supply. Measure each peak as its height above the neighboring background in decibels (dB = 10&middot;log<sub>10</sub> of the power ratio). Then try a notch filter.</p>
   <div class="fig">
