@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze your forehead EMG: effort, load and temporal correlation &middot; PSYCH 332</title>
+<meta name="description" content="Load a forehead EMG recording from Labs 5, 7, 8 or 9 (Spike Recorder .wav with events, or .nwb) or a synthetic one: spectra at rest and under load, the envelope, tension by block and load relative to rest and to a maximal frown, and why the envelope’s memory means counting blocks, not samples.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+<style>
+.loader{border-color:rgba(255,212,122,.4)}.loader.drop{outline:2px dashed #ffd47a}
+.filebtn{display:inline-block;border:1px solid rgba(130,170,210,.5);border-radius:8px;padding:6px 12px;cursor:pointer;color:#cfe2f3;background:rgba(40,100,160,.25)}
+.filebtn:hover{background:rgba(40,100,160,.45)}.filebtn input{display:none}
+.small{font-size:.84rem}input[type=number]{background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 6px}
+.js-plotly-plot{width:100%}.two>div{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+caption{padding:6px 0;font-size:.84rem}
+</style>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Labs</a><span class="bc-sep">&#8250;</span><span class="bc-current">Analyze your forehead EMG</span></nav>
+<div class="hero">
+  <div class="overline">Labs 5, 7, 8 and 9 &middot; Module 2 &middot; analysis page</div>
+  <h1>Analyze your forehead EMG: effort, load and temporal correlation</h1>
+  <p>Load a forehead EMG recording from Labs 5, 7, 8 or 9 (Spike Recorder .wav with events, or .nwb) or a synthetic one: spectra at rest and under load, the envelope, tension by block and load relative to rest and to a maximal frown, and why the envelope’s memory means counting blocks, not samples.</p>
+  <div class="meta"><span class="chip">Reads Spike Recorder .wav + events and .nwb files</span><span class="chip">Synthetic recording with known answers</span><span class="chip">Everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>What this page does</h2>
+  <p>It takes a forehead EMG recording, yours or a synthetic one, and asks: <strong>how much harder do the forehead muscles work under load, and how many independent observations of that effort does a recording really hold?</strong> Muscle activity is a fast signal, but the effort behind it changes slowly, so the answer to the second question is “far fewer than the number of samples”.</p>
+  <ol>
+    <li>Look at the recording, filtered the way Spike Recorder's 20–500 Hz setting does, with each block marked.</li>
+    <li>Compare the spectrum at rest and under each load.</li>
+    <li>Turn the signal into an envelope and compute tension by block and by load, relative to rest and to a maximal frown.</li>
+    <li>See how strongly the envelope depends on its own past, and what that does to a test of task against rest.</li>
+  </ol>
+  <p class="muted"><strong>Recording:</strong> one channel, two contacts on the forehead, ground on the mastoid process. If your file has a second channel, choose the forehead channel below. The synthetic recording follows the Lab 7 protocol, shortened: rest, calibration (three maximal frowns, an eyebrow raise, a smile), six task blocks (easy, medium, hard, hard, medium, easy) each followed by rest, then rest. Its markers use the Lab 7 keys: 0 rest, 9 calibration, 1, 2 and 3 for the load levels. Each marker starts a block that runs to the next marker. Use it for Labs 5, 7, 8 and 9; for a Lab 5 recording without load markers, mark rest and arithmetic as rest and load 1.</p>
+</div>
+
+<div class="fig loader" id="load"></div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>The recording and its blocks</h2>
+  <div class="fig">
+    <div class="controls">
+      <label>Band <input type="number" id="lo" value="20" min="5" max="200" step="5" style="width:4.5em"> to <input type="number" id="hi" value="450" min="100" max="900" step="10" style="width:4.5em"> Hz</label>
+      <label><input type="checkbox" id="notch" checked> Remove mains peaks</label>
+      <label>Envelope window <select id="win"><option value="0.05">50 ms</option><option value="0.1" selected>100 ms</option><option value="0.25">250 ms</option><option value="0.5">500 ms</option></select></label>
+    </div>
+    <div id="trace"></div>
+    <div class="maphead">Your markers (choose what each one starts)</div>
+    <div class="tablewrap" id="markers"></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+  <details class="think"><summary>Why does the raw trace still jump at every blink, after a 20 Hz high-pass?</summary><p>A blink moves the eyelid and the eyeball, and the forehead electrodes sit right above them. Most of the blink's voltage is slow (below 10 Hz) and the 20 Hz filter removes it, but the blink's fast onset and the small burst of eyelid muscle that closes the eye both have power above 20 Hz. <a href="../eog-vs-emg/">EOG and EMG from one forehead pair</a> shows how to separate them.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>The spectrum at rest and under load</h2>
+  <p>Under forehead contacts, the muscles that frown and raise the eyebrows do most of the work. Muscle activity is the sum of many motor units firing at irregular times, so its power is spread over a wide range of frequencies (roughly 20 to 400 Hz) instead of sitting in one peak. More effort recruits more motor units and makes them fire faster, which raises the whole band. Narrow spikes are mains interference, not muscle.</p>
+  <div class="fig">
+    <div id="spec"></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Tension by block and by load</h2>
+  <p>The <strong>envelope</strong> is the RMS of the filtered signal over a short moving window: a slow line that follows how hard the muscles are working. The <strong>tension index</strong> is the mean envelope in a block divided by the mean envelope at rest, given in decibels (20·log<sub>10</sub>), as on the <a href="../../data/your-emg/">Your EMG</a> page. Dividing by a maximal frown from the calibration instead gives tension as a <strong>percentage of maximum</strong>, which can be compared between people whose skin and electrodes differ.</p>
+  <div class="fig">
+    <div id="env"></div>
+    <div class="two"><div><div class="maphead">Mean envelope in each block (dB relative to rest)</div><div id="blocks"></div></div><div><div class="maphead">First half against second half of each task block</div><div id="halves"></div></div></div>
+    <div class="tablewrap" id="loadTab"></div>
+    <div class="readout" id="ro3"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>How much does the envelope remember?</h2>
+  <p>The raw EMG forgets its past within a few milliseconds. The envelope does not: the moving window ties neighboring values together, and the effort behind it drifts over seconds. A test that counts every envelope value as an independent observation is therefore far too confident. The honest unit is the block.</p>
+  <div class="fig">
+    <div class="two"><div><div class="maphead">Raw EMG (first 30 ms of lag)</div><div id="acfRaw"></div></div><div><div class="maphead">Envelope within blocks (block means removed)</div><div id="acfEnv"></div></div></div>
+    <div class="tablewrap" id="testTab"></div>
+    <div class="readout" id="ro4"></div>
+  </div>
+  <details class="think"><summary>Why interleave rest blocks instead of resting once at the start?</summary><p>Electrode contact, skin moisture and posture change slowly over a session, so the envelope at rest drifts too. With rest blocks between task blocks, each task block can be compared with rest measured nearby in time. A single rest at the start would mix the load effect with whatever drifted since then: the same reason Module 1 compared maps with spatially matched random maps instead of with a single distant reference.</p></details>
+</div>
+
+<div class="prep">
+  <h2>The core idea: temporal correlation</h2>
+  <ul id="summary"></ul>
+  <p>See also: <a href="../eog-vs-emg/">EOG and EMG from one forehead pair</a> · <a href="../../data/your-emg/">Your EMG</a> · <a href="../lab-7/">Lab 7 protocol</a> · <a href="../../lessons/space-and-time/">Lesson: when the usual statistics break</a></p>
+</div>
+
+<div class="lnav"><a href="../lab-7/">&larr; Lab 7: Task EMG, day 1</a><a href="../eog-vs-emg/">EOG and EMG from one forehead pair &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../labs/">all labs</a> &middot; <a href="../../labs/files-and-naming/">recording files and naming</a> &middot; <a href="../../lessons/space-and-time/">space and time lesson</a></p>
+</div>
+</div>
+<script type="module">
+import * as B from '../../assets/js/biosignal.js';
+import { $, plot, decimate, line, loader, f2, pq, PAL, esc } from '../../assets/js/labui.js';
+
+const FS_T = 2000, BIN = 0.1;
+const KCOL = { rest: '#8fb3d9', calibration: '#c9a0ff', 'load 1': '#ffd47a', 'load 2': '#f0a04e', 'load 3': '#e2563f' };
+const KINDS = ['rest', 'calibration', 'load 1', 'load 2', 'load 3', 'ignore'];
+let REC = null, CH = null, S = {}, KIND = {}, LAST = {};
+const dB = v => 20 * Math.log10(v);
+
+// Student's t: two-sided p from t and df (regularized incomplete beta, continued fraction)
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); let h = d;
+  for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); c = 1 + aa / c; c = Math.abs(c) < 1e-30 ? 1e-30 : c; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; d = 1 / (Math.abs(d) < 1e-30 ? 1e-30 : d); c = 1 + aa / c; c = Math.abs(c) < 1e-30 ? 1e-30 : c; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; }
+function lgamma(z) { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let x = z, y = z, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; for (const c of g) s += c / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(x, a, b) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+const tP = (t, df) => (Number.isFinite(t) && df > 0) ? ibeta(df / (df + t * t), df / 2, 0.5) : NaN;
+function welchT(a, b, na = a.length, nb = b.length) {
+  const ma = B.mean(a), mb = B.mean(b), va = B.sd(a) ** 2, vb = B.sd(b) ** 2, se2 = va / na + vb / nb;
+  const t = (ma - mb) / Math.sqrt(se2), df = se2 ** 2 / ((va / na) ** 2 / Math.max(1, na - 1) + (vb / nb) ** 2 / Math.max(1, nb - 1));
+  return { t, df, p: tP(t, df) };
+}
+
+function markerTable() {
+  const codes = [...new Set(REC.events.map(e => e.label))];
+  if (!codes.length) { $('markers').innerHTML = '<p class="muted">This recording has no markers, so it cannot be split into blocks. The spectrum and Step 4 still work; for tension by block, record with marker keys or use the <a href="../../data/your-emg/">Your EMG</a> page, where blocks can be typed in.</p>'; return; }
+  const guess = c => { const l = String(c).toLowerCase().trim(); return ({ '0': 'rest', '9': 'calibration', '1': 'load 1', '2': 'load 2', '3': 'load 3' })[l] || (/rest|baseline/.test(l) ? 'rest' : /calib|max/.test(l) ? 'calibration' : /load ?1|easy|low/.test(l) ? 'load 1' : /load ?2|medium|mid/.test(l) ? 'load 2' : /load ?3|hard|high/.test(l) ? 'load 3' : 'ignore'); };
+  codes.forEach(c => { if (!(c in KIND)) KIND[c] = guess(c); });
+  const nm = c => (REC.markerNames && REC.markerNames[c]) || '';
+  $('markers').innerHTML = `<table><tr><th>Marker</th><th class="num">Count</th><th>Starts a block of</th></tr>${codes.map(c => `<tr><td><code>${esc(c)}</code> <span class="muted small">${esc(nm(c))}</span></td><td class="num">${REC.events.filter(e => e.label === c).length}</td><td><select data-code="${esc(c)}">${KINDS.map(k => `<option ${k === KIND[c] ? 'selected' : ''}>${k}</option>`).join('')}</select></td></tr>`).join('')}</table>`;
+  $('markers').querySelectorAll('select').forEach(s => s.addEventListener('change', () => { KIND[s.dataset.code] = s.value; blocksNow(); drawAll(2); }));
+}
+function blocksNow() {
+  const dur = CH.data.length / CH.fs, ev = REC.events.map(e => ({ t: e.t - CH.t0, code: e.label })).sort((a, b) => a.t - b.t);
+  S.blocks = [];
+  ev.forEach((e, i) => { const k = KIND[e.code]; if (!k || k === 'ignore') return; const t0 = Math.max(0, e.t), t1 = Math.min(dur, i + 1 < ev.length ? ev[i + 1].t : dur); if (t1 - t0 >= 2) S.blocks.push({ kind: k, t0, t1, code: e.code }); });
+}
+function processNow() {
+  const lo = Math.max(5, +$('lo').value || 20), hi = Math.min(+$('hi').value || 450, 0.45 * CH.fs);
+  const xb = B.clean(CH.data, CH.fs, { hp: lo, lp: hi });
+  S.mains = $('notch').checked ? B.findMains(xb, CH.fs, { upTo: hi }) : [];
+  S.xb = xb; S.x = S.mains.length ? B.notchAt(xb, CH.fs, S.mains.map(m => m.f)) : xb;
+  S.env = B.rmsEnvelope(S.x, CH.fs, +$('win').value);
+  S.bins = B.binMeans(S.env, CH.fs, BIN); S.lo = lo; S.hi = hi;
+}
+const inBlock = (t, b) => t >= b.t0 && t < b.t1;
+const isLoad = k => k.startsWith('load');
+
+function step1() {
+  const fs = CH.fs, unit = CH.unit || 'a.u.', d = decimate(S.x, fs, 0, 6000), e = decimate(S.env, fs, 0, 3000);
+  const shapes = S.blocks.map(b => ({ type: 'rect', xref: 'x', yref: 'paper', x0: b.t0, x1: b.t1, y0: 0, y1: 1, fillcolor: KCOL[b.kind], opacity: 0.13, line: { width: 0 }, layer: 'below' }));
+  plot('trace', [line(d.t, d.y, '#9fb8ce', 'filtered EMG', 0.8), line(e.t, e.y, '#ffd47a', 'envelope (RMS)', 1.8)],
+    { height: 340, showlegend: true, shapes, xaxis: { title: 'time (s) · shading: blue rest, purple calibration, yellow to red load 1 to 3' }, yaxis: { title: unit } });
+  const cnt = k => S.blocks.filter(b => b.kind === k).length, dur = S.x.length / fs;
+  $('ro1').innerHTML = `${dur.toFixed(1)} s at ${fs} Hz${CH.origFs && CH.origFs !== fs ? ` (recorded at ${CH.origFs} Hz)` : ''}, filtered ${S.lo}–${Math.round(S.hi)} Hz. ${S.mains.length ? `Mains peaks removed at ${S.mains.map(m => `${m.f} Hz (${f2(m.db, 0)} dB)`).join(', ')}.` : $('notch').checked ? 'No mains peaks stood out of the spectrum.' : 'Mains peaks were left in.'} Blocks: ${cnt('rest')} rest, ${cnt('calibration')} calibration, ${['load 1', 'load 2', 'load 3'].map(k => `${cnt(k)} ${k}`).join(', ')}.${fs < 1000 ? ' <strong>This recording is sampled below 1 kHz, so most of the EMG band is missing.</strong>' : ''}`;
+}
+function spectrumOf(x, fs, blocks) {
+  let acc = null, w = 0;
+  for (const b of blocks) { const seg = x.subarray(Math.round(b.t0 * fs), Math.round(b.t1 * fs)); if (seg.length < fs) continue; const W = B.welch(seg, fs, 1); if (!acc) { acc = { f: W.f, p: W.p.map(v => v * seg.length) }; } else W.p.forEach((v, i) => { acc.p[i] += v * seg.length; }); w += seg.length; }
+  return acc ? { f: acc.f, p: acc.p.map(v => v / w) } : null;
+}
+function step2() {
+  const fs = CH.fs, kinds = ['rest', 'load 1', 'load 2', 'load 3'].filter(k => S.blocks.some(b => b.kind === k));
+  const src = kinds.length ? kinds : ['whole recording'], tr = [], bandPow = {};
+  for (const k of src) {
+    const W = kinds.length ? spectrumOf(S.xb, fs, S.blocks.filter(b => b.kind === k)) : B.welch(S.xb, fs, 1); if (!W) continue;
+    const ix = W.f.map((f, i) => i).filter(i => W.f[i] >= 2 && W.f[i] <= Math.min(600, fs / 2));
+    tr.push(line(ix.map(i => W.f[i]), ix.map(i => 10 * Math.log10(W.p[i] + 1e-12)), KCOL[k] || '#9fb8ce', k, 1.6));
+    let s = 0, c = 0, cum = [], tot = 0; W.f.forEach((f, i) => { if (f >= S.lo && f <= S.hi && !S.mains.some(m => Math.abs(f - m.f) < 3)) { s += W.p[i]; c++; tot += W.p[i]; cum.push([f, tot]); } });
+    const med = (cum.find(q => q[1] >= tot / 2) || [NaN])[0]; bandPow[k] = { p: s / c, med };
+  }
+  plot('spec', tr, { height: 330, showlegend: true, xaxis: { title: 'frequency (Hz)', type: 'log' }, yaxis: { title: 'power (dB, per Hz)' },
+    shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: Math.log10(2), x1: Math.log10(S.lo), y0: 0, y1: 1, fillcolor: '#8fb3d9', opacity: 0.08, line: { width: 0 } }],
+    annotations: [{ x: Math.log10(Math.sqrt(2 * S.lo)), y: 0.97, yref: 'paper', text: 'below the band', showarrow: false, font: { size: 11, color: '#9fb8ce' } }] });
+  const rest = bandPow.rest;
+  $('ro2').innerHTML = rest ? `Power in the ${S.lo}–${Math.round(S.hi)} Hz band relative to rest: ${['load 1', 'load 2', 'load 3'].filter(k => bandPow[k]).map(k => `${k} ${f2(10 * Math.log10(bandPow[k].p / rest.p), 1)} dB`).join(', ')}. Half the band's power lies below ${f2(rest.med, 0)} Hz at rest${bandPow['load 3'] ? ` and ${f2(bandPow['load 3'].med, 0)} Hz at load 3` : ''}: the whole band rises together, the signature of muscle.` : 'Mark rest and load blocks to compare spectra.';
+  LAST.bandPow = bandPow;
+}
+function step3() {
+  const fs = CH.fs, t = Array.from(S.bins.t), v = Array.from(S.bins.v), blocks = S.blocks;
+  const shapes = blocks.map(b => ({ type: 'rect', xref: 'x', yref: 'paper', x0: b.t0, x1: b.t1, y0: 0, y1: 1, fillcolor: KCOL[b.kind], opacity: 0.13, line: { width: 0 }, layer: 'below' }));
+  const meanIn = (b, a = 0, z = 1) => { const i0 = Math.round((b.t0 + a * (b.t1 - b.t0)) * fs), i1 = Math.round((b.t0 + z * (b.t1 - b.t0)) * fs); let s = 0; for (let i = i0; i < i1; i++) s += S.env[i]; return s / Math.max(1, i1 - i0); };
+  blocks.forEach(b => { b.m = meanIn(b); b.h1 = meanIn(b, 0, 0.5); b.h2 = meanIn(b, 0.5, 1); });
+  const rest = blocks.filter(b => b.kind === 'rest'), restM = rest.length ? B.mean(rest.map(b => b.m)) : NaN;
+  // maximal frown: the largest 1-s running mean of the envelope inside calibration blocks
+  let mvc = NaN; for (const b of blocks.filter(q => q.kind === 'calibration')) { const w = Math.round(1 * fs); let s = 0; for (let i = Math.round(b.t0 * fs); i < Math.round(b.t1 * fs); i++) { s += S.env[i]; if (i - w >= Math.round(b.t0 * fs)) s -= S.env[i - w]; if (i - Math.round(b.t0 * fs) >= w) mvc = Math.max(Number.isFinite(mvc) ? mvc : 0, s / w); } }
+  S.restM = restM; S.mvc = mvc;
+  plot('env', [line(t, v, '#ffd47a', `envelope, ${BIN * 1000} ms bins`, 1.3), ...(Number.isFinite(restM) ? [line([0, t[t.length - 1]], [restM, restM], '#8fb3d9', 'mean at rest', 1.2, { line: { color: '#8fb3d9', dash: 'dash' } })] : []), ...(Number.isFinite(mvc) ? [line([0, t[t.length - 1]], [mvc, mvc], '#c9a0ff', 'maximal frown (1 s)', 1.2, { line: { color: '#c9a0ff', dash: 'dot' } })] : [])],
+    { height: 300, showlegend: true, shapes, xaxis: { title: 'time (s)' }, yaxis: { title: `envelope (${CH.unit || 'a.u.'})`, type: 'log' } });
+  const tb = blocks.filter(b => b.kind !== 'calibration');
+  plot('blocks', ['rest', 'load 1', 'load 2', 'load 3'].map(k => ({ type: 'scatter', mode: 'markers', name: k, x: tb.filter(b => b.kind === k).map(b => (b.t0 + b.t1) / 2), y: tb.filter(b => b.kind === k).map(b => dB(b.m / restM)), marker: { color: KCOL[k], size: 11, line: { color: '#08131f', width: 1 } }, hovertemplate: `${k}<br>%{x:.0f} s: %{y:.1f} dB<extra></extra>` })),
+    { height: 280, showlegend: true, xaxis: { title: 'block middle (s)' }, yaxis: { title: 'dB relative to mean rest', zeroline: true } });
+  const loads = blocks.filter(b => isLoad(b.kind));
+  plot('halves', loads.map(b => ({ type: 'scatter', mode: 'lines+markers', x: ['first half', 'second half'], y: [dB(b.h1 / restM), dB(b.h2 / restM)], line: { color: KCOL[b.kind], width: 1.5 }, marker: { size: 7 }, name: b.kind, showlegend: false, hovertemplate: `${b.kind} at ${b.t0.toFixed(0)} s: %{y:.1f} dB<extra></extra>` })),
+    { height: 280, xaxis: { title: '' }, yaxis: { title: 'dB relative to mean rest' } });
+  const truth = REC.truth && REC.synthetic ? REC.truth : null;
+  const rows = ['load 1', 'load 2', 'load 3'].filter(k => loads.some(b => b.kind === k)).map(k => {
+    const bs = loads.filter(b => b.kind === k), m = B.mean(bs.map(b => b.m)), tr = truth ? truth.filter(q => q.code === k.slice(-1)) : [];
+    return `<tr><td><span style="color:${KCOL[k]}">■</span> ${k}</td><td class="num">${bs.length}</td><td class="num">${f2(m, 2)}</td><td class="num">${f2(dB(m / restM), 1)}</td><td class="num">${Number.isFinite(mvc) ? f2(100 * m / mvc, 0) + '%' : '–'}</td>${truth ? `<td class="num">${f2(B.mean(tr.map(q => q.db)) - 0.54, 1)}</td>` : ''}</tr>`;
+  });
+  $('loadTab').innerHTML = rows.length ? `<table><tr><th>Load</th><th class="num">blocks</th><th class="num">mean envelope</th><th class="num">tension (dB re rest)</th><th class="num">% of maximal frown</th>${truth ? '<th class="num">true activation (dB)</th>' : ''}</tr>${rows.join('')}<tr><td>rest</td><td class="num">${rest.length}</td><td class="num">${f2(restM, 2)}</td><td class="num">0.0</td><td class="num">${Number.isFinite(mvc) ? f2(100 * restM / mvc, 0) + '%' : '–'}</td>${truth ? '<td class="num">0.0</td>' : ''}</tr></table>` : '';
+  const dh = loads.map(b => dB(b.h2 / b.h1));
+  const same = ['load 1', 'load 2', 'load 3'].map(k => loads.filter(b => b.kind === k)).filter(a => a.length >= 2);
+  $('ro3').innerHTML = loads.length ? `Across the ${loads.length} task blocks the envelope changed by ${f2(B.mean(dh), 1)} dB from the first to the second half (range ${f2(Math.min(...dh), 1)} to ${f2(Math.max(...dh), 1)}).${same.length ? ` The first and second block of the same load differed by ${same.map(a => `${f2(dB(a[1].m / a[0].m), 1)} dB (${a[0].kind})`).join(', ')}: time on task, novelty and fatigue change effort as well as load does.` : ''}${Number.isFinite(mvc) ? ` The maximal frown is ${f2(dB(mvc / restM), 1)} dB above rest, so the task uses a small fraction of the muscle's range.` : ' Mark a calibration block to express tension as a percentage of a maximal frown.'}${truth ? ' The true activation column accounts for the extra effort in the first block of each load and the slow fatigue within blocks that the synthetic recording contains.' : ''}` : 'Mark task blocks (load 1, 2 or 3) and rest blocks to compute tension.';
+}
+function step4() {
+  const fs = CH.fs, rest = S.blocks.find(b => b.kind === 'rest') || { t0: 0, t1: Math.min(10, S.x.length / fs) };
+  const seg = S.x.subarray(Math.round(rest.t0 * fs), Math.round(Math.min(rest.t1, rest.t0 + 10) * fs)), rr = B.acf(seg, Math.round(0.03 * fs));
+  const decRaw = B.decorr(rr) / fs;
+  plot('acfRaw', [line(Array.from(rr, (_, k) => 1000 * k / fs), Array.from(rr), '#9fb8ce', 'raw EMG', 1.6)], { height: 260, xaxis: { title: 'lag (ms)' }, yaxis: { title: 'r', range: [-0.6, 1.02] } });
+  // envelope bins within each non-calibration block, block mean removed; ACF averaged over blocks (weighted by length)
+  const L = Math.round(10 / BIN), acc = new Float64Array(L + 1); let wsum = 0; const lv = Array.from(S.bins.v, q => Math.log(q + 1e-12));
+  const useBlocks = S.blocks.filter(b => b.kind !== 'calibration' && (b.t1 - b.t0) > 6);
+  for (const b of useBlocks) { const i0 = Math.ceil(b.t0 / BIN), i1 = Math.floor(b.t1 / BIN); if (i1 - i0 < 20) continue; const r = B.acf(lv.slice(i0, i1), Math.min(L, i1 - i0 - 2)); for (let k = 0; k < r.length; k++) acc[k] += r[k] * (i1 - i0); wsum += i1 - i0; }
+  const re = wsum ? Array.from(acc, v => v / wsum) : [1];
+  const decEnv = B.decorr(re) * BIN, tau = B.tauInt(re) * BIN;
+  plot('acfEnv', [line(re.map((_, k) => k * BIN), re, '#ffd47a', 'envelope', 1.8)], { height: 260, xaxis: { title: 'lag (s)' }, yaxis: { title: 'r', range: [-0.4, 1.02] } });
+  // tests: task (all loads) against rest
+  const tasks = S.blocks.filter(b => isLoad(b.kind)), rests = S.blocks.filter(b => b.kind === 'rest');
+  let rows = '', res = null;
+  if (tasks.length >= 2 && rests.length >= 2) {
+    const binsOf = bs => { const out = []; bs.forEach(b => { for (let i = Math.ceil(b.t0 / BIN); i < Math.floor(b.t1 / BIN); i++) out.push(lv[i]); }); return out; };
+    const a = binsOf(tasks), c = binsOf(rests), naive = welchT(a, c), effA = a.length * BIN / tau, effC = c.length * BIN / tau, eff = welchT(a, c, effA, effC);
+    const blk = welchT(tasks.map(b => Math.log(b.m)), rests.map(b => Math.log(b.m)));
+    const pairs = tasks.map(b => { const nx = rests.filter(r => r.t0 >= b.t1 - 0.5).sort((p, q) => p.t0 - q.t0)[0]; return nx ? 20 * Math.log10(b.m / nx.m) : NaN; }).filter(Number.isFinite);
+    const pm = B.mean(pairs), ps = B.sd(pairs), pt = pm / (ps / Math.sqrt(pairs.length)), pp = tP(pt, pairs.length - 1);
+    res = { naive, eff, blk, pt, pp, pn: pairs.length, pm, na: a.length, nc: c.length, effA, effC };
+    const r1 = (name, n, t, df, p) => `<tr><td>${name}</td><td class="num">${n}</td><td class="num">${f2(t, 1)}</td><td class="num">${f2(df, 0)}</td><td class="num">${pq(p).replace('= ', '')}</td></tr>`;
+    rows = `<table><caption>Task (all loads) against rest, on the log envelope</caption><tr><th>Test</th><th class="num">observations</th><th class="num">t</th><th class="num">df</th><th class="num">p</th></tr>
+      ${r1(`Every ${BIN * 1000}-ms envelope value counted as independent`, `${a.length.toLocaleString()} + ${c.length.toLocaleString()}`, naive.t, naive.df, naive.p)}
+      ${r1('Envelope values, corrected for the envelope’s memory', `${Math.round(effA)} + ${Math.round(effC)}`, eff.t, eff.df, eff.p)}
+      ${r1('One value per block (as on Your EMG)', `${tasks.length} + ${rests.length}`, blk.t, blk.df, blk.p)}
+      ${r1('Each task block against the rest block after it (paired)', `${pairs.length} pairs`, pt, pairs.length - 1, pp)}</table>`;
+  }
+  $('testTab').innerHTML = rows;
+  $('ro4').innerHTML = `The raw EMG falls below r = 1/e within ${f2(decRaw * 1000, 1)} ms; the envelope takes ${f2(decEnv, 1)} s, and its integrated autocorrelation time is ${f2(tau, 1)} s, so a ${useBlocks.length ? f2(B.mean(useBlocks.map(b => b.t1 - b.t0)), 0) : '–'}-s block holds only about ${useBlocks.length ? f2(B.mean(useBlocks.map(b => b.t1 - b.t0)) / tau, 0) : '–'} independent envelope values, not ${useBlocks.length ? f2(B.mean(useBlocks.map(b => b.t1 - b.t0)) / BIN, 0) : '–'}.${res ? ` Counting every value as independent gives t = ${f2(res.naive.t, 1)}; one value per block gives t = ${f2(res.blk.t, 1)} on ${f2(res.blk.df, 0)} degrees of freedom. Both may call the difference significant, but only the block-level test describes how surprised you should be. The paired comparison (mean ${f2(res.pm, 1)} dB) also removes slow drift, because each task block is compared with rest measured right after it.` : ''}`;
+  LAST.acf = { decRaw, decEnv, tau }; LAST.test = res;
+}
+function summary() {
+  const a = LAST.acf, t = LAST.test, bp = LAST.bandPow || {};
+  $('summary').innerHTML = [
+    bp.rest && bp['load 3'] ? `<strong>Effort raises a whole band.</strong> Under the hardest load the ${S.lo}–${Math.round(S.hi)} Hz band rose ${f2(10 * Math.log10(bp['load 3'].p / bp.rest.p), 1)} dB above rest, across all frequencies at once: broadband power is how you recognize muscle.` : '',
+    a ? `<strong>Fast signal, slow effort.</strong> The raw EMG forgets within ${f2(a.decRaw * 1000, 1)} ms, but its envelope remembers for about ${f2(a.tau, 1)} s. The number that matters for statistics is the envelope's memory, not the sampling rate.` : '',
+    t ? `<strong>Count blocks, not samples.</strong> Task against rest: t = ${f2(t.naive.t, 0)} when every ${BIN * 1000}-ms value is counted, t = ${f2(t.blk.t, 1)} with one value per block. Report the block-level test (or the paired one), and say how many blocks it rests on.` : '',
+    S.blocks && S.blocks.some(b => isLoad(b.kind)) ? `<strong>Load is not the only thing that changes over time.</strong> Novelty, fatigue and electrode drift also move the envelope, which is why the protocol repeats each load and interleaves rest.` : '',
+    `<strong>For your report:</strong> give the band, notch and envelope window, the number of blocks per condition, tension in dB relative to rest (and % of maximal frown if you calibrated), and the test you used.`].filter(Boolean).map(s => `<li>${s}</li>`).join('');
+}
+function drawAll(from = 1) { if (from <= 1) step1(); step2(); step3(); step4(); summary(); document.body.dataset.ready = '1'; }
+
+loader({ el: 'load', synthetic: [{ id: 'task', label: 'Synthetic forehead task EMG (Lab 7 protocol)', make: () => B.synthForeheadTask({}) }],
+  roles: [{ id: 'emg', label: 'Forehead EMG channel', prefer: /brow|forehead|emg/i, index: 0 }],
+  onReady: async (rec, ch) => {
+    REC = rec; const c = ch.emg; CH = { ...B.toRate(c, FS_T), origFs: c.fs }; KIND = {};
+    processNow(); markerTable(); blocksNow(); drawAll(1);
+  } });
+['lo', 'hi', 'notch', 'win'].forEach(id => $(id).addEventListener('change', () => { if (!CH) return; processNow(); drawAll(1); }));
+
+</script>
+</body>
+</html>

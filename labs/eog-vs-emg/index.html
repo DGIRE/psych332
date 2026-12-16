@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EOG and EMG from one forehead pair: isolating the muscle signal &middot; PSYCH 332</title>
+<meta name="description" content="Load a forehead recording that contains both eye and muscle signals (Spike Recorder .wav with events, or .nwb) or a synthetic one: remove mains peaks, build a time–frequency map by wavelet convolution, find the frequency band where muscle stands out most from eye movements, blinks and rest, and check how clean the resulting EMG envelope is.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+<style>
+.loader{border-color:rgba(255,212,122,.4)}.loader.drop{outline:2px dashed #ffd47a}
+.filebtn{display:inline-block;border:1px solid rgba(130,170,210,.5);border-radius:8px;padding:6px 12px;cursor:pointer;color:#cfe2f3;background:rgba(40,100,160,.25)}
+.filebtn:hover{background:rgba(40,100,160,.45)}.filebtn input{display:none}
+.small{font-size:.84rem}input[type=number]{background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 6px}
+.js-plotly-plot{width:100%}.two>div{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+caption{padding:6px 0;font-size:.84rem}
+</style>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../">Home</a><span class="bc-sep">&#8250;</span><a href="../">Labs</a><span class="bc-sep">&#8250;</span><span class="bc-current">EOG and EMG from one forehead pair</span></nav>
+<div class="hero">
+  <div class="overline">Labs 5 to 9 &middot; Module 2 &middot; analysis page</div>
+  <h1>EOG and EMG from one forehead pair: isolating the muscle signal</h1>
+  <p>Load a forehead recording that contains both eye and muscle signals (Spike Recorder .wav with events, or .nwb) or a synthetic one: remove mains peaks, build a time–frequency map by wavelet convolution, find the frequency band where muscle stands out most from eye movements, blinks and rest, and check how clean the resulting EMG envelope is.</p>
+  <div class="meta"><span class="chip">Reads Spike Recorder .wav + events and .nwb files</span><span class="chip">Synthetic recording with known answers</span><span class="chip">Everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>What this page does</h2>
+  <p>A pair of electrodes on the forehead picks up several signals at once: the eyes (EOG: eye movements and blinks), the forehead muscles (EMG), the mains supply, the heartbeat and a little brain activity. This page asks: <strong>how can the muscle signal be pulled out cleanly, and how would you know it is clean?</strong> The key is that the sources occupy different frequencies and change on different time scales.</p>
+  <ol>
+    <li>Look at the raw pair and mark what each marker means.</li>
+    <li>Compare the spectra of rest, eye movements, blinks and muscle events, and remove the mains peaks.</li>
+    <li>Build a time–frequency map by convolving the signal with wavelets.</li>
+    <li>Find the frequency band where muscle stands out most from everything else.</li>
+    <li>Make an EMG envelope from that band and check how much eye activity leaks into it.</li>
+    <li>See how differently the EOG and the EMG depend on their own past, and test whether the cleaned EMG still follows the eyes.</li>
+  </ol>
+  <p class="muted"><strong>Recording:</strong> one channel: two contacts on the forehead, ground on the mastoid process (the same configuration as the forehead EMG labs). Set the high-pass (low cutoff) as low as Spike Recorder allows, so the slow eye signal is kept, and the low-pass at 500 Hz as in the other forehead labs. Protocol with marker keys: 0 rest, 3 look up, 4 look down, 5 blink, 6 frown, 7 raise eyebrows, 8 chew, 1 mental arithmetic. The synthetic recording follows this protocol and has spontaneous blinks throughout.</p>
+</div>
+
+<div class="fig loader" id="load"></div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>One pair of electrodes, many sources</h2>
+  <div class="fig">
+    <div id="trace"></div>
+    <div class="maphead">Your markers (name each one and say what it marks)</div>
+    <div class="tablewrap" id="markers"></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Who owns which frequencies?</h2>
+  <p>Eye movements and blinks are large and slow: most of their power is below 10 Hz. Muscle is small and fast: its power is spread from about 20 Hz to several hundred. The mains supply adds narrow spikes at 60 Hz and its multiples, which are removed with narrow notch filters before anything else.</p>
+  <div class="fig">
+    <div class="controls"><label><input type="checkbox" id="notch" checked> Remove mains peaks</label></div>
+    <div id="spec"></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>A time–frequency map by wavelet convolution</h2>
+  <p>To see when each frequency is active, the signal is <strong>convolved</strong> with a short wavelet at each frequency: a burst of a sine wave a few cycles long. Convolution in time is multiplication in frequency, so the page takes the signal's spectrum once, multiplies it by each wavelet's spectrum and transforms back. Each row is then divided by its median at rest, so the map shows how far each frequency rises above rest, in decibels, the same way gene maps were z-scored against a reference.</p>
+  <div class="fig">
+    <div class="controls"><label>Wavelet cycles <select id="cyc"><option value="4">4 (sharper in time)</option><option value="7" selected>7</option><option value="12">12 (sharper in frequency)</option></select></label></div>
+    <div id="tf"></div>
+    <div class="readout" id="ro3"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>Where does the muscle stand out most?</h2>
+  <p>For each frequency, compare its power during muscle events with its power at rest, during eye movements and during blinks. The <strong>signal-to-noise ratio</strong> for the EMG is the smallest of these three ratios: a frequency is only useful if muscle beats every competitor there. A band is better than a single frequency because averaging over neighboring frequencies steadies the estimate, so the page also tries every band and scores how well its power separates muscle moments from all the others.</p>
+  <div class="fig">
+    <div class="two"><div><div class="maphead">Muscle against each competitor, by frequency</div><div id="snr"></div></div><div><div class="maphead">Separation for every band (click to choose)</div><div id="bandmap"></div></div></div>
+    <div class="controls"><label>EMG band <input type="number" id="blo" min="1" step="1" style="width:4.5em"> to <input type="number" id="bhi" min="2" step="1" style="width:4.5em"> Hz</label><button class="sec" id="bestBtn">Use the best band</button></div>
+    <div class="readout" id="ro4"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5</div>
+  <h2>A clean EMG envelope, and how to check it</h2>
+  <p>Three ways of making an EMG envelope (RMS over 100 ms) are compared: the wide-band signal as recorded, the usual 20–450 Hz EMG band, and the band chosen in Step 4. A clean envelope rises with the muscle and stays flat when the eyes move or blink. The blink test is strict: a blink also contracts the muscle that closes the eyelid, a real EMG burst that no filter can remove, so the page can also mask the moments around each detected blink.</p>
+  <div class="fig">
+    <div class="controls"><label><input type="checkbox" id="mask"> Mask 0.1 s before to 0.5 s after each detected blink</label></div>
+    <div class="two"><div><div class="maphead">Envelope around blink markers (dB re rest)</div><div id="erpBlink"></div></div><div><div class="maphead">Envelope around muscle markers (dB re rest)</div><div id="erpMus"></div></div></div>
+    <div class="tablewrap" id="pipeTab"></div>
+    <div class="readout" id="ro5"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6</div>
+  <h2>Two time scales, and a test for leakage</h2>
+  <p>Each signal has its own memory. The raw EMG forgets within milliseconds. The EOG lasts as long as a blink or a fixation, and how long it seems to last also depends on the high-pass filter. The EMG envelope follows effort, which changes over seconds. Because both the EOG and the envelope are slow, a correlation between them must be tested against shifted alignments, not against independent samples, before it is taken as evidence that eye activity leaks into the EMG.</p>
+  <div class="fig">
+    <div class="two"><div><div class="maphead">Autocorrelation of each signal</div><div id="acf"></div></div><div><div class="maphead">EMG envelope against eye activity, by method</div><div id="leak"></div></div></div>
+    <div class="readout" id="ro6"></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>The core idea: temporal correlation</h2>
+  <ul id="summary"></ul>
+  <p>See also: <a href="../forehead-emg/">Analyze your forehead EMG</a> · <a href="../lab-3/analysis/">Analyze your EOG</a> · <a href="../../learn/spectrogram/">Learn: spectrograms and wavelets</a> · <a href="../../lessons/09-noise-and-references/">Lesson 9: noise and references</a></p>
+</div>
+
+<div class="lnav"><a href="../forehead-emg/">&larr; Analyze your forehead EMG</a><a href="../">All labs &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../labs/">all labs</a> &middot; <a href="../../labs/files-and-naming/">recording files and naming</a> &middot; <a href="../../lessons/space-and-time/">space and time lesson</a></p>
+</div>
+</div>
+<script type="module">
+import * as B from '../../assets/js/biosignal.js';
+import { $, plot, decimate, line, loader, f2, pq, PAL, esc } from '../../assets/js/labui.js';
+
+const FS_T = 2000, BIN = 0.1, MAXSEC = 300;
+const CLASSES = ['rest', 'muscle block', 'muscle event', 'eye movement', 'blink', 'other', 'ignore'];
+const WIN = { rest: ['block', 0.5], 'muscle block': ['block', 0.5], other: ['block', 0.5], 'muscle event': ['event', 0.3, 2.2], 'eye movement': ['event', 0, 1.3], blink: ['event', 0, 0.7] };
+const CCOL = { rest: '#8fb3d9', muscle: '#e2563f', 'muscle block': '#f0a04e', 'muscle event': '#e2563f', 'eye movement': '#6fd3d3', blink: '#c9a0ff', other: '#b8b8b8' };
+const PIPE = [{ id: 'wide', name: 'wide band, as recorded', col: '#b8b8b8' }, { id: 'emg', name: '20–450 Hz with notches', col: '#ffd47a' }, { id: 'best', name: 'best band with notches', col: '#9ae08a' }];
+let REC = null, CH = null, S = {}, CLS = {}, NAMES = {}, LAST = {};
+const db10 = v => 10 * Math.log10(v), db20 = v => 20 * Math.log10(v);
+
+function markerTable() {
+  const codes = [...new Set(REC.events.map(e => e.label))];
+  if (!codes.length) { $('markers').innerHTML = '<p class="muted">This recording has no markers. Steps 2 to 6 need to know when the eyes moved, the person blinked and the muscles worked, so record with the marker keys listed above.</p>'; return; }
+  const def = { '0': 'rest', '1': 'muscle block', '3': 'eye movement', '4': 'eye movement', '5': 'blink', '6': 'muscle event', '7': 'muscle event', '8': 'other' };
+  const guess = c => { const l = String(c).toLowerCase().trim(); return def[l] || (/blink/.test(l) ? 'blink' : /frown|raise|brow|smile|clench|squint/.test(l) ? 'muscle event' : /arith|task|count|math/.test(l) ? 'muscle block' : /look|up|down|left|right|saccade|eye/.test(l) ? 'eye movement' : /chew|jaw|talk/.test(l) ? 'other' : /rest|baseline|center/.test(l) ? 'rest' : 'ignore'); };
+  codes.forEach(c => { if (!(c in CLS)) CLS[c] = guess(c); if (!(c in NAMES)) NAMES[c] = (REC.markerNames && REC.markerNames[c]) || c; });
+  const inp = 'style="width:11em;background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:3px 6px"';
+  $('markers').innerHTML = `<table><tr><th>Marker</th><th class="num">Count</th><th>Name</th><th>Marks</th></tr>${codes.map(c => `<tr><td><code>${esc(c)}</code></td><td class="num">${REC.events.filter(e => e.label === c).length}</td><td><input type="text" data-name="${esc(c)}" value="${esc(NAMES[c])}" ${inp}></td><td><select data-code="${esc(c)}">${CLASSES.map(k => `<option ${k === CLS[c] ? 'selected' : ''}>${k}</option>`).join('')}</select></td></tr>`).join('')}</table>
+    <p class="muted small">Events use a fixed window after the marker: eye movements 0–1.3 s, blinks 0–0.7 s, muscle events 0.3–2.2 s. Blocks (rest, muscle block, other) run from 0.5 s after the marker to the next marker.</p>`;
+  $('markers').querySelectorAll('select').forEach(s => s.addEventListener('change', () => { CLS[s.dataset.code] = s.value; windowsNow(); runFrom(1); }));
+  $('markers').querySelectorAll('input').forEach(s => s.addEventListener('change', () => { NAMES[s.dataset.name] = s.value; step1(); }));
+}
+function windowsNow() {
+  const dur = S.n / CH.fs, ev = REC.events.map(e => ({ t: e.t - CH.t0, code: e.label })).filter(e => e.t > -60 && e.t < dur).sort((a, b) => a.t - b.t);
+  S.ev = ev; S.W = {}; CLASSES.forEach(k => S.W[k] = []);
+  ev.forEach((e, i) => { const k = CLS[e.code]; if (!k || k === 'ignore') return; const w = WIN[k], nx = i + 1 < ev.length ? ev[i + 1].t : dur;
+    const t0 = Math.max(0, e.t + w[1]), t1 = Math.min(dur, w[0] === 'block' ? nx : e.t + w[2], w[0] === 'event' ? nx + 0.05 : Infinity); if (t1 - t0 > 0.2) S.W[k].push([t0, t1]); });
+  S.W.muscle = [...S.W['muscle event'], ...S.W['muscle block']];
+  // class of each 0.1-s bin (first match; muscle before eye and blink)
+  const nb = Math.floor(S.n / CH.fs / BIN); S.binCls = new Array(nb).fill(null);
+  for (const k of ['muscle event', 'muscle block', 'blink', 'eye movement', 'other', 'rest']) for (const [a, b] of S.W[k]) for (let j = Math.ceil(a / BIN); j < Math.floor(b / BIN) && j < nb; j++) if (!S.binCls[j]) S.binCls[j] = k.startsWith('muscle') ? 'muscle' : k;
+}
+function prep() {
+  const fs = CH.fs;
+  S.xw = B.clean(CH.data, fs, { hp: 0.1 });
+  S.mainsList = B.findMains(B.clean(CH.data, fs, { hp: 5 }), fs, { upTo: 0.45 * fs });
+  S.xn = $('notch').checked && S.mainsList.length ? B.notchAt(S.xw, fs, S.mainsList.map(m => m.f)) : S.xw;
+  S.eog = B.clean(S.xw, fs, { hp: 0.1, lp: 8 });
+  S.blinks = detectBlinks(S.eog, fs);
+}
+function detectBlinks(e, fs) {
+  const d = Math.round(0.15 * fs), back = Math.round(0.45 * fs), n = e.length, r = new Float32Array(n);
+  for (let i = d; i < n; i++) r[i] = e[i] - e[i - d];
+  const absr = Array.from(r.filter((_, i) => i % 20 === 0), Math.abs), med = B.median(absr) || 1e-9;
+  const es = e.filter((_, i) => i % 20 === 0), em = B.median(es); let sk = 0; for (const v of es) sk += (v - em) ** 3; const pol = sk >= 0 ? 1 : -1;   // blinks are one-sided, so they set the skew
+  const thr = 6 * 1.4826 * med, out = [];
+  let last = -1e9;
+  for (let i = d; i < n - back; i++) {
+    if (pol * r[i] > thr && i - last > 0.3 * fs) {
+      let pk = i; for (let j = i; j < Math.min(n, i + Math.round(0.25 * fs)); j++) if (pol * e[j] > pol * e[pk]) pk = j;
+      const base = e[Math.max(0, pk - d)], h = pol * (e[pk] - base), after = pol * (e[Math.min(n - 1, pk + back)] - base);
+      if (h > thr && after < 0.35 * h) { out.push(pk); last = pk; i = pk; } else i += Math.round(0.1 * fs);
+    }
+  }
+  return out;
+}
+function step1() {
+  const fs = CH.fs, d = decimate(S.xw, fs, 0, 6000), unit = CH.unit || 'a.u.';
+  const kinds = [...new Set(S.ev.map(e => CLS[e.code]).filter(k => k && k !== 'ignore'))];
+  const ticks = kinds.map(k => { const es = S.ev.filter(e => CLS[e.code] === k); return { type: 'scatter', mode: 'markers', name: k, x: es.map(e => e.t), y: es.map(() => 1), yaxis: 'y2', marker: { symbol: 'line-ns-open', size: 14, color: CCOL[k] || '#ccc', line: { width: 2, color: CCOL[k] || '#ccc' } }, text: es.map(e => NAMES[e.code]), hovertemplate: '%{text} at %{x:.1f} s<extra></extra>' }; });
+  plot('trace', [line(d.t, d.y, '#9fb8ce', 'forehead pair', 0.8), ...ticks],
+    { height: 330, showlegend: true, xaxis: { title: 'time (s)' }, yaxis: { title: unit, domain: [0, 0.9] }, yaxis2: { domain: [0.92, 1], showticklabels: false, showgrid: false, zeroline: false, range: [0, 2] } });
+  const cnt = k => S.W[k] ? S.W[k].length : 0;
+  $('ro1').innerHTML = `${(S.n / fs).toFixed(1)} s at ${fs} Hz${CH.origFs && CH.origFs !== fs ? ` (recorded at ${CH.origFs} Hz)` : ''}${CH.cut ? `; only the first ${MAXSEC} s are analyzed (use “Analyze from/to” to choose another part)` : ''}. Windows: ${cnt('rest')} rest, ${cnt('eye movement')} eye movements, ${cnt('blink')} blinks, ${cnt('muscle event')} muscle events, ${cnt('muscle block')} muscle blocks, ${cnt('other')} other. The large slow swings are the eyes; the thin fuzz on top is muscle and mains.`;
+}
+function spectraBy(x, fs, wins, seg = 0.5) {
+  let acc = null, w = 0; const L = Math.round(seg * fs);
+  for (const [a, b] of wins) { const s = x.subarray(Math.round(a * fs), Math.round(b * fs)); if (s.length < L) continue; const W = B.welch(s, fs, seg); if (!acc) acc = { f: W.f, p: W.p.map(v => v * s.length) }; else W.p.forEach((v, i) => { if (i < acc.p.length) acc.p[i] += v * s.length; }); w += s.length; }
+  return acc ? { f: acc.f, p: acc.p.map(v => v / w) } : null;
+}
+function step2() {
+  const fs = CH.fs, tr = [], sp = {};
+  for (const k of ['rest', 'eye movement', 'blink', 'muscle', 'other']) {
+    const W = spectraBy(S.xw, fs, S.W[k] || []); if (!W) continue; sp[k] = W;
+    const ix = W.f.map((f, i) => i).filter(i => W.f[i] >= 1 && W.f[i] <= Math.min(500, fs / 2));
+    tr.push(line(ix.map(i => W.f[i]), ix.map(i => db10(W.p[i] + 1e-12)), CCOL[k], k === 'muscle' ? 'muscle (events and blocks)' : k, k === 'muscle' ? 2.2 : 1.5));
+  }
+  const ml = S.mainsList.map(m => ({ type: 'line', x0: Math.log10(m.f), x1: Math.log10(m.f), yref: 'paper', y0: 0, y1: 1, line: { color: '#ffffff', width: 1, dash: 'dot' }, opacity: 0.5 }));
+  plot('spec', tr, { height: 340, showlegend: true, shapes: ml, xaxis: { title: 'frequency (Hz) · dotted lines: mains peaks found', type: 'log' }, yaxis: { title: 'power before the notches (dB per Hz)' } });
+  const bandP = (W, lo, hi) => { let s = 0, c = 0; W.f.forEach((f, i) => { if (f >= lo && f <= hi) { s += W.p[i]; c++; } }); return s / Math.max(1, c); };
+  let msg = S.mainsList.length ? `Mains peaks found at ${S.mainsList.map(m => `${m.f} Hz`).join(', ')}${$('notch').checked ? ' and removed' : ' (left in)'}. ` : 'No mains peaks stood out. ';
+  if (sp.rest && sp.muscle && S.xn !== S.xw) for (const k of Object.keys(sp)) sp[k] = spectraBy(S.xn, fs, S.W[k] || []) || sp[k];   // the numbers below use the notched signal
+  if (sp.rest && sp.muscle) {
+    const lowEye = sp['eye movement'] ? db10(bandP(sp['eye movement'], 1, 8) / bandP(sp.muscle, 1, 8)) : NaN, hiMus = db10(bandP(sp.muscle, 80, 300) / bandP(sp.rest, 80, 300));
+    msg += `Below 8 Hz, eye movements carry ${f2(lowEye, 0)} dB more power than muscle events; between 80 and 300 Hz, muscle events carry ${f2(hiMus, 0)} dB more power than rest.`;
+    const lowRest = bandP(sp.rest, 1, 8) / bandP(sp.rest, 30, 300);
+    if (lowRest < 3) msg += ' <strong>There is little power below 8 Hz in this recording: it was probably made through a 20 Hz high-pass, so most of the EOG is already gone.</strong>';
+  }
+  $('ro2').innerHTML = msg; S.sp = sp;
+}
+async function step3() {
+  const fs = CH.fs; $('ro3').textContent = 'Convolving with wavelets…';
+  S.freqs = B.logFreqs(1, Math.min(450, 0.45 * fs), 40);
+  const M = await B.morletPower(S.xn, fs, S.freqs, { cycles: +$('cyc').value, binSec: BIN, onProgress: p => { $('ro3').textContent = `Convolving with wavelets… ${Math.round(100 * p)}%`; } });
+  const nb = M.t.length, restBins = S.binCls.map((c, j) => c === 'rest' ? j : -1).filter(j => j >= 0 && j < nb);
+  S.R = M.P.map(row => B.median(restBins.length ? restBins.map(j => row[j]) : Array.from(row)) || 1e-20);
+  S.LN = M.P.map((row, k) => Float32Array.from(row, v => Math.log10((v + 1e-30) / S.R[k])));   // log10 power relative to rest
+  S.tfT = M.t;
+  const step = Math.max(1, Math.ceil(nb / 1500)), xs = [], z = S.LN.map(() => []);
+  for (let j = 0; j + step <= nb; j += step) { xs.push(M.t[j + (step >> 1)]); S.LN.forEach((row, k) => { let s = 0; for (let q = j; q < j + step; q++) s += row[q]; z[k].push(10 * s / step); }); }
+  const shapes = S.ev.filter(e => CLS[e.code] && CLS[e.code] !== 'ignore').map(e => ({ type: 'line', x0: e.t, x1: e.t, yref: 'paper', y0: 0.985, y1: 1, line: { color: CCOL[CLS[e.code]] || '#ccc', width: 2 } }));
+  plot('tf', [{ type: 'heatmap', x: xs, y: S.freqs, z, zmin: -20, zmax: 20, zmid: 0, colorscale: [[0, '#2166ac'], [0.25, '#92c5de'], [0.5, '#f7f7f7'], [0.75, '#f4a582'], [1, '#b2182b']], colorbar: { title: { text: 'dB re rest', side: 'right' }, thickness: 12 }, hovertemplate: '%{x:.1f} s, %{y:.1f} Hz: %{z:.1f} dB<extra></extra>' }],
+    { height: 380, shapes, xaxis: { title: 'time (s) · ticks along the top: your markers' }, yaxis: { title: 'frequency (Hz)', type: 'log' }, margin: { l: 58, r: 10, t: 16, b: 46 } });
+  $('ro3').innerHTML = `${S.freqs.length} frequencies from 1 to ${Math.round(S.freqs[S.freqs.length - 1])} Hz, ${+$('cyc').value}-cycle wavelets, ${BIN * 1000}-ms bins. Red means more power than at rest. Eye movements and blinks light up the bottom rows; frowns and eyebrow raises light up a broad stripe higher up; chewing does both. With fewer cycles, short events are sharper in time and blurrier in frequency.`;
+}
+function step4(keepBand = false) {
+  const F = S.freqs, nF = F.length, nb = S.LN[0].length, cls = S.binCls.slice(0, nb);
+  const groups = { muscle: [], rest: [], 'eye movement': [], blink: [] }; cls.forEach((c, j) => { if (groups[c]) groups[c].push(j); });
+  const meanLin = (k, js) => { let s = 0; for (const j of js) s += Math.pow(10, S.LN[k][j]); return s / Math.max(1, js.length); };
+  const comp = ['rest', 'eye movement', 'blink'].filter(c => groups[c].length > 3);
+  const curves = {}; comp.forEach(c => { curves[c] = F.map((_, k) => db10(meanLin(k, groups.muscle) / meanLin(k, groups[c]))); });
+  const minC = F.map((_, k) => Math.min(...comp.map(c => curves[c][k])));
+  S.snr = { F, curves, minC };
+  plot('snr', [...comp.map(c => line(F, curves[c], CCOL[c], `muscle ÷ ${c}`, 1.4)), line(F, minC, '#ffffff', 'smallest (the SNR)', 2.6)],
+    { height: 320, showlegend: true, xaxis: { title: 'frequency (Hz)', type: 'log' }, yaxis: { title: 'dB', zeroline: true } });
+  // every contiguous band of at least three wavelet frequencies: separation of muscle bins from each competitor
+  const C = Array.from({ length: nF + 1 }, () => new Float64Array(nb)); for (let k = 0; k < nF; k++) for (let j = 0; j < nb; j++) C[k + 1][j] = C[k][j] + S.LN[k][j];
+  const score = Array.from({ length: nF }, () => new Array(nF).fill(null)); let best = { d: -Infinity };
+  const stat = (js, i, k) => { let s = 0, s2 = 0; for (const j of js) { const v = (C[k + 1][j] - C[i][j]) / (k - i + 1); s += v; s2 += v * v; } const m = s / js.length; return [m, Math.max(1e-9, s2 / js.length - m * m)]; };
+  if (groups.muscle.length > 3 && comp.length) for (let i = 0; i < nF; i++) for (let k = i + 2; k < nF; k++) {
+    const [mm, vm] = stat(groups.muscle, i, k); let d = Infinity;
+    for (const c of comp) { const [mc, vc] = stat(groups[c], i, k); d = Math.min(d, (mm - mc) / Math.sqrt((vm + vc) / 2)); }
+    score[k][i] = d; if (d > best.d) best = { d, i, k };
+  }
+  S.best = best;
+  const lab = F.map(f => f < 10 ? f.toFixed(1) : Math.round(f).toString());
+  plot('bandmap', [{ type: 'heatmap', x: lab, y: lab, z: score, colorscale: [[0, '#f7f7f7'], [0.35, '#fddbc7'], [0.6, '#f4a582'], [0.8, '#d6604d'], [1, '#67001f']], zauto: false, zmin: Number.isFinite(best.d) ? best.d - 3 : 0, zmax: Number.isFinite(best.d) ? best.d : 1, colorbar: { title: { text: 'separation', side: 'right' }, thickness: 12 }, hovertemplate: 'band %{x}–%{y} Hz: separation %{z:.2f}<extra></extra>' },
+    ...(Number.isFinite(best.d) ? [{ type: 'scatter', mode: 'markers', x: [lab[best.i]], y: [lab[best.k]], marker: { symbol: 'star', size: 14, color: '#9ae08a', line: { color: '#08131f', width: 1 } }, hovertemplate: 'best band<extra></extra>' }] : [])],
+    { height: 320, xaxis: { title: 'band starts at (Hz)', type: 'category', nticks: 8 }, yaxis: { title: 'band ends at (Hz)', type: 'category', nticks: 8 }, margin: { l: 62, r: 10, t: 16, b: 50 } });
+  $('bandmap').on && $('bandmap').removeAllListeners && $('bandmap').removeAllListeners('plotly_click');
+  $('bandmap').on && $('bandmap').on('plotly_click', ev => { const p = ev.points && ev.points[0]; if (!p || p.data.type !== 'heatmap') return; const i = lab.indexOf(String(p.x)), k = lab.indexOf(String(p.y)); if (i >= 0 && k > i) { $('blo').value = Math.round(F[i]); $('bhi').value = Math.round(F[k]); step5(); step6(); summary(); } });
+  if (!keepBand && Number.isFinite(best.d)) { $('blo').value = Math.round(F[best.i]); $('bhi').value = Math.round(F[best.k]); }
+  const peak = minC.reduce((b, v, k) => v > minC[b] ? k : b, 0);
+  $('ro4').innerHTML = Number.isFinite(best.d) ? `The single best frequency is ${f2(F[peak], 0)} Hz, where muscle beats its closest competitor by ${f2(minC[peak], 1)} dB. The best band is <strong>${Math.round(F[best.i])}–${Math.round(F[best.k])} Hz</strong> (separation ${f2(best.d, 2)} standard deviations from the closest competitor). Below about ${f2(F[minC.findIndex(v => v > 3)] || NaN, 0)} Hz muscle does not beat the eyes; ${S.mainsList.length && !$('notch').checked ? 'with the mains peaks left in, the bands around them also lose.' : 'near the top of the range the muscle signal fades into the amplifier noise.'} The band's lower edge is the important choice: it decides how much EOG leaks in.` : 'Mark at least one muscle event or block and one rest, eye-movement or blink window to compare.';
+}
+function envelopes() {
+  const fs = CH.fs, lo = Math.max(1, +$('blo').value || 30), hi = Math.min(+$('bhi').value || 300, 0.45 * fs);
+  S.band = [lo, hi];
+  const sig = { wide: S.xw, emg: B.clean(S.xn, fs, { hp: 20, lp: Math.min(450, 0.45 * fs) }), best: B.clean(S.xn, fs, { hp: lo, lp: hi }) };
+  S.env = {}; S.bandSig = sig.best;
+  for (const p of PIPE) S.env[p.id] = B.rmsEnvelope(sig[p.id], fs, 0.1);
+  // mask around detected blinks
+  S.mask = new Uint8Array(S.n); if ($('mask').checked) for (const i of S.blinks) for (let q = Math.max(0, i - Math.round(0.1 * fs)); q < Math.min(S.n, i + Math.round(0.5 * fs)); q++) S.mask[q] = 1;
+}
+function classMean(env, wins, useMask) { let s = 0, c = 0; for (const [a, b] of wins) for (let i = Math.round(a * CH.fs); i < Math.round(b * CH.fs); i++) { if (useMask && S.mask[i]) continue; s += env[i]; c++; } return c ? s / c : NaN; }
+function step5() {
+  envelopes();
+  const fs = CH.fs, useMask = $('mask').checked, rows = [], res = {};
+  for (const p of PIPE) {
+    const e = S.env[p.id], r = classMean(e, S.W.rest, useMask), v = {};
+    for (const k of ['eye movement', 'blink', 'muscle event', 'muscle block', 'other']) v[k] = db20(classMean(e, S.W[k], useMask) / r);
+    const mus = B.mean([v['muscle event'], v['muscle block']].filter(Number.isFinite)), eye = Math.max(...[v['eye movement'], v.blink].filter(Number.isFinite));
+    res[p.id] = { ...v, sel: mus - eye, mus, eye };
+    rows.push(`<tr><td style="white-space:nowrap"><span style="color:${p.col}">■</span> ${p.name}${p.id === 'best' ? ` (${Math.round(S.band[0])}–${Math.round(S.band[1])} Hz)` : ''}</td>${['eye movement', 'blink', 'muscle event', 'muscle block', 'other'].map(k => `<td class="num">${f2(v[k], 1)}</td>`).join('')}<td class="num"><strong>${f2(mus - eye, 1)}</strong></td></tr>`);
+  }
+  $('pipeTab').innerHTML = `<table><caption>Mean envelope in each kind of window, dB relative to rest${useMask ? ' (moments around detected blinks left out)' : ''}</caption><tr><th>Envelope from</th><th class="num">eye movements</th><th class="num">blinks</th><th class="num">muscle events</th><th class="num">muscle blocks</th><th class="num">other</th><th class="num">muscle − worst eye (selectivity)</th></tr>${rows.join('')}</table>`;
+  // event-locked envelopes (dB re rest), at 100 Hz
+  const q = Math.round(fs / 100), erp = (env, code) => {
+    const rest = classMean(env, S.W.rest, false), idx = S.ev.filter(e => CLS[e.code] === code).map(e => Math.round(e.t * fs));
+    const pre = Math.round(0.5 * fs), post = Math.round(2.5 * fs), m = Math.floor((pre + post) / q), acc = new Float64Array(m); let n = 0;
+    for (const i of idx) { if (i - pre < 0 || i + post >= S.n) continue; for (let k = 0; k < m; k++) acc[k] += env[i - pre + k * q]; n++; }
+    return n ? { t: Array.from({ length: m }, (_, k) => -0.5 + k * q / fs), y: Array.from(acc, v => db20(v / n / rest)), n } : null;
+  };
+  for (const [div, code] of [['erpBlink', 'blink'], ['erpMus', 'muscle event']]) {
+    const tr = PIPE.map(p => { const r = erp(S.env[p.id], code); return r ? line(r.t, r.y, p.col, p.name, 2) : null; }).filter(Boolean);
+    plot(div, tr, { height: 280, showlegend: true, xaxis: { title: `time from the ${code === 'blink' ? 'blink' : 'muscle'} marker (s)` }, yaxis: { title: 'dB re rest', zeroline: true } });
+  }
+  const tb = REC.synthetic && REC.truth ? REC.truth.filter(x => x.kind === 'blink').map(x => x.t - (CH.t0 - (REC.channels[0].t0 || 0))) : null;
+  let det = `The blink detector (a fast rise in the 0.1–8 Hz EOG that falls back within 0.45 s, so steps from looking up or down are not counted) flagged ${S.blinks.length} blinks`;
+  if (tb) { const bt = S.blinks.map(i => i / fs), tin = tb.filter(t => t > 0 && t < S.n / fs), miss = tin.filter(t => !bt.some(b => Math.abs(b - t) < 0.25)).length, fa = bt.filter(b => !tin.some(t => Math.abs(b - t) < 0.25)).length; det += `; of the recording's ${tin.length} true blinks, ${tin.length - miss} lie within 0.25 s of a flagged one, ${miss} were missed, and ${fa} flagged moment${fa === 1 ? ' was' : 's were'} not a blink`; }
+  $('ro5').innerHTML = `${det}. Selectivity (how far the muscle windows rise above the worse of the two eye windows): wide band ${f2(res.wide.sel, 1)} dB, 20–450 Hz ${f2(res.emg.sel, 1)} dB, best band ${f2(res.best.sel, 1)} dB. In the wide band the blinks and eye movements, not the muscle, dominate the envelope. ${Number.isFinite(res.best.blink) ? `With the best band, blinks still raise the envelope by ${f2(res.best.blink, 1)} dB: part of that is the eyelid muscle itself, which is why masking the moments around blinks is the last step.` : ''}`;
+  LAST.pipe = res;
+}
+function step6() {
+  const fs = CH.fs, q = Math.round(fs / 100);
+  const dec = (x) => { const o = new Float32Array(Math.floor(x.length / q)); for (let i = 0; i < o.length; i++) o[i] = x[i * q]; return o; };
+  const eog100 = dec(S.eog), env100 = dec(S.env.best), raw = S.bandSig.subarray(0, Math.min(S.bandSig.length, 20 * fs));
+  const rE = B.acf(eog100, 1000), rV = B.acf(Float32Array.from(env100, v => Math.log(v + 1e-12)), 1000), rR = B.acf(raw, Math.round(0.05 * fs));
+  const tr = [line(Array.from(rR, (_, k) => k / fs).slice(1), Array.from(rR).slice(1), '#e2563f', 'raw EMG (best band)', 1.8), line(Array.from(rV, (_, k) => k / 100).slice(1), Array.from(rV).slice(1), '#9ae08a', 'EMG envelope', 1.8), line(Array.from(rE, (_, k) => k / 100).slice(1), Array.from(rE).slice(1), '#6fd3d3', 'EOG (0.1–8 Hz)', 1.8)];
+  plot('acf', tr, { height: 300, showlegend: true, xaxis: { title: 'lag (s, log scale)', type: 'log' }, yaxis: { title: 'r', range: [-0.5, 1.02] } });
+  const dc = r => B.decorr(r);
+  const decs = { raw: dc(rR) / fs, env: dc(rV) / 100, eog: dc(rE) / 100 };
+  // leakage: correlation of each envelope (log, 0.1-s bins) with eye activity (|EOG − median|), against circular shifts
+  const eb = B.binMeans(Float32Array.from(S.eog, v => Math.abs(v)), fs, BIN).v, med = B.median(eb), eyeAct = Float32Array.from(eb, v => Math.abs(v - med));
+  const useMask = $('mask').checked, mbin = B.binMeans(Float32Array.from(S.mask), fs, BIN).v, rng = B.rng(9), out = [];
+  const list = [...PIPE.map(p => ({ ...p, masked: false }))]; if (useMask) list.push({ id: 'best', name: 'best band, blinks masked', col: '#4e9ad8', masked: true });
+  for (const p of list) {
+    const lv = Array.from(B.binMeans(S.env[p.id], fs, BIN).v, v => Math.log(v + 1e-12)), keep = lv.map((_, j) => !(p.masked && mbin[j] > 0) && S.binCls[j] !== 'muscle' && j < eyeAct.length);
+    const a = [], b = []; lv.forEach((v, j) => { if (keep[j]) { a.push(v); b.push(eyeAct[j]); } });
+    const A = Float32Array.from(a), Bv = Float32Array.from(b), r = B.pearson(A, Bv), n = A.length, nul = [];
+    for (let s = 0; s < 200; s++) { const sh = Math.round(50 + rng() * (n - 100)), Bs = new Float32Array(n); for (let i = 0; i < n; i++) Bs[i] = Bv[(i + sh) % n]; nul.push(B.pearson(A, Bs)); }
+    const p95 = B.quantile(nul.map(Math.abs), 0.95), pv = (1 + nul.filter(v => Math.abs(v) >= Math.abs(r)).length) / 201;
+    out.push({ name: p.name, col: p.col, r, p95, pv, n, pNaive: B.corrP(r, n) });
+  }
+  plot('leak', [{ type: 'bar', x: out.map(o => o.name), y: out.map(o => o.r), marker: { color: out.map(o => o.col) }, showlegend: false, hovertemplate: '%{x}: r = %{y:.2f}<extra></extra>' },
+    { type: 'scatter', mode: 'markers', x: out.map(o => o.name), y: out.map(o => o.p95), marker: { symbol: 'line-ew-open', size: 30, color: '#ffffff', line: { width: 2 } }, name: 'chance (95% of shifted alignments)', hovertemplate: 'chance up to %{y:.2f}<extra></extra>' }],
+    { height: 300, showlegend: true, xaxis: { title: '', tickfont: { size: 10 } }, yaxis: { title: 'r with eye activity' } });
+  $('ro6').innerHTML = `The EOG stays correlated with itself for ${f2(decs.eog, 2)} s, the EMG envelope for ${f2(decs.env, 2)} s, the raw EMG for ${f2(decs.raw * 1000, 1)} ms. Outside the muscle windows, the envelope's correlation with eye activity is ${out.map(o => `r = ${f2(o.r, 2)} (${o.name}; shifted-alignment p ${pq(o.pv)})`).join('; ')}. White ticks mark how large a correlation chance alone produces when one series is slid along the other. A test that counted the ${out[0] ? out[0].n.toLocaleString() : ''} bins as independent would call almost any of these significant (for the best band, p ${pq(out[2] ? out[2].pNaive : NaN)}).`;
+  LAST.leak = out; LAST.decs = decs;
+}
+function summary() {
+  const p = LAST.pipe, l = LAST.leak, d = LAST.decs;
+  $('summary').innerHTML = [
+    `<strong>Separate sources by frequency first.</strong> The eyes own the bottom of the spectrum and the muscle a broad band above it; mains owns a few narrow lines. ${S.best && Number.isFinite(S.best.d) ? `Here the best EMG band was ${Math.round(S.freqs[S.best.i])}–${Math.round(S.freqs[S.best.k])} Hz.` : ''}`,
+    p ? `<strong>Check cleanliness with the events you want to exclude.</strong> Selectivity rose from ${f2(p.wide.sel, 1)} dB (wide band) to ${f2(p.best.sel, 1)} dB (best band): the envelope now follows the muscle, not the eyes.` : '',
+    d ? `<strong>Three time scales.</strong> The raw EMG forgets within ${f2(d.raw * 1000, 1)} ms; the EOG stays correlated for ${f2(d.eog, 2)} s and the EMG envelope for ${f2(d.env, 2)} s. Any statistic on the envelope or the EOG must count independent stretches of time, not samples, and the raw EMG's fast decorrelation does not make its envelope any less dependent.` : '',
+    l ? `<strong>Test leakage against shifted alignments.</strong> Two slow signals correlate by chance; the shifted-alignment null keeps each one's memory and asks whether they line up more than that.` : '',
+    `<strong>For your report:</strong> give the notches, the wavelet settings, the EMG band and how you chose it, the selectivity of your envelope, and whether you masked blinks.`].filter(Boolean).map(s => `<li>${s}</li>`).join('');
+}
+async function runFrom(stage) {
+  if (stage <= 2) prep();
+  if (stage <= 1) step1();
+  if (stage <= 2) step2();
+  if (stage <= 3) await step3();
+  if (stage <= 4) step4(stage === 5);
+  step5(); step6(); summary(); document.body.dataset.ready = '1';
+}
+
+loader({ el: 'load', synthetic: [{ id: 'pair', label: 'Synthetic forehead pair (EOG and EMG together)', make: () => B.synthForeheadPair({}) }],
+  roles: [{ id: 'fh', label: 'Forehead channel', prefer: /forehead|brow/i, index: 0 }],
+  onReady: async (rec, ch) => {
+    REC = rec; let c = B.toRate(ch.fh, FS_T); const cut = c.data.length > MAXSEC * c.fs;
+    if (cut) c = { ...c, data: c.data.subarray(0, Math.round(MAXSEC * c.fs)) };
+    CH = { ...c, origFs: ch.fh.fs, cut }; S = { n: CH.data.length }; CLS = {}; NAMES = {};
+    markerTable(); windowsNow(); await runFrom(1);
+  } });
+$('notch').addEventListener('change', () => CH && runFrom(2));
+$('cyc').addEventListener('change', () => CH && runFrom(3));
+$('mask').addEventListener('change', () => { if (!CH) return; step5(); step6(); summary(); });
+['blo', 'bhi'].forEach(id => $(id).addEventListener('change', () => { if (!CH) return; step5(); step6(); summary(); }));
+$('bestBtn').addEventListener('click', () => { if (!CH || !S.best || !Number.isFinite(S.best.d)) return; $('blo').value = Math.round(S.freqs[S.best.i]); $('bhi').value = Math.round(S.freqs[S.best.k]); step5(); step6(); summary(); });
+
+</script>
+</body>
+</html>

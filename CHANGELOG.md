@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Forehead EMG lab pages — 15 December 2026
+
+- `labs/forehead-emg/` Analyze your forehead EMG (Labs 5, 7, 8 and 9): reads Spike Recorder .wav + events and .nwb files, or a synthetic recording of the Lab 7 protocol with known activation. Filters and removes detected mains peaks, compares spectra at rest and under each load, computes tension by block and load (dB relative to rest, as on Your EMG, and % of a maximal frown from the calibration), first against second half of each block, and the envelope's autocorrelation with a task-against-rest test that counts blocks instead of samples.
+- `labs/eog-vs-emg/` EOG and EMG from one forehead pair: one wide-band forehead channel (.wav + events, .nwb, or a synthetic recording with eye movements, blinks, frowns, eyebrow raises, chewing and arithmetic). Mains peaks found and notched; a time–frequency map by Morlet wavelet convolution in the frequency domain, normalized to rest; signal-to-noise of muscle against rest, eye movements and blinks by frequency; a search over all bands for the one that best separates muscle; three envelopes compared for selectivity and blink-locked leakage; an optional blink mask from a blink detector; and the leakage tested against shifted alignments.
+- `assets/js/biosignal.js`: wavelet power, RMS envelope, bin means, mains detection and notches, and the two synthetic forehead recordings. Linked from the Labs index and the Lab 5, 7 and 9 pages.
+- Forehead recordings now use one channel: two contacts on the forehead with the ground on the mastoid process. Labs 5, 6 and 7, the file log list and both synthetic recordings were changed to match (no brow-pair second channel, no cheek monitor).
+
 ## Lab analysis pages for EKG and EOG — 15 December 2026
 
 - New pages that read students' own Spike Recorder files in the browser: the older .wav plus `-events.txt` pair, or a Spike Recorder 4 `.nwb` file (several series, any rate). Each also opens with a synthetic recording that has known answers.

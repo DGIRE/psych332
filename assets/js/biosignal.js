@@ -161,14 +161,63 @@ function biquad(type, f0, fs, Q = Math.SQRT1_2) {
 }
 function run(x, [b0, b1, b2, a1, a2]) { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const x0 = x[0] || 0; x1 = x2 = x0; y1 = y2 = (b0 + b1 + b2) / (1 + a1 + a2) * x0 || 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; }
 function filtfilt(x, coef) { return run(run(x, coef).reverse(), coef).reverse(); }
-/** Zero-phase filtering: { hp, lp (Hz), notch: true for 60/120/180 Hz }. */
-export function clean(x, fs, { hp = 0, lp = 0, notch = false } = {}) {
+/** Zero-phase filtering: { hp, lp (Hz), notch: true for 60/120/180 Hz, notchTo: highest mains harmonic to remove (Hz) }. */
+export function clean(x, fs, { hp = 0, lp = 0, notch = false, notchTo = 180, mains = 60 } = {}) {
   let y = x;
   if (hp > 0) y = filtfilt(y, biquad('hp', hp, fs));
   if (lp > 0 && lp < fs / 2) y = filtfilt(filtfilt(y, biquad('lp', lp, fs)), biquad('lp', lp, fs));
-  if (notch) for (const h of [60, 120, 180]) if (h < fs / 2 - 1) y = filtfilt(y, biquad('notch', h, fs, 12));
+  if (notch) for (let h = mains; h <= notchTo + 1; h += mains) if (h < fs / 2 - 1) y = filtfilt(y, biquad('notch', h, fs, 12));
   return y === x ? Float32Array.from(x) : y;
 }
+/** Zero-phase notch filters at each listed frequency (Hz). */
+export function notchAt(x, fs, freqs, Q = 15) { let y = x; for (const f of freqs) if (f > 0 && f < fs / 2 - 1) y = filtfilt(y, biquad('notch', f, fs, Q)); return y === x ? Float32Array.from(x) : y; }
+/** Mains harmonics standing out of a spectrum: those whose power exceeds the median of the surrounding 20 Hz by minDb. */
+export function findMains(x, fs, { mains = 60, upTo = 500, minDb = 6 } = {}) {
+  const W = welch(x, fs, 2), df = W.f[1] - W.f[0], out = [];
+  for (let h = mains; h <= Math.min(upTo, fs / 2 - 5); h += mains) {
+    const k = Math.round(h / df); let pk = 0; for (let j = k - 2; j <= k + 2; j++) pk = Math.max(pk, W.p[j] || 0);
+    const nb = []; for (let j = k - Math.round(10 / df); j <= k + Math.round(10 / df); j++) if (Math.abs(j - k) > 3 && W.p[j] != null) nb.push(W.p[j]);
+    const db = 10 * Math.log10(pk / (median(nb) || 1e-30)); if (db >= minDb) out.push({ f: h, db });
+  }
+  return out;
+}
+/** Moving RMS envelope over a centered window of winSec seconds. */
+export function rmsEnvelope(x, fs, winSec = 0.1) {
+  const n = x.length, w = Math.max(1, Math.round(winSec * fs)), h = w >> 1, out = new Float32Array(n), c = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) c[i + 1] = c[i] + x[i] * x[i];
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - h), b = Math.min(n, a + w); out[i] = Math.sqrt(Math.max(0, (c[b] - c[a]) / (b - a))); }
+  return out;
+}
+/** Mean of x in consecutive bins of binSec seconds: returns { t (bin centers, s), v }. */
+export function binMeans(x, fs, binSec, t0 = 0) {
+  const w = Math.max(1, Math.round(binSec * fs)), nb = Math.floor(x.length / w), t = new Float64Array(nb), v = new Float32Array(nb);
+  for (let b = 0; b < nb; b++) { let s = 0; for (let i = b * w; i < (b + 1) * w; i++) s += x[i]; v[b] = s / w; t[b] = t0 + (b + 0.5) * w / fs; }
+  return { t, v };
+}
+/**
+ * Time–frequency power by convolution with complex Morlet wavelets, done in the frequency domain:
+ * one FFT of the signal, then for each frequency a multiplication by the wavelet's (Gaussian) spectrum
+ * and one inverse FFT. Power is averaged into bins of binSec seconds.
+ * Returns { f, t, P } where P[k] is a Float32Array of power over time bins for frequency f[k].
+ */
+export async function morletPower(x, fs, freqs, { cycles = 7, binSec = 0.1, onProgress } = {}) {
+  const n = x.length, N = nextPow2(n), m = mean(x), X = new Float64Array(N), Xi = new Float64Array(N);
+  for (let i = 0; i < n; i++) X[i] = x[i] - m;
+  fftFast(X, Xi);
+  const w = Math.max(1, Math.round(binSec * fs)), nb = Math.floor(n / w), P = [], re = new Float64Array(N), im = new Float64Array(N);
+  for (let k = 0; k < freqs.length; k++) {
+    const f0 = freqs[k], sf = f0 / cycles; // spectral SD of the wavelet (Hz)
+    re.fill(0); im.fill(0);
+    for (let j = 0; j <= N / 2; j++) { const f = j * fs / N, g = Math.exp(-0.5 * ((f - f0) / sf) ** 2); if (g < 1e-6) continue; re[j] = 2 * X[j] * g; im[j] = 2 * Xi[j] * g; }
+    fftFast(re, im, true);
+    const row = new Float32Array(nb);
+    for (let b = 0; b < nb; b++) { let s = 0; for (let i = b * w; i < (b + 1) * w; i++) s += re[i] * re[i] + im[i] * im[i]; row[b] = s / w; }
+    P.push(row);
+    if (onProgress && k % 4 === 3) { onProgress((k + 1) / freqs.length); await new Promise(r => setTimeout(r, 0)); }
+  }
+  return { f: freqs, t: Array.from({ length: nb }, (_, b) => (b + 0.5) * w / fs), P };
+}
+export function logFreqs(lo, hi, n) { return Array.from({ length: n }, (_, i) => lo * Math.pow(hi / lo, i / (n - 1))); }
 /** Downsample to at most `target` Hz (anti-aliased), keeping an integer factor. */
 export function toRate(ch, target) {
   const q = Math.floor(ch.fs / target);
@@ -188,6 +237,24 @@ export function fft(re, im, inv = false) {
   for (let len = 2; len <= n; len <<= 1) {
     const ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang);
     for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr; re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+// A faster in-place radix-2 FFT with cached bit-reversal and twiddle tables, for long signals.
+const FFTC = new Map();
+function fftFast(re, im, inv = false) {
+  const n = re.length; let T = FFTC.get(n);
+  if (!T) { const rev = new Uint32Array(n), bits = Math.log2(n); for (let i = 0; i < n; i++) { let r = 0, v = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (v & 1); v >>= 1; } rev[i] = r; }
+    const c = new Float64Array(n / 2), s = new Float64Array(n / 2); for (let k = 0; k < n / 2; k++) { c[k] = Math.cos(2 * Math.PI * k / n); s[k] = Math.sin(2 * Math.PI * k / n); }
+    T = { rev, c, s }; FFTC.clear(); FFTC.set(n, T); }
+  const { rev, c, s } = T, sg = inv ? 1 : -1;
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1, step = n / len;
+    for (let i = 0; i < n; i += len) for (let k = 0; k < half; k++) {
+      const wr = c[k * step], wi = sg * s[k * step], a = i + k, b = a + half, tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+      re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+    }
   }
   if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
 }
@@ -441,4 +508,116 @@ export function synthBoth({ dur = 120, fs = 500, seed = 5 } = {}) {
   return { name: 'Synthetic simultaneous EKG and EOG', format: 'synthetic', synthetic: true,
     channels: [ek.channels[0], eo.channels[0], eo.channels[1]], events: eo.events, markerNames: EOG_MARKERS, truth: ek.truth, eogTruth: eo.truth,
     notes: ['Channel 1 is the EKG; channels 2 and 3 are the EOG, which picks up 4% of the heartbeat through the body, as real head electrodes do.'] };
+}
+
+// ---------------------------------------------------------------- forehead recordings
+/** Band-limited muscle noise (motor-unit interference pattern), unit RMS: white noise through 25–300 Hz. */
+function emgNoise(n, fs, r) {
+  let x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = randn(r);
+  x = run(run(x, biquad('hp', 25, fs)), biquad('hp', 25, fs)); x = run(run(x, biquad('lp', 300, fs)), biquad('lp', 160, fs, 0.9));
+  const s = sd(x) || 1; for (let i = 0; i < n; i++) x[i] /= s; return x;
+}
+/** An AR(1) process with time constant tau (s) and unit SD. */
+function slowAR(n, fs, tau, r) { const a = Math.exp(-1 / (tau * fs)), g = Math.sqrt(1 - a * a), y = new Float32Array(n); let v = 0; for (let i = 0; i < n; i++) { v = a * v + g * randn(r); y[i] = v; } return y; }
+function mainsAt(t, a60, a120 = 0, a180 = 0) { return a60 * Math.sin(2 * Math.PI * 60 * t) + a120 * Math.sin(2 * Math.PI * 120 * t + 0.7) + a180 * Math.sin(2 * Math.PI * 180 * t + 1.9); }
+export const TASK_MARKERS = { 0: 'rest', 9: 'calibration', 1: 'load 1 (easy)', 2: 'load 2 (medium)', 3: 'load 3 (hard)' };
+/**
+ * Synthetic forehead task EMG following the Lab 7 protocol (shortened): rest, calibration (three maximal
+ * frowns, an eyebrow raise, a smile), six task blocks (easy, medium, hard, hard, medium, easy) each followed by
+ * rest, then rest. One channel: two contacts on the forehead, ground on the mastoid. Recorded through the
+ * SpikerBox's 20–500 Hz filter, so only the fast edges of blinks get through. Truth gives each block's activation in dB.
+ */
+export function synthForeheadTask({ fs = 2000, seed = 21, block = 40, restBlock = 20 } = {}) {
+  const r = rng(seed), plan = [['0', 40], ['9', 26]];
+  ['1', '2', '3', '3', '2', '1'].forEach(k => { plan.push([k, block]); plan.push(['0', restBlock]); });
+  plan.push(['0', 30]);
+  const dur = plan.reduce((s, p) => s + p[1], 0), n = Math.round(dur * fs);
+  const LOAD_DB = { '0': 0, '1': 3.5, '2': 6.5, '3': 9.5 };   // brow activation relative to rest
+  const act = new Float32Array(n), events = [], truth = [];
+  let t = 0, nth = { '1': 0, '2': 0, '3': 0 };
+  for (const [k, d] of plan) {
+    events.push({ t, label: k });
+    let db = LOAD_DB[k] ?? 0;
+    if (k in nth) { db += nth[k] === 0 ? 1.2 : 0; nth[k]++; }               // the first block of each load: novelty
+    if (k !== '9') truth.push({ t0: t, t1: t + d, code: k, db });
+    for (let i = Math.round(t * fs); i < Math.round((t + d) * fs) && i < n; i++) { act[i] = Math.pow(10, db / 20); }
+    t += d;
+  }
+  // calibration: three maximal frowns, an eyebrow raise, a smile (seconds from the calibration marker)
+  const cal = events.find(e => e.label === '9').t, CAL = [[2, 2.5, 14, 'maximal frown'], [7, 2.5, 13, 'maximal frown'], [12, 2.5, 14.5, 'maximal frown'], [17, 2.5, 9, 'eyebrow raise'], [22, 2.5, 1.6, 'smile']];   // a smile barely reaches the forehead
+  for (const [a, d, brow, kind] of CAL) {
+    truth.push({ t0: cal + a, t1: cal + a + d, code: 'cal', kind, browX: brow });
+    for (let i = Math.round((cal + a) * fs); i < Math.round((cal + a + d) * fs); i++) { const u = (i / fs - cal - a) / d, e = Math.min(1, u / 0.12, (1 - u) / 0.12); act[i] = 1 + (brow - 1) * e; }
+  }
+  // slow fluctuation of tension (about 10% in amplitude, seconds-long), and fatigue within each task block
+  const fl = slowAR(n, fs, 3, r);
+  for (let i = 0; i < n; i++) act[i] *= Math.exp(0.1 * fl[i]);
+  for (const b of truth.filter(q => q.code in nth)) for (let i = Math.round(b.t0 * fs); i < Math.round(b.t1 * fs); i++) act[i] *= 1 - 0.12 * (i / fs - b.t0) / (b.t1 - b.t0);
+  const e1 = emgNoise(n, fs, r), e2 = emgNoise(n, fs, r), brow = new Float32Array(n);
+  const REST_UV = 3.2; // brow EMG at rest, µV RMS
+  for (let i = 0; i < n; i++) brow[i] = REST_UV * act[i] * e1[i];
+  // blinks: an EOG transient plus a short orbicularis burst; fewer blinks during hard blocks
+  let tb = 1;
+  while (tb < dur - 1) {
+    const i0 = Math.round(tb * fs), A = 180 + 40 * randn(r);
+    for (let k = 0; k < 0.45 * fs && i0 + k < n; k++) { const u = k / fs, s = (u / 0.09) ** 2 * Math.exp(2 - 2 * u / 0.09); brow[i0 + k] += A * s; }
+    for (let k = 0; k < 0.12 * fs && i0 + k < n; k++) brow[i0 + k] += 2.2 * REST_UV * e2[(i0 + k + 777) % n] * Math.sin(Math.PI * k / (0.12 * fs));
+    const cur = truth.find(q => q.code in LOAD_DB && tb >= q.t0 && tb < q.t1);
+    tb += (cur && cur.code === '3' ? 5.5 : 3.5) * (0.4 + 1.2 * r());
+  }
+  const drift = slowAR(n, fs, 8, r);
+  for (let i = 0; i < n; i++) { const tt = i / fs; brow[i] += 60 * drift[i] + mainsAt(tt, 9, 2.5, 4) + 1.2 * randn(r); }
+  // the SpikerBox's custom 20–500 Hz filter
+  const hw = x => run(run(run(x, biquad('hp', 20, fs)), biquad('hp', 20, fs)), biquad('lp', 500, fs));
+  return { name: 'Synthetic forehead task EMG (Lab 7 protocol, shortened)', format: 'synthetic', synthetic: true,
+    channels: [{ name: 'Forehead pair (ground on mastoid)', fs, t0: 0, data: hw(brow), unit: 'µV' }],
+    events, markerNames: TASK_MARKERS, truth,
+    notes: [`One pair of contacts on the forehead, ground on the mastoid. Rest, calibration, six ${block}-s task blocks (easy, medium, hard, hard, medium, easy) each followed by ${restBlock} s of rest; ${dur} s at ${fs} Hz through a 20–500 Hz filter. True forehead muscle activation: load 1 +3.5 dB, load 2 +6.5 dB, load 3 +9.5 dB above rest, plus 1.2 dB extra in the first block of each load.`] };
+}
+export const FOREHEAD_MARKERS = { 0: 'rest', 1: 'mental arithmetic', 3: 'look up', 4: 'look down', 5: 'blink', 6: 'frown', 7: 'raise eyebrows', 8: 'chew' };
+/**
+ * Synthetic recording from one electrode pair on the forehead, through a wide filter so that both EOG and EMG
+ * are present: rest, vertical eye movements, blinks on cue, frowns, eyebrow raises, chewing and a block of
+ * mental arithmetic (ground on the mastoid), with spontaneous blinks throughout, slow electrode drift, mains and its harmonics,
+ * a little alpha and the heartbeat. Truth lists every event and the true muscle activation.
+ */
+export function synthForeheadPair({ fs = 2000, seed = 31 } = {}) {
+  const r = rng(seed), events = [], truth = [], segs = [];
+  let t = 0; const mark = (code, tt) => events.push({ t: tt, label: code });
+  mark('0', t); segs.push(['rest', t, t + 15]); t += 15;
+  for (let i = 0; i < 16; i++) { const c = i % 2 ? '4' : '3'; mark(c, t); truth.push({ t: t + 0.25 + 0.05 * randn(r), kind: c === '3' ? 'look up' : 'look down', code: c }); t += 2.2; }
+  mark('0', t); segs.push(['rest', t, t + 6]); t += 6;
+  for (let i = 0; i < 10; i++) { mark('5', t); truth.push({ t: t + 0.3 + 0.05 * randn(r), kind: 'blink', code: '5', cued: true }); t += 2.2; }
+  mark('0', t); segs.push(['rest', t, t + 6]); t += 6;
+  for (let i = 0; i < 6; i++) { mark('6', t); truth.push({ t: t + 0.25, t1: t + 2.25, kind: 'frown', code: '6', x: 9 }); t += 4; }
+  for (let i = 0; i < 6; i++) { mark('7', t); truth.push({ t: t + 0.25, t1: t + 2.25, kind: 'raise eyebrows', code: '7', x: 7 }); t += 4; }
+  mark('0', t); segs.push(['rest', t, t + 8]); t += 8;
+  mark('8', t); truth.push({ t: t + 0.3, t1: t + 12, kind: 'chew', code: '8', x: 5 }); t += 12.5;
+  mark('0', t); segs.push(['rest', t, t + 8]); t += 8;
+  mark('1', t); truth.push({ t: t + 0.5, t1: t + 30, kind: 'mental arithmetic', code: '1', x: 2.2 }); t += 30.5;
+  mark('0', t); segs.push(['rest', t, t + 15]); t += 15;
+  const dur = Math.ceil(t), n = Math.round(dur * fs), x = new Float32Array(n);
+  // eye position (vertical, degrees): look up / look down, return to center after 1.2 s
+  const pos = new Float32Array(n);
+  for (const e of truth.filter(q => q.code === '3' || q.code === '4')) { const tgt = e.code === '3' ? 12 : -12; for (let i = Math.round(e.t * fs); i < Math.round((e.t + 1.2) * fs); i++) { const u = (i / fs - e.t) / 0.04; pos[i] = tgt * Math.min(1, 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, u))); } for (let i = Math.round((e.t + 1.2) * fs); i < Math.round((e.t + 1.25) * fs); i++) pos[i] = tgt * (1 - (i / fs - e.t - 1.2) / 0.05); }
+  const gaze = slowAR(n, fs, 2.5, r);   // the eyes also wander slowly up and down (about 3 degrees)
+  for (let i = 0; i < n; i++) x[i] = 9 * (pos[i] + 3 * gaze[i]);
+  // spontaneous blinks at rest and during arithmetic (fewer), none during cued blocks of other events
+  const busy = tt => truth.some(q => q.code !== '5' && tt > q.t - 0.5 && tt < (q.t1 || q.t + 1.4));
+  for (let tb = 1.5; tb < dur - 1; tb += 2.5 + 3 * r()) { if (!busy(tb) && !(truth.find(q => q.code === '1' && tb > q.t && tb < q.t1) && r() < 0.5)) truth.push({ t: tb, kind: 'blink', code: '5', cued: false }); }
+  const emgAct = new Float32Array(n).fill(1);
+  for (const e of truth.filter(q => q.x)) for (let i = Math.round(e.t * fs); i < Math.round(e.t1 * fs) && i < n; i++) { const u = (i / fs - e.t) / (e.t1 - e.t), env = Math.min(1, u / 0.06, (1 - u) / 0.06); emgAct[i] = 1 + (e.x - 1) * env; }
+  const fl = slowAR(n, fs, 2.5, r); for (let i = 0; i < n; i++) emgAct[i] *= Math.exp(0.1 * fl[i]);
+  const em = emgNoise(n, fs, r), REST_UV = 3;
+  for (let i = 0; i < n; i++) x[i] += REST_UV * emgAct[i] * em[i];
+  // chewing: the temporalis and masseter are far away, so their EMG is weaker and the jaw moves the electrodes
+  const chew = truth.find(q => q.code === '8'); for (let i = Math.round(chew.t * fs); i < Math.round(chew.t1 * fs); i++) x[i] += 25 * Math.sin(2 * Math.PI * 1.4 * (i / fs - chew.t)) ** 3;
+  for (const b of truth.filter(q => q.code === '5')) { const i0 = Math.round(b.t * fs), A = 210 + 45 * randn(r); for (let k = 0; k < 0.45 * fs && i0 + k < n; k++) { const u = k / fs, s = (u / 0.09) ** 2 * Math.exp(2 - 2 * u / 0.09); x[i0 + k] += A * s; } for (let k = 0; k < 0.12 * fs && i0 + k < n; k++) x[i0 + k] += 2.5 * REST_UV * em[(i0 + k + 4321) % n] * Math.sin(Math.PI * k / (0.12 * fs)); }
+  const drift = slowAR(n, fs, 10, r), al = slowAR(n, fs, 0.4, r), ekg = synthEKG({ dur, fs, seed: seed + 1 }).channels[0].data;
+  for (let i = 0; i < n; i++) { const tt = i / fs; x[i] += 80 * drift[i] + 3 * (1 + 0.5 * al[i]) * Math.sin(2 * Math.PI * 10 * tt) + mainsAt(tt, 22, 4, 7) + 0.02 * ekg[i] + 1.2 * randn(r); }
+  const y = run(x, biquad('hp', 0.3, fs));   // a wide hardware band (0.3 Hz and up)
+  return { name: 'Synthetic forehead pair: EOG and EMG together', format: 'synthetic', synthetic: true,
+    channels: [{ name: 'Forehead pair (ground on mastoid), wide band', fs, t0: 0, data: y, unit: 'µV' }],
+    events, markerNames: FOREHEAD_MARKERS, truth: truth.sort((a, b) => a.t - b.t),
+    notes: [`One pair of contacts on the forehead, ground on the mastoid, recorded from 0.3 Hz up, ${dur} s at ${fs} Hz: rest, 16 looks up and down, 10 cued blinks, 6 frowns, 6 eyebrow raises, 12 s of chewing and 30 s of mental arithmetic, with spontaneous blinks throughout.`] };
 }
