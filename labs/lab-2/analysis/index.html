@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze your EKG: heartbeats and temporal correlation &middot; PSYCH 332</title>
+<meta name="description" content="Load your Lab 2 EKG (Spike Recorder .wav with events, or .nwb) or a synthetic one: autocorrelogram, threshold-triggered heartbeats, beat shapes sorted with PCA, UMAP and a clustergram, the spectrum, and what averaging can remove.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+<style>
+.loader{border-color:rgba(255,212,122,.4)}.loader.drop{outline:2px dashed #ffd47a}
+.filebtn{display:inline-block;border:1px solid rgba(130,170,210,.5);border-radius:8px;padding:6px 12px;cursor:pointer;color:#cfe2f3;background:rgba(40,100,160,.25)}
+.filebtn:hover{background:rgba(40,100,160,.45)}.filebtn input{display:none}
+.small{font-size:.84rem}input[type=number]{background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 6px}
+.js-plotly-plot{width:100%}.two>div{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+caption{padding:6px 0;font-size:.84rem}
+</style>
+  <script src="../../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script type="module" src="../../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../">Labs</a><span class="bc-sep">&#8250;</span><a href="../">Lab 2: EKG</a><span class="bc-sep">&#8250;</span><span class="bc-current">Analyze your EKG</span></nav>
+<div class="hero">
+  <div class="overline">Lab 2 &middot; Module 1 &middot; analysis page</div>
+  <h1>Analyze your EKG: heartbeats and temporal correlation</h1>
+  <p>Load your Lab 2 EKG (Spike Recorder .wav with events, or .nwb) or a synthetic one: autocorrelogram, threshold-triggered heartbeats, beat shapes sorted with PCA, UMAP and a clustergram, the spectrum, and what averaging can remove.</p>
+  <div class="meta"><span class="chip">Reads Spike Recorder .wav + events and .nwb files</span><span class="chip">Synthetic recording with known answers</span><span class="chip">Everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>What this page does</h2>
+  <p>It takes an EKG recording, yours or a synthetic one, and asks one question in several ways: <strong>how much does the signal now depend on the signal a moment ago?</strong> That is temporal correlation, and it decides how many independent observations a recording really holds, what an average can and cannot remove, and whether two signals that look related really are.</p>
+  <ol>
+    <li>Look at the recording and clean it.</li>
+    <li>Measure its autocorrelation: the heartbeat's temporal dependency waveform.</li>
+    <li>Capture each heartbeat with a threshold trigger, as Spike Recorder's threshold mode does, and average them.</li>
+    <li>Sort the captured beats into groups by shape (PCA, UMAP, clustergram).</li>
+    <li>Look at the spectrum, and at what averaging can and cannot remove.</li>
+  </ol>
+  <p class="muted">The synthetic recordings have known answers: about 5% ectopic beats (early, wide beats from the ventricles), two movement artifacts, breathing, muscle noise and mains hum. Use them first, then load your own Lab 2 files.</p>
+</div>
+
+<div class="fig loader" id="load"></div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>The recording</h2>
+  <div class="fig">
+    <div class="controls">
+      <label>High-pass <select id="hp"><option value="0">off</option><option value="0.5" selected>0.5 Hz (removes breathing drift)</option><option value="1">1 Hz</option></select></label>
+      <label>Low-pass <select id="lp"><option value="0">off</option><option value="40" selected>40 Hz (removes muscle noise)</option></select></label>
+      <label><input type="checkbox" id="notch" checked> Notch 60 Hz</label>
+      <label><input type="checkbox" id="showRaw"> Show unfiltered</label>
+    </div>
+    <div id="trace"></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>The autocorrelogram: how the signal depends on itself</h2>
+  <p>Slide a copy of the recording past itself and, at each delay (lag), measure how alike the two are. The result is the <strong>autocorrelation function</strong>. For the heart it is itself a waveform: a sharp peak at lag 0 (each sample matches itself), a dip, and new peaks every heartbeat, because the signal repeats.</p>
+  <div class="fig">
+    <div class="controls"><label>Lags up to <select id="maxLag"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="8">8 s</option></select></label></div>
+    <div id="acf"></div>
+    <div class="statrow" id="acfStats"></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Why do the peaks get smaller at longer lags?</summary><p>Because the heart is not a metronome. If every interval were identical, the peak at two beats would be as tall as the peak at one. Breathing speeds the heart up and slows it down (respiratory sinus arrhythmia), and the beat-to-beat timing wanders, so the further apart two beats are, the less exactly they line up. Compare the synthetic recording at rest (more variable, faster decay) with the one after climbing stairs.</p></details>
+  <details class="think"><summary>What does the gray shuffled line show?</summary><p>The same samples in random order. The values, mean and spread are identical, but every sample is now independent of its neighbors, so the autocorrelation drops to zero after lag 0. Every difference between the two lines is temporal structure: information about the signal that is in its order, not in its values.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Threshold-triggered capture of each heartbeat</h2>
+  <p>Spike Recorder's threshold mode starts a sweep whenever the signal crosses a line you set. Here each crossing is moved to the nearby peak, and a window around it is cut out. The refractory period stops one beat from triggering twice.</p>
+  <div class="fig">
+    <div class="controls">
+      <label>Threshold <input type="range" id="thr" min="2" max="20" step="0.5" value="6"> <span id="thrL"></span></label>
+      <label>Polarity <select id="pol"><option value="auto">automatic</option><option value="1">upward peaks</option><option value="-1">downward peaks</option></select></label>
+      <label>Refractory <input type="range" id="ref" min="150" max="700" step="10" value="300"> <span id="refL"></span></label>
+    </div>
+    <div id="trig"></div>
+    <div class="two"><div><div class="maphead">Every captured beat (gray) and their average (blue, ± 1 SD)</div><div id="beats"></div></div><div><div class="maphead">Autocorrelogram of the trigger times</div><div id="eacg"></div></div></div>
+    <div class="statrow" id="trigStats"></div>
+    <div class="readout" id="ro3"></div>
+  </div>
+  <div class="two">
+    <div><div class="maphead">Interval between beats, beat by beat</div><div id="tach"></div></div>
+    <div><div class="maphead">Each interval against the next (Poincaré plot)</div><div id="poinc"></div></div>
+  </div>
+  <div class="readout" id="roRR"></div>
+  <details class="think"><summary>The trigger-time autocorrelogram and the signal autocorrelogram have peaks in the same places. Why?</summary><p>Both ask how likely the heart is to be at the same point of its cycle a given time later. The signal version uses every sample, so it also carries the beat's shape; the trigger version keeps only the timing, which is exactly what spike-train autocorrelograms show for neurons in Module 2.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>Sorting beats by shape</h2>
+  <p>Not every trigger is a normal beat. Ectopic beats start in the ventricles and look wide and tall; a movement can cross the threshold too. Each captured window becomes a point: PCA and UMAP place similar shapes near each other, and the clustergram shows how strongly each waveform correlates with every other one, ordered by a clustering tree.</p>
+  <div class="fig" id="cluster"></div>
+  <details class="think"><summary>Why compare shape only?</summary><p>A beat recorded during a deep breath can be larger without being different. Scaling every waveform to the same size before comparing makes the groups about shape (where the deflections are), not amplitude. Switch to "shape and size" and watch what changes.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5</div>
+  <h2>The spectrum: the same information, seen by frequency</h2>
+  <p>The power spectrum and the autocorrelation are two views of the same thing (they are a Fourier-transform pair). A signal that repeats every heartbeat puts its power at the heart rate and its whole-number multiples; slow drift from breathing sits below 0.5 Hz; mains hum is a narrow line at 60 Hz.</p>
+  <div class="fig">
+    <div class="controls"><label><input type="checkbox" id="specLog" checked> Log frequency axis</label><label><input type="checkbox" id="specRaw" checked> Before filtering</label></div>
+    <div id="spec"></div>
+    <div class="readout" id="ro5"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 6</div>
+  <h2>What averaging can and cannot remove</h2>
+  <p>Averaging N beats shrinks the noise by √N <em>only if the noise is independent from beat to beat</em>. Here each average of N beats is compared with the average of all the typical beats, twice: once with N <strong>neighboring</strong> beats, once with N beats <strong>chosen at random</strong> from the whole recording. If neighboring beats share noise, their average stays further from the truth.</p>
+  <div class="fig">
+    <div class="controls"><label><input type="checkbox" id="drift"> Leave the slow drift in (cut the beats from the signal without the high-pass filter)</label></div>
+    <div id="avgGain"></div>
+    <div class="readout" id="ro6"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Tick “Leave the slow drift in”. Electrode drift lasts tens of seconds, so neighboring beats share it: the orange curve (neighbors) pulls away from the green one (random beats). Untick it and the two come together. Then try turning the high-pass filter in Step 1 off and watch the threshold trigger in Step 3 start missing beats as the baseline wanders.</p></div>
+</div>
+
+<div class="prep">
+  <h2>The core idea: temporal correlation</h2>
+  <ul id="summary"></ul>
+  <p>See also: <a href="../../lab-3/analysis/">Analyze your EOG</a> · <a href="../../ekg-vs-eog/">EKG and EOG compared</a> · <a href="../../../lessons/space-and-time/">Lesson: when the usual statistics break</a> · <a href="../../../learn/signal-processing/">Tutorial: signal processing</a></p>
+</div>
+
+<div class="lnav"><a href="../">&larr; Lab 2: EKG</a><a href="../../lab-3/analysis/">Analyze your EOG &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../../labs/">all labs</a> &middot; <a href="../../../labs/files-and-naming/">recording files and naming</a> &middot; <a href="../../../lessons/space-and-time/">space and time lesson</a></p>
+</div>
+</div>
+<script type="module">
+import * as B from '../../../assets/js/biosignal.js';
+import { $, plot, decimate, line, band, loader, clusterPanel, f2, pq, PAL, esc } from '../../../assets/js/labui.js';
+
+let REC = null, RAW = null, X = null, FS = 1000, TR = null, ACFR = null, LASTA = null, LASTT = null;
+const unitOf = () => RAW.unit;
+
+function cleanNow() {
+  X = B.clean(RAW.data, RAW.fs, { hp: +$('hp').value, lp: +$('lp').value, notch: $('notch').checked });
+}
+function polarity() {
+  const v = $('pol').value; if (v !== 'auto') return +v;
+  const s = Array.from(X).sort((a, b) => a - b), m = s[s.length >> 1];
+  return (s[Math.floor(0.999 * (s.length - 1))] - m) >= (m - s[Math.floor(0.001 * (s.length - 1))]) ? 1 : -1;
+}
+const robustSD = x => { const m = B.median(x); return 1.4826 * B.median(Array.from(x, v => Math.abs(v - m))) || B.sd(x); };
+
+function step1() {
+  const show = Math.min(X.length, Math.round(12 * FS)), tr = [];
+  if ($('showRaw').checked) { const r = decimate(RAW.data.subarray(0, show), FS, RAW.offset || 0); tr.push(line(r.t, r.y, '#5f7a94', 'unfiltered', 1)); }
+  const d = decimate(X.subarray(0, show), FS, RAW.offset || 0); tr.push(line(d.t, d.y, '#6fc3ff', 'filtered', 1.3));
+  plot('trace', tr, { height: 280, xaxis: { title: 'time (s)' }, yaxis: { title: unitOf() }, showlegend: $('showRaw').checked });
+  $('ro1').innerHTML = `${esc(RAW.name)} · ${(X.length / FS).toFixed(1)} s at ${FS} Hz${RAW.fsOrig && RAW.fsOrig !== FS ? ` (recorded at ${RAW.fsOrig} Hz; analyzed at ${FS} Hz, which keeps everything below ${FS * 0.4} Hz)` : ''}. The first 12 s are shown; drag to zoom, double-click to reset.`;
+}
+
+function step2() {
+  const L = Math.round(+$('maxLag').value * FS), r = B.acf(X, L); ACFR = r;
+  const sh = Float32Array.from(X), rr = B.rng(5); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); const t = sh[i]; sh[i] = sh[j]; sh[j] = t; }
+  const rs = B.acf(sh, L), lags = Array.from(r, (_, k) => k / FS);
+  // heart period = tallest ACF peak between 0.3 and 2 s
+  let pk = -1; for (let k = Math.round(0.3 * FS); k < Math.min(r.length - 1, Math.round(2 * FS)); k++) if (r[k] > r[k - 1] && r[k] >= r[k + 1] && (pk < 0 || r[k] > r[pk])) pk = k;
+  const peaks = []; if (pk > 0) for (let m = 1; m * pk < r.length - 2; m++) { let b = m * pk; for (let k = Math.max(1, b - Math.round(0.15 * FS)); k < Math.min(r.length - 1, b + Math.round(0.15 * FS)); k++) if (r[k] > r[b]) b = k; peaks.push([b / FS, r[b]]); }
+  const sym = a => [...Array.from(a).reverse(), ...Array.from(a).slice(1)], xs = [...lags.slice().reverse().map(v => -v), ...lags.slice(1)];
+  const tr = [line(xs, sym(rs), '#7d8a99', 'shuffled samples', 1.2), line(xs, sym(r), '#6fc3ff', 'your recording', 1.6),
+    { type: 'scatter', mode: 'markers', x: peaks.map(p => p[0]), y: peaks.map(p => p[1]), marker: { color: '#ffd47a', size: 8 }, name: 'peaks at whole numbers of beats', hovertemplate: 'lag %{x:.3f} s: r = %{y:.2f}<extra></extra>' }];
+  plot('acf', tr, { height: 330, showlegend: true, xaxis: { title: 'lag (s): how far apart the two samples are' }, yaxis: { title: 'autocorrelation r', range: [-0.6, 1.05] } });
+  const dec = B.decorr(r) / FS, tau = B.tauInt(r), neff = X.length / tau, hr = pk > 0 ? 60 / (pk / FS) : NaN;
+  $('acfStats').innerHTML = `<div class="stat"><div class="big">${f2(pk / FS, 3)} s</div><div class="lab">heart period (first repeat), ${f2(hr, 0)} beats/min</div></div>
+    <div class="stat"><div class="big">${(dec * 1000).toFixed(0)} ms</div><div class="lab">until two samples are mostly unrelated (r &lt; 1/e)</div></div>
+    <div class="stat"><div class="big">${Math.round(neff).toLocaleString()}</div><div class="lab">independent samples, out of ${X.length.toLocaleString()}</div></div>`;
+  $('ro2').innerHTML = `Peak heights at 1, 2 and 3 beats: ${peaks.slice(0, 3).map(p => f2(p[1])).join(', ')}. The integrated autocorrelation time is ${f2(tau / FS * 1000, 0)} ms: on average every ${f2(tau, 0)} consecutive samples carry about one sample's worth of new information, so a test that treated all ${X.length.toLocaleString()} samples as independent would be wildly overconfident.`;
+  LASTA = { pk, hr, dec, tau, neff, peaks }; return LASTA;
+}
+
+function step3() {
+  const pol = polarity(), sdv = robustSD(X), m = B.median(X), k = +$('thr').value, thr = m + pol * k * sdv, ref = +$('ref').value / 1000;
+  $('thrL').textContent = `${k} × noise SD (${f2(thr, 0)} ${unitOf()})`; $('refL').textContent = `${$('ref').value} ms`;
+  const idx = B.thresholdTriggers(X, FS, thr, { polarity: pol, refractory: ref, align: 0.08 });
+  const ep = B.epochs(X, FS, idx, 0.3, 0.5); TR = { idx: ep.idx, ep, pol, thr };
+  const off = RAW.offset || 0, show = Math.min(X.length, Math.round(15 * FS)), d = decimate(X.subarray(0, show), FS, off), shownT = ep.idx.filter(i => i < show);
+  plot('trig', [line(d.t, d.y, '#6fc3ff', 'filtered', 1.2), line([off, off + show / FS], [thr, thr], '#ffd47a', 'threshold', 1.5, { line: { color: '#ffd47a', dash: 'dash', width: 1.5 } }),
+    { type: 'scatter', mode: 'markers', x: shownT.map(i => off + i / FS), y: shownT.map(i => X[i]), marker: { color: '#e2793f', size: 8, symbol: 'triangle-down' }, name: 'triggers', hovertemplate: '%{x:.3f} s<extra>trigger</extra>' }],
+  { height: 260, xaxis: { title: 'time (s), first 15 s' }, yaxis: { title: unitOf() } });
+  if (!ep.data.length) { $('ro3').textContent = 'No beats crossed the threshold: lower it or switch the polarity.'; ['beats', 'eacg', 'tach', 'poinc'].forEach(i => plot(i, [], { height: 200 })); return null; }
+  const tt = ep.t, show2 = B.thin(ep.data.length, 150), tr = show2.map(i => ({ ...line(tt, Array.from(ep.data[i]), 'rgba(160,180,200,0.18)', '', 0.8), hoverinfo: 'skip' }));
+  const { mu } = B.avgSE(ep.data), sdr = tt.map((_, j) => B.sd(ep.data.map(r => r[j])));
+  tr.push(band(tt, mu.map((v, j) => v - sdr[j]), mu.map((v, j) => v + sdr[j]), 'rgba(78,154,216,0.25)'), line(tt, mu, '#4e9ad8', 'average', 2.4));
+  plot('beats', tr, { height: 300, xaxis: { title: 'time from the trigger (s)' }, yaxis: { title: unitOf() } });
+  // event autocorrelogram: all pairwise intervals up to 3 s
+  const times = ep.idx.map(i => i / FS), diffs = []; for (let i = 0; i < times.length; i++) for (let j = i + 1; j < times.length && times[j] - times[i] <= 3; j++) diffs.push(times[j] - times[i], -(times[j] - times[i]));
+  plot('eacg', [{ type: 'histogram', x: diffs, xbins: { start: -3, end: 3, size: 0.02 }, marker: { color: '#9ae08a' }, hovertemplate: 'lag %{x}: %{y} pairs<extra></extra>' }], { height: 300, xaxis: { title: 'time between two triggers (s)' }, yaxis: { title: 'number of pairs' }, bargap: 0 });
+  // RR intervals. Keep normal-to-normal intervals: drop any interval more than 20% from the median of
+  // its neighbors (the short-long pair around an ectopic beat, a missed beat or an extra trigger).
+  const rrAll = times.slice(1).map((t, i) => t - times[i]), rrT = times.slice(1).map(t => t + off);
+  const ok = rrAll.map((v, i) => { const nb = rrAll.slice(Math.max(0, i - 4), i + 5); return Math.abs(v - B.median(nb)) <= 0.2 * B.median(nb); });
+  const rr = rrAll.filter((_, i) => ok[i]), pairs = []; for (let i = 0; i + 1 < rrAll.length; i++) if (ok[i] && ok[i + 1]) pairs.push([rrAll[i], rrAll[i + 1]]);
+  const bad = rrAll.map((v, i) => ok[i] ? null : i).filter(v => v != null);
+  plot('tach', [line(rrT, rrAll.map(v => v * 1000), '#ffd47a', 'interval', 1.4, { mode: 'lines+markers', marker: { size: 4 } }),
+    { type: 'scatter', mode: 'markers', x: bad.map(i => rrT[i]), y: bad.map(i => rrAll[i] * 1000), marker: { color: '#e2793f', size: 9, symbol: 'x' }, name: 'left out', hovertemplate: '%{y:.0f} ms (left out)<extra></extra>' }],
+  { height: 260, xaxis: { title: 'time (s)' }, yaxis: { title: 'interval to the previous beat (ms)' } });
+  const r1 = pairs.length > 5 ? B.pearson(pairs.map(p => p[0]), pairs.map(p => p[1])) : NaN;
+  plot('poinc', [{ type: 'scatter', mode: 'markers', x: pairs.map(p => p[0] * 1000), y: pairs.map(p => p[1] * 1000), marker: { color: '#c9a0ff', size: 6, opacity: 0.8 }, hovertemplate: '%{x:.0f} → %{y:.0f} ms<extra></extra>' }], { height: 260, xaxis: { title: 'interval n (ms)' }, yaxis: { title: 'interval n + 1 (ms)', scaleanchor: 'x' } });
+  const n = rr.length, mrr = B.mean(rr), srr = B.sd(rr), neff = r1 > 0 ? Math.max(2, n * (1 - r1) / (1 + r1)) : n, hr = 60 / mrr;
+  const ci = (nn) => 1.96 * srr / Math.sqrt(nn), hrLo = nn => 60 / (mrr + ci(nn)), hrHi = nn => 60 / (mrr - ci(nn));
+  let truthTxt = '';
+  if (REC.synthetic && REC.truth) {
+    const tv = REC.truth.map(b => ({ ...b, t: b.t - off })).filter(b => b.t > 0.3 && b.t < X.length / FS - 0.5), hit = { normal: 0, ectopic: 0, artifact: 0 }, tot = { normal: 0, ectopic: 0, artifact: 0 };
+    tv.forEach(b => { tot[b.kind]++; if (times.some(t => Math.abs(t - b.t) < 0.06)) hit[b.kind]++; });
+    const fa = times.filter(t => !tv.some(b => Math.abs(t - b.t) < 0.06)).length;
+    truthTxt = ` Against the simulation's truth: ${hit.normal} of ${tot.normal} normal beats, ${hit.ectopic} of ${tot.ectopic} ectopic beats and ${hit.artifact} of ${tot.artifact} movement artifacts were captured; ${fa} trigger${fa === 1 ? '' : 's'} hit nothing.`;
+  }
+  $('trigStats').innerHTML = `<div class="stat"><div class="big">${ep.data.length}</div><div class="lab">beats captured</div></div><div class="stat"><div class="big">${f2(hr, 1)}</div><div class="lab">beats per minute (from the mean interval)</div></div><div class="stat"><div class="big">${f2(srr * 1000, 0)} ms</div><div class="lab">SD of the intervals</div></div>`;
+  $('ro3').innerHTML = `Drag the threshold until every heartbeat, and nothing else, gets one trigger.${truthTxt}`;
+  $('roRR').innerHTML = Number.isFinite(r1) ? `${bad.length ? `${bad.length} interval${bad.length === 1 ? ' was' : 's were'} left out (✕): more than 20% away from their neighbors, as around an ectopic beat or a missed trigger. ` : ''}Among the ${n} normal-to-normal intervals, each one predicts the next: r = <strong>${f2(r1)}</strong>. ${r1 > 0.1 ? `So they carry about ${Math.round(neff)} independent observations, and the 95% confidence interval for the heart rate is ${f2(hrLo(neff), 1)}–${f2(hrHi(neff), 1)} beats/min, not the ${f2(hrLo(n), 1)}–${f2(hrHi(n), 1)} you would get by treating them as independent.` : 'Here neighboring intervals are close to independent, so the usual confidence interval is fair.'} The slow wave in the tachogram is breathing speeding the heart up and slowing it down.` : 'Capture more beats to look at the intervals.';
+  LASTT = { n: ep.data.length, r1, neff, hr, nInt: n }; return LASTT;
+}
+
+let CP = null;
+function step4() {
+  if (!TR || TR.ep.data.length < 6) { $('cluster').innerHTML = '<p class="muted">Capture at least six beats in Step 3 to sort them.</p>'; return; }
+  const off = RAW.offset || 0, truth = REC.synthetic && REC.truth ? REC.truth.map(b => ({ ...b, t: b.t - off })) : null;
+  const items = TR.ep.data.map((row, i) => { const t = TR.ep.idx[i] / FS; let known = null; if (truth) { const b = truth.find(q => Math.abs(q.t - t) < 0.06); known = b ? b.kind : 'not a beat'; } return { chans: [row], known, when: t + off }; });
+  CP = clusterPanel('cluster', { items, t: TR.ep.t, chanNames: ['EKG'], unit: unitOf(), kDefault: 3, knownName: 'true kind (simulation)' });
+}
+
+function step5() {
+  const src = $('specRaw').checked ? B.clean(RAW.data, RAW.fs, { hp: 0.05 }) : X, W = B.welch(src, FS, 8), keep = W.f.map((f, i) => i).filter(i => W.f[i] >= 0.1 && W.f[i] <= Math.min(200, FS / 2));
+  const hr = TR && TR.ep.idx.length > 2 ? 60 / B.mean(TR.ep.idx.slice(1).map((v, i) => (v - TR.ep.idx[i]) / FS)) : NaN, f0 = hr / 60;
+  const y = keep.map(i => 10 * Math.log10(W.p[i] + 1e-12)), tr = [line(keep.map(i => W.f[i]), y, '#6fc3ff', 'power', 1.4)];
+  const shapes = []; if (Number.isFinite(f0)) for (let h = 1; h <= 10 && h * f0 < 40; h++) shapes.push({ type: 'line', x0: h * f0, x1: h * f0, yref: 'paper', y0: 0, y1: 1, line: { color: 'rgba(255,212,122,0.45)', width: 1, dash: 'dot' } });
+  shapes.push({ type: 'rect', x0: 0.15, x1: 0.45, yref: 'paper', y0: 0, y1: 1, fillcolor: 'rgba(154,224,138,0.10)', line: { width: 0 } });
+  plot('spec', tr, { height: 320, shapes, xaxis: { title: 'frequency (Hz)', type: $('specLog').checked ? 'log' : 'linear' }, yaxis: { title: `power (dB, ${unitOf()}²/Hz)` } });
+  const pw = (a, b) => W.f.reduce((s, f, i) => s + (f >= a && f < b ? W.p[i] : 0), 0), tot = pw(0.05, FS / 2);
+  $('ro5').innerHTML = `Dotted lines: the heart rate (${f2(f0, 2)} Hz) and its first multiples. Green band: breathing (0.15–0.45 Hz). Share of power: below 0.5 Hz ${(100 * pw(0.05, 0.5) / tot).toFixed(0)}%, 0.5–40 Hz ${(100 * pw(0.5, 40) / tot).toFixed(0)}%, above 40 Hz ${(100 * pw(40, FS / 2) / tot).toFixed(0)}%. A signal whose autocorrelation repeats every beat has its power in a comb of these harmonics.`;
+}
+
+function step6() {
+  if (!TR || TR.ep.data.length < 12) { plot('avgGain', [], { height: 200 }); $('ro6').textContent = 'Capture at least twelve beats first.'; return null; }
+  // typical beats only: shape within r > 0.85 of the median beat, in time order
+  // the same trigger times; the beats are cut either from the filtered signal or from one that keeps the slow drift
+  const Y = $('drift').checked ? B.clean(RAW.data, RAW.fs, { hp: 0, lp: +$('lp').value, notch: $('notch').checked }) : X;
+  const all = B.epochs(Y, FS, TR.ep.idx, 0.3, 0.5).data, filt = TR.ep.data;
+  const m = filt[0].length, med = Array.from({ length: m }, (_, k) => B.median(filt.map(r => r[k])));
+  const rows = all.filter((_, i) => B.pearson(filt[i], med) > 0.85), T = rows.length;
+  if (T < 12) { plot('avgGain', [], { height: 200 }); $('ro6').textContent = 'Too few typical beats to measure averaging.'; return null; }
+  const grand = new Float64Array(m); rows.forEach(r => { for (let k = 0; k < m; k++) grand[k] += r[k] / T; });
+  const errOf = idx => { const a = new Float64Array(m); idx.forEach(i => { for (let k = 0; k < m; k++) a[k] += rows[i][k] / idx.length; }); let s2 = 0; for (let k = 0; k < m; k++) s2 += (a[k] - grand[k]) ** 2; return s2 / m; };
+  const sig2 = rows.reduce((s2, _, i) => s2 + errOf([i]), 0) / T, rnd = B.rng(9), Ns = [], cons = [], rand = [], exp = [];
+  for (let N = 1; N <= Math.floor(T / 2); N = Math.max(N + 1, Math.round(N * 1.35))) {
+    const starts = Array.from({ length: Math.min(25, T - N + 1) }, (_, j) => Math.round(j * (T - N) / Math.max(1, Math.min(24, T - N))));
+    const c = starts.reduce((s2, st) => s2 + errOf(Array.from({ length: N }, (_, k) => st + k)), 0) / starts.length;
+    let q = 0; for (let d = 0; d < 25; d++) { const pick = []; const used = new Set(); while (pick.length < N) { const i = Math.floor(rnd() * T); if (!used.has(i)) { used.add(i); pick.push(i); } } q += errOf(pick) / 25; }
+    Ns.push(N); cons.push(Math.sqrt(c)); rand.push(Math.sqrt(q)); exp.push(Math.sqrt(sig2 * (1 / N - 1 / T)));
+  }
+  plot('avgGain', [line(Ns, exp, '#9fb8ce', 'independent noise (√N rule)', 1.5, { line: { color: '#9fb8ce', dash: 'dash' } }),
+    line(Ns, rand, '#9ae08a', 'N beats chosen at random', 2, { mode: 'lines+markers', marker: { size: 5 } }),
+    line(Ns, cons, '#e2793f', 'N neighboring beats', 2.2, { mode: 'lines+markers', marker: { size: 6 } })],
+  { height: 330, showlegend: true, xaxis: { title: 'number of beats averaged (N)', type: 'log' }, yaxis: { title: `distance from the average of all beats (RMS, ${unitOf()})`, type: 'log' } });
+  const j = Ns.findIndex(N => N >= Math.max(4, T / 6)), k = j < 0 ? Ns.length - 1 : j, ratio = cons[k] / rand[k], drift = $('drift').checked;
+  $('ro6').innerHTML = `${T} typical beats (shape within r &gt; 0.85 of the median beat), cut from the signal ${drift ? '<strong>with the slow drift left in</strong>' : 'after the Step 1 filters'}. With ${Ns[k]} beats in the average, neighboring beats leave <strong>${f2(ratio, 1)}×</strong> the error of beats chosen at random. ${ratio > 1.3 ? 'Neighboring beats share part of their noise (slow drift from breathing), so averaging them removes less of it: the beats are not independent repeats.' : 'Here neighboring beats are about as good as random ones: the noise that is left is close to independent from beat to beat.'}`;
+  return { ratio, N: Ns[k] };
+}
+
+function summary(a, t, g) {
+  $('summary').innerHTML = [
+    `<strong>Neighboring samples are not independent.</strong> In this recording two samples become mostly unrelated only after ${(a.dec * 1000).toFixed(0)} ms, so ${X.length.toLocaleString()} samples hold about ${Math.round(a.neff).toLocaleString()} independent observations.`,
+    `<strong>The heartbeat makes the dependence periodic.</strong> The autocorrelation peaks again every ${f2(a.pk / FS, 3)} s: the signal predicts itself one beat later, which is why the spectrum is a comb of harmonics.`,
+    t && Number.isFinite(t.r1) ? (t.r1 > 0.1 ? `<strong>Even the beat timing is correlated.</strong> Each interval predicts the next (r = ${f2(t.r1)}), so ${t.nInt} intervals count as about ${Math.round(t.neff)} for a confidence interval.` : `<strong>Beat timing:</strong> here neighboring intervals barely predict each other (r = ${f2(t.r1)}); check this before treating them as independent.`) : '',
+    g ? `<strong>Averaging removes only what is independent across trials.</strong> An average of ${g.N} neighboring beats was ${f2(g.ratio, 1)}× as far from the true beat as an average of ${g.N} beats chosen at random.` : '',
+    `<strong>For your report:</strong> say how you chose the threshold, how many beats you captured and rejected, and treat consecutive beats and samples as related, not as independent repeats.`].filter(Boolean).map(s => `<li>${s}</li>`).join('');
+}
+
+async function all() {
+  FS = RAW.fs; cleanNow(); step1(); const a = step2(); const t = step3(); step4(); step5(); const g = step6(); summary(a, t, g);
+}
+loader({ el: 'load', synthetic: [{ id: 'rest', label: 'Synthetic EKG at rest', make: () => B.synthEKG({ condition: 'rest' }) }, { id: 'stairs', label: 'Synthetic EKG after climbing stairs', make: () => B.synthEKG({ condition: 'stairs' }) }],
+  roles: [{ id: 'ekg', label: 'EKG channel', prefer: /ekg|ecg|heart|card/i }],
+  onReady: async (rec, ch) => { REC = rec; const c = B.toRate(ch.ekg, 1000); RAW = { ...c, fsOrig: ch.ekg.fs }; await all(); document.body.dataset.ready = '1'; } });
+let tm; const later = f => { clearTimeout(tm); tm = setTimeout(f, 120); };
+['hp', 'lp', 'notch'].forEach(id => $(id).addEventListener('change', () => RAW && all()));
+$('showRaw').addEventListener('change', () => RAW && step1());
+$('maxLag').addEventListener('change', () => RAW && step2());
+['thr', 'ref'].forEach(id => $(id).addEventListener('input', () => later(() => { const t = step3(); step4(); const g = step6(); summary(LASTA, t, g); })));
+$('pol').addEventListener('change', () => { const t = step3(); step4(); const g = step6(); summary(LASTA, t, g); });
+['specLog', 'specRaw'].forEach(id => $(id).addEventListener('change', step5));
+$('drift').addEventListener('change', () => { const g = step6(); summary(LASTA, LASTT, g); });
+
+</script>
+</body>
+</html>

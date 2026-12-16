@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze your EOG: eye movements, blinks and temporal correlation &middot; PSYCH 332</title>
+<meta name="description" content="Load your Lab 3 EOG (Spike Recorder .wav with events, or .nwb) or a synthetic one: event-triggered averages of each marked movement, every movement sorted by shape with PCA, UMAP and a clustergram, the spectrum, and how filtering changes the signal and its autocorrelation.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f1d2d 0%,#163e65 100%);color:#e8eef5;line-height:1.7;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;margin:0 auto}
+.breadcrumb{font-size:.82rem;color:#7d9bb8;margin-bottom:22px}
+.breadcrumb a{color:#7d9bb8;text-decoration:none}
+.breadcrumb a:hover{color:#bcd6ef}
+.bc-sep{margin:0 8px;opacity:.6}
+.bc-current{color:#e8eef5}
+.hero{border:1px solid rgba(130,170,210,.28);border-radius:14px;padding:30px 32px;margin-bottom:34px;background:rgba(10,24,40,.45)}
+.overline{text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#6ea8d8;margin-bottom:10px}
+.hero h1{font-size:1.85rem;line-height:1.3;font-weight:650;margin-bottom:14px}
+.hero p{color:#c3d6e8}
+.subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
+.section{margin-bottom:40px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
+h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
+p{margin-bottom:14px;color:#d4e2f0}
+ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
+li{margin-bottom:6px}
+.fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
+button:hover{background:#2a74b5}
+button.sec{background:transparent;border-color:rgba(130,170,210,.4);color:#bcd6ef}
+button[disabled]{opacity:.5;cursor:default}
+label{font-size:.85rem;color:#bcd6ef}
+select{background:#13304d;color:#e8eef5;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:5px 8px;font-family:inherit}
+input[type=range]{vertical-align:middle;width:190px}
+svg{max-width:100%;height:auto;display:block}
+@media (max-width:640px){.fig{padding:14px 10px;overflow-x:auto}.fig>svg,.fig>.svgwrap>svg{min-width:600px;max-width:none}}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(130,170,210,.18)}
+th{color:#9fc4e4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid #4e9ad8;background:rgba(40,100,160,.14);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.callout.warn{border-left-color:#e0a33c;background:rgba(170,120,40,.14)}
+.callout.m1{border-left-color:#9ae08a;background:rgba(80,150,80,.12)}
+.callout p:last-child{margin-bottom:0}
+.big{font-size:2.1rem;font-weight:680;color:#8fc7f2;line-height:1.1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;flex-wrap:wrap;gap:26px;margin:18px 0}
+.stat{min-width:130px}
+.stat .lab{font-size:.78rem;color:#9fb8ce;margin-top:4px}
+code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.88em}
+a{color:#7fc0f0}
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(130,170,210,.2);font-size:.84rem;color:#8ba6c0}
+.muted{color:#9fb8ce}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:#cfe2f3;margin:4px 0 10px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.steps{counter-reset:st;list-style:none;margin-left:0}
+.steps li{counter-increment:st;padding-left:34px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.maphead{font-size:.86rem;color:#cfe2f3;margin:14px 0 4px}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#9fb8ce;margin-top:6px;flex-wrap:wrap}.maplegend .bar{flex:0 1 220px;min-width:90px;height:11px;border-radius:3px}
+.maptip{position:fixed;pointer-events:none;background:#0b1a29;color:#fff;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 8px;font-size:.82rem;z-index:50;display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.chip{font-size:.78rem;border:1px solid rgba(130,170,210,.35);border-radius:999px;padding:3px 10px;color:#bcd6ef}.chip a{color:#bcd6ef}
+.goals{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:16px 20px;background:rgba(8,20,34,.45);margin:0 0 30px}
+.goals h2{font-size:1.05rem;margin-bottom:8px}.goals ul{margin-bottom:6px}
+.try{border-left:3px solid #9ae08a;background:rgba(80,150,80,.12);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.try strong:first-child{color:#bff0b4}.try p:last-child,.try ol:last-child,.try ul:last-child{margin-bottom:0}
+details.think{border:1px solid rgba(130,170,210,.3);border-radius:8px;padding:10px 14px;margin:14px 0;background:rgba(10,24,40,.4)}
+details.think summary{cursor:pointer;color:#ffd47a;font-weight:600}details.think p{margin:10px 0 0}
+.prep{border:1px solid rgba(255,212,122,.45);border-radius:12px;padding:16px 20px;background:rgba(90,70,20,.18);margin:30px 0}
+.prep h2{font-size:1.1rem}.lnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.lnav a{border:1px solid rgba(130,170,210,.35);border-radius:8px;padding:8px 14px;text-decoration:none}
+.readout{font-size:.9rem;color:#cfe2f3;margin:10px 0 0}.tablewrap{overflow-x:auto}.scrolltable{max-height:330px;overflow:auto;border:1px solid rgba(130,170,210,.2);border-radius:8px}
+.scrolltable table{margin:0}.scrolltable tr.hl td{background:rgba(255,212,122,.18)}.scrolltable tr{cursor:pointer}
+input[type=checkbox]{vertical-align:middle}
+</style>
+<style>
+.loader{border-color:rgba(255,212,122,.4)}.loader.drop{outline:2px dashed #ffd47a}
+.filebtn{display:inline-block;border:1px solid rgba(130,170,210,.5);border-radius:8px;padding:6px 12px;cursor:pointer;color:#cfe2f3;background:rgba(40,100,160,.25)}
+.filebtn:hover{background:rgba(40,100,160,.45)}.filebtn input{display:none}
+.small{font-size:.84rem}input[type=number]{background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:4px 6px}
+.js-plotly-plot{width:100%}.two>div{min-width:0}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+caption{padding:6px 0;font-size:.84rem}
+</style>
+  <script src="../../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <script type="module" src="../../../assets/js/site.js"></script>
+</head>
+<body>
+<div class="container">
+<nav class="breadcrumb"><a href="../../../">Home</a><span class="bc-sep">&#8250;</span><a href="../../">Labs</a><span class="bc-sep">&#8250;</span><a href="../">Lab 3: EOG</a><span class="bc-sep">&#8250;</span><span class="bc-current">Analyze your EOG</span></nav>
+<div class="hero">
+  <div class="overline">Lab 3 &middot; Module 1 &middot; analysis page</div>
+  <h1>Analyze your EOG: eye movements, blinks and temporal correlation</h1>
+  <p>Load your Lab 3 EOG (Spike Recorder .wav with events, or .nwb) or a synthetic one: event-triggered averages of each marked movement, every movement sorted by shape with PCA, UMAP and a clustergram, the spectrum, and how filtering changes the signal and its autocorrelation.</p>
+  <div class="meta"><span class="chip">Reads Spike Recorder .wav + events and .nwb files</span><span class="chip">Synthetic recording with known answers</span><span class="chip">Everything runs in your browser</span></div>
+  <div class="subtitle-line"></div>
+</div>
+<div class="goals">
+  <h2>What this page does</h2>
+  <p>It takes an EOG recording, yours or a synthetic one, cuts out a window around every eye movement and blink, and asks: <strong>what does each kind of movement look like, can the movements be told apart by shape alone, and how much does the signal at one moment depend on the signal before it?</strong></p>
+  <ol>
+    <li>Look at both channels with your markers.</li>
+    <li>Capture each movement with an event trigger (your markers, or a detector for unmarked movements) and average each kind.</li>
+    <li>Sort every captured waveform into groups by shape (PCA, UMAP, clustergram).</li>
+    <li>Look at the spectrum.</li>
+    <li>See how strongly the EOG depends on its own past, and what filtering does to that.</li>
+  </ol>
+  <p class="muted">The synthetic recording follows the Lab 3 protocol: marked calibration movements (left, right, up, down, back to center) and marked blinks, then unmarked free viewing. Its markers use keys 1 left, 2 right, 3 up, 4 down, 5 blink, 0 back to center, 9 free viewing starts. Name your own markers below after loading your file.</p>
+</div>
+
+<div class="fig loader" id="load"></div>
+
+<div class="section">
+  <div class="section-label">Step 1</div>
+  <h2>The recording and its markers</h2>
+  <div class="fig">
+    <div class="controls">
+      <label>High-pass <select id="hp"><option value="0" selected>off (keep the eye position)</option><option value="0.05">0.05 Hz</option><option value="0.5">0.5 Hz</option></select></label>
+      <label>Low-pass <select id="lp"><option value="0">off</option><option value="30" selected>30 Hz</option></select></label>
+      <label><input type="checkbox" id="notch" checked> Notch 60 Hz</label>
+    </div>
+    <div id="trace"></div>
+    <div class="maphead">Your markers (type a name for each)</div>
+    <div class="tablewrap" id="markers"></div>
+    <div class="readout" id="ro1"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 2</div>
+  <h2>Event-triggered capture and the average of each movement</h2>
+  <p>An <strong>event trigger</strong> cuts a window around each marker, the way Spike Recorder's event averaging does. Markers record when the instruction was given, not when the eyes moved, so each response comes a slightly different time after its marker. Aligning to the movement itself, found from the eye's speed, sharpens the average. For movements nobody marked (free viewing), the same speed detector can be the trigger.</p>
+  <div class="fig">
+    <div class="controls">
+      <label>Trigger on <select id="trigSrc"><option value="markers">markers</option><option value="detector">the eye-speed detector (all movements)</option></select></label>
+      <label>Align to <select id="align"><option value="onset">movement onset (found after each marker)</option><option value="marker">the marker itself</option></select></label>
+      <label>Detector threshold <input type="range" id="vthr" min="3" max="20" step="0.5" value="8"> <span id="vthrL"></span></label>
+      <label><input type="checkbox" id="base" checked> Subtract the baseline before each trigger</label>
+    </div>
+    <div id="avgs"></div>
+    <div class="two"><div><div class="maphead">Time from marker to movement onset</div><div id="lat"></div></div><div><div class="maphead">Baseline of each trial against the next</div><div id="basePlot"></div></div></div>
+    <div class="readout" id="ro2"></div>
+  </div>
+  <details class="think"><summary>Why does aligning to the marker blur the average?</summary><p>Each response starts a little earlier or later than the last. Averaging responses that are shifted in time smears the sharp step of a saccade into a gentle slope: the average is not the shape of any single movement. The trial-to-trial timing is part of the data, which is why the latency histogram matters as much as the average.</p></details>
+  <details class="think"><summary>Why do neighboring trials have similar baselines?</summary><p>The electrodes drift slowly, over tens of seconds, so trials close in time start from similar levels. Without baseline subtraction that shared drift adds the same offset to neighboring trials, and a few minutes of drift can be bigger than the movements themselves. Trials are not independent repeats just because they are separate events.</p></details>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 3</div>
+  <h2>Sorting every waveform by shape</h2>
+  <p>Each captured window (horizontal and vertical channel together) becomes one point. If the movements really differ in shape, they should fall into groups without being told their labels: left and right movements are mirror images on the horizontal channel, up and down on the vertical, and a blink is a brief bump on the vertical channel that returns to baseline. The table compares the groups with your markers.</p>
+  <div class="fig" id="cluster"></div>
+  <details class="think"><summary>Why do the “back to center” movements land in several groups?</summary><p>Because the marker names the instruction, not the movement. Returning to center from the left is a rightward movement, so it looks like “look right” and joins that group; returning from above looks like “look down”. Shape groups describe what the eyes did. When the table and your markers disagree, the waveform is usually right.</p></details>
+  <div class="try"><p><strong>Try it.</strong> Switch the trigger to the eye-speed detector. Now the free-viewing movements are included too, with no labels. How many groups does the silhouette suggest? Which groups contain the blinks?</p></div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 4</div>
+  <h2>The spectrum of the EOG</h2>
+  <p>Eye position changes in steps and then holds, so most of the EOG's power is at very low frequencies and falls off steeply above a few hertz. That is the frequency-domain signature of a signal that stays similar to itself for a long time.</p>
+  <div class="fig">
+    <div class="controls"><label><input type="checkbox" id="specRaw" checked> Before filtering</label></div>
+    <div id="spec"></div>
+    <div class="tablewrap" id="specTab"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Step 5</div>
+  <h2>How long the EOG remembers, and what filters do to it</h2>
+  <p>The autocorrelation of the EOG decays slowly: where the eyes are now says a lot about where they will be a second from now. A high-pass filter removes slow changes, so it shortens that memory, but it also changes the shape: a held step becomes a spike that decays back to zero.</p>
+  <div class="fig">
+    <div class="two"><div><div class="maphead">Autocorrelation of the horizontal channel</div><div id="acf"></div></div><div><div class="maphead">One kind of movement averaged after each filter</div><div id="filtShape"></div></div></div>
+    <div class="tablewrap" id="acfTab"></div>
+    <div class="readout" id="ro5"></div>
+  </div>
+</div>
+
+<div class="prep">
+  <h2>The core idea: temporal correlation</h2>
+  <ul id="summary"></ul>
+  <p>See also: <a href="../../lab-2/analysis/">Analyze your EKG</a> · <a href="../../ekg-vs-eog/">EKG and EOG compared</a> · <a href="../../../lessons/space-and-time/">Lesson: when the usual statistics break</a> · <a href="../../../learn/clustering/">Tutorial: clustering</a> · <a href="../../../learn/pca/">Tutorial: PCA</a></p>
+</div>
+
+<div class="lnav"><a href="../../lab-2/analysis/">&larr; Analyze your EKG</a><a href="../../ekg-vs-eog/">EKG and EOG compared &rarr;</a></div>
+<div class="footer">
+  <p>PSYCH 332 Neurobehavioral Lab &middot; University of Washington &middot; <a href="../../../labs/">all labs</a> &middot; <a href="../../../labs/files-and-naming/">recording files and naming</a> &middot; <a href="../../../lessons/space-and-time/">space and time lesson</a></p>
+</div>
+</div>
+<script type="module">
+import * as B from '../../../assets/js/biosignal.js';
+import { $, plot, decimate, line, band, loader, clusterPanel, f2, pq, PAL, esc } from '../../../assets/js/labui.js';
+
+let REC = null, CH = null, FS = 500, XH = null, XV = null, ONE = false, NAMES = {}, SEL = new Set(), EP = null, LAST = {};
+const unit = () => CH.h.unit;
+const robustSD = x => { const m = B.median(x); return 1.4826 * B.median(Array.from(x, v => Math.abs(v - m))) || B.sd(x); };
+const idxOf = t => Math.round((t - CH.h.t0) * FS);
+const nameOf = code => NAMES[code] || code;
+
+function filters(hp) { const o = { hp, lp: +$('lp').value, notch: $('notch').checked }; return [B.clean(CH.h.data, FS, o), ONE ? null : B.clean(CH.v.data, FS, o)]; }
+function cleanNow() { [XH, XV] = filters(+$('hp').value); if (ONE) XV = new Float32Array(XH.length); }
+function speed(H, V) { const n = H.length, s = new Float32Array(n), w = Math.max(1, Math.round(0.015 * FS)); for (let i = 1; i < n - 1; i++) s[i] = Math.hypot((H[i + 1] - H[i - 1]) * FS / 2, (V[i + 1] - V[i - 1]) * FS / 2); const o = new Float32Array(n); let acc = 0; for (let i = 0; i < n; i++) { acc += s[i]; if (i >= w) acc -= s[i - w]; o[i] = acc / Math.min(i + 1, w); } return o; }
+
+function markerTable() {
+  const codes = [...new Set(REC.events.map(e => e.label))], cnt = c => REC.events.filter(e => e.label === c && idxOf(e.t) >= 0 && idxOf(e.t) < XH.length).length;
+  if (!codes.length) { $('markers').innerHTML = '<p class="muted">This recording has no markers. Use the eye-speed detector in Step 2 to capture movements.</p>'; return; }
+  const isAux = n => /center|centre|free|start|^0$|^9$/i.test(n);
+  codes.forEach(c => { if (!(c in NAMES)) NAMES[c] = (REC.markerNames && REC.markerNames[c]) || c; });
+  SEL = new Set(codes.filter(c => !isAux(nameOf(c)) && cnt(c) > 0));
+  $('markers').innerHTML = `<table><tr><th>Marker</th><th class="num">Count</th><th>Name</th><th>Use as a trigger</th></tr>${codes.map(c => `<tr><td><code>${esc(c)}</code></td><td class="num">${cnt(c)}</td><td><input type="text" data-code="${esc(c)}" value="${esc(nameOf(c))}" style="width:12em;background:#0b1a29;color:#e6f0fa;border:1px solid rgba(130,170,210,.4);border-radius:6px;padding:3px 6px"></td><td><input type="checkbox" data-use="${esc(c)}" ${SEL.has(c) ? 'checked' : ''}></td></tr>`).join('')}</table>`;
+  $('markers').querySelectorAll('input[type=text]').forEach(i => i.addEventListener('change', () => { NAMES[i.dataset.code] = i.value.trim() || i.dataset.code; rerun(2); }));
+  $('markers').querySelectorAll('input[type=checkbox]').forEach(i => i.addEventListener('change', () => { i.checked ? SEL.add(i.dataset.use) : SEL.delete(i.dataset.use); rerun(2); }));
+}
+
+function step1() {
+  const off = CH.h.offset || 0, h = decimate(XH, FS, off, 6000), tr = [line(h.t, h.y, '#6fc3ff', CH.h.name, 1.1)];
+  if (!ONE) { const v = decimate(XV, FS, off, 6000); tr.push({ ...line(v.t, v.y, '#e2793f', CH.v.name, 1.1), xaxis: 'x', yaxis: 'y2' }); }
+  const ev = REC.events.filter(e => idxOf(e.t) >= 0 && idxOf(e.t) < XH.length), shapes = ev.map(e => ({ type: 'line', x0: off + idxOf(e.t) / FS, x1: off + idxOf(e.t) / FS, yref: 'paper', y0: 0, y1: 1, line: { color: 'rgba(255,212,122,0.35)', width: 1 } }));
+  tr.push({ type: 'scatter', mode: 'markers', x: ev.map(e => off + idxOf(e.t) / FS), y: ev.map(() => 0), yaxis: ONE ? 'y' : 'y2', marker: { color: '#ffd47a', size: 7, symbol: 'line-ns-open' }, text: ev.map(e => nameOf(e.label)), hovertemplate: '%{x:.2f} s: %{text}<extra>marker</extra>' });
+  plot('trace', tr, { height: ONE ? 260 : 420, shapes, grid: ONE ? undefined : { rows: 2, columns: 1, roworder: 'top to bottom' }, xaxis: { title: 'time (s)' }, yaxis: { title: `${CH.h.name} (${unit()})`, domain: ONE ? [0, 1] : [0.53, 1] }, ...(ONE ? {} : { yaxis2: { title: `${CH.v.name} (${unit()})`, domain: [0, 0.47] } }) });
+  $('ro1').innerHTML = `${(XH.length / FS).toFixed(1)} s at ${FS} Hz${CH.h.fsOrig && CH.h.fsOrig !== FS ? ` (recorded at ${CH.h.fsOrig} Hz; analyzed at ${FS} Hz)` : ''}. ${ONE ? 'Only one channel: the vertical analyses use the same channel.' : ''} Yellow ticks are markers; hover for their names. Drag to zoom.`;
+}
+
+function triggers() {
+  const S = speed(XH, XV), sdv = robustSD(S), thr = B.median(S) + +$('vthr').value * sdv; $('vthrL').textContent = `${$('vthr').value} × noise`;
+  const src = $('trigSrc').value, out = [];
+  if (src === 'detector') { B.thresholdTriggers(S, FS, thr, { polarity: 1, refractory: 0.35, align: 0 }).forEach(i => out.push({ i, label: 'movement', lat: null })); return { out, thr, S }; }
+  for (const e of REC.events) {
+    if (!SEL.has(e.label)) continue; const m = idxOf(e.t); if (m < 0 || m >= XH.length) continue;
+    let on = -1; for (let i = m + Math.round(0.05 * FS); i < Math.min(XH.length, m + Math.round(0.8 * FS)); i++) if (S[i] >= thr && S[i - 1] < thr) { on = i; break; }
+    out.push({ i: $('align').value === 'onset' && on >= 0 ? on : m, label: nameOf(e.label), lat: on >= 0 ? (on - m) / FS : null, marker: m });
+  }
+  return { out, thr, S };
+}
+
+function step2() {
+  const T = triggers(), src = $('trigSrc').value, onset = src === 'detector' || $('align').value === 'onset', pre = 0.25, post = onset ? 0.75 : 1.25;
+  $('align').disabled = src === 'detector'; $('vthr').disabled = false;
+  const eh = B.epochs(XH, FS, T.out.map(o => o.i), pre, post), ev = B.epochs(XV, FS, T.out.map(o => o.i), pre, post);
+  const keep = T.out.filter(o => eh.idx.includes(o.i)), nb = Math.round(0.2 * FS), b0 = Math.round(pre * FS);
+  const baseH = eh.data.map(r => B.mean(r.slice(b0 - nb, b0))), baseV = ev.data.map(r => B.mean(r.slice(b0 - nb, b0)));
+  const sub = $('base').checked;
+  const H = eh.data.map((r, k) => sub ? r.map(v => v - baseH[k]) : r), V = ev.data.map((r, k) => sub ? r.map(v => v - baseV[k]) : r);
+  EP = { t: eh.t, H, V, items: keep, onset };
+  // averages: one line per kind on each channel
+  const kinds = [...new Set(keep.map(o => o.label))], tr = [];
+  kinds.forEach((k, ci) => {
+    const ix = keep.map((o, i) => o.label === k ? i : -1).filter(i => i >= 0);
+    [[H, 'x', 'y'], ...(ONE ? [] : [[V, 'x2', 'y2']])].forEach(([D, xa, ya], c) => {
+      if (kinds.length === 1) B.thin(ix.length, 60).forEach(j => tr.push({ ...line(EP.t, Array.from(D[ix[j]]), 'rgba(160,180,200,0.15)', '', 0.7), xaxis: xa, yaxis: ya, hoverinfo: 'skip' }));
+      const { mu, se } = B.avgSE(ix.map(i => D[i]));
+      tr.push({ ...band(EP.t, mu.map((m, j) => m - se[j]), mu.map((m, j) => m + se[j]), PAL[ci % PAL.length] + '40'), xaxis: xa, yaxis: ya });
+      tr.push({ ...line(EP.t, mu, PAL[ci % PAL.length], `${k} (n = ${ix.length})`, 2.2), xaxis: xa, yaxis: ya, showlegend: c === 0 });
+    });
+  });
+  plot('avgs', tr, { height: 340, showlegend: true, grid: ONE ? undefined : { rows: 1, columns: 2, pattern: 'independent' },
+    xaxis: { title: `time from ${onset ? 'movement onset' : 'the marker'} (s) · ${CH.h.name}` }, yaxis: { title: unit() }, ...(ONE ? {} : { xaxis2: { title: `time (s) · ${CH.v.name}` }, yaxis2: {} }) });
+  // latency
+  const lats = keep.filter(o => o.lat != null).map(o => o.lat * 1000);
+  if (src === 'markers' && lats.length) plot('lat', [{ type: 'histogram', x: lats, xbins: { size: 20 }, marker: { color: '#9ae08a' }, hovertemplate: '%{x} ms: %{y}<extra></extra>' }], { height: 260, xaxis: { title: 'marker to movement onset (ms)' }, yaxis: { title: 'trials' }, bargap: 0.05 });
+  else plot('lat', [], { height: 260, annotations: [{ text: src === 'markers' ? 'No movement found after the markers' : 'Latency needs markers', showarrow: false, font: { color: '#9fb8ce' } }], xaxis: { visible: false }, yaxis: { visible: false } });
+  // trial-to-trial baselines
+  const r1 = baseH.length > 4 ? B.pearson(baseH.slice(0, -1), baseH.slice(1)) : NaN;
+  plot('basePlot', [{ type: 'scatter', mode: 'markers', x: baseH.slice(0, -1), y: baseH.slice(1), marker: { color: '#c9a0ff', size: 7, opacity: 0.8 }, hovertemplate: '%{x:.0f} → %{y:.0f}<extra></extra>' }], { height: 260, xaxis: { title: `baseline before trial n (${unit()})` }, yaxis: { title: `trial n + 1 (${unit()})` } });
+  const nMiss = keep.filter(o => src === 'markers' && o.lat == null).length;
+  let truthTxt = '';
+  if (REC.synthetic && REC.truth && src === 'detector') {
+    const off = CH.h.offset || 0, tv = (REC.eogTruth || REC.truth).map(q => ({ ...q, t: q.t - off })).filter(q => q.t > 0.3 && q.t < XH.length / FS - 0.8);
+    const hit = tv.filter(q => keep.some(o => Math.abs(o.i / FS - q.t) < 0.15)).length, fa = keep.filter(o => !tv.some(q => Math.abs(o.i / FS - q.t) < 0.15)).length;
+    truthTxt = ` Against the simulation: ${hit} of ${tv.length} movements and blinks were captured, with ${fa} false trigger${fa === 1 ? '' : 's'}.`;
+  }
+  $('ro2').innerHTML = `${keep.length} trials captured${src === 'markers' ? ` from ${SEL.size} marker type${SEL.size === 1 ? '' : 's'}` : ' by the detector'}.${lats.length ? ` The movement started ${f2(B.mean(lats), 0)} ± ${f2(B.sd(lats), 0)} ms (mean ± SD) after the marker${nMiss ? `; no movement was found after ${nMiss} marker${nMiss === 1 ? '' : 's'}` : ''}.` : ''}${truthTxt} Baselines of neighboring trials correlate at r = <strong>${f2(r1)}</strong>${r1 > 0.3 ? ': slow drift makes trials close in time alike, so they are not independent repeats' : ''}.`;
+  LAST.lat = lats.length ? { m: B.mean(lats), s: B.sd(lats) } : null; LAST.baseR = r1; LAST.n = keep.length;
+}
+
+function step3() {
+  if (!EP || EP.H.length < 6) { $('cluster').innerHTML = '<p class="muted">Capture at least six trials in Step 2 to sort them.</p>'; return; }
+  const off = CH.h.offset || 0, truth = REC.synthetic ? (REC.eogTruth || REC.truth) : null, detector = $('trigSrc').value === 'detector';
+  const items = EP.items.map((o, i) => { let known = detector ? null : o.label; if (detector && truth) { const q = truth.find(z => Math.abs(z.t - off - o.i / FS) < 0.15); known = q ? q.kind.replace('free saccade', 'saccade (free viewing)') : 'nothing'; } return { chans: ONE ? [EP.H[i]] : [EP.H[i], EP.V[i]], known, when: o.i / FS + off }; });
+  const kinds = new Set(items.map(i => i.known).filter(Boolean));
+  clusterPanel('cluster', { items, t: EP.t, chanNames: ONE ? [CH.h.name] : [CH.h.name, CH.v.name], unit: unit(), kDefault: Math.min(8, Math.max(2, kinds.size || 5)), knownName: detector ? 'true kind (simulation)' : 'marker' });
+}
+
+function step4() {
+  const src = $('specRaw').checked ? filters(0.02) : [XH, XV], rows = [], tr = [];
+  [[src[0], CH.h.name, '#6fc3ff'], ...(ONE ? [] : [[src[1], CH.v.name, '#e2793f']])].forEach(([x, nm, c]) => {
+    const W = B.welch(x, FS, 16), keep = W.f.map((f, i) => i).filter(i => W.f[i] >= 0.05 && W.f[i] <= Math.min(120, FS / 2));
+    tr.push(line(keep.map(i => W.f[i]), keep.map(i => 10 * Math.log10(W.p[i] + 1e-12)), c, nm, 1.5));
+    const pw = (a, b) => W.f.reduce((s, f, i) => s + (f >= a && f < b ? W.p[i] : 0), 0), tot = pw(0.05, FS / 2);
+    rows.push(`<tr><td>${esc(nm)}</td>${[[0.05, 1], [1, 4], [4, 10], [10, 30], [30, FS / 2]].map(([a, b]) => `<td class="num">${(100 * pw(a, b) / tot).toFixed(1)}%</td>`).join('')}</tr>`);
+  });
+  plot('spec', tr, { height: 320, showlegend: true, xaxis: { title: 'frequency (Hz)', type: 'log' }, yaxis: { title: `power (dB, ${unit()}²/Hz)` } });
+  $('specTab').innerHTML = `<table><tr><th>Channel</th><th class="num">below 1 Hz</th><th class="num">1–4 Hz</th><th class="num">4–10 Hz</th><th class="num">10–30 Hz</th><th class="num">above 30 Hz</th></tr>${rows.join('')}</table>`;
+}
+
+function step5() {
+  const HPS = [[0, 'no high-pass', '#6fc3ff'], [0.05, 'high-pass 0.05 Hz', '#9ae08a'], [0.5, 'high-pass 0.5 Hz', '#ffd47a'], [5, 'high-pass 5 Hz', '#e2793f']], L = Math.round(10 * FS), tr = [], rows = [], res = [];
+  // the kind of movement with the biggest horizontal step, for the shape panel
+  let pick = null;
+  if (EP && EP.items.length) {
+    const kinds = [...new Set(EP.items.map(o => o.label))], step = k => { const ix = EP.items.map((o, i) => o.label === k ? i : -1).filter(i => i >= 0); const { mu } = B.avgSE(ix.map(i => EP.H[i])); return { k, ix, d: B.mean(mu.slice(-Math.round(0.2 * FS))) - B.mean(mu.slice(0, Math.round(0.2 * FS))) }; };
+    let cand = kinds.map(step);
+    if (kinds.length === 1) { const ix = cand[0].ix.filter(i => B.mean(EP.H[i].slice(-Math.round(0.2 * FS))) - B.mean(EP.H[i].slice(0, Math.round(0.2 * FS))) > 0); cand = [{ k: 'movements to the right', ix, d: 1 }]; }
+    pick = cand.sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  }
+  const sh = [];
+  for (const [hp, nm, c] of HPS) {
+    const [h, v] = filters(hp), r = B.acf(h, L), lags = Array.from(r, (_, k) => k / FS), dec = B.decorr(r) / FS, tau = B.tauInt(r) / FS;
+    tr.push(line(lags, Array.from(r), c, nm, 1.8)); res.push({ hp, nm, dec, tau });
+    rows.push(`<tr><td><span style="color:${c}">■</span> ${nm}</td><td class="num">${dec >= 10 ? '&gt; 10' : f2(dec, 2)} s</td><td class="num">${f2(tau, 2)} s</td><td class="num">${Math.round(60 / Math.max(tau, 1 / FS)).toLocaleString()}</td></tr>`);
+    if (pick && pick.ix.length) { const ep = B.epochs(h, FS, pick.ix.map(i => EP.items[i].i), 0.25, 1.75); const base = Math.round(0.25 * FS); const D = ep.data.map(row => { const b = B.mean(row.slice(Math.round(0.05 * FS), base)); return row.map(x => x - b); }); if (D.length) sh.push(line(ep.t, B.avgSE(D).mu, c, nm, 2)); }
+  }
+  plot('acf', tr, { height: 300, showlegend: true, xaxis: { title: 'lag (s)' }, yaxis: { title: 'autocorrelation r', range: [-0.4, 1.02] } });
+  plot('filtShape', sh, { height: 300, showlegend: false, xaxis: { title: `time (s) · ${pick ? esc(pick.k) : ''}` }, yaxis: { title: unit() } });
+  $('acfTab').innerHTML = `<table><tr><th>Horizontal channel</th><th class="num">time to r &lt; 1/e</th><th class="num">integrated autocorrelation time</th><th class="num">independent samples per minute</th></tr>${rows.join('')}</table>`;
+  $('ro5').innerHTML = `Without a high-pass filter the horizontal EOG takes ${res[0].dec >= 10 ? 'more than 10' : f2(res[0].dec, 1)} s to forget itself: a minute of recording holds only about ${Math.round(60 / res[0].tau)} independent samples, not ${(60 * FS).toLocaleString()}. Each filter shortens the memory but reshapes the movement (right): with a 5 Hz high-pass, a step to a new eye position becomes a brief pulse, which you could mistake for a different event.`;
+  LAST.acf = res;
+}
+
+function summary() {
+  const a = LAST.acf && LAST.acf[0];
+  $('summary').innerHTML = [
+    a ? `<strong>The EOG remembers for seconds.</strong> Unfiltered, the horizontal channel needs ${a.dec >= 10 ? 'more than 10' : f2(a.dec, 1)} s to become unrelated to itself, so a minute holds only about ${Math.round(60 / a.tau)} independent samples. Statistics that count every sample overstate the evidence by orders of magnitude.` : '',
+    LAST.lat ? `<strong>Responses are not locked to the marker.</strong> Movements began ${f2(LAST.lat.m, 0)} ± ${f2(LAST.lat.s, 0)} ms after the marker, so a marker-locked average smears them; aligning to the movement onset recovers the shape.` : '',
+    Number.isFinite(LAST.baseR) ? `<strong>Neighboring trials are related.</strong> Their baselines correlate at r = ${f2(LAST.baseR)} because the electrodes drift slowly. Subtract a baseline, and treat trials close in time as partly redundant.` : '',
+    `<strong>Filters change what the signal remembers, and its shape.</strong> A high-pass filter shortens the autocorrelation by removing slow changes, and in doing so turns held positions into transients. Report your filter settings with every figure.`,
+    `<strong>Shape classification works because movements differ in time course</strong>, not only in size: blinks return to baseline, saccades step and hold. Comparing shape only keeps a large and a small leftward movement in the same group.`].filter(Boolean).map(s => `<li>${s}</li>`).join('');
+}
+
+function rerun(from = 1) { if (from <= 1) { cleanNow(); step1(); } step2(); step3(); if (from <= 1) step4(); step5(); summary(); }
+loader({ el: 'load', synthetic: [{ id: 'eog', label: 'Synthetic EOG (Lab 3 protocol)', make: () => B.synthEOG({}) }],
+  roles: [{ id: 'h', label: 'Horizontal channel', prefer: /hor|^h$|eog h|left|right/i, index: 0 }, { id: 'v', label: 'Vertical channel', prefer: /vert|^v$|eog v|up|down/i, index: 1 }],
+  onReady: async (rec, ch) => {
+    REC = rec; const h = B.toRate(ch.h, 500), v = B.toRate(ch.v, 500); FS = h.fs; ONE = ch.h === ch.v || ch.h.name === ch.v.name && ch.h.series === ch.v.series && rec.channels.length === 1;
+    if (v.fs !== FS) throw new Error('The two channels have different sample rates; choose two channels from the same series.');
+    const n = Math.min(h.data.length, v.data.length); CH = { h: { ...h, data: h.data.subarray(0, n), fsOrig: ch.h.fs }, v: { ...v, data: v.data.subarray(0, n) } };
+    NAMES = {}; cleanNow(); markerTable(); rerun(1); document.body.dataset.ready = '1';
+  } });
+['hp', 'lp', 'notch'].forEach(id => $(id).addEventListener('change', () => CH && rerun(1)));
+['trigSrc', 'align', 'base'].forEach(id => $(id).addEventListener('change', () => CH && rerun(2)));
+let tm; $('vthr').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => CH && rerun(2), 150); });
+$('specRaw').addEventListener('change', () => CH && step4());
+
+</script>
+</body>
+</html>

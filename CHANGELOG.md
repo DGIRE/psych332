@@ -2,6 +2,15 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Lab analysis pages for EKG and EOG — 15 December 2026
+
+- New pages that read students' own Spike Recorder files in the browser: the older .wav plus `-events.txt` pair, or a Spike Recorder 4 `.nwb` file (several series, any rate). Each also opens with a synthetic recording that has known answers.
+  - `labs/lab-2/analysis/` Analyze your EKG: filters, autocorrelogram and decorrelation time, threshold-triggered heartbeats, RR intervals and Poincaré plot, beat shapes in PCA, UMAP and a clustergram, spectrum, and averaging of neighboring versus random beats.
+  - `labs/lab-3/analysis/` Analyze your EOG: marker- or detector-triggered averages for each movement, latency, movements sorted by shape (PCA, UMAP, clustergram), spectra, and how high-pass filters change the EOG's autocorrelation.
+  - `labs/ekg-vs-eog/` EKG and EOG compared: two shapes of memory, spectra, a correlation test with a circular-shift null, the heartbeat inside the EOG, and trial-to-trial dependence.
+- Shared code: `assets/js/biosignal.js` (file reading, filters, correlation, PCA, clustering, synthetic data) and `assets/js/labui.js` (loader and cluster panel).
+- Vendored h5wasm 0.11.1 (reads .nwb/HDF5; NIST and HDF5 license) and umap-js 1.4.0 (Apache-2.0). Linked from the Lab 2 and Lab 3 pages and the Labs index.
+
 ## One color rule for brain maps: red means more — 15 December 2026
 
 - **All-positive maps** (DTI wiring, PET binding, resting connectivity, rhythm band power, Allen sample counts) now run from white (lowest) to dark red (highest), using the red half of the gene-expression scale. Before, they ran from yellow (low) to dark blue (high), so on those maps blue meant *more*.

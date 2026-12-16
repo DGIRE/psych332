@@ -27,6 +27,24 @@ SPDX-FileCopyrightText = "Plotly, Inc.; Matthew Holt; Meta Platforms, Inc. and a
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
+path = ["assets/vendor/h5wasm-0.11.1/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "National Institute of Standards and Technology (h5wasm); The HDF Group (HDF5)"
+SPDX-License-Identifier = "LicenseRef-h5wasm-NIST-HDF5"
+
+[[annotations]]
+path = ["assets/vendor/umap-js-1.4.0.min.js", "assets/vendor/umap-js-1.4.0.LICENSE.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2019 Google LLC (umap-js)"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["assets/js/biosignal.js", "assets/js/labui.js"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = ["data/release/v2027.1/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2010 Allen Institute for Brain Science; 2026 DGIRE (derived tables)"
