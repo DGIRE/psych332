@@ -660,9 +660,12 @@ function features(ref) {
 }
 function drawFeat() {
   const ref = $('ref11').value, sm = $('smooth11').value === '1', F = features(ref), svg = clear($('featSvg')), L = 90, R = 70, W = 700, T = 8, rowH = 30, wPlot = W - L - R;
-  const data = new Float64Array(NB * BANDS.length); for (let k = 0; k < NB; k++) for (let b = 0; b < BANDS.length; b++) data[k * BANDS.length + b] = (k * BIN < 1 || (k + 1) * BIN > DUR - 1) ? NaN : (sm ? mean(F[BANDS.length - 1 - b].slice(Math.max(4, k - 2), Math.min(NB - 4, k + 2) + 1)) : F[BANDS.length - 1 - b][k]);
+  const data = new Float64Array(NB * BANDS.length); for (let k = 0; k < NB; k++) for (let b = 0; b < BANDS.length; b++) data[k * BANDS.length + b] = (k * BIN < 1 || (k + 1) * BIN > DUR - 1) ? NaN : (sm ? mean(F[b].slice(Math.max(4, k - 2), Math.min(NB - 4, k + 2) + 1)) : F[b][k]);
   heatImage(svg, L, T, wPlot, rowH * BANDS.length, data, NB, BANDS.length, -2.5, 2.5, DIV);
-  BANDS.forEach(([nm], b) => svg.appendChild(txt(L - 8, T + (b + 0.5) * rowH + 4, nm, { anchor: 'end', size: 11, fill: '#cfe2f3' })));
+  // highest band at the top: image row 0 (top) holds the last band in BANDS
+  BANDS.forEach(([nm], b) => svg.appendChild(txt(L - 8, T + (BANDS.length - 1 - b + 0.5) * rowH + 4, nm, { anchor: 'end', size: 11, fill: '#cfe2f3' })));
+  for (let b = 1; b < BANDS.length; b++) svg.appendChild(el('line', { x1: L, y1: T + b * rowH, x2: L + wPlot, y2: T + b * rowH, stroke: '#0b1522', 'stroke-width': 3 }));
+  svg.appendChild(el('rect', { x: L, y: T, width: wPlot, height: rowH * BANDS.length, fill: 'none', stroke: 'rgba(207,226,243,.35)', 'stroke-width': 1 }));
   const xs = t => L + t / DUR * wPlot, yb = T + rowH * BANDS.length; moveStrip(svg, xs, yb + 4); timeTicks(svg, xs, yb + 28, 0, 60, 10);
   colorbar(svg, W - R + 14, T + 16, 130, -2.5, 2.5, DIV, 'z');
   // table
