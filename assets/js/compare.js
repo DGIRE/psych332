@@ -270,12 +270,12 @@ async function analyze() {
       nulls.push(q.r);
     }
     const strong = nulls.filter(v => Number.isFinite(v) && Math.abs(v) >= Math.abs(P.r) - 1e-12).length;
-    tests.push({ kind: 'sur', which: ss.which, sur: ss.sur, nulls, strong, p: surrogateP(P.r, nulls) });
+    tests.push({ kind: 'sur', which: ss.which, sur: ss.sur, nulls, nOk: nulls.filter(Number.isFinite).length, strong, p: surrogateP(P.r, nulls) });
   }
   if (Number.isFinite(p)) tests.push({ kind: 'pre', p });
   const noSurWhy = tests.some(t => t.kind === 'sur') ? '' : await noSurrogateReason();
   const describe = t => t.kind === 'pre' ? `1,000 precomputed random maps: ${pEq(t.p)}`
-    : `random versions of map ${t.which.toUpperCase()}${overText(t.sur)}: ${t.strong === 0 ? 'p < ' + (1 / (t.nulls.length + 1)).toFixed(3) : 'p = ' + fmtP(t.p)}`;
+    : `random versions of map ${t.which.toUpperCase()}${overText(t.sur)}: ${t.strong === 0 ? 'p ≤ ' + (1 / (t.nOk + 1)).toFixed(3) : pEq(t.p)}`;
   const chosen = tests.filter(t => Number.isFinite(t.p)).reduce((a, b) => (!a || b.p > a.p ? b : a), null);
   const shownTest = chosen && chosen.kind === 'sur' ? chosen : tests.filter(t => t.kind === 'sur').sort((x, y) => y.p - x.p)[0] || null;
   const usePrecomputed = !!(chosen && chosen.kind === 'pre');
@@ -283,8 +283,8 @@ async function analyze() {
     p = chosen.p;
     if (chosen.kind === 'pre') pLabel = '1,000 spatially matched random maps';
     else {
-      pLabel = `${chosen.sur.n} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)}`;
-      if (chosen.strong === 0) { pText = '< ' + (1 / (chosen.nulls.length + 1)).toFixed(3); pLabel = `none of ${chosen.sur.n} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)} did as well`; }
+      pLabel = `${chosen.strong} of ${chosen.nOk} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)} did as well`;
+      if (chosen.strong === 0) { pText = '≤ ' + (1 / (chosen.nOk + 1)).toFixed(3); pLabel = `none of ${chosen.nOk} spatially matched random versions of map ${chosen.which.toUpperCase()}${overText(chosen.sur)} did as well`; }
     }
     const others = tests.filter(t => t !== chosen);
     if (others.length) pLabel += ` — the larger of ${tests.length} tests (${others.map(describe).join('; ')})`;
@@ -370,7 +370,7 @@ function drawSpatialNull(ss, nulls, r, sym, adjusted, usePrecomputed, noSurWhy, 
   const which = ss.which.toUpperCase(), n = vals.length;
   const strong = vals.filter(v => Math.abs(v) >= Math.abs(r) - 1e-12), weak = vals.filter(v => Math.abs(v) < Math.abs(r) - 1e-12);
   const med = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(n / 2)];
-  ns.innerHTML = `<strong>${strong.length} of ${n}</strong> random versions of map ${which} correlate with map ${which === 'A' ? 'B' : 'A'} at least as strongly as the real pair (${sym} = ${fmt(r, 3)}); the typical one reaches |${sym}| = ${fmt(med, 2)}. ` +
+  ns.innerHTML = `<strong>${strong.length} of ${n}</strong> random versions of map ${which} correlate with map ${which === 'A' ? 'B' : 'A'} at least as strongly as the real pair (${sym} = ${fmt(r, 3)}); the typical one reaches |${sym}| = ${fmt(med, 2)}. These maps give p = (${strong.length} + 1) / (${n} + 1) = ${((strong.length + 1) / (n + 1)).toFixed(3)}${strong.length === 0 ? `, the smallest p that ${n} maps can give, so the summary reports p ≤ ${(1 / (n + 1)).toFixed(3)}` : ''}. ` +
     (usePrecomputed ? 'The p-value in the summary comes from 1,000 such maps computed for the release, the larger of the tests; these are 200 that ship with the site.'
       : notTheReported ? 'The summary reports a different test, the larger p-value.' : 'These are the maps the p-value in the summary is computed from (where both maps have random versions, the one giving the larger p-value).');
   // Bin edges fall exactly on -|r| and +|r|, so no bar mixes weaker and stronger maps.
