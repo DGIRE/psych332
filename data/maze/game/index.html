@@ -43,13 +43,14 @@
   </fieldset>
   <fieldset>
     <legend>Data collection</legend>
-    <label><input type="checkbox" id="maze-record"> Record my session</label>
+    <label><input type="checkbox" id="maze-drive"> Save my session to the course Google Drive folder</label>
+    <label><input type="checkbox" id="maze-download"> Let me download my session files at the end</label>
     <div id="maze-code-row">
       <label for="maze-code">Player code (for example your lab group code; no names)</label>
       <input id="maze-code" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:220px">
       <p class="small muted" id="maze-code-msg" role="status"></p>
     </div>
-    <p class="small muted">When this is ticked, your session is saved to the course's Google Drive folder as one file (MAZE_DATA, every minute and at the end): your player code, the version and rules, your path and the game's events, your time on the game, rewards found and distance walked, and your screen size, browser and input. Nothing else about you is sent. At the end you can also download it and the original's three log files. When it is not ticked, nothing is recorded or sent.</p>
+    <p class="small muted">Tick either, both or neither. Each session is one MAZE_DATA file: your player code, the version and rules, your path and the game's events, your time on the game, rewards found and distance walked, and your screen size, browser and input. <strong>Save to Drive</strong> sends it to the course folder every minute and at the end; nothing else about you is sent. <strong>Download</strong> offers it at the end with the original game's three log files, kept only on your computer. With neither ticked, nothing is recorded or sent.</p>
   </fieldset>
   <p><button id="maze-start" type="button">Start</button> <span id="maze-status" class="small muted" role="status"></span></p>
   <details class="small">

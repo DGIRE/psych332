@@ -41,7 +41,7 @@ export function buildRecord({ game, info, files, usage, complete }) {
       rounds_completed: roundsCompleted(game.events),
       logic_ticks: game.tick,
     },
-    settings: { version: info.version, rules: info.rules, tick_rate_hz: 60, game_build: info.game_build },
+    settings: { version: info.version, rules: info.rules, tick_rate_hz: 60, game_build: info.game_build, data_collection: info.data_collection },
     device: { screen: info.screen, canvas: info.canvas, pixel_ratio: info.pixel_ratio, user_agent: info.user_agent,
       language: info.language, input_used: { ...usage } },
     units: { distance: 'arena units (the arena is 114.8 x 199.4)', time: 's', yaw: 'rad', pitch: 'rad (pi/2 = level)' },

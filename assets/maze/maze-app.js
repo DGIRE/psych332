@@ -21,15 +21,15 @@ async function loadAssets() {
 function settings() {
   const version = document.querySelector('input[name="maze-version"]:checked').value;
   const exact = document.querySelector('input[name="maze-rules"]:checked').value === 'exact';
-  const record = $('maze-record').checked;
+  const drive = $('maze-drive').checked && !!MAZE_DRIVE_URL, download = $('maze-download').checked;
   const code = $('maze-code').value.trim();
-  return { version, exact, record, code };
+  return { version, exact, drive, download, record: drive || download, code };
 }
 
 // ---------- saving to the course Drive folder (MAZE_DATA, see maze-drive.js) ----------
-// With data collection on, the whole session so far is sent every 60 s (a checkpoint, replaced each time) and
-// once more at the end, so a closed tab loses at most a minute.
-let saveTimer = 0, lastSave = null;
+// With "Save to Drive" ticked, the whole session so far is sent every 60 s (a checkpoint, replaced each time) and
+// once more at the end, so a closed tab loses at most a minute. "Download" is independent of it.
+let saveTimer = 0, lastSave = null, choice = { drive: false, download: false };
 async function saveToDrive(complete) {
   if (!files || !game) return null;
   const rec = buildRecord({ game, info: sessionInfo, files, usage, complete });
@@ -55,12 +55,12 @@ async function start() {
   $('maze-start').disabled = true; $('maze-status').textContent = 'Loading…';
   try { await loadAssets(); } catch (e) { $('maze-status').textContent = 'Could not load the game files. Reload the page and try again.'; $('maze-start').disabled = false; return; }
   const startDate = new Date();
-  files = s.record ? newFiles(startDate) : null;
+  files = s.record ? newFiles(startDate) : null; choice = { drive: s.drive, download: s.download };
   let t0 = null;
   game = new MazeGame({ version: s.version, exact: s.exact, rows, log: onLog, clock: () => { const t = performance.now(); if (t0 === null) t0 = t; return (t - t0) / 1000; } });
   sessionInfo = {
     session_id: (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')),
-    player_code: s.code || null, data_collection: s.record, version: s.version, rules: s.exact ? 'exact original' : 'fixed',
+    player_code: s.code || null, data_collection: { drive: s.drive, download: s.download }, version: s.version, rules: s.exact ? 'exact original' : 'fixed',
     started: startDate.toISOString(), started_local: startDate.toString(), page: location.href.split('?')[0], page_version: PAGE_VERSION,
     logic_rate_hz: 60, positions_file: 'Positions.csv (93 rows, as in the original build)',
     screen: { width: screen.width, height: screen.height }, pixel_ratio: window.devicePixelRatio || 1,
@@ -82,7 +82,7 @@ async function start() {
   }
   hudFlash = s.version === 'patient'; hudState = null;
   clearInterval(saveTimer); lastSave = null;
-  if (MAZE_DRIVE_URL && files) saveTimer = setInterval(() => { if (running && !paused) saveToDrive(false); }, 60000);
+  if (choice.drive && files) saveTimer = setInterval(() => { if (running && !paused) saveToDrive(false); }, 60000);
   finishing = false; running = true; paused = false; acc = 0; lastFrame = performance.now();
   $('maze-status').textContent = '';
   showPause(true, 'Click the game to start. Move with the mouse and the left button, or with the arrow keys and W.');
@@ -131,12 +131,22 @@ async function end() {
   $('maze-summary').textContent = `Session over: ${Math.round(S.time_on_game_s)} s of play, ${S.rewards_found} reward${S.rewards_found === 1 ? '' : 's'} found, `
     + `${Math.round(S.distance_traveled)} units walked, ${S.rounds_completed} round${S.rounds_completed === 1 ? '' : 's'} finished.`;
   const dl = $('maze-downloads'); dl.innerHTML = '';
-  if (!files) { dl.innerHTML = '<p class="small muted">Data collection was off, so nothing was recorded or sent.</p>'; return; }
+  if (!files) { dl.innerHTML = '<p class="small muted">Saving and downloading were both off, so nothing was recorded or sent.</p>'; return; }
   const status = document.createElement('p'); status.className = 'small'; dl.appendChild(status);
-  status.textContent = MAZE_DRIVE_URL ? 'Saving to the course Drive folder…' : 'Not sent: the course Drive folder is not connected yet. Download your files below.';
+  const box = document.createElement('div'); dl.appendChild(box);
   const gzName = fileName(rec), gz = await gzipBytes(JSON.stringify(rec));
   const list = [[gzName, gz], [files.names.traj, files.traj.join('')], [files.names.event, files.event.join('')], [files.names.message, files.message.join('')]];
-  const zipName = files.names.traj.replace('.txt', '.zip');
+  if (choice.download) showDownloads(box, list);
+  if (!choice.drive) { status.textContent = 'Not sent to the course Drive folder (not ticked).'; return; }
+  status.textContent = 'Saving to the course Drive folder…';
+  const res = await upload(rec);
+  if (res.sent) { status.textContent = `Sent to the course Drive folder as ${res.name}.`; return; }
+  status.textContent = `Could not reach the course Drive folder (${res.reason}).` + (choice.download ? ' Download your files below and hand them in.' : ' Download your files instead and hand them in:');
+  if (!choice.download) showDownloads(box, list);
+}
+
+function showDownloads(dl, list) {
+  const zipName = list[1][0].replace('.txt', '.zip');
   const all = document.createElement('button'); all.type = 'button'; all.textContent = `Download all (${zipName})`;
   all.addEventListener('click', () => save(zipName, makeZip(list), 'application/zip'));
   dl.appendChild(all);
@@ -148,10 +158,6 @@ async function end() {
     li.appendChild(b); li.append(` ${(typeof data === 'string' ? data.length : data.byteLength).toLocaleString()} bytes`); ul.appendChild(li);
   }
   dl.appendChild(ul);
-  if (MAZE_DRIVE_URL) {
-    const res = await upload(rec);
-    status.textContent = res.sent ? `Sent to the course Drive folder as ${res.name}.` : `Could not reach the course Drive folder (${res.reason}). Download your files and hand them in.`;
-  }
 }
 
 async function gzipBytes(text) {
@@ -256,8 +262,10 @@ let lockedAt = 0, lockSeen = false, finishing = false;
 function setup() {
   $('maze-start').addEventListener('click', start);
   $('maze-end').addEventListener('click', end);
-  $('maze-record').addEventListener('change', () => { $('maze-code-row').hidden = !$('maze-record').checked; });
-  $('maze-code-row').hidden = !$('maze-record').checked;
+  const codeRow = () => { $('maze-code-row').hidden = !($('maze-drive').checked || $('maze-download').checked); };
+  for (const id of ['maze-drive', 'maze-download']) $(id).addEventListener('change', codeRow);
+  if (!MAZE_DRIVE_URL) { $('maze-drive').checked = false; $('maze-drive').disabled = true; $('maze-drive').parentElement.append(' (not connected on this copy of the site)'); }
+  codeRow();
   const stage = $('maze-stage');
   stage.addEventListener('click', () => {
     if (!running) return;

@@ -1,6 +1,6 @@
 # MAZE_DATA: saving game sessions to the course Drive folder
 
-The MAZE game page (`data/maze/game/`) saves each session, when the player ticks **Record my session**, as one
+The MAZE game page (`data/maze/game/`) saves each session, when the player ticks **Save my session to the course Google Drive folder**, as one
 file in the course Drive folder **MAZE** (`10DaKtLA5-C44fg0DTlTUUYpcA9nWVYQ6`):
 
 `MAZE_DATA_<yyyymmdd-hhmmss>_<player code>_<id>.json.gz`, gzip-compressed JSON, one session per file
@@ -26,7 +26,7 @@ Deployed 16 December 2026 as the Apps Script project **MAZE_DATA receiver** (dhg
    (Google asks once, for Drive).
 4. Copy the **Web app URL** (it ends in `/exec`) into `MAZE_DRIVE_URL` in `assets/maze/maze-drive.js`,
    then commit and push.
-5. Test: play a short session with **Record my session** ticked; a `MAZE_DATA_…json.gz` file appears in
+5. Test: play a short session with **Save my session to the course Google Drive folder** ticked; a `MAZE_DATA_…json.gz` file appears in
    the folder within a minute. `<URL>?list=1` lists the sessions.
 
 After editing `Code.gs`, use **Deploy → Manage deployments → Edit → New version** so the address stays the same.
