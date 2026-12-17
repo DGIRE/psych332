@@ -137,7 +137,7 @@ def assemble(which='all'):
         prev = json.load(open(old, encoding='utf-8'))
         for ds, e in prev.get('datasets', {}).items():
             if 'variants' in e and ds in index['datasets']: index['datasets'][ds]['variants'] = e['variants']
-    with open(old, 'w', encoding='utf-8') as fh:
+    with open(old, 'w', newline='\n', encoding='utf-8') as fh:
         json.dump(index, fh, separators=(',', ':'))
     print(f'total {total/1e6:.2f} MB of surrogate ranks')
 
@@ -169,7 +169,7 @@ def assemble_variant(which, data):
         variants[which] = {'file': f'{ds}.{which}.bin', 'slots': offsets, 'maps': entries}
         total += len(blob)
         print(f'{ds:15s} {which:6s} {len(offsets):4d} distinct maps, {len(entries):4d} names, {len(blob)/1e6:.2f} MB')
-    with open(path, 'w', encoding='utf-8') as fh:
+    with open(path, 'w', newline='\n', encoding='utf-8') as fh:
         json.dump(index, fh, separators=(',', ':'))
     print(f'{which}: {total/1e6:.2f} MB of surrogate ranks')
 

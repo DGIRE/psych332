@@ -86,7 +86,7 @@ def region_table(path, regions, skip_cols=(), members=None):
 
 def write(name, obj):
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(OUT, name + '.json'), 'w', newline='\n', encoding='utf-8') as fh:
         json.dump(obj, fh, separators=(',', ':'), ensure_ascii=False)
 
 
@@ -273,10 +273,11 @@ def main():
     lookup['display_note'] = ('display_index[i] is the position of label id i+1 in the region list the '
                               'site shows; display_names[i] is what that label is called there. Several '
                               'label ids can share an index where display_merges folds regions together.')
-    with open(lookup_path, 'w', encoding='utf-8') as fh:
+    with open(lookup_path, 'w', newline='\n', encoding='utf-8') as fh:
         json.dump(lookup, fh, separators=(',', ':'), ensure_ascii=False)
 
-    with open(os.path.join(REL, 'datasets.json'), 'w', encoding='utf-8') as fh:
+    # newline='\n': without it Windows writes CRLF line ends, and the file no longer matches the release
+    with open(os.path.join(REL, 'datasets.json'), 'w', newline='\n', encoding='utf-8') as fh:
         json.dump({'release': 'v2027.1', 'regions': regions,
                    'groups': {r: rmeta[r]['top_level_structure_name'] for r in regions},
                    'abbr': {r: rmeta[r]['structure_abbreviation'] for r in regions},

@@ -7,6 +7,7 @@ All notable changes to the site and its data release. Dates are when the change 
 - The deploy for "MAZE site additions" stopped at the license check (`reuse lint`): `assets/maze/Positions.csv` had no copyright or license entry. `REUSE.toml` now covers it, and gives three.js (`assets/vendor/three-0.160.1/`) its own copyright line.
 - `tools/check_licenses.py` runs the same check locally (`reuse lint` when installed, otherwise its own coverage check), and `.githooks/pre-push` runs the Action's three checks before every push once `git config core.hooksPath .githooks` is set. README updated.
 - `urls.csv` lists `data/maze/game/`.
+- `tools/build_data.py` (and `build_surrogates.py`) now write JSON with LF line ends on every platform. On Windows, `datasets.json` was rebuilt with CRLF, so `validate.py` reported it out of date there although the file was correct.
 
 ## Playable MAZE game — 16 December 2026
 
