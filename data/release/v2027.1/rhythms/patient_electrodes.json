@@ -1,5 +1,5 @@
 {
- "patient": "5d37ff (maze task, 10 Dec 2016); right hemisphere; 62 contacts on 8 electrodes",
+ "patient": "5d37ff (maze task, 2016); right hemisphere; 62 contacts on 8 electrodes",
  "source": "channels.csv in maze_full_task_class_406Hz_hp1_with_behavior.zip; region assignments from the Module 2 proposal (4 Dec 2026)",
  "note": "Frontal electrodes have no course-region assignment until their locations are confirmed. Contact quality flags come from channels.csv.",
  "electrodes": [
