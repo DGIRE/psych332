@@ -14,7 +14,7 @@ The website for PSYCH 332 at the University of Washington, Winter 2027: tools an
 | `assets/data/schedule.json` | The Winter 2027 schedule: sessions, quizzes, labs and deadlines. This Week, the calendar, the quiz and lab pages all read it. |
 | `assets/vendor/` | Pinned copies of Plotly.js 2.35.2, PapaParse 5.4.1 and React 18.3.1 (production). Nothing loads from a CDN. |
 | `data/release/v2027.1/` | The frozen data release: source tables, generated JSON, documentation and `MANIFEST.csv`. |
-| `tools/` | `build_data.py` (tables → JSON and manifest), `validate.py` (data checks), `check_site.py` (page and link checks), `make_old_site_redirects.py`, and `src/` (sources for the precompiled EKG explorer and lab stylesheet). |
+| `tools/` | `build_data.py` (tables → JSON and manifest), `validate.py` (data checks), `check_site.py` (page and link checks), `check_licenses.py` (license coverage), `make_old_site_redirects.py`, and `src/` (sources for the precompiled EKG explorer and lab stylesheet). |
 | `tests/smoke.py` | Opens every page in a headless browser and fails on JavaScript errors. |
 | `LICENSES/`, `REUSE.toml` | License texts and which license covers which files. |
 | `urls.csv`, `redirects.csv` | Every permanent address, and where each old-site page now lives. |
@@ -31,7 +31,8 @@ then open http://localhost:8332/. (Opening the files directly with `file://` doe
 - **Dates or sessions:** edit `assets/data/schedule.json`.
 - **Page text:** edit that page’s `index.html`.
 - **Data:** edit the source table in `data/release/…` only in a new release; then run `python tools/build_data.py` and `python tools/validate.py`.
-- Before pushing: `python tools/validate.py && python tools/check_site.py` (and, with Playwright installed, `python tests/smoke.py`).
+- Before pushing: `python tools/validate.py && python tools/check_site.py && python tools/check_licenses.py` (and, with Playwright installed, `python tests/smoke.py`). These are the GitHub Action's checks. To have Git run them on every push, once per clone: `git config core.hooksPath .githooks` (skip once with `git push --no-verify`).
+- New files need copyright and license information: add them to an `[[annotations]]` entry in `REUSE.toml` (or give them their own SPDX tags), or the Action's `reuse lint` step stops the deploy.
 
 Work on a branch and open a pull request: the **Checks** workflow must pass before merging, and merging to `main` deploys the site.
 

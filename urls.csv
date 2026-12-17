@@ -43,6 +43,7 @@ Data,data/disorders/,Disorders,2027-02-04
 Data,data/connectivity/,Resting-state connectivity (report only),2027-02-04
 Data,data/rhythms/,Rhythm maps,2027-02-09
 Data,data/maze/,MAZE session,2027-02-23
+Data,data/maze/game/,Play the MAZE game: the original task in the browser; optional log files for download,2027-02-23
 Data,data/your-recordings/,Spectrum viewer,2027-02-09
 Data,data/your-emg/,Your EMG,2027-02-04
 Data,data/compare/,Compare two maps,2027-01-19

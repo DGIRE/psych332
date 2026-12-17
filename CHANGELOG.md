@@ -2,6 +2,12 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Deploy fix: license check — 16 December 2026
+
+- The deploy for "MAZE site additions" stopped at the license check (`reuse lint`): `assets/maze/Positions.csv` had no copyright or license entry. `REUSE.toml` now covers it, and gives three.js (`assets/vendor/three-0.160.1/`) its own copyright line.
+- `tools/check_licenses.py` runs the same check locally (`reuse lint` when installed, otherwise its own coverage check), and `.githooks/pre-push` runs the Action's three checks before every push once `git config core.hooksPath .githooks` is set. README updated.
+- `urls.csv` lists `data/maze/game/`.
+
 ## Playable MAZE game — 16 December 2026
 
 - `data/maze/game/` Play the MAZE game: the foraging game from the intracranial MAZE session, rebuilt for the browser from the original Blender Game Engine file (logic bricks, Python scripts, `Positions.csv`, 60 logic steps per second). Reached from a new card on the MAZE session page; the Data page card and the search index mention it.

@@ -39,6 +39,18 @@ SPDX-FileCopyrightText = "2019 Google LLC (umap-js)"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = ["assets/vendor/three-0.160.1/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2023 three.js authors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["assets/maze/Positions.csv"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2016 DGIRE (MAZE game target positions)"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = ["assets/js/biosignal.js", "assets/js/labui.js"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE"

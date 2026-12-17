@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs the GitHub Action's checks before every push, so a push that would fail the deploy is stopped here.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# Skip it for one push:       git push --no-verify
+# SPDX-FileCopyrightText: 2026 DGIRE
+# SPDX-License-Identifier: MIT
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY=""
+for p in python3 python py; do
+  if command -v "$p" >/dev/null 2>&1 && "$p" -c "import sys" >/dev/null 2>&1; then PY="$p"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "pre-push: Python not found, so the site checks were skipped."
+  exit 0
+fi
+"$PY" tools/validate.py && "$PY" tools/check_site.py && "$PY" tools/check_licenses.py
+status=$?
+if [ $status -ne 0 ]; then
+  echo "pre-push: push stopped. Fix the problems above; the GitHub Action would fail on them too."
+fi
+exit $status
