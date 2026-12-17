@@ -138,6 +138,8 @@ export class MazeGame {
     this.messages = { text002: '', score: 0, clock: '', flash: false, click: 0, squareVisible: false, roundsDone: 0, allCollected: false };
     this.fixed = { phase: 'search', sentReturn: false, loggedA: false, doneSent: false };
     this.build();
+    // session measures: targets actually reached (the shown score counts ticks with a pickup), and distance walked
+    this.rewards = 0; this.distance = 0; this._lastX = this.player.x; this._lastY = this.player.y;
   }
 
   send(subject, from) { this.outbox.push({ subject, from }); }
@@ -306,7 +308,7 @@ export class MazeGame {
     const sTU = T.sensor(new MessageSensor({ subject: 'Time_up' }, this));
     T.logic('and', [sAlw], [continuous(() => { T.rot += TARGET_SPIN; }), oneShot(() => this.addFirefly(T))]);
     const end = oneShot(() => { T.ended = true; });
-    T.logic('and', [sNear], [end, oneShot(() => this.send('PP', T))]);
+    T.logic('and', [sNear], [end, oneShot(() => { this.rewards += 1; this.send('PP', T); })]);
     T.logic('and', [sTU], [oneShot(() => { T.ended = true; })]);
     this.objects.push(T);
     return T;
@@ -393,6 +395,7 @@ export class MazeGame {
     for (const o of this.objects) if (o.firefly && --o.life <= 0) o.ended = true;
     this.objects = this.objects.filter(o => !o.ended);
     this._physics();
+    { const P = this.player; this.distance += Math.hypot(P.x - this._lastX, P.y - this._lastY); this._lastX = P.x; this._lastY = P.y; }
     if (!this.exact) {
       // fixed: the square shows exactly while the player should return to it, and standing anywhere on it
       // ends the round (the original's Near sensor fires only on entry, so waiting on the square could stall)

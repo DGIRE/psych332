@@ -1,6 +1,7 @@
 // The MAZE game page: settings, input, the 60 Hz logic loop, the HUD, sound, and the session files.
 import { MazeGame, parsePositions, TICK, fmt, logFileNames } from './maze-engine.js';
 import { MazeRenderer } from './maze-render.js';
+import { MAZE_DRIVE_URL, buildRecord, upload, fileName } from './maze-drive.js';
 
 const BASE = new URL('./', import.meta.url).href;
 const $ = id => document.getElementById(id);
@@ -25,21 +26,16 @@ function settings() {
   return { version, exact, record, code };
 }
 
-// ---------- streaming to the course drive (placeholder) ----------
-// Empty until the course's Google Drive destination is set up. When UPLOAD_URL is filled in (for example a
-// Google Apps Script web app that appends to files in a Drive folder), new log lines are posted every 5 s and
-// the session file at the end, as {file, text} JSON. Until then nothing leaves the browser.
-const UPLOAD_URL = '';
-const outbox = new Map(); let flushTimer = 0;
-function queueUpload(file, text) { if (!UPLOAD_URL) return; outbox.set(file, (outbox.get(file) || '') + text); }
-function flushUploads() {
-  if (!UPLOAD_URL) return;
-  for (const [file, text] of outbox) {
-    fetch(UPLOAD_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ file, text }) }).catch(() => { });
-  }
-  outbox.clear();
+// ---------- saving to the course Drive folder (MAZE_DATA, see maze-drive.js) ----------
+// With data collection on, the whole session so far is sent every 60 s (a checkpoint, replaced each time) and
+// once more at the end, so a closed tab loses at most a minute.
+let saveTimer = 0, lastSave = null;
+async function saveToDrive(complete) {
+  if (!files || !game) return null;
+  const rec = buildRecord({ game, info: sessionInfo, files, usage, complete });
+  if (!MAZE_DRIVE_URL) return { sent: false, reason: 'no Drive address set', rec };
+  const res = await upload(rec); lastSave = res; return { ...res, rec };
 }
-
 // ---------- session files (the original's three text files plus a settings file) ----------
 function newFiles(start) {
   const names = logFileNames(start);
@@ -47,11 +43,8 @@ function newFiles(start) {
 }
 function onLog(kind, v) {
   if (!files) return;
-  if (kind === 'trajectory') { const line = `${fmt(v[0])} ${fmt(v[1])} ${fmt(v[2])} ${fmt(v[3])} ${fmt(v[4])} \r\n`; files.traj.push(line); queueUpload(files.names.traj, line); }
-  else if (kind === 'event') {
-    const a = `${fmt(v.timer1)} \r\n`, b = `${v.msg} \r\n`; files.event.push(a); files.message.push(b);
-    queueUpload(files.names.event, a); queueUpload(files.names.message, b);
-  }
+  if (kind === 'trajectory') files.traj.push(`${fmt(v[0])} ${fmt(v[1])} ${fmt(v[2])} ${fmt(v[3])} ${fmt(v[4])} \r\n`);
+  else if (kind === 'event') { files.event.push(`${fmt(v.timer1)} \r\n`); files.message.push(`${v.msg} \r\n`); }
 }
 
 // ---------- start, pause, end ----------
@@ -66,10 +59,12 @@ async function start() {
   let t0 = null;
   game = new MazeGame({ version: s.version, exact: s.exact, rows, log: onLog, clock: () => { const t = performance.now(); if (t0 === null) t0 = t; return (t - t0) / 1000; } });
   sessionInfo = {
+    session_id: (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')),
     player_code: s.code || null, data_collection: s.record, version: s.version, rules: s.exact ? 'exact original' : 'fixed',
     started: startDate.toISOString(), started_local: startDate.toString(), page: location.href.split('?')[0], page_version: PAGE_VERSION,
     logic_rate_hz: 60, positions_file: 'Positions.csv (93 rows, as in the original build)',
-    screen: { width: screen.width, height: screen.height, device_pixel_ratio: window.devicePixelRatio || 1 },
+    screen: { width: screen.width, height: screen.height }, pixel_ratio: window.devicePixelRatio || 1,
+    game_build: `Game1_${s.version === 'mist' ? 'mist' : 'wall'}${s.version === 'walls' ? '' : '_stamps'} (Blender Game Engine 2.73), browser rebuild ${PAGE_VERSION}`,
     user_agent: navigator.userAgent, language: navigator.language,
   };
   $('maze-setup').hidden = true; $('maze-results').hidden = true; $('maze-play').hidden = false;
@@ -86,7 +81,8 @@ async function start() {
     } catch { clickBuf = null; }
   }
   hudFlash = s.version === 'patient'; hudState = null;
-  if (UPLOAD_URL && files) { clearInterval(flushTimer); flushTimer = setInterval(flushUploads, 5000); }
+  clearInterval(saveTimer); lastSave = null;
+  if (MAZE_DRIVE_URL && files) saveTimer = setInterval(() => { if (running && !paused) saveToDrive(false); }, 60000);
   finishing = false; running = true; paused = false; acc = 0; lastFrame = performance.now();
   $('maze-status').textContent = '';
   showPause(true, 'Click the game to start. Move with the mouse and the left button, or with the arrow keys and W.');
@@ -124,38 +120,44 @@ function showPause(on, text) {
   if (text) $('maze-overlay-text').textContent = text;
 }
 
-function end() {
+async function end() {
   if (!running) return;
-  running = false; cancelAnimationFrame(rafId); clearInterval(flushTimer);
+  running = false; cancelAnimationFrame(rafId); clearInterval(saveTimer);
   if (document.pointerLockElement) document.exitPointerLock();
-  const endDate = new Date();
-  Object.assign(sessionInfo, {
-    ended: endDate.toISOString(), duration_s: +(game.tick * TICK).toFixed(3), logic_ticks: game.tick,
-    rounds_completed: game.events.filter((e, i, a) => e.msg === 'S' && (i === 0 || a[i - 1].msg !== 'S' || e.timer1 - a[i - 1].timer1 > 3)).length,
-    score: game.messages.score, input_used: { ...usage },
-    canvas: { width: $('maze-canvas').clientWidth, height: $('maze-canvas').clientHeight },
-    files: files ? [files.names.traj, files.names.event, files.names.message] : [],
-    upload: 'not yet: streaming to the course drive will be added later; for now the files are only downloaded',
-  });
+  sessionInfo.canvas = { width: $('maze-canvas').clientWidth, height: $('maze-canvas').clientHeight };
   $('maze-play').hidden = true; $('maze-setup').hidden = false; $('maze-start').disabled = false;
   const R = $('maze-results'); R.hidden = false;
-  $('maze-summary').textContent = `Session ended after ${Math.round(game.tick * TICK)} s: score ${game.messages.score}, ${sessionInfo.rounds_completed} round${sessionInfo.rounds_completed === 1 ? '' : 's'} finished.`;
-  if (files) { queueUpload(files.names.traj.replace('.txt', '_session.json'), JSON.stringify(sessionInfo, null, 2) + '\n'); flushUploads(); }
+  const rec = buildRecord({ game, info: sessionInfo, files, usage, complete: true }), S = rec.summary;
+  $('maze-summary').textContent = `Session over: ${Math.round(S.time_on_game_s)} s of play, ${S.rewards_found} reward${S.rewards_found === 1 ? '' : 's'} found, `
+    + `${Math.round(S.distance_traveled)} units walked, ${S.rounds_completed} round${S.rounds_completed === 1 ? '' : 's'} finished.`;
   const dl = $('maze-downloads'); dl.innerHTML = '';
-  if (!files) { dl.innerHTML = '<p class="small muted">Data collection was off, so nothing was recorded.</p>'; return; }
-  const list = [[files.names.traj, files.traj.join('')], [files.names.event, files.event.join('')], [files.names.message, files.message.join('')],
-    [files.names.traj.replace('.txt', '_session.json'), JSON.stringify(sessionInfo, null, 2) + '\n']];
+  if (!files) { dl.innerHTML = '<p class="small muted">Data collection was off, so nothing was recorded or sent.</p>'; return; }
+  const status = document.createElement('p'); status.className = 'small'; dl.appendChild(status);
+  status.textContent = MAZE_DRIVE_URL ? 'Saving to the course Drive folder…' : 'Not sent: the course Drive folder is not connected yet. Download your files below.';
+  const gzName = fileName(rec), gz = await gzipBytes(JSON.stringify(rec));
+  const list = [[gzName, gz], [files.names.traj, files.traj.join('')], [files.names.event, files.event.join('')], [files.names.message, files.message.join('')]];
   const zipName = files.names.traj.replace('.txt', '.zip');
   const all = document.createElement('button'); all.type = 'button'; all.textContent = `Download all (${zipName})`;
   all.addEventListener('click', () => save(zipName, makeZip(list), 'application/zip'));
   dl.appendChild(all);
   const ul = document.createElement('ul');
-  for (const [name, text] of list) {
+  for (const [name, data] of list) {
     const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'secondary'; b.textContent = name; b.addEventListener('click', () => save(name, new TextEncoder().encode(text), 'text/plain'));
-    li.appendChild(b); li.append(` ${text.length.toLocaleString()} bytes`); ul.appendChild(li);
+    b.type = 'button'; b.className = 'secondary'; b.textContent = name;
+    b.addEventListener('click', () => save(name, typeof data === 'string' ? new TextEncoder().encode(data) : data, name.endsWith('.gz') ? 'application/gzip' : 'text/plain'));
+    li.appendChild(b); li.append(` ${(typeof data === 'string' ? data.length : data.byteLength).toLocaleString()} bytes`); ul.appendChild(li);
   }
   dl.appendChild(ul);
+  if (MAZE_DRIVE_URL) {
+    const res = await upload(rec);
+    status.textContent = res.sent ? `Sent to the course Drive folder as ${res.name}.` : `Could not reach the course Drive folder (${res.reason}). Download your files and hand them in.`;
+  }
+}
+
+async function gzipBytes(text) {
+  if (typeof CompressionStream !== 'function') return new TextEncoder().encode(text);
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
 function save(name, bytes, type) {
@@ -172,7 +174,7 @@ function makeZip(list) {
   const parts = [], central = []; let off = 0;
   const d = new Date(), dosT = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosD = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   for (const [name, text] of list) {
-    const nb = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const nb = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, c = crc(data);
     const h = new DataView(new ArrayBuffer(30));
     h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(10, dosT, true); h.setUint16(12, dosD, true);
     h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);

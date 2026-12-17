@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## MAZE: sessions saved to the course Drive folder; brighter fireflies — 16 December 2026
+
+- With **Record my session** ticked, each session is saved as one file, `MAZE_DATA_<yyyymmdd-hhmmss>_<player code>_<id>.json.gz` (gzip-compressed JSON, format "MAZE_DATA v1", described in `assets/maze/maze-drive.js`): the player code, settings, device, the trajectory and events as columns (enough to rebuild the original three log files exactly), and a summary with time on game, rewards found (targets reached), distance traveled, rounds completed and the score shown. Saved every 60 s and at the end, to the MAZE folder on the course Drive, by a Google Apps Script web app (`tools/maze-drive/Code.gs`, set-up steps in its README). The receiver is deployed (project "MAZE_DATA receiver") and its address is set in `MAZE_DRIVE_URL`; saving, replacing, listing and loading were tested from the live site's address.
+- Reading: `listSessions()`, `loadSession()`, `toOriginalFiles()` and `trajectoryRows()` in `assets/maze/maze-drive.js` for site pages; `tools/maze_combine.py` stacks downloaded sessions into `maze_sessions.csv`, `maze_trajectories.csv.gz` and `maze_events.csv`.
+- The end-of-session download now offers the MAZE_DATA file with the three original log files (it replaces the `_session.json` file).
+- Fireflies are bright yellow, larger, drawn over the water and not dimmed by the mist, so players can find the targets.
+
 ## Deploy fix: license check — 16 December 2026
 
 - The deploy for "MAZE site additions" stopped at the license check (`reuse lint`): `assets/maze/Positions.csv` had no copyright or license entry. `REUSE.toml` now covers it, and gives three.js (`assets/vendor/three-0.160.1/`) its own copyright line.
