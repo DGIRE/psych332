@@ -46,7 +46,7 @@ export async function mountDatasetPage(app) {
       <p class="status" id="status" role="status"></p>
       <div class="controls no-print" id="rankBox" hidden>
         <label><input type="checkbox" id="rankToggle"> Show as ranks within this map</label>
-        <span class="small muted">The 18 PET maps use four different units and span five orders of magnitude, so a value
+        <span class="small muted">The 18 PET and SPECT maps use four different units and span five orders of magnitude, so a value
         means nothing outside its own map. Ranking makes two maps comparable by shape; the release keeps the raw values.</span>
       </div>
       <div id="map"></div>
@@ -197,7 +197,7 @@ export async function mountDatasetPage(app) {
       (weighted ? `The ${genes.length} strongest targets of ${escapeHTML(label(mapName))}${n ? ` (of ${escapeHTML(n)} within 100-fold of its best affinity)` : ''}`
                 : `${genes.length === 1 ? 'The target gene' : `The ${genes.length} target genes`} averaged into the map above`)
       + `: where each gene is made, from the Allen mRNA maps, and — for ${withPet === 0 ? 'none of them' : withPet === ordered.length ? 'all of them' : withPet + ' of them'} — where the protein itself binds a PET tracer in the living brain.`
-      + (withPet ? ' mRNA and PET often disagree: the message is made in the cell bodies and the protein sits where the axons end.' : '');
+      + (withPet ? ' mRNA and PET often disagree, most for presynaptic targets such as transporters: the message is made in the cell bodies and the protein sits where the axons end.' : '');
     const grid = app.querySelector('#targetMaps');
     grid.innerHTML = shown.map(g => {
       const keys = petForGene(g), pet = keys.length ? petInfo(keys[0]) : null;
@@ -211,7 +211,7 @@ export async function mountDatasetPage(app) {
           ${pet ? `<figure class="pet-side"><figcaption>PET: ${escapeHTML(pet.protein)} (${escapeHTML(pet.source)})</figcaption>
             <canvas class="pet-map" role="img" aria-label="Loading the ${escapeHTML(pet.protein)} PET map"></canvas>
             <p class="small muted range"></p></figure>`
-          : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 18 PET maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
+          : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 18 PET and SPECT maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
         </div>
         <p class="target-links small"><a href="${ROOT}data/genes/?map=${encodeURIComponent(g)}">Open the ${escapeHTML(g)} gene page</a>${
           pet ? ` · <a href="${ROOT}data/receptors/?map=${encodeURIComponent(keys[0])}">Open the PET page</a> · <a href="${cmp}#chance">Compare mRNA with PET</a>` : ` · <a href="${cmp}">Compare this gene with another map</a>`}</p>
@@ -296,7 +296,7 @@ export async function mountDatasetPage(app) {
     app.querySelector('#about').innerHTML = `<h2>About this dataset ${BADGE[e.status] || ''}</h2>
       <p>${escapeHTML(e.what || '')}</p>
       ${e.caution ? `<p class="callout"><strong>Read with care.</strong> ${escapeHTML(e.caution)}</p>` : ''}
-      <p class="small"><strong>Units:</strong> ${escapeHTML(e.unit)} · <strong>Maps:</strong> ${e.n_maps} · <strong>Regions with data:</strong> ${e.n_regions} of 62</p>
+      <p class="small"><strong>Units:</strong> ${escapeHTML(e.unit)} · <strong>Maps:</strong> ${e.n_maps} · <strong>Regions with data:</strong> ${e.n_regions} of the 60 course regions</p>
       <p class="small"><strong>License:</strong> ${escapeHTML(LICENSE_TEXT[e.license] || e.license)}</p>
       <p class="small"><strong>Cite:</strong> ${escapeHTML(e.citation || '')}</p>
       <p class="small"><strong>Files:</strong> <a href="${DATA + e.source}">${escapeHTML(e.source)}</a> (source table) · <a href="${DATA + e.json}">${escapeHTML(e.json)}</a> · release ${RELEASE} · <a href="${ROOT}data/downloads/">all downloads</a></p>`;

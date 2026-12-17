@@ -45,6 +45,8 @@ for f in FULL + SUBSET:
             for j, v in enumerate(x[1:], 1):
                 if r[0][j] in ('structure_abbreviation', 'top_level_structure_name', 'original_structure_abbreviation', 'Brain Map ID-1'):
                     continue
+                if v == '' and f == 'fmri_functions.csv':
+                    continue   # regions with no clean atlas mask are blank by design (16 December 2026)
                 try:
                     float(v)
                 except ValueError:

@@ -43,7 +43,7 @@
    "column": "gamma"
   }
  },
- "value": "relative band power: power in the band divided by total power from 1 to 80 Hz, so the five values of a region sum to 1",
+ "value": "normalized log band power: log10 band power (Welch) normalized so the five bands of each contact sum to 1 (Taylor et al., 2022); not the fraction of power in the band",
  "region_names": [
   "amygdala",
   "angular gyrus",

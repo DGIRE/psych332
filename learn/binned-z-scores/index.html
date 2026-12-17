@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Binned z-scores: the choice that shapes every gene map &middot; PSYCH 332</title>
-<meta name="description" content="The Allen gene data is z-scored before you ever see it. Which samples go into that z-score shapes every gene map: why the site z-scores within structural class, and what that means for reading the maps.">
+<meta name="description" content="The Allen gene data is z-scored before you ever see it. Which samples go into that z-score shapes every gene map: why the site z-scores within Allen&rsquo;s three tissue-slab classes, what that does and does not remove, and what it means for reading the maps.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -22,12 +22,12 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -72,12 +72,12 @@ a{color:#7fc0f0}
   <div class="section-label">Start here</div>
   <h2>A z-score is always relative to a reference group</h2>
   <p>A z-score says how far a value sits from the mean, in standard deviations: <code>z = (x &minus; &mu;) / &sigma;</code>. The formula looks absolute. It is not. &mu; and &sigma; have to be computed over <em>some set of samples</em>, and that set is a choice. Change it and every z-score changes.</p>
-  <p>Think of exam marks. A score of 70 is &ldquo;above average&rdquo; against the whole school and &ldquo;below average&rdquo; against the top set. Same mark, opposite conclusion, because the reference group moved. The Allen gene data has exactly this problem, and the groups that matter are called <strong>structural classes</strong>.</p>
+  <p>Think of exam marks. A score of 70 is &ldquo;above average&rdquo; against the whole school and &ldquo;below average&rdquo; against the top set. Same mark, opposite conclusion, because the reference group moved. The Allen gene data has exactly this problem. The groups that matter here are the three <strong>tissue-slab classes</strong> the Allen atlas assigns to every sample: cerebrum, brainstem and cerebellum.</p>
   <p>The six Allen donors were sampled unevenly across the brain:</p>
   <div class="fig">
     <div class="fig-title">Figure 1 &middot; Where the 3,702 Allen tissue samples come from</div>
     <svg id="slabSvg" viewBox="0 0 700 150"></svg>
-    <div class="fig-cap">Three quarters of the tissue is cortex. Any statistic computed across all samples at once is mostly a statistic about cortex.</div>
+    <div class="fig-cap">Three quarters of the samples come from the cerebrum, and most of those are cortex; the cerebrum class also holds the deep forebrain (striatum, pallidum, thalamus, hypothalamus, hippocampus, amygdala). Any statistic computed across all samples at once is mostly a statistic about cortex.</div>
   </div>
   <div class="callout">
     <p>That imbalance is the whole story. If a gene is z-scored across all of a donor&rsquo;s samples, &mu; is essentially the <em>cortical</em> mean. Subcortical and cerebellar regions are then scored against a cortical reference, and whatever difference exists between cortex and the rest gets written into every gene at once.</p>
@@ -110,14 +110,15 @@ a{color:#7fc0f0}
 
 <div class="section">
   <div class="section-label">How the site&rsquo;s gene maps are built</div>
-  <h2>Z-scored within three structural classes</h2>
-  <p>The gene maps on this site are z-scored <strong>within</strong> each of the three Allen structural classes: <strong>cortex</strong>, <strong>subcortex and brainstem</strong>, and <strong>cerebellum</strong>. Each tissue sample is compared with the other samples of its own class, from the same donor. This follows the Allen Institute&rsquo;s guidance for its data, and it is the <code>norm_structures</code> option in <code>abagen</code>, a widely used toolbox for turning Allen samples into brain maps.</p>
+  <h2>Z-scored within three tissue-slab classes</h2>
+  <p>The gene maps on this site are z-scored <strong>within</strong> each of the three Allen tissue-slab classes: <strong>cerebrum</strong>, <strong>brainstem</strong> and <strong>cerebellum</strong>. Each tissue sample is compared with the other samples of its own class, from the same donor. The cerebrum class holds the cortex <em>and</em> the deep forebrain structures cut from the same slabs: striatum, pallidum, thalamus, hypothalamus, hippocampus and amygdala.</p>
+  <p>This removes the offsets between cerebrum, brainstem and cerebellum. It does <strong>not</strong> remove the contrast between cortex and the deep forebrain: the caudate and the thalamus are still scored against a reference that is mostly cortex. The <code>abagen</code> toolbox offers a related option (<code>norm_structures</code>) that groups samples by anatomy instead (cortex; subcortex and brainstem; cerebellum), which would remove that contrast too (Markello et al., 2021). Until a future release switches, read deep forebrain values as relative to the cerebrum. <em>Correction, 16 December 2026: this page previously described the classes as cortex, subcortex and brainstem, and cerebellum, and as the same as abagen&rsquo;s option; the released data are centered on the slab classes.</em></p>
   <p>To show how large the effect is, the same 150 genes were also processed with the alternative, z-scoring across all of a donor&rsquo;s samples at once, with every other step kept identical. The figures below compare the two versions. Only the within-class version is on the site; the other is shown here so you can see what the reference group does.</p>
 
   <div class="fig">
     <div class="fig-title">Figure 3 &middot; A cortex-against-rest gradient built into every gene</div>
     <svg id="gradSvg" viewBox="0 0 700 320"></svg>
-    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other regions. Z-scored across all tissue (blue), the distribution is centered well to the right of zero: on average, genes look higher in cortex. Z-scored within class (orange), it sits much closer to zero. There is no reason a hand-picked set of receptors, transporters and ion channels should be higher in cortex on average; most of that offset came from the reference group, not from the genes. (This figure lists the three cerebellar nuclei separately, as the Allen atlas does, although they share one measurement. Counting them once moves the within-class average to +0.155; the comparison is the same.)</div>
+    <div class="fig-cap">For each of the 150 genes, the mean of the 39 neocortical regions minus the mean of the other regions. Z-scored across all tissue (blue), the distribution is centered well to the right of zero: on average, genes look higher in cortex. Z-scored within class (orange), it sits much closer to zero. There is no reason a hand-picked set of receptors, transporters and ion channels should be higher in cortex on average; most of that offset came from the reference group, not from the genes. Part of what remains is the cortex-against-deep-forebrain contrast, which the slab classes leave in place. (This figure lists the three cerebellar nuclei separately, as the Allen atlas does, although they share one measurement. Counting them once moves the within-class average to +0.155; the comparison is the same.)</div>
   </div>
 
   <div class="statrow">
@@ -175,7 +176,8 @@ a{color:#7fc0f0}
     <thead><tr><th>Reference group</th><th>What it assumes</th><th>The problem, or the reason</th></tr></thead>
     <tbody>
       <tr><td>All samples together</td><td>Every region is measured on the same footing</td><td>74% of samples are cortex, so the reference is cortical and a cortex-against-rest pattern enters every gene</td></tr>
-      <tr><td>Three structural classes <span class="muted">(used on this site)</span></td><td>Cortex, subcortex and brainstem, and cerebellum are different kinds of tissue</td><td>Removes the sampling imbalance between classes and keeps the differences between regions within each class</td></tr>
+      <tr><td>Three tissue-slab classes <span class="muted">(used on this site)</span></td><td>Cerebrum, brainstem and cerebellum were cut and sampled as separate slabs</td><td>Removes the offsets between those three; cortex and the deep forebrain still share one reference, so their contrast stays in every map</td></tr>
+      <tr><td>Cortex; subcortex and brainstem; cerebellum <span class="muted">(abagen&rsquo;s anatomical grouping)</span></td><td>Cortex and deep structures are different kinds of tissue</td><td>Also removes the cortex-against-deep-forebrain offset; not used in this release</td></tr>
       <tr><td>Each region on its own</td><td>Each region is its own reference</td><td>Every region&rsquo;s mean would be zero, so the maps would be empty</td></tr>
     </tbody>
   </table>
@@ -187,15 +189,15 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">Reading the gene maps</div>
   <h2>What this means for your analyses</h2>
-  <p>A value of +1 for a gene in the caudate means <em>one standard deviation above that gene&rsquo;s average across subcortical and brainstem tissue</em>. It is not a statement about the whole brain, and not a comparison of the caudate with the cortex. The <a href="../../learn/z-scores/">z-scores page</a> covers what these values mean in general; three habits follow from the reference group in particular.</p>
+  <p>A value of +1 for a gene in the caudate means <em>one standard deviation above that gene&rsquo;s average across the donor&rsquo;s cerebral tissue</em>, which is mostly cortex. It is not a statement about the whole brain, and it is partly a comparison of the caudate with the cortex. The <a href="../../learn/z-scores/">z-scores page</a> covers what these values mean in general; three habits follow from the reference group in particular.</p>
   <table>
     <tbody>
-      <tr><th>Compare regions within a class</th><td>Differences between two cortical regions, or between two subcortical regions, are measured against the same reference and are the most trustworthy thing on a gene map.</td></tr>
-      <tr><th>Be careful across classes</th><td>A cortical region and a cerebellar region were scored against different references. Treat a difference between them with caution, and do not read a gene as &ldquo;higher in cortex than in the striatum&rdquo; from the map alone.</td></tr>
+      <tr><th>Compare regions within a class</th><td>Differences between two cortical regions, or between two brainstem regions, are measured against the same reference and are the most trustworthy thing on a gene map.</td></tr>
+      <tr><th>Be careful across classes</th><td>A cortical region and a cerebellar or brainstem region were scored against different references. Cortex and the striatum share a reference that is mostly cortex, so a striatal value partly measures how the striatum differs from cortex. Do not read a gene as &ldquo;higher in cortex than in the striatum&rdquo; from the map alone.</td></tr>
       <tr><th>Check a correlation inside cortex</th><td>If two maps correlate across all regions, repeat it with the <em>Cortex only</em> region set on the <a href="../../data/compare/">Compare</a> page. A correlation that holds inside cortex is not just cortex against the rest.</td></tr>
     </tbody>
   </table>
-  <p>In a report, one clause describes the data: &ldquo;Allen Human Brain Atlas microarray expression, z-scored within structural class (cortex; subcortex and brainstem; cerebellum)&rdquo;.</p>
+  <p>In a report, one clause describes the data: &ldquo;Allen Human Brain Atlas microarray expression, z-scored within Allen tissue-slab class (cerebrum; brainstem; cerebellum)&rdquo;.</p>
 </div>
 
 <div class="section">
@@ -223,7 +225,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
 // Figure 1: sample counts by class
 (function(){
   const svg=document.getElementById('slabSvg'),W=700,H=150,L=16,R=16,T=34;
-  const lab={CX:'cortex',BS:'subcortex and brainstem',CB:'cerebellum'};
+  const lab={CX:'cerebrum (cortex and deep forebrain)',BS:'brainstem',CB:'cerebellum'};
   const cols={CX:'#4e9ad8',BS:'#e2793f',CB:'#7fcf8f'};
   const order=['CX','BS','CB'];
   const tot=order.reduce((s,k)=>s+P2.slabs[k][0],0);
@@ -278,7 +280,7 @@ const setT=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
   svg.appendChild(el('rect',{x:L+6,y:8,width:11,height:11,fill:'#4e9ad8'}));
   svg.appendChild(txt(L+22,18,'z across all tissue',{fill:'#cfe2f3',size:12}));
   svg.appendChild(el('rect',{x:L+176,y:8,width:11,height:11,fill:'#e2793f'}));
-  svg.appendChild(txt(L+192,18,'z within structural class',{fill:'#cfe2f3',size:12}));
+  svg.appendChild(txt(L+192,18,'z within tissue-slab class',{fill:'#cfe2f3',size:12}));
 })();
 
 // Figure 4: per-gene correlation histogram

@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -134,7 +137,7 @@ input[type=checkbox]{vertical-align:middle}
     </div>
     <div class="readout" id="roS"></div>
   </div>
-  <details class="think"><summary>Why does the shuffle test fail too? It makes no assumptions.</summary><p>It makes one: that the 60 values could have landed on any region in any order. Shuffling a smooth map produces a speckled one, which is easy to tell apart from any smooth map, so the real map &ldquo;wins&rdquo; too easily. A fair null must keep the smoothness and break only the link between the maps. That is what spatially matched random maps (surrogates) do, and what the effective sample size approximates.</p></details>
+  <details class="think"><summary>Why does the shuffle test fail too? It makes no assumptions.</summary><p>It makes one: that the 60 values could have landed on any region in any order. Correlations between two smooth maps spread much wider than correlations with a speckled shuffle, so the shuffle null is too narrow and unrelated maps look unusual. A fair null must keep the smoothness and break only the link between the maps. That is what spatially matched random maps (surrogates) do, and what the effective sample size approximates.</p></details>
   <p>Course data: <a href="../03-comparing-two-maps/">Lesson 3</a> &middot; <a href="../../learn/spatial-nulls/">Spatial nulls</a> &middot; <a href="../../learn/spatial-autocorrelation/">Spatial autocorrelation</a></p>
 </div>
 
@@ -163,7 +166,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="section">
   <div class="section-label">Challenge 3 · counting</div>
   <h2>Copies of one measurement are not new observations</h2>
-  <p>Suppose 36 independent measurements, and 6 of them are each assigned to several regions (as in the rhythm maps, where 42 regions carry 36 measurements). The copies add rows but no information, and the p-value treats them as evidence.</p>
+  <p>Suppose 36 independent measurements, and 6 of them are each assigned to several regions. (The rhythm maps have the same problem: 42 regions carry 36 measurements, because 5 measurements are shared among 11 regions.) The copies add rows but no information, and the p-value treats them as evidence.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; false positives when some rows are copies</div>
     <div class="controls">
@@ -404,7 +407,7 @@ function runCV() {
     accB += acc(Array.from({ length: 5 }, (_, f) => Array.from({ length: 80 }, (_, k) => f * 80 + k))) / reps;
   }
   fpBars($('fpV'), [{ lab: 'random bins as the test set', v: accR }, { lab: 'whole blocks held out', v: accB }], { title: 'nearest-neighbor accuracy, 12 simulated sessions', ref: 0.5, refLab: 'chance 50%', ticks: [0, 0.5, 1], top: 1, B: 34, goodFn: v => v < 0.6 });
-  $('roV').innerHTML = phi < 0.05 ? `Independent bins: both schemes give about chance (${Math.round(accR * 100)}% and ${Math.round(accB * 100)}%), as they should with no signal.` : `φ = ${phi.toFixed(2)}: with random test bins the classifier scores <strong>${Math.round(accR * 100)}%</strong> on data that hold no information about the phase; holding out whole blocks gives ${Math.round(accB * 100)}%. The first number measures how alike neighboring bins are, not decoding.`;
+  $('roV').innerHTML = phi < 0.05 ? `Independent bins: both schemes give about chance (${Math.round(accR * 100)}% and ${Math.round(accB * 100)}%), as they should with no signal.` : `φ = ${phi.toFixed(2)}: with random test bins the classifier scores <strong>${Math.round(accR * 100)}%</strong> on data that hold no information about the phase; holding out whole blocks gives ${Math.round(accB * 100)}%. The first number measures how alike neighboring bins are, not decoding. A result below 50% is not &ldquo;honest&rdquo; either: with alternating blocks, the nearest training bins belong to the neighboring block of the other phase. Leave a gap between training and test blocks and compare with a shifted-label null.`;
 }
 
 // ---------- correlated tests ----------

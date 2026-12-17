@@ -65,7 +65,7 @@ export function itemsFor(ds, index) {
                  search: `${n} ${index.groups[base] || ''} ${index.abbr[base] || ''}${resid ? ' residual minus mean average removed' : ''}` };
       });
     case 'rhythms':
-      return names.map(n => ({ value: n, label: words(n), category: n.includes('(z') ? 'z-scored across regions' : n.includes('log-ratio') ? 'Centered log-ratio' : 'Relative power', search: `${n} ${n.includes('log-ratio') ? 'clr compositional' : ''}` }));
+      return names.map(n => ({ value: n, label: words(n), category: n.includes('(z') ? 'z-scored across regions' : n.includes('log-ratio') ? 'Centered log-ratio' : 'Normalized log power', search: `${n} ${n.includes('log-ratio') ? 'clr compositional' : ''}` }));
     default:
       return names.map(n => ({ value: n, label: (ds.map_labels && ds.map_labels[n]) || n, category: '', search: n }));
   }
@@ -123,6 +123,8 @@ export function makePicker(el, { id, label = 'Map', onChange }) {
   return {
     setItems(list, selected) {
       items = list.slice().sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }));
+      // Page-specific example in the Find box, taken from this list (2026-12 review, D4)
+      if (items.length > 1) find.placeholder = `e.g. ${items[0].label.split(/[ (]/)[0]}, ${items[Math.floor(items.length / 2)].label.split(/[ (]/)[0]}…`;
       const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort();
       cat.innerHTML = `<option value="">All (${items.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)} (${items.filter(i => i.category === c).length})</option>`).join('');
       el.querySelector('.cat-box').hidden = cats.length < 2;

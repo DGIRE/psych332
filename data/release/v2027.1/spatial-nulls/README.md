@@ -13,8 +13,8 @@ Burt et al. 2020, as implemented in brainsmash 0.11.0 `Base` with `resample=True
 the null a correlation between two brain maps should be tested against.
 
 `n_effective` is the Clifford-Dutilleul effective sample size computed from the correlograms
-of the two maps: how many independent observations the 60 regions are worth. The median over
-all 11,400 pairs is 34.4.
+of the two maps: how many independent observations the regions are worth. The median over
+all 11,400 pairs is 31.0.
 
 ## What the two tests disagree about
 
@@ -22,24 +22,37 @@ Over all 11,400 gene-against-map pairs:
 
 | | significant at p < 0.05 |
 |---|---|
-| assuming the regions are independent | 41.2% |
-| allowing for spatial autocorrelation | 22.6% |
+| assuming the regions are independent | 43.5% |
+| allowing for spatial autocorrelation | 25.0% |
 
-45.4% of the correlations that look significant under the independence assumption do not
-survive the spatial null. 11 go the other way. By family: fMRI 41.6% to 20.1%, PET 47.3% to
+42.9% of the correlations that look significant under the independence assumption do not
+survive the spatial null. 19 go the other way. By family: fMRI 45.1% to 23.8%, PET 47.3% to
 33.7%, disorders 25.3% to 13.1%.
 
-Strength of correlation is what decides it. The smallest |rho| that survives is 0.227; of
-pairs with |rho| >= 0.5, 92.7% survive, and of those with |rho| >= 0.6, 98.8% do.
+Strength of correlation is what decides it. The smallest |rho| that survives is 0.239; of
+pairs with |rho| >= 0.5, 88.0% survive, and of those with |rho| >= 0.6, 98.7% do.
 
 ## How the regions were counted
 
 Regions that carry an identical measurement are averaged to one observation before testing,
 because three regions sharing one measurement are one observation, not three. The dentate,
 fastigial and interposed nuclei share Allen samples in the gene, fMRI and PET tables; the
-disorder table has four such groups covering nine regions. This leaves 60 regions for the
-fMRI and PET tests and 29 or 31 for the disorder tests, which also drop regions ENIGMA does
-not cover.
+disorder table groups regions that ENIGMA measures as one. This leaves 60 regions for the
+PET tests, 53 for the fMRI tests (see below) and 29 or 31 for the disorder tests (column `n_regions`), which also drop regions ENIGMA does
+not cover. The live Compare page merges regions with `duplicate_regions.json`, which lists five
+disorder groups covering 11 regions (30 units for maps that cover every ENIGMA region), so its
+counts can differ from this table by one.
+
+## fMRI rows rebuilt, 16 December 2026
+
+Seven regions (retrosplenial and subcallosal cingulate gyri, the cerebellar nuclei, the
+parolfactory and paraterminal gyri, the substantia innominata and the superior rostral gyrus)
+had no clean mask in the fMRI atlas and kept older point-sampled, thresholded values that
+sat near zero in every term. They were removed from the fMRI data, and the 7,500 gene-against-fMRI
+rows were recomputed over the remaining 53 regions with 1,000 new surrogates of each fMRI map
+(same method; checked against the original rows on unchanged maps). The 200 shipped surrogates
+of every fMRI map were regenerated over the same 53 regions. All summary figures above include
+the rebuilt rows.
 
 ## Distances
 

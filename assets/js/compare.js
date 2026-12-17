@@ -56,7 +56,7 @@ app.innerHTML = `
     <p class="small">Some pairs of datasets cannot be chosen, because their maps are built from the same data and would agree by construction, whatever the brain does:</p>
     <ul class="small">
       <li><strong>Genes against drug, drug-class or antipsychotic maps, and any of those three against each other.</strong> Each drug map is the average expression of the drug’s target genes, taken from the same gene maps; drug classes average drug maps, and antipsychotic maps weight target genes by affinity. A drug against one of its own target genes compares a map with itself (86 drug maps are a single gene’s map), and two drugs that share a target correlate at a median |ρ| of 0.69 against 0.22 for two that do not. The drug maps can still be compared with PET, fMRI, disorder, rhythm and connectivity maps, which are measured independently.</li>
-      <li><strong>Rhythm bands against each other.</strong> The five relative powers are shares of one total, so a region high in one band must be lower in the others; that alone pushes the bands apart. Rhythms against every other dataset are offered, including as centered log-ratios.</li>
+      <li><strong>Rhythm bands against each other.</strong> A region&rsquo;s five rhythm values are scaled to add up to 1, so a region high in one band must be lower in the others; that alone pushes the bands apart. Rhythms against every other dataset are offered, including as centered log-ratios.</li>
     </ul>
     <p class="small muted">Two other adjustments are made rather than blocking: DTI wiring maps are mostly a picture of distance from the seed region, so their correlations are computed with that distance removed; and drug maps that are identical, because the drugs share a target list, are listed once.</p>
   </div>
@@ -79,7 +79,7 @@ app.innerHTML = `
     <p class="muted">Brain maps are smooth: neighboring regions have similar values, so two unrelated maps often correlate by chance. The p-value in the summary already allows for this: it asks how often spatially matched random versions of a map, with the same values and the same smoothness, correlate as strongly with the other map. Where both maps have random versions generated over the regions compared, both are tested and the larger p-value is reported. Two further checks help:</p>
     <ol class="muted small">
       <li><strong>Genome rank.</strong> Correlate map B with every gene in the Allen repository over the same regions, and count the genes map A beats in its own direction: a positive correlation is compared with how many genes it is higher than, a negative one with how many it is more negative than. Beating 95% of genes means the link stands out from what any smooth gene map would give.</li>
-      <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so it is optimistic; treat it as a lower bound on how surprising the result is.</li>
+      <li><strong>Shuffled regions.</strong> Shuffle map A across regions 5,000 times. This ignores smoothness, so its p-value is too small: it shows the most surprising the result could look, not evidence that it is surprising.</li>
     </ol>
     <p class="muted small">Genome rank needs gene expression as map A or map B; for other comparisons its button is switched off.</p>
     <div class="controls"><div><label for="pool">Genes to compare against</label><select id="pool"><option value="stable">Well-measured genes (stability ≥ 0.5, detected ≥ 50%)</option><option value="all">All 20,736 genes</option></select></div>
@@ -333,7 +333,8 @@ async function analyze() {
     <tr><th>Regions used</th><td>${n} (${escapeHTML(app.querySelector('#set').selectedOptions[0].text.toLowerCase())})${merged ? `, after merging ${merged + (merged === 1 ? ' region that shares' : ' regions that share')} a measurement with another` : ''}</td></tr>
     <tr><th>${rName}${adjusted ? ', distance from the seed removed' : ''}</th><td><strong>${fmt(P.r, 3)}</strong></td></tr>
     ${adjusted ? `<tr><th>${rName} before removing distance</th><td>${fmt(P.rRaw, 3)}</td></tr>` : ''}
-    <tr id="pRow"><th>p</th><td><strong>${pText || fmtP(p)}</strong> <span class="small muted">${escapeHTML(pLabel)}</span></td></tr>
+    <tr id="pRow"><th>${chosen ? 'Spatial p (report this)' : 'Approximate spatial p (report this, as approximate)'}</th><td><strong>${pText || fmtP(p)}</strong> <span class="small muted">${escapeHTML(pLabel)}</span></td></tr>
+    <tr><th>Ordinary p (do not report)</th><td>${fmtP(pIndependent)} <span class="small muted">treats all ${n} regions as independent, so it is too small for smooth maps</span></td></tr>
     <tr><th>Independent observations the regions are worth</th><td>about ${nEff.toFixed(0)} of the ${n}${nEff < n * 0.85 ? ', because neighboring regions repeat each other' : ''}</td></tr>
     <tr><th>Smallest correlation these regions can tell from chance</th><td>±${fmt(rDetect, 2)}${Math.abs(P.r) < rDetect ? ' <span class="small muted">(this one is smaller, so it cannot be told from chance here)</span>' : ''}</td></tr>
     ${otherRow}</tbody></table>

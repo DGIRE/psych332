@@ -23,12 +23,12 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;
@@ -117,7 +117,7 @@ a{color:#7fc0f0}
   <h2>What &ldquo;no relationship&rdquo; should look like</h2>
   <p>A p-value answers one question: <em>if there were no relationship, how often would I see a correlation this strong by chance?</em> Everything turns on what you mean by &ldquo;no relationship&rdquo;.</p>
   <p>The ordinary test means: <strong>the 60 values could be shuffled freely between regions.</strong> That breaks the link between neighbors, so the shuffled maps are much rougher than any real brain map, and correlations between them are small. The right comparison keeps each map as smooth as it really is and only destroys the relationship <em>between</em> the two maps. That is what a variogram-matched surrogate does.</p>
-  <p>Figure 3 builds both, using two real course maps: the fMRI map for <em>vision</em> and the gene map for <em>PVALB</em>.</p>
+  <p>Figure 3 builds both, using two real course maps: the fMRI map for <em>vision</em> and the gene map for <em>PVALB</em>. (Its distributions were computed before 16 December 2026, when seven regions with older, point-sampled values were removed from the fMRI maps; the comparison it makes is unchanged.)</p>
 
   <div class="fig">
     <div class="fig-title">Figure 3 &middot; Two null distributions for the same pair of maps</div>
@@ -153,7 +153,7 @@ a{color:#7fc0f0}
     <div class="stat"><div class="big" id="lostPct"></div><div class="lab">of the significant findings do not survive</div></div>
   </div>
 
-  <p>Nearly half the significant results disappear. Only <span id="gained"></span> go the other way. If you take one thing from this page, take this: <strong>on data like ours, the standard test gets the answer wrong about half the time it says yes.</strong></p>
+  <p>Nearly half the significant results disappear. Only <span id="gained"></span> go the other way. If you take one thing from this page, take this: <strong>nearly half of the correlations that look significant under the standard test are not significant once smoothness is allowed for, and the standard test calls unrelated smooth maps significant about three times as often as it should.</strong> Losing significance under the stricter test does not prove a result wrong; some of those pairs may be real but too weak to show with so few independent observations.</p>
 </div>
 
 <div class="section">
@@ -164,7 +164,7 @@ a{color:#7fc0f0}
   <div class="fig">
     <div class="fig-title">Figure 5 &middot; Effective sample size across the 11,400 comparisons</div>
     <svg id="neffSvg" viewBox="0 0 700 300"></svg>
-    <div class="fig-cap">The nominal count is 60 regions (the three cerebellar nuclei share one measurement, so they count once). The median effective count is <span id="neffMed"></span>.</div>
+    <div class="fig-cap">The nominal count is 60 regions for gene, PET and disorder maps (the three cerebellar nuclei share one measurement, so they count once) and 53 for fMRI maps, which leave out seven regions with older, point-sampled values. The median effective count is <span id="neffMed"></span>.</div>
   </div>
 
   <p>This matters for how you report things. A correlation across &ldquo;60 regions&rdquo; sounds like a respectable sample. Across about 34 effective observations, the same correlation is much less impressive, and the honest confidence interval is much wider.</p>
@@ -181,7 +181,7 @@ a{color:#7fc0f0}
     <div class="fig-cap">Of the comparisons reaching each |&rho;|, the percentage still significant once spatial autocorrelation is allowed for.</div>
   </div>
 
-  <p>The weakest correlation anywhere in the 11,400 that still survives is <span id="smallest"></span>. Below about 0.25, nothing does. Above 0.5, almost everything does. A useful working rule for the course: <strong>treat |&rho;| below about 0.3 on these maps as no evidence at all, whatever the p-value says.</strong></p>
+  <p>The weakest correlation anywhere in the 11,400 that still survives is <span id="smallest"></span>. Below about 0.25, almost nothing does (only 7 of the 11,400 pairs). Above 0.5, most do (88%). A useful working rule for the course: <strong>treat |&rho;| below about 0.3 on these maps as no evidence at all, whatever the p-value says.</strong></p>
 </div>
 
 <div class="section">
@@ -216,7 +216,7 @@ a{color:#7fc0f0}
 </div>
 </div>
 <script>
-const PAGE = {"nulls":{"smooth":[0,0,0,0,1,0,0,4,7,23,30,72,103,137,186,212,193,220,209,188,128,110,80,28,37,19,12,1,0,0,0,0,0,0],"indep":[0,0,0,0,0,0,0,0,2,6,15,29,64,130,204,246,282,327,244,207,121,63,43,12,4,1,0,0,0,0,0,0,0,0],"edges":[-0.85,-0.7999999999999999,-0.75,-0.7,-0.65,-0.6,-0.55,-0.5,-0.45,-0.4,-0.35000000000000003,-0.30000000000000004,-0.25,-0.20000000000000007,-0.15000000000000002,-0.10000000000000009,-0.050000000000000044,0.0,0.04999999999999993,0.09999999999999998,0.1499999999999999,0.19999999999999984,0.2499999999999999,0.29999999999999993,0.35,0.4,0.44999999999999984,0.4999999999999999,0.5499999999999999,0.6,0.6499999999999998,0.6999999999999998,0.7499999999999999,0.7999999999999999,0.85],"sd_smooth":0.175,"sd_indep":0.129,"cut95_indep":0.255,"cut95_smooth":0.351,"false_pos":14.9},"correlogram":{"centers":[5.0,15.0,25.0,35.0,45.0,55.0,65.0,75.0,85.0,95.0,105.0,115.0,125.0,135.0,145.0,155.0],"sets":{"genes (150)":[[0.38885906513130614,0.14381116559840398,0.021625898721996537,-0.044298785472982334,-0.0392451699676309,-0.07124929302480065,-0.04390522784111842,-0.0784610013003804,-0.11853009969912708,-0.06829406302254322,-0.0357213308200075,-0.020005939813704465,0.031231905391104244,0.1313386431178788,0.17058248455310765,NaN],5.829263842491933],"fMRI terms (50)":[[0.2921912110952023,0.29578788420040036,0.20152972127860314,0.056161173670252945,0.04247248639560526,-0.053239478646278066,-0.15181101165201913,-0.1979451653322356,-0.2576454955949091,-0.1911671068455187,-0.19740229794380182,-0.2005528963093124,-0.19984363722251797,-0.22929766025935566,-0.1089953405682968,NaN],6.522603578083632],"PET maps (18)":[[0.5092963814567241,0.21585049271254617,0.14504349063860728,0.016623982165889156,-0.06720582221198285,-0.06847439335109458,-0.21119040097971073,-0.13999245815443537,-0.13433503384631604,-0.10140277872429503,-0.08584708625201293,-0.026024953011340182,0.01486630992089585,0.09666892168804778,0.1814828234595527,NaN],8.877483704223513]}},"pairs":{"n":11400,"pct_indep":41.2,"pct_spatial":22.6,"lost_pct":45.4,"gained":11,"by_family":{"disorder":[25.3,13.1,1200],"fmri":[41.6,20.1,7500],"pet":[47.3,33.7,2700]},"survive_by_rho":[[0.2,6114,42.1],[0.3,3997,61.2],[0.4,2226,79.0],[0.5,1095,92.7],[0.6,403,98.8],[0.7,68,100.0]],"smallest_surviving":0.227},"neff":{"median":34.4,"q1":22.8,"q3":50.4,"nominal":60,"hist":[0,0,70,298,675,707,715,612,648,671,1059,551,543,529,552,516,524,554,479,1697]}};
+const PAGE = {"nulls":{"smooth":[0,0,0,0,1,0,0,4,7,23,30,72,103,137,186,212,193,220,209,188,128,110,80,28,37,19,12,1,0,0,0,0,0,0],"indep":[0,0,0,0,0,0,0,0,2,6,15,29,64,130,204,246,282,327,244,207,121,63,43,12,4,1,0,0,0,0,0,0,0,0],"edges":[-0.85,-0.7999999999999999,-0.75,-0.7,-0.65,-0.6,-0.55,-0.5,-0.45,-0.4,-0.35000000000000003,-0.30000000000000004,-0.25,-0.20000000000000007,-0.15000000000000002,-0.10000000000000009,-0.050000000000000044,0.0,0.04999999999999993,0.09999999999999998,0.1499999999999999,0.19999999999999984,0.2499999999999999,0.29999999999999993,0.35,0.4,0.44999999999999984,0.4999999999999999,0.5499999999999999,0.6,0.6499999999999998,0.6999999999999998,0.7499999999999999,0.7999999999999999,0.85],"sd_smooth":0.175,"sd_indep":0.129,"cut95_indep":0.255,"cut95_smooth":0.351,"false_pos":14.9},"correlogram":{"centers":[5.0,15.0,25.0,35.0,45.0,55.0,65.0,75.0,85.0,95.0,105.0,115.0,125.0,135.0,145.0,155.0],"sets":{"genes (150)":[[0.38885906513130614,0.14381116559840398,0.021625898721996537,-0.044298785472982334,-0.0392451699676309,-0.07124929302480065,-0.04390522784111842,-0.0784610013003804,-0.11853009969912708,-0.06829406302254322,-0.0357213308200075,-0.020005939813704465,0.031231905391104244,0.1313386431178788,0.17058248455310765,NaN],5.829263842491933],"fMRI terms (50)":[[0.2921912110952023,0.29578788420040036,0.20152972127860314,0.056161173670252945,0.04247248639560526,-0.053239478646278066,-0.15181101165201913,-0.1979451653322356,-0.2576454955949091,-0.1911671068455187,-0.19740229794380182,-0.2005528963093124,-0.19984363722251797,-0.22929766025935566,-0.1089953405682968,NaN],6.522603578083632],"PET maps (18)":[[0.5092963814567241,0.21585049271254617,0.14504349063860728,0.016623982165889156,-0.06720582221198285,-0.06847439335109458,-0.21119040097971073,-0.13999245815443537,-0.13433503384631604,-0.10140277872429503,-0.08584708625201293,-0.026024953011340182,0.01486630992089585,0.09666892168804778,0.1814828234595527,NaN],8.877483704223513]}},"pairs":{"n":11400,"pct_indep":43.5,"pct_spatial":25.0,"lost_pct":42.9,"gained":19,"by_family":{"disorder":[25.3,13.1,1200],"fmri":[45.1,23.8,7500],"pet":[47.3,33.7,2700]},"survive_by_rho":[[0.2,6466,44.1],[0.3,4467,61.6],[0.4,2743,76.6],[0.5,1506,88.0],[0.6,602,98.7],[0.7,110,100.0]],"smallest_surviving":0.239},"neff":{"median":31.0,"q1":20.6,"q3":46.7,"nominal":60,"hist":[0,0,158,564,788,729,688,701,732,763,1043,537,534,507,504,521,478,1560,115,478]}};
 
 const REL = '../../data/release/v2027.1/';
 const NS = 'http://www.w3.org/2000/svg';

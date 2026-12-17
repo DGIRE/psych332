@@ -174,9 +174,10 @@ caption{padding:6px 0;font-size:.84rem}
 </div>
 
 <div class="section">
-  <div class="section-label">Step 4</div>
+  <div class="section-label">Step 4 &middot; preview, optional until Week 4</div>
   <h2>Sorting beats by shape</h2>
-  <p>Not every trigger is a normal beat. Ectopic beats start in the ventricles and look wide and tall; a movement can cross the threshold too. Each captured window becomes a point: PCA and UMAP place similar shapes near each other, and the clustergram shows how strongly each waveform correlates with every other one, ordered by a clustering tree.</p>
+  <p class="small"><strong>Preview.</strong> PCA, UMAP and clustering are taught in <a href="../../../lessons/04-structure-and-best-of-many/">Lesson 4</a>. For now, read the plots as maps where similar waveforms sit close together; come back after Week 4 for the details.</p>
+  <p>Not every trigger is a normal beat. Ventricular ectopic beats start in the ventricles and look wide and tall (beats from the atria look nearly normal); a movement can cross the threshold too. Each captured window becomes a point: PCA and UMAP place similar shapes near each other, and the clustergram shows how strongly each waveform correlates with every other one, ordered by a clustering tree.</p>
   <div class="fig" id="cluster"></div>
   <details class="think"><summary>Why compare shape only?</summary><p>A beat recorded during a deep breath can be larger without being different. Scaling every waveform to the same size before comparing makes the groups about shape (where the deflections are), not amplitude. Switch to "shape and size" and watch what changes.</p></details>
 </div>
@@ -251,11 +252,11 @@ function step2() {
   const tr = [line(xs, sym(rs), '#7d8a99', 'shuffled samples', 1.2), line(xs, sym(r), '#6fc3ff', 'your recording', 1.6),
     { type: 'scatter', mode: 'markers', x: peaks.map(p => p[0]), y: peaks.map(p => p[1]), marker: { color: '#ffd47a', size: 8 }, name: 'peaks at whole numbers of beats', hovertemplate: 'lag %{x:.3f} s: r = %{y:.2f}<extra></extra>' }];
   plot('acf', tr, { height: 330, showlegend: true, xaxis: { title: 'lag (s): how far apart the two samples are' }, yaxis: { title: 'autocorrelation r', range: [-0.6, 1.05] } });
-  const dec = B.decorr(r) / FS, tau = B.tauInt(r), neff = X.length / tau, hr = pk > 0 ? 60 / (pk / FS) : NaN;
+  const dec = B.decorr(r) / FS, tau = B.tauIntTapered(r), neff = X.length / tau, hr = pk > 0 ? 60 / (pk / FS) : NaN;
   $('acfStats').innerHTML = `<div class="stat"><div class="big">${f2(pk / FS, 3)} s</div><div class="lab">heart period (first repeat), ${f2(hr, 0)} beats/min</div></div>
     <div class="stat"><div class="big">${(dec * 1000).toFixed(0)} ms</div><div class="lab">until two samples are mostly unrelated (r &lt; 1/e)</div></div>
     <div class="stat"><div class="big">${Math.round(neff).toLocaleString()}</div><div class="lab">independent samples, out of ${X.length.toLocaleString()}</div></div>`;
-  $('ro2').innerHTML = `Peak heights at 1, 2 and 3 beats: ${peaks.slice(0, 3).map(p => f2(p[1])).join(', ')}. The integrated autocorrelation time is ${f2(tau / FS * 1000, 0)} ms: on average every ${f2(tau, 0)} consecutive samples carry about one sample's worth of new information, so a test that treated all ${X.length.toLocaleString()} samples as independent would be wildly overconfident.`;
+  $('ro2').innerHTML = `Peak heights at 1, 2 and 3 beats: ${peaks.slice(0, 3).map(p => f2(p[1])).join(', ')}. The integrated autocorrelation time, summed over the positive correlations at every lag shown (so the repeats at each beat count too), is ${f2(tau / FS * 1000, 0)} ms: on average every ${f2(tau, 0)} consecutive samples carry about one sample's worth of new information, so a test that treated all ${X.length.toLocaleString()} samples as independent would be wildly overconfident.`;
   LASTA = { pk, hr, dec, tau, neff, peaks }; return LASTA;
 }
 

@@ -2019,7 +2019,7 @@
     }
   },
   "gene_normalization": {
-    "method": "z-score within structural class",
+    "method": "z-score within Allen tissue-slab class (cerebrum incl. deep forebrain; brainstem; cerebellum)",
     "classes": [
       "CX cortex",
       "BS subcortex and brainstem",

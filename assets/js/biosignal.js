@@ -294,6 +294,10 @@ export function welch(x, fs, segSec = 4) {
 }
 /** Integrated autocorrelation time (samples): 1 + 2·sum of the ACF up to its first zero crossing. */
 export function tauInt(r) { let s = 1; for (let k = 1; k < r.length && r[k] > 0; k++) s += 2 * r[k]; return s; }
+/** Integrated autocorrelation time over every lag computed, with a Bartlett taper, counting only positive
+ *  correlations: unlike tauInt it keeps later peaks, such as the repeats at every heartbeat, and it does not
+ *  let the negative lobes of a periodic signal cancel them. A conservative (large) estimate. Never below 1. */
+export function tauIntTapered(r) { const M = r.length; let s = 1; for (let k = 1; k < M; k++) s += 2 * (1 - k / M) * Math.max(0, r[k]); return Math.max(1, s); }
 /** First lag (samples) where the ACF falls below 1/e. */
 export function decorr(r) { for (let k = 1; k < r.length; k++) if (r[k] < 1 / Math.E) return k; return r.length; }
 

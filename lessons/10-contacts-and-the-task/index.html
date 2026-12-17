@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -110,11 +113,12 @@ input[type=checkbox]{vertical-align:middle}
     <li>Decode the task phase from band power, and see how splitting the data the wrong way inflates accuracy.</li>
     <li>Test EMG tension across load levels and between days with rank-based statistics.</li>
   </ul>
-  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Steps 3&ndash;4)</p>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3). Step 4 is preparation for Lab 9 on Thursday.</p>
   <p class="muted">All data on this page are simulated with known effects, so every test can be checked against the truth. Quiz 8 uses the real MAZE contacts and your own EMG.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">An event-locked average</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;31: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">An event-locked average</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;31</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Band power around rewards at one contact, with a baseline and a random-time null.</p><details><summary><strong>Poll:</strong> Why a random-time null and not zero?</summary><p>Averaging any segments of a noisy, autocorrelated signal gives values away from zero; the null shows how far chance alone goes.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>An event-locked average</h2>
@@ -130,7 +134,8 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Seventy-two tests</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 31&ndash;53: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Seventy-two tests</span><span class="block-meta">Step 2 &middot; Tuesday minutes 31&ndash;53</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Every contact and band at once; compare four ways of handling multiple comparisons.</p><details><summary><strong>Poll:</strong> Why does the maximum-statistic method often find more than Bonferroni?</summary><p>It uses the real dependence between tests, which Bonferroni ignores, so its threshold is less strict.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Seventy-two tests</h2>
@@ -141,14 +146,15 @@ input[type=checkbox]{vertical-align:middle}
     <svg id="gridSvg" viewBox="0 0 700 330"></svg>
     <div class="readout" id="ro2"></div>
   </div>
-  <details class="think"><summary>Think about it: why does the maximum-statistic method often find more than Bonferroni?</summary><p>Bonferroni assumes the 72 tests are unrelated. Here neighboring contacts and bands move together, so there are effectively fewer independent tests. The maximum statistic builds its threshold from the largest effect among all 72 at each set of random times, which automatically accounts for how the tests are correlated.</p></details>
+  <details class="think"><summary>Think about it: why does the maximum-statistic method often find more than Bonferroni?</summary><p>Bonferroni is valid whatever the relationship between the tests, but it ignores that neighboring contacts and bands move together, so it is stricter than it needs to be: there are effectively fewer independent tests than 72. The maximum statistic builds its threshold from the largest effect among all 72 at each set of random times, which automatically accounts for how the tests are correlated.</p></details>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Decoding, the leak and EMG statistics</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 53&ndash;75: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Decoding, and the leak</span><span class="block-meta">Step 3 &middot; Tuesday minutes 53&ndash;75</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Set the phase signal to 0: which scheme still reports well above 50%?</p><details><summary><strong>Poll:</strong> Why does a random split leak?</summary><p>Neighboring bins are alike, so test bins have near-copies in the training set.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>Decoding, and the leak</h2>
-  <p>Can band power tell whether the player is searching or returning? A classifier (five nearest neighbors) learns from some time bins and predicts others. The honest version holds out blocks of whole rounds. If test bins sit next to training bins in time, slow drifts shared by neighbors give the answer away.</p>
+  <p>Can band power tell whether the player is searching or returning? A classifier (five nearest neighbors) learns from some time bins and predicts others. The honest version holds out blocks of whole rounds. If test bins sit next to training bins in time, slow drifts shared by neighbors give the answer away. The third bar is the <strong>shifted-label null</strong>: the labels are slid along in time by a random amount and decoded again with held-out rounds, 30 times; the bar is the median, and the p-value compares the real held-out accuracy with these 30.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; decoding accuracy under three schemes</div>
     <div class="controls"><label>Phase signal strength <input type="range" id="dsig" min="0" max="1" step="0.05" value="0.6"> <span id="dsigL"></span></label></div>
@@ -159,8 +165,9 @@ input[type=checkbox]{vertical-align:middle}
   <p>More in the <a href="../../learn/neural-decoding/">decoding tutorial</a>.</p>
 </div>
 
+<div class="block-banner quizintro" id="lab9-prep"><span class="block-tag">For Lab 9</span><span class="block-title">Statistics on EMG</span><span class="block-meta">Step 4 &middot; not part of Tuesday&rsquo;s blocks: work through it before or during Lab 9 (Thursday), where the class pools its results</span></div>
 <div class="section">
-  <div class="section-label">Block 3 &middot; Step 4</div>
+  <div class="section-label">Lab 9 preparation &middot; Step 4</div>
   <h2>Statistics on EMG</h2>
   <p>Each student gives a tension index (dB) at three load levels, early and late in a session, on two days. With about 20 students and values that are not normally distributed, use rank tests: the Friedman test across the three loads, and the Wilcoxon signed-rank test for two paired conditions.</p>
   <div class="fig">

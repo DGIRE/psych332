@@ -53,7 +53,7 @@
                         This creates an <strong>electric dipole</strong>. When you move your eyes, you rotate this dipole, shifting the electric field around your head. Adhesive patch electrodes allow us to capture these subtle voltage changes.
                     </p>
                     <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500 italic text-sm">
-                        "EOG measures the corneo-retinal standing potential. This signal typically ranges from 0.01 to 0.1 mV."
+                        "EOG measures the corneo-retinal standing potential. It changes by roughly 20 µV per degree of gaze, so a 20° look gives a few hundred µV."
                     </div>
                 </div>
                 
@@ -159,7 +159,7 @@
                 <div class="bg-amber-50 p-6 rounded-xl border border-amber-200">
                     <h4 class="font-bold text-amber-800 mb-2">⚡ Signal Noise</h4>
                     <ul class="text-xs text-amber-700 list-disc ml-5 space-y-2">
-                        <li><strong>Unplug your laptop:</strong> Run on battery to eliminate 60Hz wall interference.</li>
+                        <li><strong>Unplug your laptop:</strong> Run on battery to reduce 60 Hz wall interference (it will not remove it completely).</li>
                         <li><strong>Skin Prep:</strong> Ensure the skin is clean and dry before applying patches.</li>
                         <li><strong>Notch Filter:</strong> Use the 60 Hz filter (Americas) or 50 Hz (Europe) in SpikeRecorder.</li>
                     </ul>
@@ -167,7 +167,7 @@
                 <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200">
                     <h4 class="font-bold text-indigo-800 mb-2">👁️ Vertical Eye Movements</h4>
                     <p class="text-xs text-indigo-700">
-                        To measure up/down movements or blinks, place one patch <strong>above</strong> the eye and one <strong>below</strong>. Note that blinks will show up as very sharp spikes because of the muscle activity in your eyelids.
+                        To measure up/down movements or blinks, place one patch <strong>above</strong> the eye and one <strong>below</strong>. Blinks show up as large, brief deflections (about 0.2&ndash;0.4 s), mostly because the eyelid slides over the positively charged cornea; a small burst of eyelid muscle activity rides on top.
                     </p>
                 </div>
             </div>

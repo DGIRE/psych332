@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -114,7 +117,8 @@ input[type=checkbox]{vertical-align:middle}
   <p class="muted">Useful alongside: the <a href="../../reports/topic-finder/">3D brain explorer</a> and the <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Regions and their groups</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Regions and their groups</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Pick three groups (a lobe, a deep nucleus, a brainstem part); for each region note the view that shows it and a neighbor that finds it.</p><details><summary><strong>Poll:</strong> Post one region from each of your three groups in the chat.</summary><p>One cortical, one deep and one brainstem region, with the view that shows each.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>The regions and their groups</h2>
@@ -128,22 +132,24 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> For Thursday&rsquo;s brain lab, pick three groups (one lobe, one deep nucleus, one brainstem part). For each member region, write which view of the map shows it (outer surface, inner surface, deep slice or brainstem) and which neighbor you will use to find it on a real brain.</p></div>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">A z-score is relative</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">A z-score is relative</span><span class="block-meta">Step 2 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Show one gene against two reference groups. Which regions change most?</p><details><summary><strong>Poll:</strong> When would you want the cortex-only version?</summary><p>When the question is about differences among cortical regions; otherwise the cortex&ndash;subcortex difference dominates.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>A z-score is relative to a reference group</h2>
-  <p>Gene values on this site are z-scores across the course regions: how far above or below its own average a gene is in each region. Change the reference group and the same gene tells a different story. On the right, the gene is z-scored again using only cortical regions.</p>
+  <p>Gene values on this site are already z-scores, with a reference group built in: each tissue sample is compared with the same donor&rsquo;s samples from the same part of the brain (cerebrum, brainstem or cerebellum), then averaged over the region. Change the reference group and the same gene tells a different story. Below, the released values are shown first, then the same gene z-scored again across cortical regions only.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; one gene, two reference groups</div>
     <div class="controls"><label>Gene <select id="gene"></select></label></div>
-    <div class="maphead">z across all 60 regions (as released)</div><div class="mapbox" id="mapZ1"></div>
+    <div class="maphead">as released (z within the cerebrum, brainstem or cerebellum)</div><div class="mapbox" id="mapZ1"></div>
     <div class="maphead">z across cortical regions only (other regions gray)</div><div class="mapbox" id="mapZ2"></div>
     <div class="readout" id="roZ"></div>
   </div>
-  <details class="think"><summary>Think about it: when would you want the cortex-only version?</summary><p>When your question is about differences <em>within</em> cortex (for example, sensory against association cortex). In the all-region version, the large difference between cortex and deep structures can hide those. The <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial works through this.</p></details>
+  <details class="think"><summary>Think about it: when would you want the cortex-only version?</summary><p>When your question is about differences <em>within</em> cortex (for example, sensory against association cortex). In the released version, cortex and the deep forebrain share one reference (the cerebrum, mostly cortex), so the large difference between cortex and deep structures can hide those. The <a href="../../learn/binned-z-scores/">binned z-scores</a> tutorial works through this.</p></details>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Trust and neighbors</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Trust and neighbors</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Compare a gene with low and one with high stability: which map is smoother? Then pick a region and find the regions most similar to it.</p><details><summary><strong>Poll:</strong> Why are small, deep regions&rsquo; values noisier?</summary><p>Fewer tissue samples are averaged for them.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>How much should you trust a region&rsquo;s value?</h2>
@@ -223,7 +229,7 @@ function drawNoise() {
   svg.appendChild(el('circle', { cx: 540, cy: 50, r: 5, fill: COL.orange })); svg.appendChild(txt(552, 54, 'other regions', { size: 11, fill: COL.text }));
   const cx = REG.map((_, i) => i).filter(i => isCortex(IDX.groups[REG[i]])), few = cx.slice().sort((a, b) => CNT[a] - CNT[b]).slice(0, 3);
   const rhoC = spearman(cx.map(i => lx[i]), cx.map(i => absz[i]));
-  $('roN').innerHTML = `Two things show. First, deep regions (orange) are more extreme than cortex (blue) whatever their sample count: that is biology, the cortex-against-the-rest difference. Second, <em>within</em> cortex, the regions with the fewest samples are the most extreme (Spearman ρ = ${f2(rhoC)} over ${cx.length} cortical regions); the fewest are ${few.map(i => `${REG[i]} (${CNT[i]})`).join(', ')}. That part is likely noise. A low sample count is a reason for caution when one of those regions tops a ranking, not something to correct. Hover a dot for its name.`;
+  $('roN').innerHTML = `Two things show. First, deep regions (orange) are more extreme than cortex (blue) whatever their sample count. Part of that is biology, the cortex-against-the-rest difference, and part is how the values were made: deep forebrain regions are scored against a reference that is mostly cortex (see <a href="../../learn/binned-z-scores/">binned z-scores</a>). Second, <em>within</em> cortex, the regions with the fewest samples are the most extreme (Spearman ρ = ${f2(rhoC)} over ${cx.length} cortical regions); the fewest are ${few.map(i => `${REG[i]} (${CNT[i]})`).join(', ')}. That part is likely noise. A low sample count is a reason for caution when one of those regions tops a ranking, not something to correct. Hover a dot for its name.`;
 }
 function drawStab() {
   const info = G.map_info || {}, st = Object.keys(G.maps).map(k => [k, info[k] ? info[k].stability : NaN]).filter(p => fin(p[1])), nm = $('gene').value, mine = info[nm] ? info[nm].stability : NaN;

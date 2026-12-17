@@ -128,10 +128,34 @@ function addFooter() {
   document.body.appendChild(f);
 }
 
+// Lesson and tutorial figures are drawn as SVG or canvas with no text alternative. Give each one a
+// label from its figure title and point to the written readout under it (2026-12 review, A6).
+function labelFigures() {
+  document.querySelectorAll('.fig').forEach(fig => {
+    const title = fig.querySelector('.fig-title');
+    const name = title ? title.textContent.replace(/\s+/g, ' ').trim() : 'Figure';
+    const ro = fig.querySelector('.readout');
+    if (ro && !ro.id) ro.id = 'ro-' + Math.random().toString(36).slice(2, 8);
+    fig.querySelectorAll('svg, canvas').forEach(g => {
+      if (g.closest('button, a, label') || g.hasAttribute('aria-label') || g.hasAttribute('aria-hidden')) return;
+      if (g.tagName.toLowerCase() === 'svg' && g.parentElement && g.parentElement.closest('svg')) return;
+      g.setAttribute('role', 'img');
+      g.setAttribute('aria-label', name + (ro ? '. The text under the figure describes the result.' : ''));
+      if (ro) g.setAttribute('aria-describedby', ro.id);
+    });
+  });
+}
+
 function addNav() {
   if (!document.querySelector('psych332-nav')) {
     const nav = document.createElement('psych332-nav');
     document.body.prepend(nav);
+  }
+  // Pages built without a <main> element: mark the page's content wrapper as the main landmark,
+  // so screen-reader users can jump to it and the skip link has a target (2026-12 review, A4).
+  if (!document.querySelector('main, [role="main"]')) {
+    const wrap = document.querySelector('body > .container, body > .wrap, body > .page, body > #root, body > .app');
+    if (wrap) { wrap.setAttribute('role', 'main'); if (!wrap.id) wrap.id = 'main'; if (!wrap.hasAttribute('tabindex')) wrap.setAttribute('tabindex', '-1'); }
   }
   if (!document.querySelector('.skip-link') && document.getElementById('main')) {
     const a = document.createElement('a');
@@ -143,5 +167,5 @@ function addNav() {
   }
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { addNav(); addFooter(); });
-else { addNav(); addFooter(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { addNav(); addFooter(); labelFigures(); });
+else { addNav(); addFooter(); labelFigures(); }

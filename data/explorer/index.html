@@ -1145,7 +1145,7 @@
             <section class="section">
                 <div class="section-label">Static Visualization</div>
                 <h2>Gene Expression Heatmap</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">Expression of each course gene in each region, as the z-score shown in the Gene Explorer: 0 is the gene&rsquo;s whole-brain average, +1 is one standard deviation above it. Compare regions within a gene (down a column), not genes with each other. Rows sorted by anatomical hierarchy.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 20px;">Expression of each course gene in each region, as the z-score shown in the Gene Explorer: 0 is the gene&rsquo;s average for that part of the brain (cerebrum, brainstem or cerebellum), +1 is one standard deviation above it. Compare regions within a gene (down a column), not genes with each other. Rows sorted by anatomical hierarchy.</p>
                 <div class="cg-scroll"><div id="geneExpressionHeatmap" class="chart-container"></div></div>
                 <div class="export-group">
                     <button class="export-btn" onclick="savePlotlyAsPNG('geneExpressionHeatmap', 'gene_expression_heatmap')">&#128190; Save as PNG</button>
@@ -1477,7 +1477,7 @@
                         <option value="functions">Functions</option>
                     </select>
                 </div>
-                <p class="data-note" style="font-size: 13px;"><strong>Reading the rank plot:</strong> it orders genes (or fMRI terms) within one region, but each gene&rsquo;s value is measured against that gene&rsquo;s own whole-brain average, and each fMRI term has its own spread. A gene near the top is unusually high <em>for that gene</em> in this region; it does not have more mRNA than a gene lower down, and the same holds for terms. To compare regions on one gene or term, use the Gene Explorer or the fMRI Functional Explorer.</p>
+                <p class="data-note" style="font-size: 13px;"><strong>Reading the rank plot:</strong> it orders genes (or fMRI terms) within one region, but each gene&rsquo;s value is measured against that gene&rsquo;s own average for that part of the brain, and each fMRI term has its own spread. A gene near the top is unusually high <em>for that gene</em> in this region; it does not have more mRNA than a gene lower down, and the same holds for terms. To compare regions on one gene or term, use the Gene Explorer or the fMRI Functional Explorer.</p>
                 <div id="structureContent"></div>
             </section>
 
@@ -1485,7 +1485,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>Gene Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 60 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s whole-brain average and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.1/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 60 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s average for that part of the brain (cerebrum, brainstem or cerebellum) and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.1/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="geneSelect">Select Gene:</label>
                     <select id="geneSelect"></select>
@@ -1536,7 +1536,7 @@
                 <h2>Where These Numbers Come From</h2>
                 <div class="provenance-grid">
                     <div class="prov-card"><h3>Gene expression</h3>
-                        <p><b>What a value means:</b> mRNA level measured by microarray in post-mortem tissue, as a z-score: each probe is z-scored within each donor, averaged over the donor&rsquo;s samples in the region, then averaged over the six donors. 0 = the gene&rsquo;s whole-brain average.</p>
+                        <p><b>What a value means:</b> mRNA level measured by microarray in post-mortem tissue, as a z-score: each probe is z-scored within each donor and within the sample&rsquo;s tissue-slab class (cerebrum, brainstem or cerebellum), averaged over the donor&rsquo;s samples in the region, then averaged over the six donors. 0 = the gene&rsquo;s average for that part of the brain; the cerebrum reference is mostly cortex.</p>
                         <p><b>Source:</b> Allen Human Brain Atlas (Hawrylycz et al., 2012).</p>
                         <p><b>Size:</b> 150 course genes &times; 60 regions, plus about 20,700 more genes that can be added one at a time; 1&ndash;337 tissue samples per region from up to six donors (shown in the Structure Selector).</p>
                         <p><b>Region structure:</b> when brain areas are compared on gene data (PCA, UMAP, clustergram), 100 hidden reference genes are added to the course genes so that the structure matches the whole genome; students see and work with the course genes only.</p>
@@ -2658,7 +2658,7 @@
             }
 
             // Plot the stored values as they are: each is already a z-score against the gene's
-            // whole-brain average (Allen samples), the same number the Gene Explorer shows.
+            // average within its tissue-slab class (Allen samples), the same number the Gene Explorer shows.
             // Re-standardizing here would stretch flat, weak-data genes into strong-looking patterns.
             let absMax = 0;
             for (const row of zScores) for (const v of row) absMax = Math.max(absMax, Math.abs(v));

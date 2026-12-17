@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -108,13 +111,15 @@ input[type=checkbox]{vertical-align:middle}
     <li>See how a shared reference and the mains supply make every contact look alike.</li>
     <li>Compare four ways of removing what the contacts share: common average, bipolar, regression on the first principal component, and a notch filter.</li>
     <li>Watch one bad contact spoil a common average.</li>
+    <li>Find and measure the mains peaks in your Lab 6 pilot file, and remove them with a notch.</li>
     <li>Compute an EMG tension index and see how noise biases it.</li>
   </ul>
-  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3)</p>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Steps 2&ndash;3) &middot; <a href="#block-3">Block 3</a> (Step 4)</p>
   <p class="muted">The recordings here are simulated, so the true brain signal at each contact is known and every method can be scored. Quiz 7 uses your own day-1 EMG file.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Eight contacts, one reference</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Eight contacts, one reference</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): As recorded: read the traces and the correlation matrix. Why do all eight channels look alike?</p><details><summary><strong>Poll:</strong> What appears on every channel?</summary><p>Whatever reaches the shared reference, including mains interference and widespread activity.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Eight contacts, one reference</h2>
@@ -136,7 +141,8 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Removing what contacts share</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Removing what contacts share</span><span class="block-meta">Steps 2&ndash;3 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Switch the method: common average, bipolar, first principal component, notch. Then loosen contact 6. Then find the mains peaks in the pilot file and in your own.</p><details><summary><strong>Poll:</strong> Why not always use the common average?</summary><p>It removes real widespread activity too, and spreads one noisy contact into all the others.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Removing what contacts share</h2>
@@ -145,11 +151,24 @@ input[type=checkbox]{vertical-align:middle}
   <p>The <a href="../../learn/signal-processing/">signal processing tutorial</a> covers filters and referencing in more depth.</p>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">The EMG tension index</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
 <div class="section">
-  <div class="section-label">Block 3 &middot; Step 3</div>
+  <div class="section-label">Block 2 &middot; Step 3</div>
+  <h2>Mains peaks in your pilot file</h2>
+  <p>The pilot recording you made in Lab 6 picks up the building&rsquo;s 60 Hz supply, like every contact in Step 1. Measure each peak as its height above the neighboring background in decibels (dB = 10&middot;log<sub>10</sub> of the power ratio). Then try a notch filter.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; a simulated pilot recording</div>
+    <div class="controls"><label>Cable and grounding <select id="ground"><option value="good">good</option><option value="loose" selected>loose ground</option></select></label> <label><input type="checkbox" id="mnNotch"> Notch 60, 120, 180 Hz</label></div>
+    <svg id="mnSvg" viewBox="0 0 700 280"></svg>
+    <div class="tablewrap"><table id="mnTable"></table></div>
+  </div>
+</div>
+
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">The EMG tension index</span><span class="block-meta">Step 4 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Set the true ratio to 2 and raise the mains with no cleaning; then the notch; then your day-1 file.</p><details><summary><strong>Poll:</strong> Which way does the noise bias the index?</summary><p>Toward 1 (0 dB), because noise adds the same power to rest and task.</p></details></div>
+<div class="section">
+  <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>The EMG tension index</h2>
-  <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds to both envelopes and pulls the ratio toward 1.</p>
+  <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds the same <em>power</em> to both and pulls the ratio toward 1; subtracting the noise-floor power before taking the ratio reduces that bias.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; a simulated EMG recording, rest then task</div>
     <div class="controls">
@@ -165,10 +184,11 @@ input[type=checkbox]{vertical-align:middle}
 
 <div class="prep">
   <h2>Getting ready for Quiz 7</h2>
-  <p>Quiz 7 asks about referencing and noise reduction, and about the tension index and noise in your own day-1 EMG file. You should now be able to:</p>
+  <p>Quiz 7 asks about referencing and noise reduction, mains peaks in your pilot file, and the tension index and noise in your own day-1 EMG file. You should now be able to:</p>
   <ul>
     <li>say what each referencing method removes and what it costs;</li>
     <li>spot a bad contact from a correlation matrix and keep it out of an average;</li>
+    <li>read the frequency and height of each mains peak in a spectrum;</li>
     <li>compute a tension index in ratio and dB, and say how noise in both periods biases it.</li>
   </ul>
   <p><a href="../../quizzes/7/">Quiz 7 workspace</a> &middot; <a href="../../data/your-emg/">Your EMG</a> &middot; <a href="../../learn/signal-processing/">Tutorial: signal processing</a></p>
@@ -180,7 +200,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 </div>
 <script type="module">
-import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, mean, sd, shapedNoise, rng, ready, fail, fft, nextPow2, pearson, eigSym } from '../kit.js';
+import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, mean, sd, shapedNoise, rng, ready, fail, fft, nextPow2, pearson, eigSym, welch } from '../kit.js';
 
 const FS = 500, NS = FS * 20, NC = 8, BAD = 5;
 let SIM;
@@ -257,12 +277,29 @@ function step2() {
   svg.appendChild(el('line', { x1: a.xs(10), x2: a.xs(10), y1: a.T, y2: a.ys(-lim), stroke: AX, 'stroke-dasharray': '4 4' }));
   legend(svg, 70, 30, [['signal', '#5f7a94', 'line'], ['envelope', COL.yellow, 'line']]);
   const trueDb = 20 * Math.log10(ratio);
-  $('ro2').innerHTML = `Mean envelope: rest ${rest.toFixed(2)}, task ${task.toFixed(2)}. Tension index = <strong>${idx.toFixed(2)}</strong> (${(20 * Math.log10(idx)).toFixed(1)} dB); the true muscle ratio is ${ratio.toFixed(1)} (${trueDb.toFixed(1)} dB). ${Math.abs(20 * Math.log10(idx) - trueDb) > 1 ? 'The index is pulled toward 1 (0 dB), because noise adds the same amount to both envelopes.' : 'Within 1 dB of the truth.'}`;
+  $('ro2').innerHTML = `Mean envelope: rest ${rest.toFixed(2)}, task ${task.toFixed(2)}. Tension index = <strong>${idx.toFixed(2)}</strong> (${(20 * Math.log10(idx)).toFixed(1)} dB); the true muscle ratio is ${ratio.toFixed(1)} (${trueDb.toFixed(1)} dB). ${Math.abs(20 * Math.log10(idx) - trueDb) > 1 ? 'The index is pulled toward 1 (0 dB), because noise adds the same power to both periods.' : 'Within 1 dB of the truth.'}`;
+}
+
+function stepMains() {
+  const fs = 1000, n = fs * 30, r = rng(21), loose = $('ground').value === 'loose';
+  const x = shapedNoise(n, fs, f => f < 0.5 ? 0 : Math.sqrt(f ** -1.6 * (1 + 4 * Math.exp(-(((f - 10) / 1.5) ** 2)))), r), s0 = sd(x);
+  const lines = loose ? [[60, 0.5], [120, 0.12], [180, 0.2]] : [[60, 0.04], [120, 0.005], [180, 0.01]];
+  for (let i = 0; i < n; i++) for (const [f, A] of lines) x[i] += A * s0 * Math.sin(2 * Math.PI * f * i / fs + f);
+  let y = x;
+  if ($('mnNotch').checked) { const NP = nextPow2(n), re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < n; i++) re[i] = x[i]; fft(re, im); for (let k = 0; k < NP; k++) { const f = Math.min(k, NP - k) * fs / NP; if ([60, 120, 180].some(h => Math.abs(f - h) < 1)) { re[k] = 0; im[k] = 0; } } fft(re, im, true); y = Float64Array.from({ length: n }, (_, i) => re[i]); }
+  const { f, P } = welch(y, fs, 4), keep = f.map((_, i) => i).filter(i => f[i] >= 1 && f[i] <= 250), L = keep.map(i => 10 * Math.log10(P[i]));
+  const svg = clear($('mnSvg')), lo = Math.min(...L), hi = Math.max(...L);
+  const a = axes(svg, { x0: 0, x1: 250, y0: lo - 2, y1: hi + 4, H: 280, xt: [0, 50, 60, 100, 120, 150, 180, 200, 250].filter(v => ![50, 150].includes(v)), yt: [Math.round(lo), Math.round(hi)], fy: v => v + ' dB', xlab: 'frequency (Hz)', ylab: 'power (dB)' });
+  path(svg, a.xs, a.ys, keep.map(i => f[i]), L, COL.sky, 1.4);
+  const rows = [60, 120, 180].map(h => { const k = keep.reduce((b, i) => Math.abs(f[i] - h) < Math.abs(f[b] - h) ? i : b, keep[0]); const nb = keep.filter(i => Math.abs(f[i] - h) > 1.5 && Math.abs(f[i] - h) < 6).map(i => P[i]).sort((u, v) => u - v); const bg = nb[Math.floor(nb.length / 2)]; return [h, 10 * Math.log10(P[k] / bg)]; });
+  rows.forEach(([h, db]) => svg.appendChild(txt(a.xs(h), a.T + 10, `${db.toFixed(0)} dB`, { size: 10.5, anchor: 'middle', fill: db > 6 ? COL.orange : COL.muted })));
+  $('mnTable').innerHTML = '<tr><th>Peak</th><th class="num">Height above neighboring background</th><th>Reading</th></tr>' + rows.map(([h, db]) => `<tr><td>${h} Hz${h > 60 ? ' (harmonic)' : ''}</td><td class="num">${db.toFixed(1)} dB</td><td>${db > 10 ? 'clear mains contamination' : db > 3 ? 'small peak' : 'no visible peak'}</td></tr>`).join('');
 }
 
 (async () => {
   simulate(); step1();
   ['ref', 'notch', 'bad', 'dropBad'].forEach(id => $(id).addEventListener('change', step1));
+  stepMains(); $('ground').addEventListener('change', stepMains); $('mnNotch').addEventListener('change', stepMains);
   step2(); ['ratio', 'mainsA'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(emgT); emgT = setTimeout(step2, 80); })); $('clean').addEventListener('change', step2);
   ready();
 })().catch(fail);

@@ -159,3 +159,17 @@ button.step { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
 
 /* Compare page: a switched-off check reads as gray, not as a dimmed blue button */
 #chance button:disabled { background: #3a4654; border-color: #3a4654; color: #9aa6b2; opacity: 1; filter: none; }
+
+/* Breakout task box under each lesson block banner (2026-12 review, L1) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}
+.breakout p{margin:.2em 0}
+.breakout details{margin-top:6px}
+.breakout summary{cursor:pointer}
+
+/* Greek letters keep their case inside uppercase labels: an uppercase rho reads as P (L6) */
+.gk{text-transform:none;letter-spacing:0}
+
+/* Larger touch targets for lesson and tool controls (2026-12 review, M4) */
+.controls select,.controls button,.controls input[type=number],.controls input[type=search]{min-height:32px}
+.controls label{display:inline-flex;align-items:center;gap:6px;padding:4px 2px}
+.controls input[type=checkbox]{width:18px;height:18px}

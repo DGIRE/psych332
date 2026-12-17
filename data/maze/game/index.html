@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play the MAZE game · PSYCH 332</title>
+  <meta name="description" content="Play the MAZE foraging game the patient played, with the same rules, targets and timing, and download your own session log.">
+  <link rel="stylesheet" href="../../../assets/css/site.css">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../../assets/js/site.js"></script>
+  <style>
+    #maze-wrap { width: 100%; max-width: 1100px; margin: 0 auto; }
+    #maze-stage { position: relative; margin: 0 auto; background: #000; cursor: crosshair; overflow: hidden; max-width: 100%; }
+    #maze-canvas { display: block; width: 100%; height: 100%; }
+    #maze-hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #maze-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; text-align: center; padding: 20px; font-size: 1.05rem; }
+    #maze-overlay[hidden] { display: none; }
+    .maze-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 10px auto; max-width: 1100px; }
+    fieldset { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+    legend { padding: 0 6px; font-weight: 600; }
+    fieldset label { display: block; margin: 6px 0; }
+    #maze-downloads ul { list-style: none; padding: 0; } #maze-downloads li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../../">Home</a> › <a href="../../">Data</a> › <a href="../">MAZE session</a></p>
+<h1>Play the MAZE game</h1>
+<p class="lede">The foraging game the patient played during the intracranial recording, rebuilt for the browser with the same rules, targets and timing.</p>
+
+<section id="maze-setup" class="panel">
+  <h2>Settings</h2>
+  <fieldset>
+    <legend>Version</legend>
+    <label><input type="radio" name="maze-version" value="patient" checked> <strong>Patient session</strong>: the WALLS game with the sync flash and click used during the recording</label>
+    <label><input type="radio" name="maze-version" value="walls"> <strong>WALLS</strong>: colored walls stay clear above the fog; no sync flash</label>
+    <label><input type="radio" name="maze-version" value="mist"> <strong>MIST</strong>: the arena walls fade into the fog too</label>
+  </fieldset>
+  <fieldset>
+    <legend>Rules</legend>
+    <label><input type="radio" name="maze-rules" value="exact" checked> <strong>Exact original</strong> (default): every quirk of the original build, as seen in the patient's log</label>
+    <label><input type="radio" name="maze-rules" value="fixed"> <strong>Fixed</strong>: one set of targets per round; every target counts, even two reached at once; the clock stops when you have them all; standing anywhere on the red square starts the next round; the game ends after the last set of targets</label>
+  </fieldset>
+  <fieldset>
+    <legend>Data collection</legend>
+    <label><input type="checkbox" id="maze-record"> Record my session</label>
+    <div id="maze-code-row">
+      <label for="maze-code">Player code (for example your lab group code; no names)</label>
+      <input id="maze-code" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:220px">
+      <p class="small muted" id="maze-code-msg" role="status"></p>
+    </div>
+    <p class="small muted">When this is ticked, the game keeps the original's three log files (trajectory, events and messages) plus a settings file, and you can download them at the end. Nothing is uploaded: sending sessions to the course drive is not set up yet.</p>
+  </fieldset>
+  <p><button id="maze-start" type="button">Start</button> <span id="maze-status" class="small muted" role="status"></span></p>
+  <details class="small">
+    <summary>Controls and rules</summary>
+    <ul>
+      <li><strong>Mouse:</strong> move to look around; hold the left button to move forward. The page captures the mouse pointer while you play; press Esc to release it (this pauses the game).</li>
+      <li><strong>Keyboard:</strong> left and right arrows turn, up and down arrows tilt the view, W moves forward; A, S and D step left, back and right.</li>
+      <li>Find the groups of swirling dots in the fog. Each dot group you reach scores. A round lasts 40 seconds or until you have them all; then go back to the corner where you started, where a red square appears, to begin the next round.</li>
+    </ul>
+  </details>
+</section>
+
+<section id="maze-results" class="panel" hidden>
+  <h2>Your session</h2>
+  <p id="maze-summary"></p>
+  <div id="maze-downloads"></div>
+</section>
+
+<section id="maze-play" hidden>
+  <div id="maze-wrap">
+    <div id="maze-stage" tabindex="0" aria-label="MAZE game view">
+      <canvas id="maze-canvas"></canvas>
+      <canvas id="maze-hud" aria-hidden="true"></canvas>
+      <div id="maze-overlay" hidden><p id="maze-overlay-text"></p></div>
+    </div>
+  </div>
+  <div class="maze-bar"><span class="small muted">Esc releases the mouse and pauses. Click the game to go on.</span><button id="maze-end" type="button" class="secondary">End session</button></div>
+</section>
+
+<details class="panel small">
+  <summary><strong>How this version was made, and what differs from the original</strong></summary>
+  <p>The rules come straight from the original game file (Blender Game Engine 2.73): its logic bricks, its Python scripts, the target layout file Positions.csv and its timing of 60 logic steps per second. Replaying the patient's recorded path through this version reproduces all 123 groups of logged events (targets reached, round ends and "Got them all"), with the same counts in all but one and the same timing to within one logged frame.</p>
+  <p>What differs: the drawing (three.js instead of Blender, so lighting is close but not identical; the water ripples, the firefly sprite and the sync click are generated in the browser to match the originals, not copied from them), and the mouse, which is captured by the browser instead of being re-centered by the game. The frame shape (16:9), the display colors and the position, size and color of the on-screen text and sync square were matched to the original running on a lab laptop. The log files have the original's names and format, so the course's analysis code reads them unchanged.</p>
+</details>
+</main>
+<script type="module" src="../../../assets/maze/maze-app.js"></script>
+</body>
+</html>

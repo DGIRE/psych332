@@ -57,7 +57,7 @@ all 62 back.
 Five further sets of regions hold identical values in *some* datasets, because the structural
 connectivity, ENIGMA disorder and iEEG rhythm sources map several course regions onto one
 region of their own atlas: fusiform/occipito-temporal gyrus; inferior/superior occipital gyrus;
-orbital/posterior orbital gyrus; planum polare/planum temporale/transverse gyri; and superior
+orbital/posterior orbital gyrus; planum polare/planum temporale/superior temporal gyrus; and superior
 frontal/superior rostral gyrus. These hold genuinely different values in the gene and fMRI data,
 so they stay separate regions and are collapsed only inside the datasets where they repeat; the
 groups are listed per dataset in `duplicate_regions.json`.

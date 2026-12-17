@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -110,11 +113,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>See why maps that share a pattern correlate with each other even when they have nothing else in common.</li>
     <li>Correct a p-value for picking the strongest of many comparisons.</li>
   </ul>
+  <p><strong>Before class:</strong> read the <a href="../../learn/umap/">UMAP tutorial</a>, including how the random seed changes the picture. Quiz 2 asks about it, and this lesson does not show it.</p>
   <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Steps 3&ndash;4)</p>
   <p class="muted">Quiz 2 does these steps on the gene maps. To leave those answers to you, this lesson works on the PET receptor and fMRI maps, and leaves HTR2A, DRD2 and PVALB out of its menus.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">PCA: the main axes</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">PCA: the main axes</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Name PC1 in your own words from the map and the loadings; switch datasets. Do receptors and fMRI terms share a PC1?</p><details><summary><strong>Poll:</strong> What does PC1 capture?</summary><p>The single pattern that accounts for the most variance across the maps; often a broad gradient that many maps share.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>PCA: the main axes along which regions differ</h2>
@@ -132,7 +137,8 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Name PC1 in your own words from the map and the loadings. Then switch datasets. Do receptors and fMRI terms have a similar PC1?</p></div>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Clustering and linkage</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Clustering and linkage</span><span class="block-meta">Step 2 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Change the linkage and the number of clusters; read the dendrogram and the clustergram.</p><details><summary><strong>Poll:</strong> Why does single linkage often give one huge cluster?</summary><p>It joins groups through their closest pair, so a chain of near neighbors links everything together.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Clustering: which regions group together?</h2>
@@ -146,7 +152,8 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: why does single linkage often give one huge cluster?</summary><p>Single linkage joins two groups if <em>any</em> pair of their members is close, so clusters grow by chaining through intermediate regions. Average and complete linkage are more cautious. If your conclusion changes with the linkage, it is not a robust conclusion.</p></details>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">A common cause, and the best of many</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">A common cause, and the best of many</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): See how many pairs of maps correlate; then pick the best of 50 fMRI terms for one gene and correct for the choice.</p><details><summary><strong>Poll:</strong> The best of 50 terms has p = 0.01. Impressive?</summary><p>No: with 50 tries, the best one is expected to reach about that by chance.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>A shared pattern is a common cause</h2>
@@ -230,7 +237,7 @@ async function step2() {
   const labels = link === 'ward' ? ward(PC.Z, k) : hclust(Dm, k, link).labels, vals = REG.map(() => NaN); PC.rows.forEach((i, r) => vals[i] = labels[r] + 1);
   await paint(PCL, vals, { scale: 'sequential', vmin: 0.5, vmax: k + 0.5, names: REG, unit: 'cluster number', fmt: v => String(Math.max(1, Math.floor(v))) });
   const groups = Array.from({ length: k }, (_, c) => PC.rows.filter((_, r) => labels[r] === c));
-  $('ro2').innerHTML = groups.map((g, c) => `<strong>Cluster ${c + 1}</strong> (${g.length} regions, ${Math.round(100 * g.filter(i => isCortex(IDX.groups[REG[i]])).length / g.length)}% cortex): ${g.slice(0, 8).map(i => REG[i]).join(', ')}${g.length > 8 ? ', …' : ''}`).join('<br>') + '<br><span class="muted">Distance between regions: 1 − the correlation of their profiles across the maps.</span>';
+  $('ro2').innerHTML = groups.map((g, c) => `<strong>Cluster ${c + 1}</strong> (${g.length} regions, ${Math.round(100 * g.filter(i => isCortex(IDX.groups[REG[i]])).length / g.length)}% cortex): ${g.slice(0, 8).map(i => REG[i]).join(', ')}${g.length > 8 ? ', …' : ''}`).join('<br>') + '<br><span class="muted">' + (link === 'ward' ? 'Ward linkage: Euclidean distance between regions on the z-scored maps.' : 'Distance between regions: 1 − the correlation of their profiles across the maps.') + '</span>';
 }
 function step3() {
   const kk = +$('kpc').value; $('kpcLab').textContent = kk;

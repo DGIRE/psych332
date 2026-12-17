@@ -22,8 +22,8 @@ masks come from the Allen Human Reference Atlas - 3D, 2020 (see `course_regions_
 
 **What changed in practice.**
 
-- No re-extracted cell is zero. The 165 remaining zeros are all in the nine regions that kept their old
-  point-sampled values.
+- No re-extracted cell is zero. (The 165 zeros that remained were all in the nine point-sampled regions, which
+  are now blank.)
 - **Values can be negative.** A negative z means studies about that term report peaks in that region *less*
   often than other studies do. 37% of the new values are negative. Anything that renders these maps on a
   0-to-maximum color scale needs revisiting.
@@ -31,8 +31,9 @@ masks come from the Allen Human Reference Atlas - 3D, 2020 (see `course_regions_
   studies than a single voxel does.
 - Across the 50 terms the new and old columns correlate at a median Spearman of 0.716, so the broad pattern
   survives; `sleep` (0.359) and `music` (0.497) moved most.
-- **53 of the 62 regions were re-extracted.** The other nine have no clean mask in the atlas and keep their
-  previous point-sampled values. They are listed in `receptors/extraction_provenance.csv`.
+- **53 of the 62 regions were re-extracted.** The other nine have no clean mask in the atlas. Until 16 December
+  2026 they kept their previous point-sampled values; **they are now blank** (see below). They are listed in
+  `receptors/extraction_provenance.csv`.
 
 Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neurosynth-data`.
 
@@ -51,8 +52,7 @@ Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neur
 - **Values:** the signed **association-test z** for the region (4 decimals). Positive = studies about the term
   report peaks in that region more often than other studies do; negative = less often; near zero = no preference.
   - Range −10.12 to +24.92. 37% of the values are negative.
-  - 165 of the 3,100 cells are exactly 0. All 165 are in the nine point-sampled regions listed in
-    `receptors/extraction_provenance.csv`. No re-extracted cell is zero.
+  - The nine regions without a mask are blank (no value). No re-extracted cell is zero.
   - The spread differs from term to term, so compare regions **within** a term.
 
 ## How it was made
@@ -63,8 +63,13 @@ Source database: Neurosynth v7 (14,371 studies, 507,891 peaks), `neurosynth/neur
 3. For each of the 53 course regions with a mask in `course_regions_62.nii.gz`, a 2 × 2 chi-square compared how
    often each group of studies reports a peak within 10 mm of the mask. The reported value is the signed z of that
    chi-square: positive when the term's studies report the region more often than other studies do.
-4. The nine regions with no clean mask keep their previous point-sampled values, flagged in
-   `receptors/extraction_provenance.csv`.
+4. The nine regions with no clean mask (retrosplenial and subcallosal cingulate gyri, the dentate, fastigial and
+   interposed nuclei, the parolfactory and paraterminal gyri, the substantia innominata and the superior rostral
+   gyrus) are left blank. **Change, 16 December 2026:** they had kept older point-sampled, FDR-thresholded
+   values (mean |value| 0.08–0.45 against 1.3–4.96 for the re-extracted regions, 28–62% exact zeros, never
+   negative), which put them at "no association" in every term and mixed two different measures into every map.
+   Every fMRI comparison on the site now uses the 53 re-extracted regions; the spatial null tests and shipped
+   surrogate maps were rebuilt to match (see `spatial-nulls/README.md`).
 
 The pre-drawn maps in `fmri-maps/` are redrawn from this table by `tools/render_fmri_maps.py`, on a diverging
 red-white-blue scale centered on zero and symmetric about the term's largest absolute regional value.

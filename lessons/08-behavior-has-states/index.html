@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 8: Behavior has states &middot; PSYCH 332</title>
-<meta name="description" content="Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, test a link to rewards against shifted event times, and measure mains peaks.">
+<meta name="description" content="Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, and test a link to rewards against shifted event times.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -98,7 +101,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="hero">
   <div class="overline">Lesson 8 &middot; Tuesday, February 23 &middot; Module 2</div>
   <h1>Behavior has states</h1>
-  <p>Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, test a link to rewards against shifted event times, and measure mains peaks.</p>
+  <p>Treat behavior as a time series, find its states with k-means and a hidden Markov model, choose how many to keep, and test a link to rewards against shifted event times.</p>
   <div class="meta"><span class="chip">Tuesday walkthrough, Week 8</span><span class="chip"><a href="../../quizzes/6/">Quiz 6: The MAZE session</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
   <div class="subtitle-line"></div>
 </div>
@@ -108,13 +111,13 @@ input[type=checkbox]{vertical-align:middle}
     <li>Treat a behavior session as a time series, and see why its time points are not independent.</li>
     <li>Find behavioral states with k-means and with a hidden Markov model (HMM), and choose how many states to keep.</li>
     <li>Test whether a state goes with an event, using shifted event times as the null.</li>
-    <li>Find and measure the mains peaks in a recording&rsquo;s spectrum.</li>
   </ul>
-  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Steps 1&ndash;2) &middot; <a href="#block-2">Block 2</a> (Steps 3&ndash;4) &middot; <a href="#block-3">Block 3</a> (Steps 5&ndash;6)</p>
-  <p class="muted">All data on this page are simulated, built to resemble a MAZE session and a pilot recording, so the true states are known. Quiz 6 uses the real session and your own pilot file.</p>
+  <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Steps 1&ndash;2) &middot; <a href="#block-2">Block 2</a> (Steps 3&ndash;4) &middot; <a href="#block-3">Block 3</a> (Step 5)</p>
+  <p class="muted">All data on this page are simulated, built to resemble a MAZE session, so the true states are known. Quiz 6 uses the real session.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A session is a time series</span><span class="block-meta">Steps 1&ndash;2 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A session is a time series</span><span class="block-meta">Steps 1&ndash;2 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Read the first rounds of a simulated session and the autocorrelation of one feature.</p><details><summary><strong>Poll:</strong> Neighboring time points correlate. What does that do to a t-test across them?</summary><p>It overstates the number of independent observations, so the p-value is too small.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>A session is a time series</h2>
@@ -130,7 +133,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 2</div>
   <h2>Neighboring time points repeat each other</h2>
-  <p>A quarter second later you are usually doing what you were doing before. The autocorrelation shows how alike the series is with itself shifted by a lag. With lag-1 correlation r, n time points carry roughly n(1&minus;r)/(1+r) independent observations.</p>
+  <p>A quarter second later you are usually doing what you were doing before. The autocorrelation shows how alike the series is with itself shifted by a lag. For the mean of a series whose autocorrelation falls off geometrically, with lag-1 correlation r, n time points carry roughly n(1&minus;r)/(1+r) independent observations. When the autocorrelation falls more slowly than that, as here, there are fewer; summing the whole autocorrelation, n / (1 + 2&Sigma;r<sub>k</sub>), allows for it. (For a correlation between two series the count depends on both series&rsquo; autocorrelations.)</p>
   <div class="fig">
     <div class="fig-title">Autocorrelation of the feature above</div>
     <svg id="acfSvg" viewBox="0 0 700 240"></svg>
@@ -139,7 +142,8 @@ input[type=checkbox]{vertical-align:middle}
   <p>This is the same problem as spatial autocorrelation in Module 1, in time instead of space (<a href="../../learn/spatial-autocorrelation/">tutorial</a>).</p>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">k-means against an HMM</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">k-means against an HMM</span><span class="block-meta">Steps 3&ndash;4 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Compare the states each method finds; then held-out fit against the number of states.</p><details><summary><strong>Poll:</strong> With real data there are no true states. How do you name what the HMM found?</summary><p>By what each state looks like (speed, turning, view) and when it happens, not by assuming what it means.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 3</div>
   <h2>k-means against an HMM</h2>
@@ -166,7 +170,8 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">States, events and mains</span><span class="block-meta">Steps 5&ndash;6 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Does a state go with an event?</span><span class="block-meta">Step 5 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): The slowest state after rewards, against shifted reward times.</p><details><summary><strong>Poll:</strong> Why shift the event times as a null?</summary><p>Shifting keeps the timing structure of both series but breaks their alignment, so the null has the same autocorrelation as the real data.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 5</div>
   <h2>Does a state go with an event?</h2>
@@ -179,25 +184,12 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="section">
-  <div class="section-label">Block 3 &middot; Step 6</div>
-  <h2>Mains peaks in a pilot file</h2>
-  <p>Your pilot recording picks up the building&rsquo;s 60 Hz supply. Measure each peak as its height above the neighboring background in decibels (dB = 10&middot;log<sub>10</sub> of the power ratio). Then try a notch filter.</p>
-  <div class="fig">
-    <div class="fig-title">Interactive &middot; a simulated pilot recording</div>
-    <div class="controls"><label>Cable and grounding <select id="ground"><option value="good">good</option><option value="loose" selected>loose ground</option></select></label> <label><input type="checkbox" id="notch"> Notch 60, 120, 180 Hz</label></div>
-    <svg id="mnSvg" viewBox="0 0 700 280"></svg>
-    <div class="tablewrap"><table id="mnTable"></table></div>
-  </div>
-</div>
-
 <div class="prep">
   <h2>Getting ready for Quiz 6</h2>
-  <p>Quiz 6 asks about the real MAZE session and your own pilot file. You should now be able to:</p>
+  <p>Quiz 6 asks about the real MAZE session. You should now be able to:</p>
   <ul>
     <li>describe the session&rsquo;s states by what they look like, and say why time points are not independent;</li>
-    <li>compare a state&rsquo;s timing with task events using shifted event times;</li>
-    <li>read the frequency and height of each mains peak in a spectrum.</li>
+    <li>compare a state&rsquo;s timing with task events using shifted event times.</li>
   </ul>
   <p><a href="../../quizzes/6/">Quiz 6 workspace</a> &middot; <a href="../../data/maze/">MAZE session</a> &middot; <a href="../../data/your-recordings/">Your recordings: spectrum viewer</a> &middot; <a href="../../learn/hmm/">Tutorial: HMM</a></p>
 </div>
@@ -426,7 +418,8 @@ function step2() {
   const a = axes(svg, { x0: 0, x1: 120 * BINS, y0: -0.2, y1: 1, H: 240, xt: [0, 5, 10, 15, 20, 25, 30], fx: v => v + ' s', yt: [0, 0.5, 1], xlab: 'lag', ylab: 'autocorrelation', zero: true });
   path(svg, a.xs, a.ys, A.map((_, l) => l * BINS), A, COL.sky, 2);
   const r1 = A[1], neff = N * (1 - r1) / (1 + r1), half = A.findIndex(v => v < 0.5);
-  $('ro2').innerHTML = `Lag-1 (0.25 s) autocorrelation r = <strong>${f2(r1)}</strong>; it falls below 0.5 after ${(half * BINS).toFixed(2)} s. ${N.toLocaleString()} time points ≈ <strong>${Math.round(neff).toLocaleString()}</strong> independent observations. A test that counts every time point as independent would be far too confident.`;
+  let tauS = 1; for (let l = 1; l < A.length && A[l] > 0; l++) tauS += 2 * A[l]; const neffS = N / tauS;
+  $('ro2').innerHTML = `Lag-1 (0.25 s) autocorrelation r = <strong>${f2(r1)}</strong>; it falls below 0.5 after ${(half * BINS).toFixed(2)} s. ${N.toLocaleString()} time points ≈ <strong>${Math.round(neffS).toLocaleString()}</strong> independent observations from the whole autocorrelation (the lag-1 formula, which assumes faster decay, gives ${Math.round(neff).toLocaleString()}). A test that counts every time point as independent would be far too confident.`;
 }
 
 const fits = {};
@@ -479,28 +472,11 @@ function step5() {
 }
 const quantileN = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(q * (s.length - 1))]; };
 
-function step6() {
-  const fs = 1000, n = fs * 30, r = rng(21), loose = $('ground').value === 'loose';
-  const x = shapedNoise(n, fs, f => f < 0.5 ? 0 : Math.sqrt(f ** -1.6 * (1 + 4 * Math.exp(-(((f - 10) / 1.5) ** 2)))), r), s0 = sd(x);
-  const lines = loose ? [[60, 0.5], [120, 0.12], [180, 0.2]] : [[60, 0.04], [120, 0.005], [180, 0.01]];
-  for (let i = 0; i < n; i++) for (const [f, A] of lines) x[i] += A * s0 * Math.sin(2 * Math.PI * f * i / fs + f);
-  let y = x;
-  if ($('notch').checked) { const NP = nextPow2(n), re = new Float64Array(NP), im = new Float64Array(NP); for (let i = 0; i < n; i++) re[i] = x[i]; fft(re, im); for (let k = 0; k < NP; k++) { const f = Math.min(k, NP - k) * fs / NP; if ([60, 120, 180].some(h => Math.abs(f - h) < 1)) { re[k] = 0; im[k] = 0; } } fft(re, im, true); y = Float64Array.from({ length: n }, (_, i) => re[i]); }
-  const { f, P } = welch(y, fs, 4), keep = f.map((_, i) => i).filter(i => f[i] >= 1 && f[i] <= 250), L = keep.map(i => 10 * Math.log10(P[i]));
-  const svg = clear($('mnSvg')), lo = Math.min(...L), hi = Math.max(...L);
-  const a = axes(svg, { x0: 0, x1: 250, y0: lo - 2, y1: hi + 4, H: 280, xt: [0, 50, 60, 100, 120, 150, 180, 200, 250].filter(v => ![50, 150].includes(v)), yt: [Math.round(lo), Math.round(hi)], fy: v => v + ' dB', xlab: 'frequency (Hz)', ylab: 'power (dB)' });
-  path(svg, a.xs, a.ys, keep.map(i => f[i]), L, COL.sky, 1.4);
-  const rows = [60, 120, 180].map(h => { const k = keep.reduce((b, i) => Math.abs(f[i] - h) < Math.abs(f[b] - h) ? i : b, keep[0]); const nb = keep.filter(i => Math.abs(f[i] - h) > 1.5 && Math.abs(f[i] - h) < 6).map(i => P[i]).sort((u, v) => u - v); const bg = nb[Math.floor(nb.length / 2)]; return [h, 10 * Math.log10(P[k] / bg)]; });
-  rows.forEach(([h, db]) => svg.appendChild(txt(a.xs(h), a.T + 10, `${db.toFixed(0)} dB`, { size: 10.5, anchor: 'middle', fill: db > 6 ? COL.orange : COL.muted })));
-  $('mnTable').innerHTML = '<tr><th>Peak</th><th class="num">Height above neighboring background</th><th>Reading</th></tr>' + rows.map(([h, db]) => `<tr><td>${h} Hz${h > 60 ? ' (harmonic)' : ''}</td><td class="num">${db.toFixed(1)} dB</td><td>${db > 10 ? 'clear mains contamination' : db > 3 ? 'small peak' : 'no visible peak'}</td></tr>`).join('');
-}
-
 (async () => {
   $('feat').innerHTML = FEAT.map((n, j) => `<option value="${j}">${n}</option>`).join('');
   step1(); $('feat').addEventListener('change', step1); $('nr').addEventListener('input', step1);
   await step3(); $('K').addEventListener('change', step3); $('K').addEventListener('input', () => $('KL').textContent = $('K').value);
   $('win').addEventListener('input', step5); $('kcurve').addEventListener('click', kCurve);
-  step6(); $('ground').addEventListener('change', step6); $('notch').addEventListener('change', step6);
   ready();
 })().catch(fail);
 

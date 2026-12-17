@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -114,11 +117,12 @@ input[type=checkbox]{vertical-align:middle}
   <p class="muted">The same comparison is on the <a href="../../data/compare/">Compare</a> page. This lesson takes it apart step by step. PVALB and SST are left out of the menus because Quiz 1 uses them.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Two maps, one scatter plot</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Two maps, one scatter plot</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Plot HTR2C against &ldquo;reward&rdquo; and note Pearson r and Spearman &rho;. Find a pair where they differ by more than 0.15; leave out the most extreme region.</p><details><summary><strong>Poll:</strong> Which changed more when the extreme region was removed?</summary><p>Usually Pearson r: it weighs each region by its distance from the mean, so one extreme region can move it a lot.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Two maps, one scatter plot</h2>
-  <p>Each dot is one region: its value on map A and on map B. Pearson&rsquo;s r measures how close the dots are to a straight line; Spearman&rsquo;s &rho; does the same on ranks, so a few extreme regions matter less.</p>
+  <p>Each dot is one region: its value on map A and on map B. Pearson&rsquo;s r measures how close the dots are to a straight line; Spearman&rsquo;s &rho; does the same on ranks, so a few extreme regions matter less. Under the figure you will also see a <strong>formula p-value</strong>: the usual textbook p for a correlation, computed from &rho; and the number of regions. It assumes every region is an independent observation; Steps 2&ndash;5 test that assumption.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; pick two maps</div>
     <div class="controls"><label>Map A (gene) <select id="ga"></select></label><label>Map B <select id="dsb"><option value="genes">gene</option><option value="functions">fMRI term</option></select> <select id="gb"></select></label><label><input type="checkbox" id="dropX"> leave out the most extreme region</label></div>
@@ -128,13 +132,14 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Find a pair where Pearson and Spearman disagree by more than 0.15. Tick &ldquo;leave out the most extreme region&rdquo;. Which statistic changed more?</p></div>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Shuffles against matched random maps</span><span class="block-meta">Steps 2&ndash;3 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Shuffles against matched random maps</span><span class="block-meta">Steps 2&ndash;3 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Compare the p-value from shuffles with the one from matched random maps. What does a shuffle destroy?</p><details><summary><strong>Poll:</strong> 20 of 200 matched random maps did as well as the real one. What is the spatial p?</summary><p>About (20 + 1) / (200 + 1) &asymp; 0.10.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>The permutation test you already know</h2>
   <p>Shuffle map B&rsquo;s values among the regions 1,000 times and correlate each shuffle with map A. The shuffles show what &rho; looks like when the two maps are unrelated, if regions were independent.</p>
   <div class="fig">
-    <div class="fig-title">Interactive &middot; &rho; for 1,000 shuffles (yellow line: the real &rho;)</div>
+    <div class="fig-title">Interactive &middot; <span class="gk">&rho;</span> for 1,000 shuffles (yellow line: the real <span class="gk">&rho;</span>)</div>
     <svg id="shufSvg" viewBox="0 0 700 260"></svg>
     <div class="readout" id="ro2"></div>
   </div>
@@ -155,7 +160,8 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">How many observations?</span><span class="block-meta">Steps 4&ndash;5 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">How many observations?</span><span class="block-meta">Steps 4&ndash;5 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Read the effective number of observations and the &rho; it takes to reach p &lt; 0.05. Repeat for your own pair, all regions and cortex only.</p><details><summary><strong>Poll:</strong> Could a pair be significant in cortex but not across all regions?</summary><p>Yes: the two sets of regions have different patterns and different smoothness, so both &rho; and its null change.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>How many observations are 60 smooth regions worth?</h2>

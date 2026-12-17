@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -114,7 +117,8 @@ input[type=checkbox]{vertical-align:middle}
   <p class="muted">Before you start: nothing to install. Keep the <a href="../../data/">Data</a> page open in another tab.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A map and its table</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 15&ndash;36: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">A map and its table</span><span class="block-meta">Step 1 &middot; Tuesday minutes 15&ndash;36</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Find the three highest and three lowest regions; switch to fMRI and pick a term. Do the top regions match where you expect?</p><details><summary><strong>Poll:</strong> What does a value of 0 mean on a z-scored gene map, and on an fMRI map?</summary><p>On a gene map, the average for that part of the brain (cerebrum, brainstem or cerebellum); on an fMRI map, no preference for the term. Neither is the average of the map.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>A map and its table are the same thing</h2>
@@ -127,10 +131,11 @@ input[type=checkbox]{vertical-align:middle}
     <div class="readout" id="ro1"></div>
   </div>
   <div class="try"><p><strong>Try it.</strong> Find the three highest and three lowest regions. Then switch to the fMRI dataset and pick a term you care about. Do the top regions match where you would expect that function?</p></div>
-  <details class="think"><summary>Think about it: what does a value of 0 mean?</summary><p>Gene and fMRI values here are relative: positive means above that map&rsquo;s own average across regions, negative below. A 0 is &ldquo;average for this map&rdquo;, not &ldquo;absent&rdquo;. The <a href="../../learn/z-scores/">z-scores</a> tutorial explains why.</p></details>
+  <details class="think"><summary>Think about it: what does a value of 0 mean?</summary><p>Not &ldquo;absent&rdquo;, and the answer differs by dataset. <strong>Gene maps:</strong> each value is a z-score against the same part of the brain in the same donor (cerebrum, brainstem or cerebellum), so 0 means average for that part of the brain; for cortex and the deep forebrain the reference is the cerebrum, which is mostly cortex (<a href="../../learn/binned-z-scores/">binned z-scores</a>). <strong>fMRI maps:</strong> each value is a Neurosynth association z, so 0 means no preference: studies about the term report the region no more often than other studies do. Neither is &ldquo;average for this map&rdquo;: most fMRI maps average above 0.</p></details>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">The shape of a map</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 36&ndash;58: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">The shape of a map</span><span class="block-meta">Step 2 &middot; Tuesday minutes 36&ndash;58</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Find a map with one or two regions far from the others. Are they small, deep structures or large cortical ones?</p><details><summary><strong>Poll:</strong> Which is less affected by one extreme region: the mean or the ranks?</summary><p>The ranks: an extreme value only moves one rank, however extreme it is.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>The shape of a map: its distribution and ranks</h2>
@@ -143,7 +148,8 @@ input[type=checkbox]{vertical-align:middle}
   <div class="try"><p><strong>Try it.</strong> Find a map with one or two regions far from the others. Which regions are they, and are they small, deep structures or large cortical ones?</p></div>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">What counts as one observation</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 58&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">What counts as one observation</span><span class="block-meta">Step 3 &middot; Tuesday minutes 58&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Add copies of the same values and watch the pattern and its p-value.</p><details><summary><strong>Poll:</strong> Why does the p-value shrink as copies are added?</summary><p>The test counts each copy as a new observation, so it thinks there is more evidence than there is.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>What counts as one observation?</h2>
@@ -164,7 +170,7 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: why is the p-value shrinking?</summary><p>The formula for a correlation&rsquo;s p-value uses <em>n</em>. Copies raise <em>n</em> without adding independent information, so the test becomes overconfident. This is called pseudoreplication. Several course datasets have regions that share a measurement; the site merges them before any test, and you should do the same in your own analyses.</p></details>
 </div>
 
-<div class="block-banner quizintro" id="quiz-intro"><span class="block-tag">After the blocks</span><span class="block-title">Quiz introduction</span><span class="block-meta">Step 4 &middot; Tuesday Zoom, minutes 80&ndash;105</span></div>
+<div class="block-banner quizintro" id="quiz-intro"><span class="block-tag">After the blocks</span><span class="block-title">Quiz introduction</span><span class="block-meta">Step 4 &middot; Tuesday minutes 80&ndash;105</span></div>
 <div class="section">
   <div class="section-label">Quiz introduction &middot; Step 4</div>
   <h2>Find your way around the site</h2>
@@ -236,7 +242,7 @@ function drawDist() {
 async function drawDup() {
   const dupes = await loadDuplicateGroups(), groups = (dupes && dupes.groups && dupes.groups.rhythms) || [], ds = await loadDataset('rhythms');
   const v = num(ds.maps[Object.keys(ds.maps)[0]]), shared = new Set(groups.flat());
-  await paint(PD, v, { scale: 'sequential', names: REG, marked: shared, ring: [...shared], unit: 'relative power (first band)', label: 'Rhythm map with shared regions outlined' });
+  await paint(PD, v, { scale: 'sequential', names: REG, marked: shared, ring: [...shared], unit: 'normalized log power (first band)', label: 'Rhythm map with shared regions outlined' });
   const nv = v.filter(fin).length, units = nv - groups.reduce((s, g) => s + g.length - 1, 0);
   $('roDup').innerHTML = `Outlined regions share a value with at least one other: ${groups.map(g => g.map(i => REG[i]).join(' = ')).join('; ')}. ${nv} regions have a value, but they hold only <strong>${units}</strong> independent measurements. Faded regions keep their own value; gray regions have no intracranial recordings.`;
 }

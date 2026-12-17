@@ -8,7 +8,7 @@ Everything uses the same **62 course regions**, names and row order as the Modul
 
 | File | What it holds | Used by |
 |---|---|---|
-| `band_power.csv` | Relative power in 5 bands for all 62 course regions (blank where there is no value), with SD, z-score, source region and participant count | Structure Selector, Band Explorer, heatmap, PCA/UMAP, clustergram, Rhythm Explorer |
+| `band_power.csv` | Normalized log band power in 5 bands for all 62 course regions (blank where there is no value), with SD, z-score, source region and participant count | Structure Selector, Band Explorer, heatmap, PCA/UMAP, clustergram, Rhythm Explorer |
 | `band-maps/{band}_expression_map.png` | One Allen map per band (delta, theta, alpha, beta, gamma), drawn exactly like the fMRI maps | Band Explorer, Rhythm Explorer thumbnails |
 | `band_gene_correlations.csv` | Each band against each of the 150 course genes | Rhythm–Gene Explorer |
 | `band_fmri_correlations.csv` | Each band against each of the 50 fMRI terms | Rhythm–Gene Explorer (fMRI tab) |
@@ -34,13 +34,13 @@ Everything uses the same **62 course regions**, names and row order as the Modul
 
 ## Methods
 
-1. **Source.** The normative intracranial EEG atlas of Taylor et al. (2022): 234 people with epilepsy, 21,598 contacts outside seizure-generating tissue, recorded at rest. Relative band power is band power divided by total 1–80 Hz power, given per Desikan-Killiany region with mean, SD and participant count.
+1. **Source.** The normative intracranial EEG atlas of Taylor et al. (2022): 234 people with epilepsy, 21,598 contacts outside seizure-generating tissue, recorded at rest. Band power was computed with Welch's method, log10-transformed and normalized so the five bands of each contact sum to 1 (L1 norm), then given per Desikan-Killiany region with mean, SD and participant count. **Correction, 16 December 2026:** this README and the site previously called these values "band power divided by total 1–80 Hz power". They are normalized log band power, as the atlas paper describes; they are not fractions of power (true fractions of an intracranial spectrum put most power in delta), and their exact values depend on the units of power. The five values of a region still sum to 1, so the compositional points stand.
 2. **Crosswalk.** Each course region was matched to the Desikan-Killiany region(s) that contain it: 29 direct and 13 approximate matches (the `match` column). Left and right were pooled, weighted by participant count.
 3. **Exclusions.** 19 regions have no iEEG coverage (brainstem, cerebellum, hypothalamus, claustrum and small nuclei). Nucleus accumbens has 1 participant and is left out (minimum 5).
 4. **Independent regions.** Eleven course regions share an atlas source region with another, so they have identical band values. For correlations, the 42 mapped course regions were collapsed to **36 source regions**. Module 1 values (genes, fMRI terms) were averaged over each source region's course regions.
 5. **Correlations.** Spearman ρ across the 36 source regions. Benjamini–Hochberg q is computed across the 150 genes, or the 50 terms, separately for each band. `rho_neocortex` uses the 30 source regions outside amygdala, caudate, putamen, pallidum, thalamus and hippocampus.
 6. **Genome-wide rank.** The same correlation for every gene in `gene-repository/` (20,736 genes, values ÷ 1000). `{band}_pct` is the percentage of all genes with a smaller |ρ|. For example, PVALB with beta: ρ = 0.57, pct = 90.2.
-7. **Maps.** Each mapped region is painted with its relative power on a linear Blues scale, from the band's lowest to highest regional value (`metadata.json` → `map_scales`). The drawing code is the same as for the fMRI maps.
+7. **Maps.** Each mapped region is painted with its normalized log band power on a linear Blues scale, from the band's lowest to highest regional value (`metadata.json` → `map_scales`). The drawing code is the same as for the fMRI maps.
 8. **DTI.** Band-profile similarity is minus the Euclidean distance between region profiles z-scored across regions. It is compared with `dti_connections.csv` over pairs of the 42 mapped regions, leaving out pairs that share a source region (854 pairs). Result: ρ = 0.13, permutation p = 0.0035 (2,000 permutations); neocortex only, ρ = 0.24 (623 pairs).
 
 ### Column guide
@@ -53,13 +53,13 @@ Everything uses the same **62 course regions**, names and row order as the Modul
   - `status`: `mapped`, `no data` or `excluded (n<5)`.
   - `class`: `neocortex` or `deep`; blank when not mapped.
   - For each band:
-    - `{band}`: relative power.
+    - `{band}`: normalized log band power.
     - `{band}_sd`: SD across participants.
     - `{band}_z`: z-score across the 42 mapped regions.
 - **`band_gene_correlations.csv`**
   - `band`, `gene`, `rho`, `p`, `q`, `rho_neocortex`, `n` (source regions).
   - `pct_genes_weaker`: genome-wide rank, as above.
-- **`band_fmri_correlations.csv`**: `band`, `term`, `rho`, `p`, `q`, `rho_neocortex`, `n`.
+- **`band_fmri_correlations.csv`**: `band`, `term`, `rho`, `p`, `q`, `rho_neocortex`, `n`. Computed before 16 December 2026, when seven regions with point-sampled values were removed from the fMRI data; no page reads this file, and it will be rebuilt with the next release.
 - **`band_genome_rho.csv`**
   - `gene`, then `{band}_rho` and `{band}_pct` for each band.
   - `stability` and `detected`: the Allen differential stability and detection fraction from `gene-repository/index.json`.

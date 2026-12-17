@@ -374,7 +374,7 @@ async function mountGenePet(el) {
     csvButton(U, 'pet_by_gene_matrix.csv', ['pet_map', 'gene', 'rho', 'p_spatial', 'match'], rows);
   }
   const views = { one: showOne, all: showAll, matrix: showMatrix };
-  const setTab = tabs(U.tabs, [['one', 'One PET map'], ['all', 'All 18 PET maps'], ['matrix', 'Every PET map against every receptor gene']], v => { view = v; run(); });
+  const setTab = tabs(U.tabs, [['one', 'One PET map'], ['all', 'All 18 PET and SPECT maps'], ['matrix', 'Every PET map against every receptor gene']], v => { view = v; run(); });
   async function run() { try { await views[view](); } catch (e) { U.st.textContent = 'Could not draw this plot: ' + e.message; console.error(e); } }
   setTab('one'); await run();
 }

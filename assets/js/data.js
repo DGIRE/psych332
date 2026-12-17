@@ -433,7 +433,7 @@ export function notOffered(a, b) {
   const pa = PHARM_SETS.has(a), pb = PHARM_SETS.has(b);
   if (pa && pb) return 'both are built from the same gene-expression maps (each drug map is the average of its target genes), so they correlate through shared target genes by construction';
   if ((pa && b === 'genes') || (pb && a === 'genes')) return 'drug maps are averages of gene-expression maps, so a drug against its own target genes compares a map with itself';
-  if (a === 'rhythms' && b === 'rhythms') return 'the five bands are shares of one total power, so they are forced apart by construction';
+  if (a === 'rhythms' && b === 'rhythms') return 'the five band values of a region are scaled to add up to 1, so they are forced apart by construction';
   return null;
 }
 

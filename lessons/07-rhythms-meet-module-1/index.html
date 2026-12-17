@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 7: Rhythm maps meet the Module 1 maps &middot; PSYCH 332</title>
-<meta name="description" content="Treat band power as shares of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.">
+<meta name="description" content="Treat the five band values as parts of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -98,14 +101,14 @@ input[type=checkbox]{vertical-align:middle}
 <div class="hero">
   <div class="overline">Lesson 7 &middot; Tuesday, February 16 &middot; Module 2</div>
   <h1>Rhythm maps meet the Module 1 maps</h1>
-  <p>Treat band power as shares of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.</p>
+  <p>Treat the five band values as parts of one total, count independent rhythm regions correctly, and compare a rhythm map with a gene or fMRI map against spatially matched random maps.</p>
   <div class="meta"><span class="chip">Tuesday walkthrough, Week 7</span><span class="chip"><a href="../../quizzes/5/">Quiz 5: Module 1 and Module 2 connections</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
   <div class="subtitle-line"></div>
 </div>
 <div class="goals">
   <h2>Today you will</h2>
   <ul>
-    <li>See why the five band maps are tied to each other: they are shares of one total.</li>
+    <li>See why the five band maps are tied to each other: in every region the five values add up to 1.</li>
     <li>Count the independent measurements behind a rhythm map, and merge regions that share one.</li>
     <li>Build a bridge from a rhythm map to a gene, fMRI or wiring map, and test it against spatially matched random maps.</li>
   </ul>
@@ -113,23 +116,25 @@ input[type=checkbox]{vertical-align:middle}
   <p class="muted">Quiz 5 asks about particular bridges, including parvalbumin and fast rhythms. PVALB, SST and the fMRI &ldquo;vision&rdquo; map are left out of this lesson&rsquo;s menus.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Five bands, one total</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Five bands, one total</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Look at one region&rsquo;s five band values and how the bands correlate across regions.</p><details><summary><strong>Poll:</strong> Why are band maps negatively correlated?</summary><p>The five values add up to 1, so a region high in one band must be lower in the others.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Five bands, one total</h2>
-  <p>Each region&rsquo;s rhythm map values are the share of its resting power in each band, so the five shares add up to 1. The map shows the theta share; click a region to see all five of its shares. If one band takes more, the others must take less, so band maps are pushed apart even with no biology behind it.</p>
+  <p>Each region&rsquo;s rhythm map values are its resting power in each band on a log scale, normalized so the five values add up to 1. That is how the source atlas reports them (Taylor et al., 2022). They are <em>not</em> the fraction of power in each band: on a log scale the bands look far more even than they are, and true fractions would put most of the power in delta. The map shows theta; click a region to see all five of its values. Because they add up to 1, if one band takes more the others must take less, so band maps are pushed apart even with no biology behind it.</p>
   <div class="fig">
-    <div class="fig-title">Interactive &middot; a region&rsquo;s band shares, and how the bands correlate across regions</div>
+    <div class="fig-title">Interactive &middot; a region&rsquo;s five band values, and how the bands correlate across regions</div>
     <div class="mapbox" id="mS"></div>
     <svg id="stackSvg" viewBox="0 0 700 90"></svg>
-    <div class="controls"><label>View <select id="cview"><option value="share">Share of total power</option><option value="clr">Centered log-ratio</option></select></label></div>
+    <div class="controls"><label>View <select id="cview"><option value="share">Normalized log power (as released)</option><option value="clr">Centered log-ratio</option></select></label></div>
     <div class="tablewrap"><table id="corrTable"></table></div>
     <div class="readout" id="ro1"></div>
   </div>
-  <details class="think"><summary>Think about it: what does the centered log-ratio fix, and what does it not?</summary><p>It moves each share onto a log scale relative to the region&rsquo;s average band, which removes the hard ceiling of 1 and makes the bands comparable. It cannot invent independent information: the five values in a region still carry only four numbers&rsquo; worth of information. That is why the site does not offer a band against another band as a comparison.</p></details>
+  <details class="think"><summary>Think about it: what does the centered log-ratio fix, and what does it not?</summary><p>It takes the log of each value relative to the geometric mean of the region&rsquo;s five values, which removes the hard ceiling of 1 and makes the bands comparable. It cannot invent independent information: the five values in a region still carry only four numbers&rsquo; worth of information. That is why the site does not offer a band against another band as a comparison.</p></details>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">How many measurements?</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">How many measurements?</span><span class="block-meta">Step 2 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Rhythm map coverage: merge regions that share one electrode measurement.</p><details><summary><strong>Poll:</strong> Ten regions draw on one electrode. How many measurements?</summary><p>One.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>How many measurements?</h2>
@@ -141,7 +146,8 @@ input[type=checkbox]{vertical-align:middle}
   </div>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Build a bridge</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Build a bridge</span><span class="block-meta">Step 3 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): A rhythm map against a gene, fMRI or wiring map (parvalbumin and fast rhythms), tested against matched random maps.</p><details><summary><strong>Poll:</strong> Which null do you use?</summary><p>Matched random maps that keep the smoothness of the map, with shared measurements merged first.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>Build a bridge</h2>
@@ -191,9 +197,9 @@ async function step1() {
   else {
     let x = 10; const W = 680;
     s.forEach((v, k) => { const w = v * W; svg.appendChild(el('rect', { x, y: 30, width: w, height: 28, fill: BCOL[k] })); if (w > 44) svg.appendChild(txt(x + w / 2, 49, `${BANDS[k]} ${v.toFixed(2)}`, { size: 11, anchor: 'middle', fill: '#0b1a2a' })); x += w; });
-    svg.appendChild(txt(10, 20, `${REG[selRegion]}: the five shares add up to ${s.reduce((a, b) => a + b, 0).toFixed(2)}`, { size: 12, fill: COL.text }));
+    svg.appendChild(txt(10, 20, `${REG[selRegion]}: the five values add up to ${s.reduce((a, b) => a + b, 0).toFixed(2)}`, { size: 12, fill: COL.text }));
   }
-  await paint(PS, num(RH.maps.theta), { scale: 'sequential', names: REG, seed: selRegion, unit: 'theta share of total power (click a region)', fmt: v => v.toFixed(2), onClick: i => { selRegion = i; step1(); } });
+  await paint(PS, num(RH.maps.theta), { scale: 'sequential', names: REG, seed: selRegion, unit: 'theta, normalized log power (click a region)', fmt: v => v.toFixed(2), onClick: i => { selRegion = i; step1(); } });
 }
 function corrTable() {
   const v = $('cview').value, idx = REG.map((_, i) => i).filter(i => fin(nv(RH.maps.delta[i])));
@@ -201,7 +207,7 @@ function corrTable() {
   let off = [], h = '<tr><th></th>' + BANDS.map(b => `<th class="num">${b}</th>`).join('') + '</tr>';
   BANDS.forEach((b, r) => { h += `<tr><td>${b}</td>` + BANDS.map((_, c) => { const rho = spearman(M[r], M[c]); if (c > r) off.push(rho); const bg = r === c ? '' : `background:rgba(${rho < 0 ? '78,154,216' : '226,121,63'},${Math.min(0.7, Math.abs(rho))})`; return `<td class="num" style="${bg}">${r === c ? '—' : f2(rho)}</td>`; }).join('') + '</tr>'; });
   $('corrTable').innerHTML = h;
-  $('ro1').innerHTML = `Spearman ρ between band maps across ${idx.length} regions (${v === 'share' ? 'shares' : 'log-ratios'}). Average of the 10 pairs: <strong>${f2(mean(off))}</strong>; ${off.filter(x => x < 0).length} of 10 are negative. Five shares of one total must, on average, correlate negatively; that is arithmetic, not biology.`;
+  $('ro1').innerHTML = `Spearman ρ between band maps across ${idx.length} regions (${v === 'share' ? 'values as released' : 'log-ratios'}). Average of the 10 pairs: <strong>${f2(mean(off))}</strong>; ${off.filter(x => x < 0).length} of 10 are negative. Five values that must add up to 1 must, on average, correlate negatively; that is arithmetic, not biology.`;
 }
 async function step2() {
   const g = DUP.groups.rhythms, shared = new Set(g.flat()), have = REG.map((_, i) => fin(nv(RH.maps.delta[i])));

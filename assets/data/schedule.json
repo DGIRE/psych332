@@ -8,7 +8,7 @@
   {
    "week": 1,
    "date": "2027-01-05",
-   "title": "Course introduction; tour of the website",
+   "title": "Lesson 1: A brain map is a data table",
    "sub": "Practice quiz assigned (not graded)",
    "module": 1,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-1-tuesday-walkthrough",
@@ -17,7 +17,7 @@
   {
    "week": 2,
    "date": "2027-01-12",
-   "title": "Getting ready for the brain demo: the course atlas regions in 3D",
+   "title": "Lesson 2: Regions, z-scores and neighbors",
    "sub": "No quiz this week",
    "module": 1,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-2-tuesday-walkthrough",
@@ -26,7 +26,7 @@
   {
    "week": 3,
    "date": "2027-01-19",
-   "title": "Reading and comparing gene maps",
+   "title": "Lesson 3: Comparing two maps: how many observations?",
    "sub": "Quiz 1 assigned",
    "module": 1,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-3-tuesday-walkthrough",
@@ -35,7 +35,7 @@
   {
    "week": 4,
    "date": "2027-01-26",
-   "title": "Organization and function",
+   "title": "Lesson 4: Structure across many maps, and the best of many",
    "sub": "Quiz 2 assigned",
    "module": 1,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-4-tuesday-walkthrough",
@@ -44,7 +44,7 @@
   {
    "week": 5,
    "date": "2027-02-02",
-   "title": "Wiring and drugs; proposal feedback",
+   "title": "Lesson 5: Wiring, distance, receptors and drugs",
    "sub": "Quiz 3 assigned",
    "module": 1,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-5-tuesday-walkthrough",
@@ -53,7 +53,7 @@
   {
    "week": 6,
    "date": "2027-02-09",
-   "title": "Report figure clinic; Module 2 launch: reading a spectrum and rhythm maps",
+   "title": "Lesson 6: Figures that carry their statistics; reading a spectrum",
    "sub": "Module 2 warm-up and Quiz 4 assigned",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-6-tuesday-walkthrough",
@@ -62,7 +62,7 @@
   {
    "week": 7,
    "date": "2027-02-16",
-   "title": "Rhythm–gene, rhythm–fMRI and rhythm–DTI bridges; parvalbumin interneurons and fast rhythms",
+   "title": "Lesson 7: Rhythm maps meet the Module 1 maps",
    "sub": "Quiz 5 assigned",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-tuesday-walkthrough",
@@ -71,7 +71,7 @@
   {
    "week": 8,
    "date": "2027-02-23",
-   "title": "The MAZE task and session; behavior; mains peaks in your pilot file",
+   "title": "Lesson 8: Behavior has states",
    "sub": "Quiz 6 assigned",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-tuesday-walkthrough",
@@ -80,7 +80,7 @@
   {
    "week": 9,
    "date": "2027-03-02",
-   "title": "Noise reduction: referencing notebook; the tension index and noise in your day-1 file",
+   "title": "Lesson 9: Noise, references and the shared signal",
    "sub": "Quiz 7 assigned",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-tuesday-walkthrough",
@@ -89,7 +89,7 @@
   {
    "week": 10,
    "date": "2027-03-09",
-   "title": "Contacts and task: event-locked averages and decoding; EMG statistics; proposal feedback",
+   "title": "Lesson 10: Contacts and the task",
    "sub": "Quiz 8 assigned",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-tuesday-walkthrough",
@@ -592,16 +592,11 @@
    "assigned": "2027-02-23",
    "due": "2027-02-26",
    "module": 2,
-   "focus": "The MAZE task and session: behavior, the recording montage, and mains peaks in your own pilot file.",
+   "focus": "The MAZE task and session: behavior and the recording montage.",
    "tools": [
     [
      "MAZE session",
      "data/maze/",
-     ""
-    ],
-    [
-     "Your recordings: spectrum viewer",
-     "data/your-recordings/",
      ""
     ]
    ],
@@ -614,11 +609,16 @@
    "assigned": "2027-03-02",
    "due": "2027-03-05",
    "module": 2,
-   "focus": "Referencing and noise reduction; the tension index and noise in your day-1 EMG file.",
+   "focus": "Referencing and noise reduction; mains peaks in your pilot file; the tension index and noise in your day-1 EMG file.",
    "tools": [
     [
      "Your EMG",
      "data/your-emg/",
+     ""
+    ],
+    [
+     "Your recordings: spectrum viewer",
+     "data/your-recordings/",
      ""
     ],
     [

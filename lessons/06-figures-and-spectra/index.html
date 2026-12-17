@@ -22,14 +22,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .hero p{color:#c3d6e8}
 .subtitle-line{height:3px;width:74px;background:linear-gradient(90deg,#4e9ad8,transparent);margin-top:18px;border-radius:2px}
 .section{margin-bottom:40px}
-.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#6ea8d8;margin-bottom:8px}
+.section-label{text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;color:#9cc4e8;margin-bottom:8px}
 h2{font-size:1.32rem;font-weight:620;margin-bottom:14px;line-height:1.35}
 h3{font-size:1.04rem;font-weight:600;margin:22px 0 10px}
 p{margin-bottom:14px;color:#d4e2f0}
 ul,ol{margin:0 0 14px 22px;color:#d4e2f0}
 li{margin-bottom:6px}
 .fig{border:1px solid rgba(130,170,210,.24);border-radius:12px;padding:20px;margin:22px 0;background:rgba(8,20,34,.5)}
-.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#6ea8d8;margin-bottom:12px}
+.fig-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#9cc4e8;margin-bottom:12px}
 .fig-cap{font-size:.86rem;color:#9fb8ce;margin-top:12px;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 button{background:#1f5c93;color:#eaf3fb;border:1px solid #3b82c4;border-radius:7px;padding:8px 15px;font-size:.88rem;cursor:pointer;font-family:inherit}
@@ -64,6 +64,9 @@ a{color:#7fc0f0}
 .steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#1f5c93;color:#eaf3fb;font-size:.78rem;display:flex;align-items:center;justify-content:center}
 .two{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+
+/* 2026-12 review: breakout boxes (L1), Greek letters in uppercase labels (L6), touch targets (M4) */
+.breakout{margin:0 0 18px;padding:12px 16px;border-radius:10px;border:1px dashed rgba(255,212,122,.55);background:rgba(255,212,122,.07)}.breakout p{margin:.2em 0}.breakout details{margin-top:6px}.breakout summary{cursor:pointer}.gk{text-transform:none;letter-spacing:0}.controls select,.controls button{min-height:32px}.controls input[type=checkbox]{width:18px;height:18px}
 </style>
 <style>
 .mapbox{margin:6px 0 4px}.mapbox canvas{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -103,6 +106,7 @@ input[type=checkbox]{vertical-align:middle}
   <div class="subtitle-line"></div>
 </div>
 <div class="goals">
+  <p><strong>Why these belong together:</strong> both halves are about reading a figure before you trust it, first your own Module 1 figure, then the power spectrum that every Module 2 figure starts from.</p>
   <h2>Today you will</h2>
   <ul>
     <li>Build a figure that a reader can judge without you in the room, one element at a time.</li>
@@ -113,7 +117,8 @@ input[type=checkbox]{vertical-align:middle}
   <p class="muted">Quiz 4 asks where each real band is strongest. The maps in Step 3 are practice maps built from shuffled course values, so their answers are not the real ones.</p>
 </div>
 
-<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Figure clinic</span><span class="block-meta">Step 1 &middot; Tuesday Zoom, minutes 10&ndash;33: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Figure clinic</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Bring your Module 1 main figure. Add what a reader needs to judge it to the caption: n, test, null, units.</p><details><summary><strong>Poll:</strong> Post one element your caption was missing.</summary><p>Most often n, the null used, or the units.</p></details></div>
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>Figure clinic: what a reader needs</h2>
@@ -134,7 +139,8 @@ input[type=checkbox]{vertical-align:middle}
   <p>More on this in the <a href="../../learn/figures/">figure tutorial</a>.</p>
 </div>
 
-<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Reading a power spectrum</span><span class="block-meta">Step 2 &middot; Tuesday Zoom, minutes 33&ndash;56: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Reading a power spectrum</span><span class="block-meta">Step 2 &middot; Tuesday minutes 33&ndash;56</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Read the 1/f slope, rhythm peaks and the mains peak, first on the synthetic spectrum, then on your Lab 3 or 4 file.</p><details><summary><strong>Poll:</strong> Why is a peak at 60 Hz not a gamma rhythm?</summary><p>It is narrow and exactly at the mains frequency (and its harmonics), and it is there on any wire; brain rhythms are broader and vary.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Reading a power spectrum</h2>
@@ -152,10 +158,11 @@ input[type=checkbox]{vertical-align:middle}
     <svg id="spSvg" viewBox="0 0 700 320"></svg>
     <div class="readout" id="ro2"></div>
   </div>
-  <details class="think"><summary>Think about it: why is a peak at 60 Hz not a gamma rhythm?</summary><p>It is far too narrow. Brain rhythms vary a little from cycle to cycle, which spreads their power over a few hertz. The electrical supply in North America runs at exactly 60 Hz, so its peak is one bin wide, and it often has partners at 120 and 180 Hz. You will meet it again in your own recordings in Week 8.</p></details>
+  <details class="think"><summary>Think about it: why is a peak at 60 Hz not a gamma rhythm?</summary><p>It is far too narrow. Brain rhythms vary a little from cycle to cycle, which spreads their power over a few hertz. The electrical supply in North America runs at very close to 60 Hz and is far steadier than any brain rhythm, so its peak is as narrow as the analysis allows, and it often has partners at 120 and 180 Hz. You will meet it again in your own recordings in Week 8.</p></details>
 </div>
 
-<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Normalization decides</span><span class="block-meta">Step 3 &middot; Tuesday Zoom, minutes 56&ndash;80: show 5 min, do 10 min in breakout rooms of three, compare and poll</span></div>
+<div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Normalization decides</span><span class="block-meta">Step 3 &middot; Tuesday minutes 56&ndash;80</span></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): In the released view, which band is largest everywhere? Switch to z across regions. Then the space-and-time page.</p><details><summary><strong>Poll:</strong> Which view answers &ldquo;where is alpha strongest relative to other regions&rdquo;?</summary><p>z across regions.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 3</div>
   <h2>Where is a band strongest? It depends on the normalization</h2>
@@ -164,13 +171,13 @@ input[type=checkbox]{vertical-align:middle}
     <div class="fig-title">Interactive &middot; practice band maps</div>
     <div class="controls">
       <label>Band <select id="band"><option>delta</option><option>theta</option><option>alpha</option><option>beta</option><option>gamma</option></select></label>
-      <label>View <select id="view"><option value="raw">Share of total power</option><option value="z">z across regions</option><option value="clr">Centered log-ratio</option></select></label>
+      <label>View <select id="view"><option value="raw">Normalized log power (as released)</option><option value="z">z across regions</option><option value="clr">Centered log-ratio</option></select></label>
     </div>
     <div class="mapbox" id="mP"></div>
     <div class="readout" id="ro3"></div>
     <div class="tablewrap"><table id="bandTable"></table></div>
   </div>
-  <div class="try"><p><strong>Try it.</strong> In the share view, which band is largest in every region? Now switch to z across regions. What question does each view answer?</p></div>
+  <div class="try"><p><strong>Try it.</strong> In the released view, which band is largest in every region? Now switch to z across regions. What question does each view answer?</p></div>
 </div>
 
 <div class="prep">
@@ -280,9 +287,9 @@ async function buildPractice() {
 }
 async function step3() {
   const b = $('band').value, v = $('view').value, vals = PRACTICE[v][b];
-  await paint(PP, vals, { scale: v === 'raw' ? 'sequential' : 'diverging', names: REG, unit: v === 'raw' ? 'share of total power' : v === 'z' ? 'z across regions' : 'log-ratio to the region’s average band', fmt: x => v === 'raw' ? x.toFixed(2) : f2(x) });
+  await paint(PP, vals, { scale: v === 'raw' ? 'sequential' : 'diverging', names: REG, unit: v === 'raw' ? 'normalized log power' : v === 'z' ? 'z across regions' : 'log-ratio to the geometric mean of the five bands', fmt: x => v === 'raw' ? x.toFixed(2) : f2(x) });
   const idx = REG.map((_, i) => i).filter(i => fin(vals[i])), top = idx.slice().sort((p, q) => vals[q] - vals[p]).slice(0, 3);
-  $('ro3').innerHTML = `Practice ${b}, ${$('view').selectedOptions[0].text.toLowerCase()}: highest in ${top.map(i => `<strong>${REG[i]}</strong> (${v === 'raw' ? vals[i].toFixed(2) : f2(vals[i])})`).join(', ')}. ${v === 'raw' ? 'The share view answers “how much of this region’s power is in this band”.' : v === 'z' ? 'The z view answers “in which regions is this band’s share unusually high compared with other regions”.' : 'The log-ratio view compares each band with the other bands inside the same region, on a scale where shares can be compared fairly.'}`;
+  $('ro3').innerHTML = `Practice ${b}, ${$('view').selectedOptions[0].text.toLowerCase()}: highest in ${top.map(i => `<strong>${REG[i]}</strong> (${v === 'raw' ? vals[i].toFixed(2) : f2(vals[i])})`).join(', ')}. ${v === 'raw' ? 'The released view compares the bands within a region on a log scale; it does not say what fraction of the power is in the band.' : v === 'z' ? 'The z view answers “in which regions is this band unusually high compared with other regions”.' : 'The log-ratio view compares each band with the other bands inside the same region, on a scale where parts of one total can be compared fairly.'}`;
   const rows = BANDS.map(c => { const s = PRACTICE.raw[c]; return `<tr><td>practice ${c}</td><td class="num">${mean(s).toFixed(2)}</td><td class="num">${Math.min(...s.filter(fin)).toFixed(2)}–${Math.max(...s.filter(fin)).toFixed(2)}</td></tr>`; }).join('');
   $('bandTable').innerHTML = '<tr><th>Band</th><th class="num">Average share</th><th class="num">Range over regions</th></tr>' + rows;
 }

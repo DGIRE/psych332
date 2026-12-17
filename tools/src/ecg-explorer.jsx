@@ -424,7 +424,7 @@
                 Your heart can beat on its own thanks to pacemaker cells, but the <strong>medulla oblongata</strong> in your brain serves as the control center, influencing how fast it beats.
               </p>
               <p className="text-slate-700 leading-relaxed">
-                When you exercise, your body demands more oxygen. The medulla oblongata senses this and instructs the heart's pacemaker cells to fire faster. When you relax, it tells the heart to return to its baseline rate.
+                When you exercise, centers in the brainstem, driven by signals from the brain and the working muscles, reduce the vagal (slowing) input to the heart's pacemaker and increase sympathetic input, so it fires faster. When you relax, vagal input returns and the rate falls back toward baseline.
               </p>
             </div>
 
@@ -435,7 +435,7 @@
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-4">The Procedure</h3>
               <ol className="space-y-4 text-slate-700 list-decimal list-inside marker:text-red-500 marker:font-bold">
-                <li><strong>Record Baseline:</strong> Sit still and record your resting EKG for 1–2 minutes. Click the heart icon in SpikeRecorder to calculate your Beats Per Minute (BPM). Usually this is 70–80 BPM.</li>
+                <li><strong>Record Baseline:</strong> Sit still and record your resting EKG for 1–2 minutes. Click the heart icon in SpikeRecorder to calculate your Beats Per Minute (BPM). A normal resting rate is 60–100 BPM.</li>
                 <li><strong>Disconnect:</strong> Safely unclip the cables from the electrodes (leave the sticky electrodes on your skin).</li>
                 <li><strong>Exercise:</strong> Go for a quick jog or do jumping jacks for 2 minutes to increase your oxygen demand.</li>
                 <li><strong>Record Again:</strong> Immediately reconnect the clips and watch the screen. Measure your new BPM. You might see it jump to 120–130 BPM!</li>

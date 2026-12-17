@@ -143,14 +143,14 @@ def main():
                       'detected': ginfo.get(g, {}).get('fraction_detected')} for g in genes},
         page='data/genes/', unit='z (six-donor mean)', scale='diverging', license=ALLEN, citation=CITE['allen'],
         status='ported', repository='gene-repository/',
-        what='Allen Human Brain Atlas microarray expression: how far above (+) or below (−) its own whole-brain average each gene is in each region.',
+        what='Allen Human Brain Atlas microarray expression as z-scores: how far above (+) or below (−) its average for that part of the brain (cerebrum, brainstem or cerebellum) each gene is in each region. The cerebrum reference includes cortex and the deep forebrain and is mostly cortex.',
         caution='mRNA marks where a protein is made, not where it acts. Values compare regions within a gene, not genes with each other. Check stability: below about 0.2 the pattern is mostly noise.')
 
     fmri = region_table(os.path.join(REL, 'fmri_functions.csv'), regions, members=members)
     add('functions', 'fMRI functions (Neurosynth, 50 terms)', 'fmri_functions.csv', fmri,
         page='data/functions/', unit='association z', scale='diverging', license='ODbL-1.0', citation=CITE['neurosynth'],
-        status='ported', what='Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies.',
-        caution='Neurosynth links words in papers to reported coordinates automatically. A high value says the region is reported with the term, not that it causes the function.')
+        status='ported', what="Neurosynth association-test z-scores: how specifically activation in each region is reported for a term across thousands of fMRI studies. 0 means no preference (the region is reported with the term no more often than with other terms); it is not the map's average.",
+        caution='Neurosynth links words in papers to reported coordinates automatically. A high value says the region is reported with the term, not that it causes the function. Seven regions have no fMRI value (gray): they have no clean mask in the atlas, and their older point-sampled values were removed on 16 December 2026.')
 
     dti_rows = read_csv(os.path.join(REL, 'dti_connections.csv'))
     seeds = dti_rows[0][1:]
@@ -243,7 +243,7 @@ def main():
                                  'n_participants', 'status', 'class'))
     bands = {b: bp[b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')}
     bands.update({b + ' (z across regions)': bp[b + '_z'] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')})
-    # The five relative powers sum to 1 in every region, so they are pushed apart by
+    # The five normalized log powers sum to 1 in every region, so they are pushed apart by
     # construction. Centered log-ratios (log of each band over the region's geometric mean
     # band) are the standard way to compare compositions (Aitchison 1982).
     clr = region_table(os.path.join(REL, 'rhythms', 'band_power_clr.csv'), regions, members=members,
@@ -251,9 +251,9 @@ def main():
                                   'n_participants', 'status', 'class'))
     bands.update({b + ' (centered log-ratio)': clr['clr_' + b] for b in ('delta', 'theta', 'alpha', 'beta', 'gamma')})
     add('rhythms', 'Rhythm maps (normative intracranial EEG, 5 bands)', 'rhythms/band_power.csv', bands,
-        page='data/rhythms/', unit='relative band power', scale='sequential', license='LicenseRef-see-rhythms-README',
+        page='data/rhythms/', unit='normalized log band power', scale='sequential', license='LicenseRef-see-rhythms-README',
         citation=CITE['taylor'], status='module-2',
-        what='Relative power in each frequency band at rest, from 21,598 intracranial contacts in 234 people (Taylor et al., 2022), mapped to the course regions.',
+        what='Resting power in each frequency band on a log10 scale, normalized so the five bands of each contact sum to 1 (Taylor et al., 2022), from 21,598 intracranial contacts in 234 people, mapped to the course regions. Not the fraction of power in each band.',
         caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (gray).')
 
     # The brain map's label grid is numbered in released-region order, but the browser holds
