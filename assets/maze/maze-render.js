@@ -83,10 +83,10 @@ export class MazeRenderer {
     this.maxFF = 4000;
     const fg2 = new THREE.BufferGeometry(); this.ffPos = new Float32Array(this.maxFF * 3);
     fg2.setAttribute('position', new THREE.BufferAttribute(this.ffPos, 3)); fg2.setDrawRange(0, 0);
-    // Fireflies: brighter and larger than the original's (0.8 gray, 0.375 wide, dimmed by the water and the mist)
-    // so players can see them: bright yellow, about 1 unit wide, drawn over the water, no mist.
-    this.ff = new THREE.Points(fg2, new THREE.PointsMaterial({ map: spr, size: 1.0, sizeAttenuation: true, color: new THREE.Color().setRGB(1.0, 0.78, 0.12),
-      transparent: true, depthWrite: false, fog: false }));
+    // Fireflies: easier to see than the original's (0.8 gray, 0.375 wide, under the water, dimmed by the mist), but
+    // not glaring: pale gold, about 0.7 unit wide, partly see-through (65 %), drawn over the water, no mist.
+    this.ff = new THREE.Points(fg2, new THREE.PointsMaterial({ map: spr, size: 0.7, sizeAttenuation: true, color: new THREE.Color().setRGB(0.8, 0.68, 0.32),
+      transparent: true, opacity: 0.65, depthWrite: false, fog: false }));
     this.ff.frustumCulled = false; this.ff.renderOrder = 4; S.add(this.ff);
     this.resize();
   }
