@@ -172,7 +172,7 @@
   {
    "week": 10,
    "date": "2027-03-11",
-   "title": "Effort, load and time on task; what brow EMG can and cannot say",
+   "title": "Effort, load and time on task; what scalp EEG can and cannot say",
    "sub": "Lab 9: EEG analysis clinic",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-thursday-class"
@@ -609,7 +609,7 @@
    "assigned": "2027-03-02",
    "due": "2027-03-05",
    "module": 2,
-   "focus": "Referencing and noise reduction; mains peaks in your pilot file; the tension index and noise in your day-1 EMG file.",
+   "focus": "Referencing and noise reduction; mains peaks in your Lab 6 noise-lab file; muscle as an outside signal: the tension index in your group’s Lab 7 EMG file and muscle in the EEG demo.",
    "tools": [
     [
      "Your EMG",
@@ -625,6 +625,11 @@
      "Learn: signal processing",
      "learn/signal-processing/",
      ""
+    ],
+    [
+     "EEG demo data analysis",
+     "data/eeg-demo/",
+     ""
     ]
    ],
    "canvas": "https://canvas.uw.edu/courses/1949072/quizzes/2471128",
@@ -636,7 +641,7 @@
    "assigned": "2027-03-09",
    "due": "2027-03-12",
    "module": 2,
-   "focus": "Event-locked averages and decoding at individual contacts; statistics on your EMG.",
+   "focus": "Event-locked averages and decoding at individual contacts; statistics on EEG band power, one value per participant.",
    "tools": [
     [
      "MAZE session",
@@ -644,8 +649,8 @@
      ""
     ],
     [
-     "Your EMG",
-     "data/your-emg/",
+     "EEG demo data analysis",
+     "data/eeg-demo/",
      ""
     ]
    ],

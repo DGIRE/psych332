@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 9: Noise, references and the shared signal &middot; PSYCH 332</title>
-<meta name="description" content="Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and see how noise biases an EMG tension index.">
+<meta name="description" content="Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and measure muscle activity, the largest signal from outside the brain in any scalp recording.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -101,7 +101,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="hero">
   <div class="overline">Lesson 9 &middot; Tuesday, March 2 &middot; Module 2</div>
   <h1>Noise, references and the shared signal</h1>
-  <p>Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and see how noise biases an EMG tension index.</p>
+  <p>Find the signal every contact shares, compare re-referencing methods on a recording with known answers, catch a bad contact, and measure muscle activity, the largest signal from outside the brain in any scalp recording.</p>
   <div class="meta"><span class="chip">Tuesday walkthrough, Week 9</span><span class="chip"><a href="../../quizzes/7/">Quiz 7: Noise and its removal</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
   <div class="subtitle-line"></div>
 </div>
@@ -110,12 +110,12 @@ input[type=checkbox]{vertical-align:middle}
   <ul>
     <li>See how a shared reference and the mains supply make every contact look alike.</li>
     <li>Compare four ways of removing what the contacts share: common average, bipolar, regression on the first principal component, and a notch filter.</li>
-    <li>Watch one bad contact spoil a common average.</li>
-    <li>Find and measure the mains peaks in your Lab 6 pilot file, and remove them with a notch.</li>
-    <li>Compute an EMG tension index and see how noise biases it.</li>
+    <li>Watch one bad contact spoil a common average: the reason T7 is left out before re-referencing in the <a href="../../data/eeg-demo/">EEG demo</a>.</li>
+    <li>Find and measure the mains peaks in your Lab 6 noise-lab file, and remove them with a notch.</li>
+    <li>Compute an EMG tension index, see how noise biases it, and see where muscle activity lands in an EEG recording.</li>
   </ul>
   <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Steps 2&ndash;3) &middot; <a href="#block-3">Block 3</a> (Step 4)</p>
-  <p class="muted">The recordings here are simulated, so the true brain signal at each contact is known and every method can be scored. Quiz 7 uses your own day-1 EMG file.</p>
+  <p class="muted">The recordings here are simulated, so the true brain signal at each contact is known and every method can be scored. Quiz 7 uses your group’s Lab 6 noise-lab file, your group’s Lab 7 EMG demo file and the EEG demo recordings.</p>
 </div>
 
 <div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">Eight contacts, one reference</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;33</span></div>
@@ -142,7 +142,7 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="block-banner" id="block-2"><span class="block-tag">Block 2</span><span class="block-title">Removing what contacts share</span><span class="block-meta">Steps 2&ndash;3 &middot; Tuesday minutes 33&ndash;56</span></div>
-<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Switch the method: common average, bipolar, first principal component, notch. Then loosen contact 6. Then find the mains peaks in the pilot file and in your own.</p><details><summary><strong>Poll:</strong> Why not always use the common average?</summary><p>It removes real widespread activity too, and spreads one noisy contact into all the others.</p></details></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Switch the method: common average, bipolar, first principal component, notch. Then loosen contact 6. Then find the mains peaks in the pilot file and in your group’s Lab 6 noise-lab file.</p><details><summary><strong>Poll:</strong> Why not always use the common average?</summary><p>It removes real widespread activity too, and spreads one noisy contact into all the others.</p></details></div>
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 2</div>
   <h2>Removing what contacts share</h2>
@@ -164,11 +164,12 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 
 <div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">The EMG tension index</span><span class="block-meta">Step 4 &middot; Tuesday minutes 56&ndash;80</span></div>
-<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Set the true ratio to 2 and raise the mains with no cleaning; then the notch; then your day-1 file.</p><details><summary><strong>Poll:</strong> Which way does the noise bias the index?</summary><p>Toward 1 (0 dB), because noise adds the same power to rest and task.</p></details></div>
+<div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): Set the true ratio to 2 and raise the mains with no cleaning; then the notch; then your group’s Lab 7 file.</p><details><summary><strong>Poll:</strong> Which way does the noise bias the index?</summary><p>Toward 1 (0 dB), because noise adds the same power to rest and task.</p></details></div>
 <div class="section">
   <div class="section-label">Block 3 &middot; Step 4</div>
   <h2>The EMG tension index</h2>
   <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds the same <em>power</em> to both and pulls the ratio toward 1; subtracting the noise-floor power before taking the ratio reduces that bias.</p>
+  <p><strong>Why this matters for your EEG.</strong> The forehead, temple, jaw and neck muscles lie under the edge electrodes of the EEG cap. Muscle activity is broadband, from about 20 Hz to several hundred hertz, so when tension rises with load it adds power to beta and gamma, most at the edge sites. In the <a href="../../data/eeg-demo/">EEG demo</a> (Steps 4 and 6), gamma rises several-fold at FT11, F11 and O1, and the rise grows the more artifact windows are kept. Here EMG is the outside signal you must recognize before you call a change “brain”.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; a simulated EMG recording, rest then task</div>
     <div class="controls">
@@ -184,14 +185,15 @@ input[type=checkbox]{vertical-align:middle}
 
 <div class="prep">
   <h2>Getting ready for Quiz 7</h2>
-  <p>Quiz 7 asks about referencing and noise reduction, mains peaks in your pilot file, and the tension index and noise in your own day-1 EMG file. You should now be able to:</p>
+  <p>Quiz 7 asks about referencing and noise reduction, mains peaks in your Lab 6 noise-lab file, the tension index and noise in your group’s Lab 7 EMG file, and where muscle shows in EEG. You should now be able to:</p>
   <ul>
     <li>say what each referencing method removes and what it costs;</li>
     <li>spot a bad contact from a correlation matrix and keep it out of an average;</li>
     <li>read the frequency and height of each mains peak in a spectrum;</li>
-    <li>compute a tension index in ratio and dB, and say how noise in both periods biases it.</li>
+    <li>compute a tension index in ratio and dB, and say how noise in both periods biases it;</li>
+    <li>say where muscle activity shows up in an EEG spectrum and on the scalp, and how a rejection threshold changes it.</li>
   </ul>
-  <p><a href="../../quizzes/7/">Quiz 7 workspace</a> &middot; <a href="../../data/your-emg/">Your EMG</a> &middot; <a href="../../learn/signal-processing/">Tutorial: signal processing</a></p>
+  <p><a href="../../quizzes/7/">Quiz 7 workspace</a> &middot; <a href="../../data/your-emg/">Your EMG</a> &middot; <a href="../../data/eeg-demo/">EEG demo data analysis</a> &middot; <a href="../../learn/signal-processing/">Tutorial: signal processing</a></p>
 </div>
 
 <div class="lnav"><a href="../08-behavior-has-states/">&larr; Lesson 8: Behavior has states</a><a href="../10-contacts-and-the-task/">Lesson 10: Contacts and the task &rarr;</a></div>

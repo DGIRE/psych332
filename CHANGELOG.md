@@ -2,6 +2,14 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Quizzes 7–8, Lessons 9–10 and the Week 10 lecture moved to EEG — 18 December 2026
+
+- Lesson 10, Step 4 is now **Statistics on EEG band power**: a simulated class gives alpha change from rest at three loads, the second rest and edge- against midline-gamma, one value per participant; Friedman across loads, Wilcoxon for the second rest and for edge against midline. New sliders for time alone and muscle.
+- Lesson 9: EMG is framed as the largest signal from outside the brain, with a paragraph on where muscle lands in EEG (EEG demo, Steps 4 and 6); Quiz 7 now uses the Lab 6 noise-lab file, the Lab 7 EMG demo file and the EEG demo.
+- Quiz 7 gains Part 7D (muscle in the EEG demo); Quiz 8 Part 8D is rank tests on EEG band power. Tool lists in `schedule.json` updated.
+- The Week 10 Thursday lecture is now “Effort, load and time on task; what scalp EEG can and cannot say”.
+- Labs 6–9 link to their renamed Canvas pages (the old Canvas addresses still work).
+
 ## Module 2 moves to EEG; new EEG demo data analysis page — 18 December 2026
 
 - Module 2 data now come from the lab’s Compumedics Neuroscan EEG system (32-channel gel cap, Curry 8), recorded by each group outside class in Weeks 7–9. Thursday labs keep the SpikerBox for demonstrations of muscle activity and hands-on practice with noise, filtering and spectra.

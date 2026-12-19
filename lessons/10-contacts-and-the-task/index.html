@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 10: Contacts and the task &middot; PSYCH 332</title>
-<meta name="description" content="Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EMG within participants.">
+<meta name="description" content="Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EEG band power within participants.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -101,7 +101,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="hero">
   <div class="overline">Lesson 10 &middot; Tuesday, March 9 &middot; Module 2</div>
   <h1>Contacts and the task</h1>
-  <p>Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EMG within participants.</p>
+  <p>Make event-locked averages with a random-time null, correct for many contacts and bands, decode without leakage, and test EEG band power within participants.</p>
   <div class="meta"><span class="chip">Tuesday walkthrough, Week 10</span><span class="chip"><a href="../../quizzes/8/">Quiz 8: Individual contacts and the task</a></span><span class="chip">Interactive: everything runs in your browser</span></div>
   <div class="subtitle-line"></div>
 </div>
@@ -111,10 +111,10 @@ input[type=checkbox]{vertical-align:middle}
     <li>Build an event-locked average of band power at one contact, with a baseline and a random-time null.</li>
     <li>Run 72 tests at once and compare four ways of handling multiple comparisons.</li>
     <li>Decode the task phase from band power, and see how splitting the data the wrong way inflates accuracy.</li>
-    <li>Test EMG tension across load levels and between days with rank-based statistics.</li>
+    <li>Test EEG band power across load levels, and against time alone, with rank-based statistics: one value per participant.</li>
   </ul>
   <p class="block-plan"><strong>On Tuesday the lesson runs in three blocks:</strong> <a href="#block-1">Block 1</a> (Step 1) &middot; <a href="#block-2">Block 2</a> (Step 2) &middot; <a href="#block-3">Block 3</a> (Step 3). Step 4 is preparation for Lab 9 on Thursday.</p>
-  <p class="muted">All data on this page are simulated with known effects, so every test can be checked against the truth. Quiz 8 uses the real MAZE contacts and your own EMG.</p>
+  <p class="muted">All data on this page are simulated with known effects, so every test can be checked against the truth. Quiz 8 uses the real MAZE contacts and the class’s EEG.</p>
 </div>
 
 <div class="block-banner" id="block-1"><span class="block-tag">Block 1</span><span class="block-title">An event-locked average</span><span class="block-meta">Step 1 &middot; Tuesday minutes 10&ndash;31</span></div>
@@ -165,33 +165,37 @@ input[type=checkbox]{vertical-align:middle}
   <p>More in the <a href="../../learn/neural-decoding/">decoding tutorial</a>.</p>
 </div>
 
-<div class="block-banner quizintro" id="lab9-prep"><span class="block-tag">For Lab 9</span><span class="block-title">Statistics on EMG</span><span class="block-meta">Step 4 &middot; not part of Tuesday&rsquo;s blocks: work through it before or during Lab 9 (Thursday), where the class pools its results</span></div>
+<div class="block-banner quizintro" id="lab9-prep"><span class="block-tag">For Lab 9</span><span class="block-title">Statistics on EEG band power</span><span class="block-meta">Step 4 &middot; not part of Tuesday&rsquo;s blocks: work through it before or during Lab 9 (Thursday), where the class pools its results</span></div>
 <div class="section">
   <div class="section-label">Lab 9 preparation &middot; Step 4</div>
-  <h2>Statistics on EMG</h2>
-  <p>Each student gives a tension index (dB) at three load levels, early and late in a session, on two days. With about 20 students and values that are not normally distributed, use rank tests: the Friedman test across the three loads, and the Wilcoxon signed-rank test for two paired conditions.</p>
+  <h2>Statistics on EEG band power</h2>
+  <p>Each participant gives a few numbers from their EEG files, each a % change from their first rest: alpha power over the back of the head (O1, Oz, O2, P3, Pz, P4) at the three load levels, alpha in the second rest, and gamma at the edge and midline sites (as in Step 6 of the <a href="../../data/eeg-demo/">EEG demo</a>). The unit of analysis is the participant, not the 2-s window: windows from one recording are not independent. With about 20 participants and values that are not normally distributed, use rank tests: the Friedman test across the three loads, and the Wilcoxon signed-rank test for two paired values.</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; a simulated class</div>
     <div class="controls">
-      <label>Load effect <input type="range" id="load" min="0" max="3" step="0.1" value="1"> <span id="loadL"></span></label>
-      <label>Day 2 change <input type="range" id="day" min="-3" max="1" step="0.1" value="-0.8"> <span id="dayL"></span></label>
-      <label>Students <input type="range" id="nst" min="6" max="40" value="20"> <span id="nstL"></span></label>
+      <label>Alpha change per load level <input type="range" id="load" min="-20" max="5" step="1" value="-8"> <span id="loadL"></span></label>
+      <label>Time alone (second rest) <input type="range" id="day" min="-30" max="30" step="1" value="10"> <span id="dayL"></span></label>
+      <label>Muscle (extra gamma at the edge per level) <input type="range" id="musc" min="0" max="60" step="5" value="25"> <span id="muscL"></span></label>
+      <label>Participants <input type="range" id="nst" min="6" max="40" value="20"> <span id="nstL"></span></label>
     </div>
-    <svg id="emgSvg" viewBox="0 0 700 260"></svg>
-    <div class="tablewrap"><table id="emgTable"></table></div>
+    <svg id="eegSvg" viewBox="0 0 700 260"></svg>
+    <div class="tablewrap"><table id="eegTable"></table></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Set the alpha change to 0 and the muscle to 60. Which test still comes out significant, and what would you conclude about “effort” if you looked only at gamma?</p>
   </div>
 </div>
 
 <div class="prep">
   <h2>Getting ready for Quiz 8</h2>
-  <p>Quiz 8 asks about event-locked averages and decoding at the real contacts, and about statistics on your EMG. You should now be able to:</p>
+  <p>Quiz 8 asks about event-locked averages and decoding at the real contacts, and about statistics on EEG band power. You should now be able to:</p>
   <ul>
     <li>build an event-locked average with a baseline and test it against random times;</li>
     <li>choose and explain a correction for many tests;</li>
     <li>say why decoding must hold out whole rounds, and compare accuracy with a shifted-label null;</li>
-    <li>pick the Friedman or Wilcoxon test and report its result.</li>
+    <li>pick the Friedman or Wilcoxon test, with one value per participant, and report its result;</li>
+    <li>use the second rest and the edge-versus-midline comparison to argue for or against a brain effect.</li>
   </ul>
-  <p><a href="../../quizzes/8/">Quiz 8 workspace</a> &middot; <a href="../../data/maze/">MAZE session</a> &middot; <a href="../../data/your-emg/">Your EMG</a></p>
+  <p><a href="../../quizzes/8/">Quiz 8 workspace</a> &middot; <a href="../../data/maze/">MAZE session</a> &middot; <a href="../../data/eeg-demo/">EEG demo data analysis</a></p>
 </div>
 
 <div class="lnav"><a href="../09-noise-and-references/">&larr; Lesson 9: Noise, references and the shared signal</a><a href="../">All lessons</a></div>
@@ -294,20 +298,30 @@ async function step3() {
 }
 
 function step4() {
-  const L = +$('load').value, Dy = +$('day').value, n = +$('nst').value; $('loadL').textContent = L.toFixed(1) + ' dB per level'; $('dayL').textContent = (Dy > 0 ? '+' : '') + Dy.toFixed(1) + ' dB'; $('nstL').textContent = n;
+  const L = +$('load').value, T = +$('day').value, M = +$('musc').value, n = +$('nst').value;
+  $('loadL').textContent = (L > 0 ? '+' : '') + L + '% per level'; $('dayL').textContent = (T > 0 ? '+' : '') + T + '%'; $('muscL').textContent = '+' + M + '% per level'; $('nstL').textContent = n;
   const r = rng(12), rows = [];
-  for (let s = 0; s < n; s++) { const base = 4 + 2.5 * randn(r), gain = 1 + 0.6 * randn(r), noise = () => 1.2 * randn(r) * (r() < 0.15 ? 2.5 : 1); const d1 = [0, 1, 2].map(k => base + gain * L * k + noise()); const d2 = d1.map(v => v + Dy + noise() * 0.7); const early = base + L + noise(), late = early + 0.6 + noise() * 0.6; rows.push({ d1, d2, early, late }); }
-  const svg = clear($('emgSvg')), all = rows.flatMap(o => o.d1), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1;
-  const a = axes(svg, { x0: -0.3, x1: 2.3, y0: lo, y1: hi, H: 260, R: 200, xt: [0, 1, 2], fx: v => ['low load', 'medium', 'high'][v], yt: [Math.ceil(lo), Math.floor(hi)], fy: v => v + ' dB', ylab: 'tension index, day 1' });
-  rows.forEach(o => path(svg, a.xs, a.ys, [0, 1, 2], o.d1, 'rgba(111,195,255,.45)', 1));
-  path(svg, a.xs, a.ys, [0, 1, 2], [0, 1, 2].map(k => [...rows.map(o => o.d1[k])].sort((u, v) => u - v)[Math.floor(n / 2)]), COL.yellow, 3);
-  legend(svg, 520, 40, [['one student', 'rgba(111,195,255,.8)', 'line'], ['median', COL.yellow, 'line']]);
-  const F = friedman(rows.map(o => o.d1)), W1 = wilcoxon(rows.map(o => mean(o.d2) - mean(o.d1))), W2 = wilcoxon(rows.map(o => o.late - o.early));
-  const med = a => { const s = a.slice().sort((u, v) => u - v); return s[Math.floor(s.length / 2)]; };
-  $('emgTable').innerHTML = '<tr><th>Question</th><th>Test</th><th class="num">Statistic</th><th class="num">p</th></tr>' +
-    `<tr><td>Does tension change with load (day 1)?</td><td>Friedman, 3 loads, ${n} students</td><td class="num">χ² = ${F.Q.toFixed(1)}, df 2</td><td class="num">${pq(F.p).replace('= ', '')}</td></tr>` +
-    `<tr><td>Day 2 against day 1 (median change ${f2(med(rows.map(o => mean(o.d2) - mean(o.d1))), 1)} dB)</td><td>Wilcoxon signed-rank</td><td class="num">z = ${f2(W1.z)}</td><td class="num">${pq(W1.p).replace('= ', '')}</td></tr>` +
-    `<tr><td>Late against early in a session</td><td>Wilcoxon signed-rank</td><td class="num">z = ${f2(W2.z)}</td><td class="num">${pq(W2.p).replace('= ', '')}</td></tr>`;
+  for (let s = 0; s < n; s++) {
+    const gain = 1 + 0.5 * randn(r), noise = (sdv) => sdv * randn(r) * (r() < 0.15 ? 2.5 : 1);
+    const alpha = [0, 1, 2].map(k => L * (k + 1) * gain + noise(9));
+    const rest2 = T + noise(10);
+    const mus = Math.max(0, 1 + 0.6 * randn(r));
+    const edge = M * 2 * mus + noise(15), mid = 0.3 * M * 2 * mus + noise(10);
+    rows.push({ alpha, rest2, edge, mid });
+  }
+  const svg = clear($('eegSvg')), all = rows.flatMap(o => o.alpha), lo = Math.min(...all, 0) - 5, hi = Math.max(...all, 0) + 5;
+  const a = axes(svg, { x0: -0.3, x1: 2.3, y0: lo, y1: hi, H: 260, R: 200, xt: [0, 1, 2], fx: v => ['low load', 'medium', 'high'][v], yt: [Math.ceil(lo / 10) * 10, 0, Math.floor(hi / 10) * 10], fy: v => v + '%', ylab: 'alpha change from rest' });
+  svg.appendChild(el('line', { x1: a.xs(-0.3), x2: a.xs(2.3), y1: a.ys(0), y2: a.ys(0), stroke: AX, 'stroke-dasharray': '4 4' }));
+  rows.forEach(o => path(svg, a.xs, a.ys, [0, 1, 2], o.alpha, 'rgba(111,195,255,.45)', 1));
+  const med = v => { const s = v.slice().sort((u, w) => u - w); return s[Math.floor(s.length / 2)]; };
+  path(svg, a.xs, a.ys, [0, 1, 2], [0, 1, 2].map(k => med(rows.map(o => o.alpha[k]))), COL.yellow, 3);
+  legend(svg, 520, 40, [['one participant', 'rgba(111,195,255,.8)', 'line'], ['median', COL.yellow, 'line']]);
+  const F = friedman(rows.map(o => o.alpha)), W1 = wilcoxon(rows.map(o => o.rest2)), W2 = wilcoxon(rows.map(o => o.edge - o.mid));
+  const row = (q, t, st, p) => `<tr><td>${q}</td><td>${t}</td><td class="num">${st}</td><td class="num">${pq(p).replace('= ', '')}</td></tr>`;
+  $('eegTable').innerHTML = '<tr><th>Question</th><th>Test</th><th class="num">Statistic</th><th class="num">p</th></tr>' +
+    row('Does alpha change with load?', `Friedman, 3 loads, ${n} participants`, `χ² = ${F.Q.toFixed(1)}, df 2`, F.p) +
+    row(`Did alpha change with time alone? (second rest, median ${f2(med(rows.map(o => o.rest2)), 0)}%)`, 'Wilcoxon signed-rank against 0', `z = ${f2(W1.z)}`, W1.p) +
+    row(`Is the gamma change larger at the edge than at the midline? (median difference ${f2(med(rows.map(o => o.edge - o.mid)), 0)} points)`, 'Wilcoxon signed-rank', `z = ${f2(W2.z)}`, W2.p);
 }
 
 (async () => {
@@ -317,7 +331,7 @@ function step4() {
   step1(); $('ch').addEventListener('change', step1); $('bd').addEventListener('change', step1);
   step2(); $('corr').addEventListener('change', step2);
   await step3(); $('dsig').addEventListener('input', () => { clearTimeout(decT); decT = setTimeout(step3, 150); });
-  step4(); ['load', 'day', 'nst'].forEach(id => $(id).addEventListener('input', step4));
+  step4(); ['load', 'day', 'musc', 'nst'].forEach(id => $(id).addEventListener('input', step4));
   ready();
 })().catch(fail);
 
