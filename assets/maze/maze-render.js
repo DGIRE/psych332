@@ -27,6 +27,11 @@ THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replac
   'float getDistanceAttenuation(',
   'float getDistanceAttenuation( const in float r, const in float cutoff, const in float D ) { return D / ( D + r * r ); }\nfloat getDistanceAttenuation_three(');
 
+// Firefly mist: fully clear within `clear` units of the eye; by `hidden` units, `alpha` of the near opacity is left
+// and the color is `tint` of the way to the water's. Sprites are drawn `lift` units above the firefly's position (a
+// display offset only) so the 1-unit sprite is not cut off by the floor, 0.1 unit below the fireflies.
+const FF_VEIL = { clear: 3, hidden: 14, alpha: 0.25, tint: 0.5, lift: 0.45 };
+
 export class MazeRenderer {
   constructor(canvas, scene, assetBase, version) {
     this.canvas = canvas; this.data = scene; this.version = version;
@@ -83,10 +88,24 @@ export class MazeRenderer {
     this.maxFF = 4000;
     const fg2 = new THREE.BufferGeometry(); this.ffPos = new Float32Array(this.maxFF * 3);
     fg2.setAttribute('position', new THREE.BufferAttribute(this.ffPos, 3)); fg2.setDrawRange(0, 0);
-    // Fireflies: easier to see than the original's (0.8 gray, 0.375 wide, under the water, dimmed by the mist), but
-    // not glaring: pale gold, about 0.7 unit wide, partly see-through (65 %), drawn over the water, no mist.
-    this.ff = new THREE.Points(fg2, new THREE.PointsMaterial({ map: spr, size: 0.7, sizeAttenuation: true, color: new THREE.Color().setRGB(0.8, 0.68, 0.32),
-      transparent: true, opacity: 0.65, depthWrite: false, fog: false }));
+    // Fireflies (the original's were 0.8 gray, 0.375 wide, under the water and dimmed by the mist). Here they sit a
+    // little under the mist: drawn over the water, but with distance they take on the water's color and turn
+    // see-through, so far ones are faint (FF_VEIL). Up close they are larger and brighter than before: warm gold,
+    // 1.0 unit wide, 95 % opaque within FF_VEIL.clear units of the eye.
+    const ffMat = new THREE.PointsMaterial({ map: spr, size: 1.0, sizeAttenuation: true, color: new THREE.Color().setRGB(1.0, 0.82, 0.38),
+      transparent: true, opacity: 0.95, depthWrite: false, fog: false });
+    const ffWater = new THREE.Color().setRGB(...M['Material.001'].color);
+    ffMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { ffClear: { value: FF_VEIL.clear }, ffHidden: { value: FF_VEIL.hidden }, ffAlpha: { value: FF_VEIL.alpha },
+        ffTint: { value: FF_VEIL.tint }, ffWater: { value: ffWater } });
+      sh.vertexShader = 'varying float vFFDist;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vFFDist = length( mvPosition.xyz );');
+      sh.fragmentShader = 'uniform float ffClear, ffHidden, ffAlpha, ffTint; uniform vec3 ffWater; varying float vFFDist;\n' +
+        sh.fragmentShader.replace('#include <opaque_fragment>', `float ffVeil = smoothstep( ffClear, ffHidden, vFFDist );
+  outgoingLight = mix( outgoingLight, ffWater, ffTint * ffVeil );
+  diffuseColor.a *= mix( 1.0, ffAlpha, ffVeil );
+  #include <opaque_fragment>`);
+    };
+    this.ff = new THREE.Points(fg2, ffMat);
     this.ff.frustumCulled = false; this.ff.renderOrder = 4; S.add(this.ff);
     this.resize();
   }
@@ -108,7 +127,7 @@ export class MazeRenderer {
     this.camera.matrix.copy(m); this.camera.matrixWorldNeedsUpdate = true;
     this.square.visible = game.messages.squareVisible;
     let n = 0;
-    for (const o of game.objects) { if (!o.firefly) continue; if (n >= this.maxFF) break; this.ffPos[3 * n] = o.x; this.ffPos[3 * n + 1] = o.y; this.ffPos[3 * n + 2] = o.z; n++; }
+    for (const o of game.objects) { if (!o.firefly) continue; if (n >= this.maxFF) break; this.ffPos[3 * n] = o.x; this.ffPos[3 * n + 1] = o.y; this.ffPos[3 * n + 2] = o.z + FF_VEIL.lift; n++; }
     this.ff.geometry.setDrawRange(0, n); this.ff.geometry.attributes.position.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }

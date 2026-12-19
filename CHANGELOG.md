@@ -2,6 +2,10 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## MAZE: fireflies fade into the mist — 18 December 2026
+
+- Fireflies now sit a little under the mist: with distance they take on the water's color and become see-through (fully clear within 3 units of the eye, 25 % of their opacity left by 14 units), so far ones are faint. Up close they are larger and brighter than before: warm gold, 1.0 unit wide, 95 % opaque. Settings are `FF_VEIL` in `assets/maze/maze-render.js`.
+
 ## MAZE: sessions saved to the course Drive folder; brighter fireflies — 16 December 2026
 
 - With **Record my session** ticked, each session is saved as one file, `MAZE_DATA_<yyyymmdd-hhmmss>_<player code>_<id>.json.gz` (gzip-compressed JSON, format "MAZE_DATA v1", described in `assets/maze/maze-drive.js`): the player code, settings, device, the trajectory and events as columns (enough to rebuild the original three log files exactly), and a summary with time on game, rewards found (targets reached), distance traveled, rounds completed and the score shown. Saved every 60 s and at the end, to the MAZE folder on the course Drive, by a Google Apps Script web app (`tools/maze-drive/Code.gs`, set-up steps in its README). The receiver is deployed (project "MAZE_DATA receiver") and its address is set in `MAZE_DRIVE_URL`; saving, replacing, listing and loading were tested from the live site's address.

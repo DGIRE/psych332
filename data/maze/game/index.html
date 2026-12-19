@@ -58,7 +58,7 @@
     <ul>
       <li><strong>Mouse:</strong> move to look around; hold the left button to move forward. The page captures the mouse pointer while you play; press Esc to release it (this pauses the game).</li>
       <li><strong>Keyboard:</strong> left and right arrows turn, up and down arrows tilt the view, W moves forward; A, S and D step left, back and right.</li>
-      <li>Find the groups of swirling pale gold dots (fireflies) in the fog. Each dot group you reach scores. A round lasts 40 seconds or until you have them all; then go back to the corner where you started, where a red square appears, to begin the next round.</li>
+      <li>Find the groups of swirling gold dots (fireflies) in the fog; far away they are faint, and they brighten as you get close. Each dot group you reach scores. A round lasts 40 seconds or until you have them all; then go back to the corner where you started, where a red square appears, to begin the next round.</li>
     </ul>
   </details>
 </section>
@@ -83,7 +83,7 @@
 <details class="panel small">
   <summary><strong>How this version was made, and what differs from the original</strong></summary>
   <p>The rules come straight from the original game file (Blender Game Engine 2.73): its logic bricks, its Python scripts, the target layout file Positions.csv and its timing of 60 logic steps per second. Replaying the patient's recorded path through this version reproduces all 123 groups of logged events (targets reached, round ends and "Got them all"), with the same counts in all but one and the same timing to within one logged frame.</p>
-  <p>What differs: the drawing (three.js instead of Blender, so lighting is close but not identical; the water ripples, the firefly sprite and the sync click are generated in the browser to match the originals, not copied from them), the fireflies, which are drawn a little larger and paler and on top of the water so they are easier to see, and the mouse, which is captured by the browser instead of being re-centered by the game. The frame shape (16:9), the display colors and the position, size and color of the on-screen text and sync square were matched to the original running on a lab laptop. The log files have the original's names and format, so the course's analysis code reads them unchanged.</p>
+  <p>What differs: the drawing (three.js instead of Blender, so lighting is close but not identical; the water ripples, the firefly sprite and the sync click are generated in the browser to match the originals, not copied from them), the fireflies, which are drawn larger and brighter than the original's when you are close, and fade into the mist with distance, and the mouse, which is captured by the browser instead of being re-centered by the game. The frame shape (16:9), the display colors and the position, size and color of the on-screen text and sync square were matched to the original running on a lab laptop. The log files have the original's names and format, so the course's analysis code reads them unchanged.</p>
 </details>
 </main>
 <script type="module" src="../../../assets/maze/maze-app.js"></script>
