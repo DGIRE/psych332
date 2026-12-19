@@ -93,6 +93,7 @@ input[type=checkbox]{vertical-align:middle}
 .block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
 .block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
 <body>
@@ -171,6 +172,11 @@ input[type=checkbox]{vertical-align:middle}
   <p>The tension index compares muscle activity during the task with rest: mean task envelope &divide; mean rest envelope, often reported in dB as 20&middot;log<sub>10</sub> of that ratio. The envelope is the rectified signal smoothed over a quarter second. Noise that is present in both periods adds the same <em>power</em> to both and pulls the ratio toward 1; subtracting the noise-floor power before taking the ratio reduces that bias.</p>
   <p><strong>Why this matters for your EEG.</strong> The forehead, temple, jaw and neck muscles lie under the edge electrodes of the EEG cap. Muscle activity is broadband, from about 20 Hz to several hundred hertz, so when tension rises with load it adds power to beta and gamma, most at the edge sites. In the <a href="../../data/eeg-demo/">EEG demo</a> (Steps 4 and 6), gamma rises several-fold at FT11, F11 and O1, and the rise grows the more artifact windows are kept. Here EMG is the outside signal you must recognize before you call a change “brain”.</p>
   <div class="fig">
+    <div class="fig-title">Interactive &middot; where muscle and eye signals land in a scalp-EEG spectrum (synthetic)</div>
+    <div id="artifactSim"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> Switch between the midline and the temple with the muscle slider up. Which piece of evidence would convince a reviewer that a gamma “effect” is muscle? Check your answer against the real recordings in the <a href="../../data/eeg-demo/">EEG demo</a> (Steps 2, 4 and 6).</p></div>
+  <div class="fig">
     <div class="fig-title">Interactive &middot; a simulated EMG recording, rest then task</div>
     <div class="controls">
       <label>True task ÷ rest muscle activity <input type="range" id="ratio" min="1" max="4" step="0.1" value="2"> <span id="ratioL"></span></label>
@@ -203,6 +209,8 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 <script type="module">
 import { $, el, txt, clear, axes, fin, f2, COL, AX, path, legend, mean, sd, shapedNoise, rng, ready, fail, fft, nextPow2, pearson, eigSym, welch } from '../kit.js';
+import { mountArtifactSim } from '../../assets/js/eeg-artifact-sim.js';
+try { mountArtifactSim(document.getElementById('artifactSim'), { prefix: 'l9', site: 'temple', load: 0.3, muscle: 0.8, eye: 0.4 }); } catch (e) { console.error(e); }
 
 const FS = 500, NS = FS * 20, NC = 8, BAD = 5;
 let SIM;

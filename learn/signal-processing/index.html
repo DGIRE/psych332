@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Signal processing · PSYCH 332</title>
-  <meta name="description" content="PSYCH 332 Neurobehavioral Lab, University of Washington.">
+  <meta name="description" content="Spectrograms, the EEG frequency bands, and how to tell a brain rhythm from eye, muscle and mains artifacts, with synthetic spectra and a pointer to the real EEG demo recordings.">
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { overflow-x: hidden; }
@@ -418,7 +419,7 @@
   <header>
     <div class="step-label">Module 2 &nbsp;·&nbsp; Step 2</div>
     <h1>Signal Processing</h1>
-    <p class="lead">Before analyzing your EEG data, you need to understand what you're looking at. This page introduces spectrograms — the core visualization tool for EEG frequency analysis — and explains how to read them.</p>
+    <p class="lead">Before analyzing your EEG data, you need to understand what you're looking at. This page introduces spectrograms, the EEG frequency bands, and how to tell a brain rhythm from the eye, muscle and mains signals that land in the same bands. The figures here use synthetic data; the <a href="../../data/eeg-demo/" style="color:#5fb6ff">EEG demo data analysis</a> page has the real recordings.</p>
   </header>
 
   <!-- ── Section 1: What is a spectrogram ── -->
@@ -538,71 +539,49 @@
   <!-- ── Section 3: EEG frequency bands ── -->
   <div class="section">
     <h2>EEG Frequency Bands</h2>
-    <p>Neuroscientists divide the EEG spectrum into named bands. Each band is associated with distinct brain states and cognitive functions. The dashed horizontal lines you see in the spectrogram tool mark the boundaries between these bands.</p>
+    <p>The EEG spectrum is divided into named bands. This course uses the five bands below, the same ones as the EEG demo notebook. Each band has rhythms that come from the brain, and each also has signals from outside the brain that can fill it. Knowing both is how you read a change.</p>
 
     <table class="band-table">
       <thead>
-        <tr>
-          <th>Band</th>
-          <th>Frequency</th>
-          <th>Associated states</th>
-        </tr>
+        <tr><th>Band</th><th>Frequency</th><th>Brain rhythms</th><th>What else lands here</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#3050c0;"></span>δ Delta
-          </td>
-          <td class="band-hz">0.5 – 4 Hz</td>
-          <td class="band-state">Deep sleep, unconsciousness, severe pathology</td>
-        </tr>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#10a0c0;"></span>θ Theta
-          </td>
-          <td class="band-hz">4 – 8 Hz</td>
-          <td class="band-state">Drowsiness, memory encoding, focused attention, meditation</td>
-        </tr>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#10b860;"></span>α Alpha
-          </td>
-          <td class="band-hz">8 – 13 Hz</td>
-          <td class="band-state">Relaxed wakefulness, eyes closed, idling visual cortex</td>
-        </tr>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#b8b800;"></span>β Beta
-          </td>
-          <td class="band-hz">13 – 30 Hz</td>
-          <td class="band-state">Active thinking, problem-solving, motor control, alertness</td>
-        </tr>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#c86010;"></span>γ Low Gamma
-          </td>
-          <td class="band-hz">30 – 70 Hz</td>
-          <td class="band-state">High-level cognition, sensory binding, conscious perception</td>
-        </tr>
-        <tr>
-          <td class="band-name-cell">
-            <span class="band-dot" style="background:#c02020;"></span>γ High Gamma
-          </td>
-          <td class="band-hz">70 – 100 Hz</td>
-          <td class="band-state">Local cortical processing, active motor areas, high-frequency noise</td>
-        </tr>
+        <tr><td class="band-name-cell"><span class="band-dot" style="background:#3050c0;"></span>δ Delta</td><td class="band-hz">1 – 4 Hz</td><td class="band-state">Deep sleep; rare in an alert adult</td><td class="band-state">Blinks and eye movements (strongest at the front, nearest the eyes); slow electrode drift; head movement</td></tr>
+        <tr><td class="band-name-cell"><span class="band-dot" style="background:#10a0c0;"></span>θ Theta</td><td class="band-hz">4 – 8 Hz</td><td class="band-state">Frontal midline theta (Fz, FCz) grows with working-memory load; drowsiness</td><td class="band-state">Slower eye movements; the lower edge of a slowed alpha peak</td></tr>
+        <tr><td class="band-name-cell"><span class="band-dot" style="background:#10b860;"></span>α Alpha</td><td class="band-hz">8 – 13 Hz</td><td class="band-state">Largest at the back of the head; rises with the eyes closed and falls with attention and mental effort</td><td class="band-state">Little: few artifacts make a narrow peak here, which is why alpha is the most trustworthy band in scalp EEG</td></tr>
+        <tr><td class="band-name-cell"><span class="band-dot" style="background:#b8b800;"></span>β Beta</td><td class="band-hz">13 – 30 Hz</td><td class="band-state">Sensorimotor rhythms (C3, Cz, C4); alertness</td><td class="band-state">Muscle from the forehead and jaw starts around 15–20 Hz</td></tr>
+        <tr><td class="band-name-cell"><span class="band-dot" style="background:#c86010;"></span>γ Gamma</td><td class="band-hz">30 – 45 Hz</td><td class="band-state">Small on the scalp; best studied with electrodes on or in the brain</td><td class="band-state">Muscle from the temples, jaw, forehead and neck, strongest at the edge sites; 60 Hz mains just above</td></tr>
       </tbody>
     </table>
 
-    <p>Keep in mind that these boundaries are conventional, not sharp functional divisions. Real neural activity is continuous, and power often transitions gradually across band borders. The labels are a useful shorthand for communication — not rigid physiological categories.</p>
+    <p>Keep in mind that these boundaries are conventional, not sharp functional divisions. Above 45 Hz, scalp EEG is dominated by muscle, so the course stops at 45 Hz; intracranial recordings, like the MAZE session, can use high gamma (70–150 Hz) because the electrodes sit on the brain.</p>
+  </div>
+
+  <!-- ── Brain rhythm or artifact ── -->
+  <div class="section" id="brain-or-artifact">
+    <h2>Brain Rhythm or Artifact?</h2>
+    <p>A band-power change tells you <em>that</em> something changed, not <em>what</em> changed it. Each source leaves its own fingerprint in three places: the shape of the spectrum, the shape of the change (task divided by rest, frequency by frequency), and where on the head it is largest. The spectra below are synthetic: a 1/f background, an alpha peak and a small theta peak, plus as much eye, muscle and mains signal as you choose.</p>
+    <div id="artifactSim" class="eas" style="margin:18px 0"></div>
+    <div class="callout">
+      <div class="callout-icon">🧪</div>
+      <div class="callout-body"><strong>Try it.</strong> Set mental load to 0 and raise the muscle slider: the band table now shows “effects” in beta and gamma that have nothing to do with the brain. Then set muscle to 0 and raise load: only alpha (and a little theta at the midline) changes, and only as a dip. Switch sites to see each fingerprint move across the head.</div>
+    </div>
+
+    <h3 style="margin:22px 0 10px;font-size:1.05rem;color:#e8eef5">The evidence that a change is an artifact</h3>
+    <table class="band-table">
+      <thead><tr><th>Source</th><th>Spectrum and change</th><th>Where on the head</th><th>Other checks</th></tr></thead>
+      <tbody>
+        <tr><td class="band-name-cell">Brain rhythm</td><td class="band-state">A peak inside its band; the change is a dip or bump confined to that band (alpha falls, and its peak may slow)</td><td class="band-state">Where the rhythm lives: alpha at the back and center; frontal midline theta at Fz and FCz; also at midline sites, not only at the edge</td><td class="band-state">Survives a stricter rejection threshold; does not rise and fall with the eye or EMG channels</td></tr>
+        <tr><td class="band-name-cell">Muscle (EMG)</td><td class="band-state">No peak: a broad plateau from about 20 Hz upward; the task ÷ rest ratio grows with frequency, and the 20–45 Hz slope flattens</td><td class="band-state">Edge sites over the temples, jaw, forehead and neck (FT11, FT12, T7, T8, P7, P8, O1, O2); much smaller at the midline</td><td class="band-state">Comes in bursts, so rejecting windows removes much of it and the “effect” shrinks; also raises high frequencies on the EOG and EMG channels</td></tr>
+        <tr><td class="band-name-cell">Eyes (EOG)</td><td class="band-state">Power below about 4 Hz (sometimes into theta), no peak</td><td class="band-state">Largest at the front, nearest the eyes (Fp1, Fp2, F11, F12), and falling toward the back</td><td class="band-state">Rises and falls with the VEOG and HEOG channels window by window; blinks appear as large slow deflections in the raw trace</td></tr>
+        <tr><td class="band-name-cell">Mains</td><td class="band-state">One very narrow line at 60 Hz (and 120, 180 Hz)</td><td class="band-state">Similar on every channel</td><td class="band-state">Does not change with the task; a notch or a band limit below 60 Hz removes it</td></tr>
+        <tr><td class="band-name-cell">Electrode contact</td><td class="band-state">A change in every band at once, or slow drifts</td><td class="band-state">One channel, or everywhere equally</td><td class="band-state">Check impedances and the raw trace; leave the channel out <em>before</em> re-referencing</td></tr>
+      </tbody>
+    </table>
 
     <div class="callout">
-      <div class="callout-icon">📚</div>
-      <div class="callout-body">
-        <strong>Want more detail on each band?</strong> The Module 2 Tutorials page includes videos on EEG frequency bands and spectral analysis techniques that go deeper into the physiological basis of each rhythm.
-        <br><br>
-        <a href="../../learn/">→ Module 2 Tutorials</a>
-      </div>
+      <div class="callout-icon">📈</div>
+      <div class="callout-body"><strong>Now look at real data.</strong> The <a href="../../data/eeg-demo/">EEG demo data analysis</a> page runs the same checks on two real recordings from the lab’s system: alpha falls over the back of the head; delta rises at the low frontal sites and follows the eye channels; and gamma rises most at the edge sites and shrinks when artifact windows are rejected. Steps 2, 3 and 6 there show each piece of evidence.</div>
     </div>
   </div>
 
@@ -614,11 +593,11 @@
     <ul class="tips-list">
       <li>
         <span class="tip-bullet">1</span>
-        <span><strong style="color:#e8eef5;">Look for the alpha peak.</strong> Alpha (8–13 Hz) is the most prominent rhythm in a typical resting EEG. When eyes are closed, you should see a distinct bright band in that frequency range. When eyes open or a cognitive task begins, this band should visibly dim — this is called "alpha desynchronization" or the "alpha blocking" response.</span>
+        <span><strong style="color:#e8eef5;">Look for the alpha peak.</strong> Alpha (8–13 Hz) is the most prominent rhythm in a typical resting EEG, largest over the back of the head. When eyes are closed, you should see a distinct bright band in that frequency range. When eyes open or a cognitive task begins, this band should visibly dim: “alpha desynchronization” or the “alpha blocking” response. It is the change you can trust most.</span>
       </li>
       <li>
         <span class="tip-bullet">2</span>
-        <span><strong style="color:#e8eef5;">Watch for task-related changes.</strong> Mental effort tends to increase beta and theta power while suppressing alpha. If your recording includes different task conditions, switch to View All mode and look for these shifts as horizontal bands that brighten or dim at specific time points.</span>
+        <span><strong style="color:#e8eef5;">Watch for task-related changes, and ask where they are.</strong> Mental effort tends to suppress alpha and can raise frontal midline theta. A beta or gamma increase during a task is more often muscle than brain: check whether it is larger at the edge sites than at the midline, and whether it grows with frequency (see <a href="#brain-or-artifact" style="color:#5fb6ff">Brain rhythm or artifact?</a>).</span>
       </li>
       <li>
         <span class="tip-bullet">3</span>
@@ -630,7 +609,7 @@
       </li>
       <li>
         <span class="tip-bullet">5</span>
-        <span><strong style="color:#e8eef5;">Identify artifacts.</strong> Broadband vertical streaks (power across all frequencies at one moment) often indicate movement artifacts. Strong 50 or 60 Hz lines indicate electrical interference from the power line. Unusually high delta power in an awake participant may reflect slow head movements or electrode drift.</span>
+        <span><strong style="color:#e8eef5;">Identify artifacts.</strong> Broadband vertical streaks (power across all frequencies at one moment) often indicate movement or muscle bursts. Strong 50 or 60 Hz lines indicate electrical interference from the power line. High delta power at the front of the head in an awake participant usually means blinks and eye movements; elsewhere, slow head movements or electrode drift.</span>
       </li>
     </ul>
 
@@ -646,14 +625,24 @@
 
   <!-- ── Tool card ── -->
   <div class="section">
-    <h2>Launch the EEG Data Preview Tool</h2>
-    <p>Once you have your WAV recording (and optionally your events text file), open the tool below. Drop your file onto the upload area, then use the View All button to render the full spectrogram of your recording.</p>
+    <h2>Launch the Tools</h2>
+    <p>For the lab’s 32-channel EEG recordings, start with the EEG demo page and its notebook. For a SpikerBox recording (a WAV file, and optionally your events text file), use the spectrum viewer: drop your file onto the upload area, then use the View All button to render the full spectrogram.</p>
+
+    <a class="tool-card" href="../../data/eeg-demo/" target="_blank" style="margin-bottom:14px;">
+      <div class="tool-icon">🧢</div>
+      <div class="tool-body">
+        <div class="tool-label">Module 2 data</div>
+        <div class="tool-name">EEG demo data analysis</div>
+        <div class="tool-desc">Two real 32-channel recordings &nbsp;·&nbsp; Cleaning &nbsp;·&nbsp; Spectra &nbsp;·&nbsp; Band power &nbsp;·&nbsp; Scalp maps &nbsp;·&nbsp; Artifact checks</div>
+      </div>
+      <div class="tool-arrow">→</div>
+    </a>
 
     <a class="tool-card" href="../../data/your-recordings/" target="_blank">
       <div class="tool-icon">📡</div>
       <div class="tool-body">
         <div class="tool-label">Step 2 Tool</div>
-        <div class="tool-name">EEG Data Preview</div>
+        <div class="tool-name">Spectrum viewer (SpikerBox recordings)</div>
         <div class="tool-desc">Interactive spectrogram viewer &nbsp;·&nbsp; WAV upload &nbsp;·&nbsp; Event markers &nbsp;·&nbsp; Zoom &nbsp;·&nbsp; JPG export</div>
       </div>
       <div class="tool-arrow">→</div>
@@ -707,6 +696,10 @@ function doSearch(q){
   results.innerHTML='';
   if(!q||q.length<2) return;
 }
+</script>
+<script type="module">
+import { mountArtifactSim } from '../../assets/js/eeg-artifact-sim.js';
+mountArtifactSim(document.getElementById('artifactSim'), { prefix: 'sp' });
 </script>
 </body>
 </html>

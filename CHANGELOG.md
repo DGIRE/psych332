@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Brain rhythms against eye and muscle artifacts — 18 December 2026
+
+- New shared widget `assets/js/eeg-artifact-sim.js`: synthetic scalp-EEG spectra (1/f background, alpha and theta peaks) with sliders for mental load, muscle tension and eye movements and a 60 Hz mains switch, at four sites (midline, back of the head, temple, near the eyes). It shows the spectra with the five course bands shaded and labeled, the task ÷ rest ratio by frequency, the change in every band at every site, and a plain-language reading of each fingerprint.
+- Tutorial **Signal processing**: the bands table now uses the course bands (1–4, 4–8, 8–13, 13–30, 30–45 Hz) with what else lands in each band; new section **Brain rhythm or artifact?** with the widget and a table of the evidence for brain, muscle, eye, mains and electrode-contact changes; tips and tool links updated for the 32-channel recordings.
+- Lesson 6 (new Step 2b, “Peak or plateau”) and Lesson 9 (Block 3) embed the widget; the Lab 5 forehead guide points to the tutorial.
+- **EEG demo data analysis**, Step 6: a table of the evidence in the real recordings, computed with the notebook’s steps: upper-alpha decrease and peak slowing (informative); low-frontal delta that follows the horizontal eye channel (ρ = 0.78); beta and gamma whose change grows with frequency, flatten the 20–45 Hz slope at the back of the head and edge sites, and concentrate in rejected windows (muscle).
+
 ## Quizzes 7–8, Lessons 9–10 and the Week 10 lecture moved to EEG — 18 December 2026
 
 - Lesson 10, Step 4 is now **Statistics on EEG band power**: a simulated class gives alpha change from rest at three loads, the second rest and edge- against midline-gamma, one value per participant; Friedman across loads, Wilcoxon for the second rest and for edge against midline. New sliders for time alone and muscle.

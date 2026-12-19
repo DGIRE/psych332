@@ -93,6 +93,7 @@ input[type=checkbox]{vertical-align:middle}
 .block-banner.quizintro{border-color:rgba(255,212,122,.6);background:rgba(90,70,20,.22)}.block-banner.quizintro .block-tag{background:#ffd47a}
 .block-plan{font-size:.9rem;color:#cfe2f3;margin:8px 0 0}.block-plan a{white-space:nowrap}
 </style>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
   <script type="module" src="../../assets/js/site.js"></script>
 </head>
 <body>
@@ -161,6 +162,17 @@ input[type=checkbox]{vertical-align:middle}
   <details class="think"><summary>Think about it: why is a peak at 60 Hz not a gamma rhythm?</summary><p>It is far too narrow. Brain rhythms vary a little from cycle to cycle, which spreads their power over a few hertz. The electrical supply in North America runs at very close to 60 Hz and is far steadier than any brain rhythm, so its peak is as narrow as the analysis allows, and it often has partners at 120 and 180 Hz. You will meet it again in your own recordings in Week 8.</p></details>
 </div>
 
+<div class="section" id="brain-or-artifact">
+  <div class="section-label">Block 2 &middot; Step 2b</div>
+  <h2>Peak or plateau: brain, eyes or muscles?</h2>
+  <p>From Week 7 you record EEG from 32 sites on the scalp. Every band in that spectrum can be filled by the brain or by something else: blinks and eye movements put power below 4 Hz at the front of the head; jaw, temple and neck muscles add a broad plateau from about 20 Hz upward at the edge of the cap; the mains adds one narrow line at 60 Hz. The synthetic spectra below show each fingerprint. The colored bands are the five bands the course uses.</p>
+  <div class="fig">
+    <div class="fig-title">Interactive &middot; synthetic scalp-EEG spectra, rest against a task</div>
+    <div id="artifactSim"></div>
+  </div>
+  <div class="try"><p><strong>Try it.</strong> With only the muscle slider up, which bands seem to “respond to the task”? How does the change look in the lower plot, and how does it differ between the midline and the temple? Then compare with the real recordings on the <a href="../../data/eeg-demo/">EEG demo</a> page (Step 6). More in the tutorial <a href="../../learn/signal-processing/#brain-or-artifact">Brain rhythm or artifact?</a></p></div>
+</div>
+
 <div class="block-banner" id="block-3"><span class="block-tag">Block 3</span><span class="block-title">Normalization decides</span><span class="block-meta">Step 3 &middot; Tuesday minutes 56&ndash;80</span></div>
 <div class="breakout"><p><strong>Breakout task</strong> (rooms of three, about 10 minutes): In the released view, which band is largest everywhere? Switch to z across regions. Then the space-and-time page.</p><details><summary><strong>Poll:</strong> Which view answers &ldquo;where is alpha strongest relative to other regions&rdquo;?</summary><p>z across regions.</p></details></div>
 <div class="section">
@@ -198,6 +210,8 @@ input[type=checkbox]{vertical-align:middle}
 </div>
 <script type="module">
 import { $, el, txt, clear, axes, fin, f2, COL, AX, rng, mapPanel, paint, fillSelect, ready, fail, num, spearman, legend, pq, pFromNull, path, shapedNoise, welch, mean, sd } from '../kit.js';
+import { mountArtifactSim } from '../../assets/js/eeg-artifact-sim.js';
+try { mountArtifactSim(document.getElementById('artifactSim'), { prefix: 'l6' }); } catch (e) { console.error(e); }
 import { loadIndex, loadDataset, isCortex, surrogatesFor } from '../../assets/js/data.js';
 
 const QUIZ_EXCLUDE = ['PVALB', 'SST', 'HTR2A', 'DRD2'], FN_EXCLUDE = ['vision', 'reward'];
