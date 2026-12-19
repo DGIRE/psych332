@@ -103,3 +103,9 @@ path = ["data/release/v2027.1/pilot-analyses/**", "data/release/v2027.1/README.m
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["data/eeg-demo/eeg_demo.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE (EEG demo recordings, derived values)"
+SPDX-License-Identifier = "CC-BY-4.0"

@@ -2,6 +2,14 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Module 2 moves to EEG; new EEG demo data analysis page — 18 December 2026
+
+- Module 2 data now come from the lab’s Compumedics Neuroscan EEG system (32-channel gel cap, Curry 8), recorded by each group outside class in Weeks 7–9. Thursday labs keep the SpikerBox for demonstrations of muscle activity and hands-on practice with noise, filtering and spectra.
+- New page **EEG demo data analysis** (`data/eeg-demo/`): the steps of `Baseline_vs_Experiment_EEG.ipynb` on two demo recordings (rest and task), in the browser: raw, high-passed and re-referenced traces; 2-s windows and a rejection-threshold slider; spectra; band power and % change; scalp maps; an edge-versus-midline artifact check. It runs on `data/eeg-demo/eeg_demo.json` (per-window band power and spectra, peak-to-peak swings and MNE’s topomap interpolation as a weight matrix, all derived with MNE 1.13 and curryreader); at the default settings it reproduces the notebook’s table exactly. The raw recordings stay in the course Drive folder.
+- New page **Recording EEG with the lab system** (`labs/eeg-system/`): booking, cap fitting, gel, impedance, the rest / load levels / rest recording order, Curry file names, cleaning. Draft: unknown details are marked “to confirm”.
+- Rewritten as drafts: Labs 6–9 (Lab 6 pilots the EEG task; Lab 7 is a task-EMG demonstration; Lab 8 practices cleaning and checks your EEG files; Lab 9 is the EEG analysis clinic) and Part B of the Module 2 report (your task EEG). Lab titles updated in `schedule.json`.
+- Updated for the EEG model: the labs hub, safety and consent (gel cap, hygiene, Curry header fields), files and naming (`.cdt` + `.cdt.dpa`), the syllabus overview, the data index, search and the URL list.
+
 ## MAZE: fireflies fade into the mist — 18 December 2026
 
 - Fireflies now sit a little under the mist: with distance they take on the water's color and become see-through (fully clear within 3 units of the eye, 25 % of their opacity left by 14 units), so far ones are faint. Up close they are larger and brighter than before: warm gold, 1.0 unit wide, 95 % opaque. Settings are `FF_VEIL` in `assets/maze/maze-render.js`.

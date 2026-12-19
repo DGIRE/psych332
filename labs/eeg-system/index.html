@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recording EEG with the lab system · PSYCH 332</title>
+  <meta name="description" content="How Module 2 data are recorded: the 32-channel Neuroscan EEG system and Curry, outside class time, from booking a session to saving the files.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a></p>
+<h1>Recording EEG with the lab system</h1>
+<p class="lede">How Module 2 data are recorded: the 32-channel Neuroscan EEG system and Curry, outside class time, from booking a session to saving the files.</p>
+
+<div class="callout">Draft for Winter 2027. Items marked <span class="badge soon">to confirm</span> will be filled in before the first EEG sessions.</div>
+
+<div class="panel"><h2>How Module 2 works</h2>
+<ul>
+ <li><strong>Your report data come from EEG.</strong> Each group records its own task on the course’s professional EEG system, outside class time, in Weeks 7–9. Part B of the <a href="../../reports/module-2/">Module 2 report</a> is built on these recordings.</li>
+ <li><strong>Thursday labs stay hands-on.</strong> In class you keep using the two-channel SpikerBox, now for demonstrations of other kinds of electrophysiology (heart, eyes, muscle) and for low-stakes practice with noise, filtering and spectra. Those recordings are not report data.</li>
+ <li><strong>Being recorded is voluntary.</strong> If you prefer not to wear the cap, run the session as experimenter or note-taker and report a group member’s data (see <a href="../safety-and-consent/">Recording safely and with consent</a>).</li>
+</ul></div>
+
+<div class="panel"><h2>The system</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="EEG system"><table><caption>What you will use</caption><tbody>
+ <tr><th scope="row">Amplifier</th><td>Compumedics Neuroscan <span class="badge soon">to confirm: model</span></td></tr>
+ <tr><th scope="row">Cap</th><td>32-channel gel cap in several sizes <span class="badge soon">to confirm: sizes</span></td></tr>
+ <tr><th scope="row">Software</th><td>Curry 8 on the lab computer: recording, impedance check, saving</td></tr>
+ <tr><th scope="row">Channels</th><td>32 scalp sites (Fp1, Fp2, F11, F7, F3, Fz, F4, F8, F12, FT11, FC3, FCz, FC4, FT12, T7, C3, Cz, C4, T8, CP3, CPz, CP4, M1, M2, P7, P3, Pz, P4, P8, O1, Oz, O2), plus VEOG, HEOG, EKG and EMG channels and a trigger channel</td></tr>
+ <tr><th scope="row">Sampling rate</th><td>1,000 samples per second, as in the <a href="../../data/eeg-demo/">demo recordings</a></td></tr>
+ <tr><th scope="row">Recording reference</th><td><span class="badge soon">to confirm</span>. You re-reference to the average of the good channels in analysis.</td></tr>
+ <tr><th scope="row">Files</th><td>Each recording is a <code>.cdt</code> data file and a <code>.cdt.dpa</code> header file with the same name (about 90 MB per 10 minutes)</td></tr>
+ <tr><th scope="row">Where</th><td><span class="badge soon">to confirm: room and building</span></td></tr>
+</tbody></table></div></div>
+
+<div class="panel"><h2>Book a session</h2>
+<ul>
+ <li>Sessions run outside class, from Monday 22 February to Thursday 4 March <span class="badge soon">to confirm</span>. Book through <span class="badge soon">to confirm: booking link</span>.</li>
+ <li>Allow about 90 minutes per participant: 30 minutes to fit the cap, 30–40 minutes of recording, 15 minutes to clean up <span class="badge soon">to confirm</span>.</li>
+ <li>Come as a group of three: participant, experimenter (runs Curry and the task) and note-taker (keeps the log). A trained operator <span class="badge soon">to confirm: TA or trained student</span> is present for every session.</li>
+ <li>Your task protocol (due Friday 19 February) must be final before your session: the task, its load levels, block order and timing, and how each block is saved.</li>
+ <li>Participant: come with clean, dry hair and no oil, gel or spray in it. Bring a towel if you want to wash your hair afterward.</li>
+</ul></div>
+
+<div class="panel"><h2>A recording session, step by step</h2>
+<ol>
+ <li><strong>Check in.</strong> Remind the participant that recording is voluntary and can stop at any time. Ask about scalp conditions, broken skin and allergies (see <a href="../safety-and-consent/">safety</a>).</li>
+ <li><strong>Fit the cap.</strong> Measure head circumference to choose the size. Place Cz halfway from the bridge of the nose (nasion) to the bump at the back of the head (inion), and halfway between the ears. Check Fz, Cz and Pz lie on the midline, then fasten the chin strap.</li>
+ <li><strong>Gel.</strong> Fill each electrode with gel using a blunt-tipped syringe, and work it gently through the hair to the scalp <span class="badge soon">to confirm: gel and technique</span>. Start with the ground and reference electrodes.</li>
+ <li><strong>Extra channels.</strong> Attach the eye (VEOG, HEOG), EKG and EMG electrodes if your protocol uses them <span class="badge soon">to confirm: placements</span>.</li>
+ <li><strong>Impedance check.</strong> In Curry’s impedance view, bring every channel below the target <span class="badge soon">to confirm: target, for example 10 kΩ</span>. Write down any channel you could not bring down: you will likely leave it out of the analysis.</li>
+ <li><strong>Check the signal.</strong> Ask the participant to blink, clench the jaw, and close the eyes for 10 seconds. You should see blinks at the front, broadband muscle noise at the edges, and alpha (about 10 Hz) at the back with the eyes closed. These are the same signals you met with the SpikerBox in class.</li>
+ <li><strong>Record.</strong> One file per condition, each at least 3 minutes long (90 two-second windows), in this order:
+  <ol type="a">
+   <li><code>rest</code>: 3 minutes, eyes open on a fixation cross, relaxed jaw and forehead.</li>
+   <li>Your task: one file per load level (<code>easy</code>, <code>medium</code>, <code>hard</code>), in the order your protocol sets. Reverse the order for every second participant.</li>
+   <li><code>rest2</code>: 3 minutes, as at the start. Comparing the two rests shows how much changed with time alone.</li>
+  </ol>
+  If the task computer can send markers to Curry <span class="badge soon">to confirm</span>, record them too; one file per condition still keeps the analysis simple.</li>
+ <li><strong>Save and log.</strong> Name every file when you save it (see below). The note-taker logs file names, start times, block order, impedance problems and anything unusual: blinks, yawns, talking, movement, a sneeze.</li>
+ <li><strong>Clean up.</strong> Remove the cap and electrodes, rinse the gel out, clean and disinfect them as the lab’s procedure says <span class="badge soon">to confirm</span>, and hang them to dry. Never put a cap on a second person without cleaning it.</li>
+</ol></div>
+
+<div class="panel"><h2>Files and names</h2>
+<ul>
+ <li>Name each file in Curry when you save it: <code>GroupCode_ParticipantCode_EEG_Condition</code>, for example <code>G3_P2_EEG_rest</code>, <code>G3_P2_EEG_hard</code>. Curry writes <code>G3_P2_EEG_rest.cdt</code> and <code>G3_P2_EEG_rest.cdt.dpa</code>.</li>
+ <li>Keep the two files of a recording together. Analysis software finds the header by name, so if you must rename, rename both the same way.</li>
+ <li>Curry stores the recording date and any participant details you type in the header file. Type only the participant code: never a name or a birth date.</li>
+ <li>Copy the files to your group folder <span class="badge soon">to confirm: how files leave the lab computer</span>. More in <a href="../files-and-naming/">Files and naming</a>.</li>
+</ul></div>
+
+<div class="panel"><h2>Analyzing your recording</h2>
+<p>Start with the <a href="../../data/eeg-demo/">EEG demo data analysis</a> page: it walks through the notebook <code>Baseline_vs_Experiment_EEG.ipynb</code> step by step on two demo recordings from this system. Then run the same notebook on your files: your rest file as the baseline, each load level as an experiment. Lab 8 is set aside for checking your files and Lab 9 for finishing your figures.</p>
+</div>
+</main>
+</body>
+</html>

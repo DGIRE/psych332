@@ -149,7 +149,7 @@
    "week": 7,
    "date": "2027-02-18",
    "title": "Intro to human neurophysiology: currents, fields, EEG versus intracranial recording, bands and the 1/f spectrum",
-   "sub": "Lab 6: Noise lab; pilot your task",
+   "sub": "Lab 6: Noise lab; pilot your EEG task",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-thursday-class"
   },
@@ -157,7 +157,7 @@
    "week": 8,
    "date": "2027-02-25",
    "title": "Why patients have electrodes, and what consent means; contact noise",
-   "sub": "Lab 7: Task EMG, day 1 · Module 2 topic menu released",
+   "sub": "Lab 7: Task EMG demo: muscle under load · Module 2 topic menu released",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-8-thursday-class"
   },
@@ -165,7 +165,7 @@
    "week": 9,
    "date": "2027-03-04",
    "title": "Individual contacts: local, fast and high-dimensional activity; relation to the task",
-   "sub": "Lab 8: Task EMG, day 2 (make-ups at the end)",
+   "sub": "Lab 8: Cleaning and spectra; check your EEG files",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-thursday-class"
   },
@@ -173,7 +173,7 @@
    "week": 10,
    "date": "2027-03-11",
    "title": "Effort, load and time on task; what brow EMG can and cannot say",
-   "sub": "Lab 9: Analysis clinic",
+   "sub": "Lab 9: EEG analysis clinic",
    "module": 2,
    "page": "https://canvas.uw.edu/courses/1949072/pages/week-10-thursday-class"
   }
@@ -703,7 +703,7 @@
    "id": "lab-6",
    "n": 6,
    "date": "2027-02-18",
-   "title": "Noise lab; pilot your task",
+   "title": "Noise lab; pilot your EEG task",
    "checkpoint": "2027-02-22",
    "module": 2,
    "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954310"
@@ -712,7 +712,7 @@
    "id": "lab-7",
    "n": 7,
    "date": "2027-02-25",
-   "title": "Task EMG, day 1",
+   "title": "Task EMG demo: muscle under load",
    "checkpoint": "2027-03-01",
    "module": 2,
    "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954311"
@@ -721,7 +721,7 @@
    "id": "lab-8",
    "n": 8,
    "date": "2027-03-04",
-   "title": "Task EMG, day 2 (make-ups at the end)",
+   "title": "Cleaning and spectra; check your EEG files",
    "checkpoint": "2027-03-08",
    "module": 2,
    "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954312"
@@ -730,7 +730,7 @@
    "id": "lab-9",
    "n": 9,
    "date": "2027-03-11",
-   "title": "Analysis clinic",
+   "title": "EEG analysis clinic",
    "checkpoint": "2027-03-15",
    "module": 2,
    "canvas": "https://canvas.uw.edu/courses/1949072/assignments/11954313"

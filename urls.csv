@@ -15,6 +15,7 @@ Quizzes,quizzes/8/,Quiz 8 workspace,2027-03-09
 Labs,labs/,Lab index,2027-01-14
 Labs,labs/safety-and-consent/,Safety and consent,2027-01-14
 Labs,labs/files-and-naming/,File naming and logs,2027-01-21
+Labs,labs/eeg-system/,Recording EEG with the lab system (Module 2 data),2027-02-11
 Labs,labs/lab-1/,Lab 1: Neuroanatomy with human brains,2027-01-14
 Labs,labs/lab-2/,Lab 2: EKG,2027-01-21
 Labs,labs/lab-2/explorer/,EKG explorer (ported),2027-01-21
@@ -29,9 +30,9 @@ Labs,labs/lab-4/,Lab 4: Arm and face EMG,2027-02-04
 Labs,labs/lab-5/,Lab 5: The forehead,2027-02-11
 Labs,labs/lab-5/guide/,Forehead recording guide (ported),2027-02-11
 Labs,labs/lab-6/,Lab 6: Noise lab,2027-02-18
-Labs,labs/lab-7/,Lab 7: Task EMG day 1,2027-02-25
-Labs,labs/lab-8/,Lab 8: Task EMG day 2,2027-03-04
-Labs,labs/lab-9/,Lab 9: Analysis clinic,2027-03-11
+Labs,labs/lab-7/,Lab 7: Task EMG demo,2027-02-25
+Labs,labs/lab-8/,Lab 8: Cleaning and spectra; check your EEG files,2027-03-04
+Labs,labs/lab-9/,Lab 9: EEG analysis clinic,2027-03-11
 Data,data/,Data index,2027-01-04
 Data,data/regions/,Course regions,2027-01-04
 Data,data/genes/,Genes,2027-01-04
@@ -46,6 +47,7 @@ Data,data/maze/,MAZE session,2027-02-23
 Data,data/maze/game/,Play the MAZE game: the original task in the browser; optional log files for download,2027-02-23
 Data,data/your-recordings/,Spectrum viewer,2027-02-09
 Data,data/your-emg/,Your EMG,2027-02-04
+Data,data/eeg-demo/,EEG demo data analysis,2027-02-11
 Data,data/compare/,Compare two maps,2027-01-19
 Data,data/patterns/,Patterns,2027-01-26
 Data,data/explorer/,Data Explorer (ported),2027-01-04

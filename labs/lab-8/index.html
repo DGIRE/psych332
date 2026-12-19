@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 8: Task EMG, day 2 (make-ups at the end) · PSYCH 332</title>
-  <meta name="description" content="The same protocol on a second day, with the same electrode sites and settings, so you can ask whether the load effect replicates and whether a first-day effect was novelty.">
+  <title>Lab 8: Cleaning and spectra; check your EEG files · PSYCH 332</title>
+  <meta name="description" content="Practice cleaning a recording on a SpikerBox file you make in class, then run the same steps on your own EEG files while there is still time to record again.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -13,14 +13,18 @@
 <body>
 <main id="main">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a></p>
-<h1>Lab 8: Task EMG, day 2 (make-ups at the end)</h1>
-<p class="lede">The same protocol on a second day, with the same electrode sites and settings, so you can ask whether the load effect replicates and whether a first-day effect was novelty.</p>
+<h1>Lab 8: Cleaning and spectra; check your EEG files</h1>
+<p class="lede">Practice cleaning a recording on a SpikerBox file you make in class, then run the same steps on your own EEG files while there is still time to record again.</p>
 
 <p><span class="badge m2">Module 2</span> Thursday Mar 4 · <a href="https://canvas.uw.edu/courses/1949072/pages/lab-8-task-emg-day-2">Lab page in Canvas</a> · checkpoint due Mon Mar 8, 11:59 PM: One figure and two sentences. <a href="https://canvas.uw.edu/courses/1949072/assignments/11954312">Submit in Canvas</a></p>
-<div class="panel"><h2>Protocol</h2><ol><li>Repeat the Lab 7 protocol exactly: same sites, same settings, same block order.</li>
-<li>The last part of the lab is for make-ups: anyone who missed day 1, or whose file failed, records then.</li><li>Groups that finish early record a short extra rest block.</li></ol><p><strong>Settings:</strong> two-channel Human SpikerBox with Spike Recorder; custom filter 20–500 Hz with the notch off, set before recording and not changed during it (crossing 70 Hz with the low-pass filter changes the SpikerBox’s gain about 3.8-fold); laptop on battery.</p><p><strong>New skill:</strong> replication.</p><p><strong>What to save:</strong> one file per recording, named <code>GroupCode_ParticipantCode_LabN_DayN.wav</code>, plus a log with the same name ending <code>_log.txt</code> (electrode sites, settings, marker meanings, anything unusual). See <a href="../../labs/files-and-naming/">Files and naming</a>.</p></div>
+<div class="callout">Draft for Winter 2027: Module 2 data now come from EEG sessions outside class (see <a href="../../labs/eeg-system/">Recording EEG with the lab system</a>). Items marked <span class="badge soon">to confirm</span> will be filled in before the sessions start.</div>
+<div class="panel"><h2>Protocol</h2><ol><li><strong>Make a messy file (SpikerBox):</strong> forehead contacts and mastoid ground; 60 s eyes open, 60 s eyes closed, 30 s chewing, 30 s eyes open.</li>
+<li><strong>Find the noise:</strong> in the <a href="../../data/your-recordings/">spectrum viewer</a>’s spectrogram, find the chewing burst and the mains lines, then zoom into the eyes-closed minute. Which frequencies does chewing cover? Does alpha stand out with the eyes closed? Rejecting windows in your EEG removes exactly this kind of burst.</li>
+<li><strong>Check your EEG files:</strong> open your recordings in the notebook from the <a href="../../data/eeg-demo/">EEG demo</a>. For each file: which channels look bad, and why? How many 2-s windows survive the rejection threshold? Is there an alpha peak at the back of the head in your rest file?</li>
+<li><strong>Decide now:</strong> channels to leave out, the rejection threshold, and whether any file needs to be recorded again. EEG make-up sessions run until <span class="badge soon">to confirm</span>.</li></ol>
+<p><strong>Settings:</strong> two-channel Human SpikerBox with Spike Recorder; custom filter 20–500 Hz with the notch off, set before recording and not changed during it (crossing 70 Hz with the low-pass filter changes the SpikerBox’s gain about 3.8-fold); laptop on battery.</p><p><strong>New skill:</strong> data-quality checks before analysis.</p><p><strong>What to save:</strong> one file per recording, named <code>GroupCode_ParticipantCode_LabN_DayN.wav</code>, plus a log with the same name ending <code>_log.txt</code> (electrode sites, settings, marker meanings, anything unusual). See <a href="../../labs/files-and-naming/">Files and naming</a>.</p></div>
 <p class="small"><strong>Used later in:</strong> Quiz 7 lab item: why the notch stays off.</p>
-<p class="small muted">Before you record: <a href="../../labs/safety-and-consent/">recording safely and with consent</a> · <a href="../../labs/files-and-naming/">files, naming and upload</a>.</p>
+<p class="small muted">Before you record: <a href="../../labs/safety-and-consent/">recording safely and with consent</a> · <a href="../../labs/files-and-naming/">files, naming and upload</a> · <a href="../../labs/eeg-system/">Recording EEG with the lab system</a>.</p>
 </main>
 
 </body>

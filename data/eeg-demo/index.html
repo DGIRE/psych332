@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EEG demo data analysis · PSYCH 332</title>
+  <meta name="description" content="Two 10-minute recordings from the lab’s 32-channel EEG system, one at rest and one during a task, analyzed step by step: cleaning, spectra, band power and scalp maps.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <style>
+    .topo-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .topo-row > div { min-height: 290px; }
+    .readout { font-variant-numeric: tabular-nums; }
+    .eeg-slider { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .eeg-slider input[type=range] { width: min(420px, 100%); }
+  </style>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
+<h1>EEG demo data analysis</h1>
+<p class="lede">Two 10-minute recordings from the lab’s 32-channel EEG system, one at rest and one during a task, analyzed step by step: cleaning, spectra, band power and scalp maps.</p>
+
+<div class="panel">
+ <h2>The recordings</h2>
+ <p>Both files were recorded from one person with the course’s Compumedics Neuroscan amplifier and a 32-channel cap, in Curry 8, at 1,000 samples per second. Each holds 32 scalp channels, four extra channels (VEOG, HEOG, EKG, EMG) and a trigger channel; neither has event markers.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="The two recordings"><table><caption>The two recordings</caption>
+  <thead><tr><th>File</th><th>Condition</th><th class="num">Length</th><th class="num">2-s windows</th></tr></thead>
+  <tbody><tr><td><code>tests/test2.cdt</code></td><td>Baseline (rest)</td><td class="num">611.9 s</td><td class="num">305</td></tr>
+  <tr><td><code>tests/test3.cdt</code></td><td>Experiment (a task)</td><td class="num">628.7 s</td><td class="num">314</td></tr></tbody></table></div>
+ <p><strong>Run it yourself.</strong> The recordings and the notebook <code>Baseline_vs_Experiment_EEG.ipynb</code> are in the <a href="https://drive.google.com/drive/folders/1FXzJBNwcWkGpUDzmcnjiBHdzHGl_RUjp?usp=drive_link">EEG demo folder on Google Drive</a>. Download the whole folder, keep the <code>tests/</code> subfolder next to the notebook, install the two Python packages it needs with <code>pip install mne curryreader</code>, and run the cells in order. Each <code>.cdt</code> file needs its <code>.cdt.dpa</code> header file beside it, with the same name.</p>
+ <p class="small muted">This page runs the notebook’s steps in your browser on values precomputed with the same MNE code (per-window spectra and peak-to-peak swings for every channel). At the default settings its numbers match the notebook’s table exactly; the slider below lets you see what changes when you clean the data differently.</p>
+ <p class="status" id="status" role="status">Loading the demo data…</p>
+</div>
+
+<div class="panel">
+ <h2>Step 1: Look at the signals before you analyze them</h2>
+ <p>Twelve seconds of the experiment recording (30–42 s), eight of its 32 channels. Switch between the three stages of cleaning the notebook applies before it computes anything.</p>
+ <div class="controls">
+  <div><span class="small">Stage</span>
+   <div role="radiogroup" aria-label="Cleaning stage" style="display:flex;gap:12px;flex-wrap:wrap">
+    <label><input type="radio" name="stage" value="raw" checked> 1. Raw</label>
+    <label><input type="radio" name="stage" value="highpass"> 2. High-pass 0.5 Hz</label>
+    <label><input type="radio" name="stage" value="reref"> 3. Average reference</label>
+   </div></div>
+ </div>
+ <div id="trace" class="plot" aria-label="EEG traces, 30 to 42 seconds of the experiment recording"></div>
+ <p class="small muted">Vertical spacing 200 µV per channel. Gray traces: channels the analysis leaves out. Red bands: 2-s windows dropped at the default threshold (labeled with the channel that swung most).</p>
+ <ul>
+  <li><strong>Raw.</strong> Each channel drifts slowly (sweat, electrodes settling into the gel). Cz is nearly flat: it shows only what differs between Cz and the recording reference, so it probably sits close to that reference.</li>
+  <li><strong>High-pass 0.5 Hz.</strong> The drift is gone; the brain rhythms (1–45 Hz) are untouched. Fp1, just above the eye, still shows large slow blinks, and T7 is noisy: in this recording 76% of its 2-s windows swing more than 150 µV.</li>
+  <li><strong>Average reference.</strong> Each channel minus the mean of the 27 channels kept. Whatever all channels share, including activity at the reference electrode, cancels, so Cz now shows its own signal. A noisy channel left in would leak into every channel through that mean, which is why Fp1, Fp2, T7 and the mastoids M1 and M2 are removed <em>before</em> re-referencing.</li>
+ </ul>
+</div>
+
+<div class="panel">
+ <h2>Step 2: Cut into 2-s windows and drop the bad ones</h2>
+ <p>The notebook cuts each recording into 2-s windows and drops a window if any of the 27 channels swings more than 150 µV from its lowest to its highest point (peak to peak). Blinks, jaw clenches and movements make large swings; brain rhythms at the scalp rarely exceed 100 µV.</p>
+ <div class="controls eeg-slider">
+  <label for="thr">Rejection threshold: <strong id="thrVal" class="readout">150 µV</strong></label>
+  <input id="thr" type="range" min="50" max="510" step="5" value="150" aria-describedby="keepOut">
+  <button id="thrReset" class="secondary">Back to 150 µV</button>
+ </div>
+ <p id="keepOut" class="readout" role="status"></p>
+ <div class="grid-2">
+  <div><div id="ptp" class="plot"></div><p class="small muted">Largest peak-to-peak swing in each window, any channel (log scale). Windows above the dashed line are dropped. Far right of the slider: no rejection.</p></div>
+  <div><div id="worst" class="plot"></div><p class="small muted">Which channel swung most in each dropped window.</p></div>
+ </div>
+ <p>Move the slider and watch the table in Step 4. Too strict, and too little data is left: at 75 µV the experiment keeps 5 of its 314 windows. Too loose, and artifacts dominate. Note also that the experiment loses more windows than the baseline: if artifacts are more common during the task, dropping them changes what each condition’s average is made of.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 3: The power spectrum</h2>
+ <p>For every kept window the notebook computes a power spectrum with Welch’s method: one 2,000-point segment, so frequencies come in 0.5 Hz steps from 1 to 45 Hz. It then averages the spectra over windows. Power is in µV² per Hz, on a log scale, because it falls steeply with frequency (the 1/f shape).</p>
+ <div class="controls"><div><label for="chSel">Channel</label><select id="chSel"><option value="all">Average of all 27 channels</option></select></div></div>
+ <div id="spec" class="plot"></div>
+ <p class="small muted" id="specNote">The channel average follows the slider; a single channel is shown at the default 150 µV threshold.</p>
+ <p>Look for the alpha peak: over the back of the head (O1, Oz, O2, P3, Pz, P4) the baseline spectrum peaks at 10.5 Hz, the experiment spectrum at 9 Hz, with a smaller peak. Above 20 Hz the experiment sits higher than the baseline across a wide range of frequencies, which is what muscle activity does.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 4: Band power and the change from baseline</h2>
+ <p><strong>Band power</strong> is the area under the spectrum within a band: add up the bins from the band’s lower edge up to (not including) its upper edge and multiply by the 0.5 Hz step, giving µV². The notebook does this for each channel, then averages the 27 channels. <strong>Change</strong> is 100 × (experiment − baseline) / baseline.</p>
+ <div class="grid-2">
+  <div><div class="table-wrap" tabindex="0" role="region" aria-label="Band power table"><table id="tbl"><caption>Band power, average of 27 channels</caption>
+   <thead><tr><th>Band</th><th class="num">Baseline (µV²)</th><th class="num">Experiment (µV²)</th><th class="num">Change (%)</th></tr></thead><tbody></tbody></table></div>
+   <p class="small muted" id="tblNote"></p></div>
+  <div><div id="bars" class="plot"></div></div>
+ </div>
+ <p>Try the slider: the alpha decrease stays between about −21% and −35% whatever the threshold, but the gamma increase runs from +29% (75 µV) to +179% (no rejection). A change that depends so much on how many artifact windows you keep is probably mostly artifact.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 5: Where on the head? Scalp maps of the change</h2>
+ <p>The same % change, computed at each of the 27 channels, drawn on a head seen from above (nose at the top, left ear on the left). Between electrodes the color is interpolated the way MNE’s <code>plot_topomap</code> does it. Red: more power during the experiment; blue: less. Each band has its own color scale, symmetric around zero, so compare colors within a map, not across maps. Hover over an electrode for its value.</p>
+ <div id="topos" class="topo-row"></div>
+ <p class="small muted">Electrode positions come from the standard 10-05 layout (the positions stored in these .cdt files plot rotated by 180° in MNE). The cap’s F11, F12, FT11 and FT12 sit close to the standard F9, F10, FT9 and FT10 sites, so they are drawn there.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 6: Reading the maps: brain, eyes or muscles?</h2>
+ <div class="grid-2">
+  <div><ul>
+   <li><strong>Alpha down</strong>, most over the center and back of the head: the usual sign of an engaged, alert brain. Here the largest drops are at CP3, P3 and P4 (about −50%).</li>
+   <li><strong>Theta up at the frontal midline</strong> (Fz, FCz) often goes with mental effort. Here theta rises much more over the back of the head (O1, Oz, O2: +105 to +150%) than at Fz (+31%), which is not that pattern; check the raw traces at those sites.</li>
+   <li><strong>Beta up</strong> can mean alertness, but muscle also adds beta.</li>
+   <li><strong>Gamma up at the edge sites</strong> (F11, F12, FT11, FT12, the temporal and occipital sites) is muscle: jaw, temples, forehead and neck. Here FT11 (+329%), F11 (+303%), P7 (+262%) and O1 (+802%) lead.</li>
+   <li><strong>Delta up at F11, F12, FT11 and FT12</strong>, the low frontal sites closest to the eyes, is eye movement. Here those four rise by 123–239%.</li>
+   <li><strong>The same change everywhere</strong> can be an electrode-contact or gel effect rather than the brain.</li>
+  </ul></div>
+  <div><div class="table-wrap" tabindex="0" role="region" aria-label="Edge versus midline"><table id="edge"><caption>Change (%), edge sites against midline sites</caption>
+   <thead><tr><th>Band</th><th class="num">Edge sites</th><th class="num">Midline sites</th></tr></thead><tbody></tbody></table></div>
+   <p class="small muted">Edge: F11, F12, FT11, FT12, F7, F8, T8, P7, P8. Midline: Fz, FCz, Cz, CPz, Pz. Power is averaged over each set before the change is taken. Follows the slider.</p>
+   <p>Muscle and eye artifacts are strongest at the edge; a brain change need not be. When a band changes much more at the edge than at the midline, suspect artifact.</p></div>
+ </div>
+ <h3>What one pair of recordings can and cannot say</h3>
+ <ul>
+  <li>This is one person, with one recording per condition. It shows what the methods do; it cannot show what people in general do.</li>
+  <li>If the experiment was recorded after the baseline, time, tiredness and drying gel change along with the condition.</li>
+  <li>Neighboring windows are not independent, so 278 and 246 windows are not 524 observations: do not run a t-test across windows. For statistics, use one value per participant (class data) or per block.</li>
+ </ul>
+</div>
+
+<div class="panel">
+ <h2>Step 7: Do it on your own recording</h2>
+ <ol>
+  <li>Save your Curry files with your group and participant codes (see <a href="../../labs/eeg-system/">Recording EEG with the lab system</a>) and keep each <code>.cdt</code> with its <code>.cdt.dpa</code>.</li>
+  <li>Copy the notebook and set <code>BASELINE_FILE</code> and <code>EXPERIMENT_FILE</code> to your rest and task files.</li>
+  <li>Plot the raw data first (<code>raw.plot()</code>) and decide which channels to leave out, and why, <em>before</em> you look at any band power. Write the reasons in your log.</li>
+  <li>Choose the rejection threshold before you look at the results, and report how many windows each condition kept.</li>
+  <li>For Part B of the <a href="../../reports/module-2/">Module 2 report</a>: the spectrum, the band-power table and the scalp maps, read with Step 6 in mind.</li>
+ </ol>
+</div>
+</main>
+<script type="module" src="../../assets/js/eeg-demo.js"></script>
+</body>
+</html>
