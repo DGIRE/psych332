@@ -48,6 +48,7 @@ Data,data/maze/game/,Play the MAZE game: the original task in the browser; optio
 Data,data/your-recordings/,Spectrum viewer,2027-02-09
 Data,data/your-emg/,Your EMG,2027-02-04
 Data,data/eeg-demo/,EEG demo data analysis,2027-02-11
+Data,data/eeg-denoising/,Denoising the EEG demo,2027-02-11
 Data,data/compare/,Compare two maps,2027-01-19
 Data,data/patterns/,Patterns,2027-01-26
 Data,data/explorer/,Data Explorer (ported),2027-01-04

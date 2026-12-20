@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Denoising the EEG demo · PSYCH 332</title>
+  <meta name="description" content="The two EEG demo recordings cleaned with current best practice: line noise, broken and gel-bridged contacts, eye and muscle activity removed, while every channel still stands for its own contact.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <style>
+    .steps { counter-reset: step; list-style: none; padding-left: 0; }
+    .steps li { counter-increment: step; position: relative; padding-left: 44px; margin: 10px 0; }
+    .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-strong); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .steps .keeps { display: block; font-size: 0.88rem; color: var(--muted); font-style: italic; }
+    .plot { min-height: 300px; }
+  </style>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a> › <a href="../../data/eeg-demo/">EEG demo data analysis</a></p>
+<h1>Denoising the EEG demo</h1>
+<p class="lede">The same two demo recordings, cleaned the way current guidelines recommend: line noise, broken and gel-bridged contacts, eye movements and muscle activity removed, while every channel still stands for the signal at its own contact.</p>
+
+<div class="panel">
+ <h2>Why go further than the notebook?</h2>
+ <p>The <a href="../eeg-demo/">EEG demo data analysis</a> page cleans the data the way the course notebook does: it leaves out five channels (Fp1, Fp2, M1, M2, T7) and drops 2-s windows that swing more than 150 µV. That removes the worst artifacts, but the eye and muscle activity inside the kept windows stays in every average. Step 6 of that page could only <em>argue</em> that the delta increase was eye movement and the gamma increase was muscle. Here we try to <em>remove</em> them, and see which results survive.</p>
+ <p>The rule throughout: after cleaning, channel Fz should still estimate the brain signal at Fz, not a blend from elsewhere. Methods that keep this “contact identity” are preferred; a contact is replaced (interpolated from its neighbors) only when it is truly broken, and then it is flagged.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="The two recordings"><table><caption>The two recordings</caption>
+  <thead><tr><th>File</th><th>Condition</th><th>What the participant did</th></tr></thead>
+  <tbody>
+   <tr><td><code>tests/test2.cdt</code></td><td>Baseline, recorded first</td><td>Eyes open, looking at a fixation cross on a screen</td></tr>
+   <tr><td><code>tests/test3.cdt</code></td><td>Experiment, recorded after the baseline</td><td>Scrolling through social media feeds on an iPhone</td></tr>
+  </tbody></table></div>
+ <p>The participant was engaged and talked during both recordings. Each of these details matters for reading the results (see the last section).</p>
+ <p class="status" id="status" role="status">Loading the results…</p>
+</div>
+
+<div class="panel">
+ <h2>The recommended order</h2>
+ <ol class="steps">
+  <li><strong>Prevent what cannot be repaired.</strong> Gel spreading between neighboring holes, tense jaw, forehead and neck muscles, and talking create artifacts that no method fully removes. Record both eye channels (VEOG, HEOG).<span class="keeps">At the cap, before recording.</span></li>
+  <li><strong>Remove line noise without a notch filter.</strong> Zapline-plus finds the spatial pattern of the 60 Hz interference and removes only that, only in the line band (Klug and Kloosterman, 2022).<span class="keeps">All channels kept.</span></li>
+  <li><strong>Find broken and bridged contacts.</strong> The PREP criteria flag contacts that are flat, noisy or unlike their neighbors (Bigdely-Shamlo et al., 2015); an electrical-distance check finds pairs joined by gel. Interpolate only what is broken.<span class="keeps">Interpolated contacts lose their identity: flag them in every figure and table.</span></li>
+  <li><strong>Re-reference to the average of the good contacts.</strong> This is also the reference that the ICA classifier ICLabel expects (Pion-Tonachini et al., 2019).<span class="keeps">Each channel becomes “this contact minus the mean”.</span></li>
+  <li><strong>ICA: separate, remove, project back.</strong> Independent component analysis splits the recording into components with fixed scalp patterns. Eye, muscle and other non-brain components are removed, and the rest is projected back onto the original channels (Dimigen, 2020). Check the automatic labels against the eye channels and the spectra.<span class="keeps">All channels kept, rebuilt without the removed components.</span></li>
+  <li><strong>Windows, then (optionally) a surface Laplacian.</strong> Drop the windows that still swing too much, at a threshold chosen in advance. For beta and gamma, a spline surface Laplacian at the central contacts suppresses muscle activity from farther away (Fitzgibbon et al., 2013; Pope et al., 2022).<span class="keeps">Laplacian: sharper, more local contacts; unreliable at the edge of a 32-contact cap.</span></li>
+ </ol>
+ <p class="small muted">More cleaning is not always better: for event-related potentials, extra steps beyond high-pass filtering and bad-channel interpolation often added nothing (Delorme, 2023). Report every step and what it removed.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 1: Line noise</h2>
+ <p>Mains interference was small in these files: at rest the 60 Hz bin stood about 2.0 times above its neighbors, in the task 1.2 times. One Zapline component brought both to about 1 (1.07 and 0.94), with no notch and no channel lost. Line noise does not reach the 1–45 Hz bands, but removing it before ICA keeps ICA from spending components on it.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 2: Broken and bridged contacts</h2>
+ <p>After a robust (median) reference, the PREP criteria flagged only <strong>T7</strong>, in both files. Two warnings came from trying other settings: on the raw reference, the detector also flagged Cz and CPz; and the full PREP routine would have interpolated seven of the 32 contacts in the baseline, mostly because of blinks. Automatic detectors built for dense caps need their reasons checked on a 32-channel cap.</p>
+ <p>The PREP criteria do not look for <strong>gel bridges</strong>: two contacts joined by gel record almost the same signal. The electrical distance between two contacts is the variance of their difference; for a bridged pair it is close to zero. Gel bridges are common in gel recordings (Alschuler et al., 2014, not read in full).</p>
+ <div id="bridges" class="plot" aria-label="Electrical distance from each contact to its closest contact, baseline and task"></div>
+ <p class="small muted">Electrical distance from each contact to its closest contact (log scale); the median over all pairs is about 130 µV² in the baseline. Red names: bridged contacts.</p>
+ <ul>
+  <li><strong>F12–FT12</strong> (0.48 µV²) and <strong>Cz–CPz</strong> (0.54 µV²) are bridged in both recordings.</li>
+  <li><strong>F11–FT11</strong> are separate in the baseline (13 µV²) but bridged in the task (3.1 µV²): gel spread between them during the session. Their change from baseline to task is partly a bridge forming.</li>
+  <li><strong>Cz and CPz</strong> also have a raw amplitude under 1 µV, so they carry almost no signal of their own: after average referencing each is essentially minus the mean of the others. This is why Cz looks flat in Step 1 of the demo page.</li>
+ </ul>
+ <p>T7, Cz and CPz were interpolated (marked * below); the bridged F11/FT11 and F12/FT12 pairs were kept but each pair should be read as one contact.</p>
+</div>
+
+<div class="panel">
+ <h2>Step 3: ICA, and checking its labels</h2>
+ <p>ICA was fitted on both recordings together, so that baseline and task share one decomposition: 27 components (32 contacts, minus one for the average reference, three for the interpolated contacts and one for the F12–FT12 bridge). ICLabel labeled five components as artifacts. Two simple checks, set for this demonstration, flagged more: a component was also removed if its time course correlated |r| ≥ 0.4 with HEOG or VEOG, or if its 20–80 Hz spectrum was flat (slope above −0.5) with more than 35% of its power above 30 Hz.</p>
+ <div class="grid-2">
+  <div><div id="icScatter" class="plot" aria-label="Spectral slope against high-frequency share for each component"></div><p class="small muted">Each dot is a component, colored by ICLabel’s label. White ring and number: removed. Shaded corner: the muscle rule.</p></div>
+  <div><div id="icEog" class="plot" aria-label="Correlation of components with the eye channels"></div><p class="small muted">The eight components most correlated with an eye channel, in the task. Dashed line: the 0.4 rule.</p></div>
+ </div>
+ <p><strong>The automatic labels missed the main eye component.</strong> Component 3 followed HEOG at r = 0.90, loaded on F11, FT11 and F7, and was five times stronger in the task, yet ICLabel labeled it brain with probability 0.86. Three components with flat, high-frequency spectra over the temples and mastoids were also labeled brain. ICLabel was not trained on low-density recordings (Klug and Gramann, 2021), so on a 32-channel cap like ours its labels need checking.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Removed components"><table id="icTable"><caption>The nine removed components</caption>
+  <thead><tr><th>Component</th><th>ICLabel label</th><th>Strongest at</th><th class="num">r with HEOG</th><th class="num">20–80 Hz slope</th><th class="num">Power above 30 Hz</th><th>Removed because of</th></tr></thead><tbody></tbody></table></div>
+ <p>Together the nine components carried 55% of the variance of the data (ICLabel’s five alone: 34%).</p>
+</div>
+
+<div class="panel">
+ <h2>Step 4: What changed</h2>
+ <p>Four versions of the analysis, all with the same 2-s windows and 150 µV threshold: the notebook’s processing; ICA removing only ICLabel’s artifact components; ICA with the two checks (the recommended version); and that version followed by a surface Laplacian. Choose a group of contacts.</p>
+ <div class="controls"><label for="grpSel">Contacts</label> <select id="grpSel"><option>Posterior</option><option>Central</option><option>Low frontal</option><option>Temporal edge</option></select></div>
+ <div id="versions" class="plot" aria-label="Change in each band in four versions of the analysis"></div>
+ <p class="small muted">Change from baseline to task, on a logarithmic axis labeled in percent (a halving and a doubling are the same distance from zero). The central group (FCz, C3, C4, CP3, CP4) replaces the demo page’s midline group, two of whose channels are bridged.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Key measures in four versions"><table id="changeTable"><caption>Key measures in the four versions</caption>
+  <thead><tr><th>Measure</th><th class="num">Notebook</th><th class="num">ICA, labels only</th><th class="num">ICA + checks</th><th class="num">+ Laplacian</th></tr></thead><tbody></tbody></table></div>
+
+ <h3>Spectra before and after</h3>
+ <div class="controls"><label for="specSel">Contacts</label> <select id="specSel"><option>Posterior</option><option>Central</option><option selected>Low frontal</option><option>Temporal edge</option></select></div>
+ <div id="spectra" class="plot" aria-label="Spectra before and after cleaning"></div>
+ <p class="small muted">Dotted: the notebook’s processing. Solid: after ICA with checks. Same vertical range for every group.</p>
+ <ul>
+  <li><strong>Eyes: the reading is confirmed.</strong> With the checks, the low-frontal delta increase fell from +160% to +73%, and its window-by-window link with the HEOG channel from ρ = 0.78 to 0.35. Removing only ICLabel’s eye components changed neither.</li>
+  <li><strong>Alpha: the brain signal holds.</strong> Posterior alpha changed from −38% to −41%; central alpha is −42%, and −50% after the Laplacian. The baseline alpha peak and its flattening in the task are untouched by cleaning.</li>
+  <li><strong>Muscle: partly removed, not gone.</strong> Low-frontal and temporal-edge spectra dropped, most in the task. Central gamma fell from +50% to +23% after the Laplacian. But posterior gamma stayed at +241% after ICA and +309% after the Laplacian, which removes distant muscle but not muscle under the contact. In recordings made under paralysis, ICA removed most muscle in beta but left gamma contaminated at the edge and back of the head (Pope et al., 2022). No gamma change in these recordings can be attributed to the brain.</li>
+  <li><strong>The threshold matters less.</strong> Before cleaning, the 27-channel gamma change ran from +89% at 150 µV to +179% with no rejection; after cleaning, from +68% to +81%, and 300 rather than 246 task windows passed the threshold.</li>
+ </ul>
+
+ <h3>Every contact</h3>
+ <div class="controls"><label for="chBand">Band</label> <select id="chBand"><option>Alpha</option><option>Gamma</option><option>Delta</option></select></div>
+ <div id="channels" class="plot" aria-label="Change at every contact in three versions"></div>
+ <p class="small muted">Change from baseline to task at each contact, same logarithmic axis. Gaps in the notebook bars: channels it leaves out. *: interpolated contacts.</p>
+</div>
+
+<div class="panel">
+ <h2>How strongly to filter before ICA</h2>
+ <p>ICA works better on high-pass-filtered data, and the filter is then applied back to the unfiltered recording. Klug and Gramann (2021) compared settings on 16 to 157 channels: a cutoff of 0.5 Hz was acceptable for stationary recordings with 64 channels, more channels or more movement called for 1–2 Hz, and 1 Hz was a safe default. They stress that a filter should be described by its <strong>half-amplitude (−6 dB) cutoff</strong>, not by the “passband edge” that many programs ask for. MNE’s <code>filter(1, 100)</code>, which we used, has its −6 dB point at 0.5 Hz. For free viewing with many eye movements, 1–1.5 Hz worked best (Dimigen, 2020), so we repeated the whole cleaning with cutoffs of 1.0 and 1.5 Hz.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="ICA filter comparison"><table id="filterTable"><caption>The cleaning repeated with three high-pass cutoffs on the ICA training copy</caption>
+  <thead><tr><th>Measure</th><th class="num">0.5 Hz (used)</th><th class="num">1.0 Hz</th><th class="num">1.5 Hz</th></tr></thead><tbody></tbody></table></div>
+ <p>The conclusions held at every setting, and ICLabel labeled the main eye component brain every time. The higher cutoffs left more gamma at the low frontal sites, consistent with Klug and Gramann’s finding that fewer channels need lower cutoffs.</p>
+</div>
+
+<div class="panel">
+ <h2>Did the contacts stay contacts?</h2>
+ <div id="identity" class="plot" aria-label="Share of each contact's variance kept after cleaning"></div>
+ <p class="small muted">Share of each contact’s 1–30 Hz variance in the baseline that remains after ICA cleaning. Red: under 40%. Gray *: interpolated. Hover for the correlation with the uncleaned channel.</p>
+ <p>Central and parietal contacts kept 70% (CP4) to 92% (C3) of their variance and correlate r = 0.89 to 0.97 with their uncleaned versions: they are still themselves. Fp1 and Fp2 kept only 4% and 7%, M1 13% and FT11 21%, because most of their signal was eye or muscle; they can be analyzed again, but what is left is small. ICA did not blur neighbors together (mean alpha-band correlation with the three nearest contacts 0.73 before and after); the Laplacian lowered it to 0.46, making each contact more local.</p>
+</div>
+
+<div class="panel">
+ <h2>What this means for the demo task</h2>
+ <p>The baseline was a fixation cross; the task was scrolling social media on a phone, recorded after the baseline; the participant talked during both. Reading each result with that in mind:</p>
+ <ul>
+  <li><strong>Alpha down (brain).</strong> Both conditions had the eyes open, so the drop is not eyes closed against eyes open. Going from a still cross to a moving, attention-grabbing feed is the classic condition for posterior alpha to fall.</li>
+  <li><strong>Delta at the low front (mostly eyes).</strong> Reading and scanning a feed means a steady stream of eye movements. Talking also moves the tongue and jaw, which produces slow potentials and muscle activity near the low frontal and temporal contacts, so part of what remains after cleaning may be speech. Either way it is not brain activity.</li>
+  <li><strong>Theta at the back (uncertain, not the eyes).</strong> Posterior theta rose by +112% even after the eye components were removed. One candidate is the visual brain response to each new fixation, the lambda response (Dimigen et al., 2011, not read in full), which repeats several times a second while scanning. Another is jaw movement at the rate of syllables (about 4–8 per second), if the participant talked more while scrolling. Drowsiness is unlikely in an engaged, talking participant.</li>
+  <li><strong>Beta and gamma at the edge and back (muscle).</strong> Talking engages the jaw and temple muscles under F11, F12, FT11, FT12 and the temporal sites, in both conditions; using a phone usually means holding the head bent forward, which keeps the neck muscles under O1 and Oz working. That is the most likely source of the posterior gamma that survives every cleaning step.</li>
+  <li><strong>Time.</strong> The task came after the baseline, so anything that drifts with time (gel spreading, as the F11–FT11 bridge shows, electrodes settling, fatigue) changes along with the condition. A second rest after the task would show how much.</li>
+ </ul>
+ <p>For the student recordings: ask the participant not to talk during recording blocks and log any talking; record the rest with the same screen and posture as the task where you can; and record the second rest.</p>
+</div>
+
+<div class="panel">
+ <h2>Do it on your own recordings</h2>
+ <p>The whole cleaning is one Python script: <a href="eeg_denoise.py" download><code>eeg_denoise.py</code></a>. Put it anywhere, install the packages it needs, and give it the folder that holds your two <code>.cdt</code> files (each with its <code>.cdt.dpa</code>):</p>
+ <pre><code>pip install mne mne-icalabel onnxruntime python-picard pyprep meegkit scipy pandas
+python eeg_denoise.py path/to/folder</code></pre>
+ <p>It expects the baseline as <code>test2.cdt</code> and the task as <code>test3.cdt</code>; for your files, change the two names near the top. Then change, and write down, the contacts to interpolate (from its printed PREP and bridge checks). It writes cleaned files and a table of components to <code>eeg_denoise_out/</code>. The thresholds for the eye and muscle checks were set for this demonstration: fix yours <em>before</em> you look at band power, and report the contacts interpolated, the components removed and the variance they carried, and the windows kept. Running ICA takes a few minutes per pair of files.</p>
+ <p class="small muted">Full write-up with the literature review: the instructor’s EEG demo reports (Advanced). Analyses run with MNE-Python 1.13 (Gramfort et al., 2013), mne-icalabel 0.10, python-picard 0.8 (Ablin et al., 2018), pyprep 0.10 and meegkit 0.2.</p>
+</div>
+
+<div class="panel">
+ <h2>References</h2>
+ <ul class="small">
+  <li>Ablin P, Cardoso J-F, Gramfort A (2018). Faster independent component analysis by preconditioning with Hessian approximations. <em>IEEE Transactions on Signal Processing</em> 66:4040–4049. <a href="https://doi.org/10.1109/TSP.2018.2844203">doi:10.1109/TSP.2018.2844203</a></li>
+  <li>Alschuler DM, Tenke CE, Bruder GE, Kayser J (2014). Identifying electrode bridging from electrical distance distributions. <em>Clinical Neurophysiology</em> 125:484–490. <a href="https://doi.org/10.1016/j.clinph.2013.08.024">doi:10.1016/j.clinph.2013.08.024</a> (not read in full)</li>
+  <li>Bigdely-Shamlo N, Mullen T, Kothe C, Su K-M, Robbins KA (2015). The PREP pipeline: standardized preprocessing for large-scale EEG analysis. <em>Frontiers in Neuroinformatics</em> 9:16. <a href="https://doi.org/10.3389/fninf.2015.00016">doi:10.3389/fninf.2015.00016</a></li>
+  <li>Delorme A (2023). EEG is better left alone. <em>Scientific Reports</em> 13:2372. <a href="https://doi.org/10.1038/s41598-023-27528-0">doi:10.1038/s41598-023-27528-0</a></li>
+  <li>Dimigen O, Sommer W, Hohlfeld A, Jacobs AM, Kliegl R (2011). Coregistration of eye movements and EEG in natural reading: analyses and review. <em>Journal of Experimental Psychology: General</em> 140:552–572. <a href="https://doi.org/10.1037/a0023885">doi:10.1037/a0023885</a> (not read in full)</li>
+  <li>Dimigen O (2020). Optimizing the ICA-based removal of ocular EEG artifacts from free viewing experiments. <em>NeuroImage</em> 207:116117. <a href="https://doi.org/10.1016/j.neuroimage.2019.116117">doi:10.1016/j.neuroimage.2019.116117</a></li>
+  <li>Fitzgibbon SP, Lewis TW, Powers DMW, et al. (2013). Surface Laplacian of central scalp electrical signals is insensitive to muscle contamination. <em>IEEE Transactions on Biomedical Engineering</em> 60:4–9. <a href="https://doi.org/10.1109/TBME.2012.2195662">doi:10.1109/TBME.2012.2195662</a></li>
+  <li>Gramfort A, Luessi M, Larson E, et al. (2013). MEG and EEG data analysis with MNE-Python. <em>Frontiers in Neuroscience</em> 7:267. <a href="https://doi.org/10.3389/fnins.2013.00267">doi:10.3389/fnins.2013.00267</a></li>
+  <li>Klug M, Gramann K (2021). Identifying key factors for improving ICA-based decomposition of EEG data in mobile and stationary experiments. <em>European Journal of Neuroscience</em> 54:8406–8420. <a href="https://doi.org/10.1111/ejn.14992">doi:10.1111/ejn.14992</a></li>
+  <li>Klug M, Kloosterman NA (2022). Zapline-plus: a Zapline extension for automatic and adaptive removal of frequency-specific noise artifacts in M/EEG. <em>Human Brain Mapping</em> 43:2743–2758. <a href="https://doi.org/10.1002/hbm.25832">doi:10.1002/hbm.25832</a></li>
+  <li>Pion-Tonachini L, Kreutz-Delgado K, Makeig S (2019). ICLabel: an automated electroencephalographic independent component classifier, dataset, and website. <em>NeuroImage</em> 198:181–197. <a href="https://doi.org/10.1016/j.neuroimage.2019.05.026">doi:10.1016/j.neuroimage.2019.05.026</a></li>
+  <li>Pope KJ, Lewis TW, Fitzgibbon SP, et al. (2022). Managing electromyogram contamination in scalp recordings. <em>Brain and Behavior</em> 12:e2721. <a href="https://doi.org/10.1002/brb3.2721">doi:10.1002/brb3.2721</a></li>
+ </ul>
+ <p class="small muted">Papers marked “not read in full” were read only as abstracts.</p>
+</div>
+</main>
+<script type="module" src="../../assets/js/eeg-denoising.js"></script>
+</body>
+</html>

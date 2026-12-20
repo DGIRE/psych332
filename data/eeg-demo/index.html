@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EEG demo data analysis · PSYCH 332</title>
-  <meta name="description" content="Two 10-minute recordings from the lab’s 32-channel EEG system, one at rest and one during a task, analyzed step by step: cleaning, spectra, band power and scalp maps.">
+  <meta name="description" content="Two 10-minute recordings from the lab’s 32-channel EEG system, one looking at a fixation cross and one scrolling social media on a phone, analyzed step by step: cleaning, spectra, band power and scalp maps.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -21,15 +21,17 @@
 <main id="main">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
 <h1>EEG demo data analysis</h1>
-<p class="lede">Two 10-minute recordings from the lab’s 32-channel EEG system, one at rest and one during a task, analyzed step by step: cleaning, spectra, band power and scalp maps.</p>
+<p class="lede">Two 10-minute recordings from the lab’s 32-channel EEG system, one looking at a fixation cross and one scrolling social media on a phone, analyzed step by step: cleaning, spectra, band power and scalp maps.</p>
 
 <div class="panel">
  <h2>The recordings</h2>
  <p>Both files were recorded from one person with the course’s Compumedics Neuroscan amplifier and a 32-channel cap, in Curry 8, at 1,000 samples per second. Each holds 32 scalp channels, four extra channels (VEOG, HEOG, EKG, EMG) and a trigger channel; neither has event markers.</p>
  <div class="table-wrap" tabindex="0" role="region" aria-label="The two recordings"><table><caption>The two recordings</caption>
   <thead><tr><th>File</th><th>Condition</th><th class="num">Length</th><th class="num">2-s windows</th></tr></thead>
-  <tbody><tr><td><code>tests/test2.cdt</code></td><td>Baseline (rest)</td><td class="num">611.9 s</td><td class="num">305</td></tr>
-  <tr><td><code>tests/test3.cdt</code></td><td>Experiment (a task)</td><td class="num">628.7 s</td><td class="num">314</td></tr></tbody></table></div>
+  <tbody><tr><td><code>tests/test2.cdt</code></td><td>Baseline: eyes open on a fixation cross (recorded first)</td><td class="num">611.9 s</td><td class="num">305</td></tr>
+  <tr><td><code>tests/test3.cdt</code></td><td>Experiment: scrolling social media feeds on an iPhone (recorded second)</td><td class="num">628.7 s</td><td class="num">314</td></tr></tbody></table></div>
+ <p>The participant was engaged and talked during both recordings. Keep that in mind in Step 6: talking moves the jaw and tongue, and holding a phone usually means bending the head forward, and both add signals from outside the brain.</p>
+ <div class="callout info"><strong>Next step: remove the artifacts.</strong> This page follows the course notebook, which sets aside channels and windows. <a href="../eeg-denoising/">Denoising the EEG demo</a> removes eye and muscle activity with ICA while keeping every channel, finds gel bridges between contacts, and checks which of the readings in Step 6 survive.</div>
  <p><strong>Run it yourself.</strong> The recordings and the notebook <code>Baseline_vs_Experiment_EEG.ipynb</code> are in the <a href="https://drive.google.com/drive/folders/1FXzJBNwcWkGpUDzmcnjiBHdzHGl_RUjp?usp=drive_link">EEG demo folder on Google Drive</a>. Download the whole folder, keep the <code>tests/</code> subfolder next to the notebook, install the two Python packages it needs with <code>pip install mne curryreader</code>, and run the cells in order. Each <code>.cdt</code> file needs its <code>.cdt.dpa</code> header file beside it, with the same name.</p>
  <p class="small muted">This page runs the notebook’s steps in your browser on values precomputed with the same MNE code (per-window spectra and peak-to-peak swings for every channel). At the default settings its numbers match the notebook’s table exactly; the slider below lets you see what changes when you clean the data differently.</p>
  <p class="status" id="status" role="status">Loading the demo data…</p>
@@ -49,7 +51,7 @@
  <div id="trace" class="plot" aria-label="EEG traces, 30 to 42 seconds of the experiment recording"></div>
  <p class="small muted">Vertical spacing 200 µV per channel. Gray traces: channels the analysis leaves out. Red bands: 2-s windows dropped at the default threshold (labeled with the channel that swung most).</p>
  <ul>
-  <li><strong>Raw.</strong> Each channel drifts slowly (sweat, electrodes settling into the gel). Cz is nearly flat: it shows only what differs between Cz and the recording reference, so it probably sits close to that reference.</li>
+  <li><strong>Raw.</strong> Each channel drifts slowly (sweat, electrodes settling into the gel). Cz is nearly flat: it shows only what differs between Cz and the recording reference, so it probably sits close to that reference. It is also joined by gel to its neighbor CPz, so the two carry almost no signal of their own (see <a href="../eeg-denoising/">Denoising the EEG demo</a>, Step 2).</li>
   <li><strong>High-pass 0.5 Hz.</strong> The drift is gone; the brain rhythms (1–45 Hz) are untouched. Fp1, just above the eye, still shows large slow blinks, and T7 is noisy: in this recording 76% of its 2-s windows swing more than 150 µV.</li>
   <li><strong>Average reference.</strong> Each channel minus the mean of the 27 channels kept. Whatever all channels share, including activity at the reference electrode, cancels, so Cz now shows its own signal. A noisy channel left in would leak into every channel through that mean, which is why Fp1, Fp2, T7 and the mastoids M1 and M2 are removed <em>before</em> re-referencing.</li>
  </ul>
@@ -103,11 +105,11 @@
  <h2>Step 6: Reading the maps: brain, eyes or muscles?</h2>
  <div class="grid-2">
   <div><ul>
-   <li><strong>Alpha down</strong>, most over the center and back of the head: the usual sign of an engaged, alert brain. Here the largest drops are at CP3, P3 and P4 (about −50%).</li>
-   <li><strong>Theta up at the frontal midline</strong> (Fz, FCz) often goes with mental effort. Here theta rises much more over the back of the head (O1, Oz, O2: +105 to +150%) than at Fz (+31%), which is not that pattern; part of it may be the slowed alpha peak spilling below 8 Hz. Check the raw traces at those sites.</li>
+   <li><strong>Alpha down</strong>, most over the center and back of the head: the usual sign of an engaged, alert brain. Both recordings had the eyes open, so here it reflects going from a still fixation cross to a moving, attention-grabbing feed. The largest drops are at CP3, P3 and P4 (about −50%).</li>
+   <li><strong>Theta up at the frontal midline</strong> (Fz, FCz) often goes with mental effort. Here theta rises much more over the back of the head (O1, Oz, O2: +105 to +150%) than at Fz (+31%), which is not that pattern; part of it may be the slowed alpha peak spilling below 8 Hz. It stays after the eye components are removed, so it is not eye artifact; brain responses to each new fixation while scanning the feed, or jaw movement while talking, are candidates.</li>
    <li><strong>Beta up</strong> can mean alertness, but muscle also adds beta.</li>
-   <li><strong>Gamma up at the edge sites</strong> (F11, F12, FT11, FT12, the temporal and occipital sites) is muscle: jaw, temples, forehead and neck. Here FT11 (+329%), F11 (+303%), P7 (+262%) and O1 (+802%) lead.</li>
-   <li><strong>Delta up at F11, F12, FT11 and FT12</strong>, the low frontal sites closest to the eyes, is eye movement. Here those four rise by 123–239%.</li>
+   <li><strong>Gamma up at the edge sites</strong> (F11, F12, FT11, FT12, the temporal and occipital sites) is muscle: jaw, temples, forehead and neck. Here FT11 (+329%), F11 (+303%), P7 (+262%) and O1 (+802%) lead. Talking works the jaw and temple muscles, and a head bent over a phone works the neck muscles under O1 and Oz.</li>
+   <li><strong>Delta up at F11, F12, FT11 and FT12</strong>, the low frontal sites closest to the eyes, is eye movement: reading and scanning a feed means many eye movements. Here those four rise by 123–239%. Talking can add slow tongue and jaw potentials at the same sites.</li>
    <li><strong>The same change everywhere</strong> can be an electrode-contact or gel effect rather than the brain.</li>
   </ul></div>
   <div><div class="table-wrap" tabindex="0" role="region" aria-label="Edge versus midline"><table id="edge"><caption>Change (%), edge sites against midline sites</caption>
@@ -122,15 +124,17 @@
   <thead><tr><th>Band and sites</th><th>Change, rest to task</th><th>Evidence</th><th>Reading</th></tr></thead>
   <tbody>
    <tr><td><strong>Alpha</strong>, back of the head (O1, Oz, O2, P3, Pz, P4)</td><td class="num">−38%</td><td>The drop is in upper alpha (10–13 Hz: −51%; 8–10 Hz: −4%), and the peak slows from 10.5 to 9 Hz. Also −31% at the midline. Alpha power is about the same in kept and rejected windows (median 13.2 against 14.1 µV²), and across windows it is only weakly related to gamma at the same sites (ρ = 0.17).</td><td>Brain: the most informative change</td></tr>
-   <tr><td><strong>Theta</strong>, Fz and FCz</td><td class="num">+29%</td><td>Small, at the frontal midline, where load-related theta is expected. At the back of the head theta rises more (4–6 Hz: +121%), which is not the frontal-midline pattern.</td><td>Possibly brain at Fz; uncertain at the back</td></tr>
+   <tr><td><strong>Theta</strong>, Fz and FCz</td><td class="num">+29%</td><td>Small, at the frontal midline, where theta rises with mental effort. At the back of the head theta rises more (4–6 Hz: +121%), which is not the frontal-midline pattern, and it stays after the eye components are removed.</td><td>Possibly brain at Fz; uncertain at the back, but not the eyes</td></tr>
    <tr><td><strong>Delta</strong>, low front (F11, F12, FT11, FT12)</td><td class="num">+160%</td><td>Low-frequency power on the horizontal eye channel was 4.4 times higher in the task (38.7 against 168.4 µV², 1–4 Hz). Across the task’s 314 windows, delta at these sites rose and fell with HEOG delta (Spearman ρ = 0.78) and VEOG delta (ρ = 0.51).</td><td>Eyes</td></tr>
    <tr><td><strong>Beta and gamma</strong>, back of the head and edge sites</td><td class="num">gamma +114% to +307%</td><td>The task ÷ rest ratio at the back of the head grows with frequency, from ×1.2 at 16 Hz to ×5.6 at 44 Hz, against ×1.8 at 44 Hz at the midline. The 20–45 Hz slope flattens from −3.3 to −1.5 at the back of the head and from −2.1 to −0.8 at the low front, but only from −4.2 to −3.6 at the midline. Rejected windows carry 3.8 times the gamma of kept windows at T8, P7 and P8 (median 18.6 against 4.9 µV²). High frequencies also rose 4–5 times on both eye channels (VEOG 45–150 Hz: 28 against 136 µV²), which sit on facial muscles.</td><td>Muscle</td></tr>
   </tbody></table></div>
+ <p><strong>Checked by removing the artifacts.</strong> On the <a href="../eeg-denoising/">Denoising the EEG demo</a> page, ICA removes eye and muscle components while keeping every channel. Alpha holds (back of the head −41%), the frontal delta increase shrinks to +73% and no longer follows the eye channel (ρ = 0.35), and gamma at the back of the head stays at +241%: still muscle.</p>
  <p class="small muted">The file’s EMG channel tracked edge gamma only weakly across windows (ρ ≈ 0.1); where that electrode was placed is not recorded in the file, so it is not used as evidence here.</p>
  <h3>What one pair of recordings can and cannot say</h3>
  <ul>
   <li>This is one person, with one recording per condition. It shows what the methods do; it cannot show what people in general do.</li>
-  <li>If the experiment was recorded after the baseline, time, tiredness and drying gel change along with the condition.</li>
+  <li>The experiment was recorded after the baseline, so anything that changes with time (gel drying or spreading between contacts, electrodes settling, tiredness) changes along with the condition. A second rest at the end would show how much.</li>
+  <li>The participant talked during both recordings. Talking adds muscle activity and slow jaw and tongue potentials, mostly at the edge sites; if there was more talking in one condition, part of the difference is talking.</li>
   <li>Neighboring windows are not independent, so 278 and 246 windows are not 524 observations: do not run a t-test across windows. For statistics, use one value per participant (class data) or per block.</li>
  </ul>
 </div>
@@ -142,6 +146,7 @@
   <li>Copy the notebook and set <code>BASELINE_FILE</code> and <code>EXPERIMENT_FILE</code> to your rest and task files.</li>
   <li>Plot the raw data first (<code>raw.plot()</code>) and decide which channels to leave out, and why, <em>before</em> you look at any band power. Write the reasons in your log.</li>
   <li>Choose the rejection threshold before you look at the results, and report how many windows each condition kept.</li>
+  <li>Optional, for a cleaner result: remove eye and muscle components with ICA as on <a href="../eeg-denoising/">Denoising the EEG demo</a>, which has a script you can run on your files. Report what you removed.</li>
   <li>For Part B of the <a href="../../reports/module-2/">Module 2 report</a>: the spectrum, the band-power table and the scalp maps, read with Step 6 in mind.</li>
  </ol>
 </div>

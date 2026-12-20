@@ -2,6 +2,15 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Denoising the EEG demo; demo task described — 19 December 2026
+
+- New page **Denoising the EEG demo** (`data/eeg-denoising/`): the two demo recordings cleaned with current best practice while every channel keeps its identity: Zapline line-noise removal, PREP bad-channel criteria and an electrical-distance check for gel bridges (F12–FT12 and Cz–CPz in both files, F11–FT11 in the task), interpolation of T7, Cz and CPz, extended-infomax ICA with ICLabel plus eye-channel and spectral-slope checks (ICLabel labeled the main horizontal-eye component brain), and a surface Laplacian. Interactive charts compare four versions of the analysis, spectra before and after, every contact, the ICA high-pass cutoff (0.5, 1.0, 1.5 Hz) and the variance each contact keeps. Runs on `data/eeg-denoising/eeg_denoising.json`; the whole cleaning is a downloadable script, `data/eeg-denoising/eeg_denoise.py`. New widget `assets/js/eeg-denoising.js`.
+- **EEG demo data analysis**: the recordings are now described (baseline: eyes open on a fixation cross, recorded first; experiment: scrolling social media feeds on an iPhone, recorded second; the participant talked during both), with what that means for alpha, delta, theta and gamma in Step 6, the Cz–CPz bridge in Step 1, the denoised results, and an optional cleaning step in Step 7.
+- Lesson 9 (Step 2): removing sources rather than contacts with ICA, and why interpolation is a last resort; Step 4: gamma that survives ICA. Lesson 10 (Step 4): what the demo’s design (fixed order, different screen and posture, talking) teaches about rests, counterbalancing and silence during blocks.
+- Tutorial **Signal processing**, Brain rhythm or artifact?: new rows for talking and gel bridges; link to the denoised results.
+- Recording EEG with the lab system: gel bridges, no talking during blocks, phone or tablet at eye level, rest with the same screen and posture. Labs 8 and 9 and Part B of the Module 2 report point to the denoising page (optional cleaning, reported).
+- Data index, search and the URL list updated.
+
 ## Brain rhythms against eye and muscle artifacts — 18 December 2026
 
 - New shared widget `assets/js/eeg-artifact-sim.js`: synthetic scalp-EEG spectra (1/f background, alpha and theta peaks) with sliders for mental load, muscle tension and eye movements and a 60 Hz mains switch, at four sites (midline, back of the head, temple, near the eyes). It shows the spectra with the five course bands shaded and labeled, the task ÷ rest ratio by frequency, the change in every band at every site, and a plain-language reading of each fingerprint.
