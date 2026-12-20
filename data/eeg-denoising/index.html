@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Denoising the EEG demo · PSYCH 332</title>
-  <meta name="description" content="The two EEG demo recordings cleaned with current best practice: line noise, broken and gel-bridged contacts, eye and muscle activity removed, while every channel still stands for its own contact.">
+  <meta name="description" content="The two EEG demo recordings cleaned with current best practice: line noise, broken and gel-bridged contacts, eye and muscle activity removed, while every channel still stands for its own contact; how the surface Laplacian uses the space structure of the recording; and Colab notebooks for your own recordings.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <script type="module" src="../../assets/js/site.js"></script>
@@ -45,7 +45,7 @@
   <li><strong>Find broken and bridged contacts.</strong> The PREP criteria flag contacts that are flat, noisy or unlike their neighbors (Bigdely-Shamlo et al., 2015); an electrical-distance check finds pairs joined by gel. Interpolate only what is broken.<span class="keeps">Interpolated contacts lose their identity: flag them in every figure and table.</span></li>
   <li><strong>Re-reference to the average of the good contacts.</strong> This is also the reference that the ICA classifier ICLabel expects (Pion-Tonachini et al., 2019).<span class="keeps">Each channel becomes “this contact minus the mean”.</span></li>
   <li><strong>ICA: separate, remove, project back.</strong> Independent component analysis splits the recording into components with fixed scalp patterns. Eye, muscle and other non-brain components are removed, and the rest is projected back onto the original channels (Dimigen, 2020). Check the automatic labels against the eye channels and the spectra.<span class="keeps">All channels kept, rebuilt without the removed components.</span></li>
-  <li><strong>Windows, then (optionally) a surface Laplacian.</strong> Drop the windows that still swing too much, at a threshold chosen in advance. For beta and gamma, a spline surface Laplacian at the central contacts suppresses muscle activity from farther away (Fitzgibbon et al., 2013; Pope et al., 2022).<span class="keeps">Laplacian: sharper, more local contacts; unreliable at the edge of a 32-contact cap.</span></li>
+  <li><strong>Windows, then (optionally) a surface Laplacian.</strong> Drop the windows that still swing too much, at a threshold chosen in advance. For beta and gamma, a spline surface Laplacian at the central contacts suppresses muscle activity from farther away (Fitzgibbon et al., 2013; Pope et al., 2022).See <a href="#laplacian">Step 5</a> for how it works.<span class="keeps">Laplacian: sharper, more local contacts; unreliable at the edge of a 32-contact cap.</span></li>
  </ol>
  <p class="small muted">More cleaning is not always better: for event-related potentials, extra steps beyond high-pass filtering and bad-channel interpolation often added nothing (Delorme, 2023). Report every step and what it removed.</p>
 </div>
@@ -108,6 +108,79 @@
  <p class="small muted">Change from baseline to task at each contact, same logarithmic axis. Gaps in the notebook bars: channels it leaves out. *: interpolated contacts.</p>
 </div>
 
+<div class="panel" id="laplacian">
+ <h2>Step 5: The surface Laplacian: keep what the neighbors cannot predict</h2>
+ <p>ICA separates noise from brain activity by its <em>time course</em>. The surface Laplacian separates them by their <em>layout across the scalp</em>. It follows the idea that runs through the course’s <a href="../../lessons/space-and-time/">space and time</a> lesson: neighboring samples of a recording, and neighboring contacts on the scalp, are not independent. That structure misleads ordinary statistics, but it can also be used. In time, a high-pass filter removes what changes slowly from one sample to the next. In space, the Laplacian removes what changes slowly from one contact to the next.</p>
+
+ <h3>The structure it expects</h3>
+ <ul>
+  <li><strong>Distant sources are smooth across the scalp.</strong> Skull and scalp spread the field of every source over many centimeters (volume conduction). A deep, distant or widespread source reaches neighboring contacts with almost the same size and sign, so their signals are near-copies. Muscle several contacts away is one such source.</li>
+  <li><strong>The reference is perfectly flat.</strong> Whatever the reference picks up is subtracted from every channel equally.</li>
+  <li><strong>Local cortex is sharp.</strong> A patch of cortex under a contact produces a field that changes over a few centimeters, so it differs from one contact to the next. On our cap, neighboring contacts are about 3–4 cm apart.</li>
+ </ul>
+ <p>So the part of a contact’s signal that its neighbors can predict is mostly shared: distant sources and the reference. The part they cannot predict is mostly local. The Laplacian is a <strong>spatial high-pass filter</strong> that keeps the second part.</p>
+
+ <h3>What it computes</h3>
+ <div class="grid-2">
+  <div>
+   <p>In its simplest form, the Laplacian at a contact is <strong>the potential there minus the average of its neighbors</strong>. Along a line of contacts it is <em>V</em><sub>i</sub> − ½(<em>V</em><sub>i−1</sub> + <em>V</em><sub>i+1</sub>); on the scalp, the center minus the mean of its four nearest neighbors (Kayser and Tenke, 2015). This is the curvature of the potential map: its negative second spatial derivative, which is proportional to the current flowing into or out of the scalp under the contact. That is why it is also called <strong>current source density (CSD)</strong>.</p>
+   <p>A constant has no curvature, so the reference disappears exactly: the Laplacian is <strong>reference-free</strong>. A broad bump has little curvature and mostly disappears; a narrow peak has a lot and stays. The version used here, and in the notebooks, fits a smooth spherical spline through all contacts and takes its curvature (Perrin et al., 1989), so every contact contributes and contacts at the edge get a value by extrapolation. MNE’s default spline (stiffness <em>m</em> = 4) is the stiffer kind that kept topographies best when a 72-contact cap was reduced to 31 contacts (Kayser and Tenke, 2015).</p>
+  </div>
+  <div>
+   <svg viewBox="0 0 320 250" role="img" aria-labelledby="lapSvgT lapSvgD" style="width:100%;max-width:360px;display:block;margin:0 auto">
+    <title id="lapSvgT">The nearest-neighbor Laplacian</title>
+    <desc id="lapSvgD">A contact in the center with four neighbors. The Laplacian is the center's potential minus one quarter of each neighbor's potential.</desc>
+    <g stroke="rgba(255,255,255,0.25)" stroke-width="1.5"><line x1="160" y1="125" x2="160" y2="40"/><line x1="160" y1="125" x2="160" y2="210"/><line x1="160" y1="125" x2="75" y2="125"/><line x1="160" y1="125" x2="245" y2="125"/></g>
+    <g fill="#5fb6ff"><circle cx="160" cy="40" r="20"/><circle cx="160" cy="210" r="20"/><circle cx="75" cy="125" r="20"/><circle cx="245" cy="125" r="20"/></g>
+    <circle cx="160" cy="125" r="26" fill="#f2c14e"/>
+    <g font-size="15" font-weight="700" text-anchor="middle" fill="#0f1d2d"><text x="160" y="131">+1</text><text x="160" y="45">−¼</text><text x="160" y="215">−¼</text><text x="75" y="130">−¼</text><text x="245" y="130">−¼</text></g>
+    <g font-size="12" fill="#dbe7f3" text-anchor="middle"><text x="160" y="12">neighbors share distant sources</text><text x="160" y="246">and the reference: subtracted</text><text x="292" y="160">local:</text><text x="292" y="175">kept</text></g>
+   </svg>
+  </div>
+ </div>
+
+ <div class="controls" role="group" aria-label="Sources in the simulation">
+  <label><input type="checkbox" id="lsLocal" checked> Local brain source</label>
+  <label><input type="checkbox" id="lsBroad" checked> Distant source</label>
+  <label for="lsWidth">its spread</label> <input type="range" id="lsWidth" min="2" max="8" step="0.5" value="4"> <span id="lsWidthL"></span>
+  <label><input type="checkbox" id="lsRef" checked> Reference</label>
+  <label><input type="checkbox" id="lsMus"> Muscle under one contact</label>
+ </div>
+ <div id="lapSim" class="plot" aria-label="Simulated potentials along a line of contacts and their Laplacian"></div>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Size of each source before and after the Laplacian"><table id="lapSimTable"><caption>Size of each source relative to the local brain source (simulation)</caption>
+  <thead><tr><th>Source</th><th class="num">Potential</th><th class="num">After the Laplacian</th></tr></thead><tbody></tbody></table></div>
+ <p class="small muted">Simulated data. Top: the potential at 15 contacts in a line, front to back, made of the sources ticked above (thin lines) and their sum (dots). Bottom: the Laplacian of the sum at each contact, <em>V</em><sub>i</sub> − ½(<em>V</em><sub>i−1</sub> + <em>V</em><sub>i+1</sub>): yellow where a contact stands above its neighbors’ average, purple where it sits below. The two end contacts have a neighbor on one side only, so they get no value here. Spread the distant source and it fades from the Laplacian; the reference vanishes at any setting; muscle under a contact survives, because it is local too.</p>
+
+ <h3>In the demo data: how much of each contact do its neighbors predict?</h3>
+ <p>Each good contact of the cleaned recordings was predicted from all the other contacts by spherical-spline interpolation, leaving it out, and the share of its signal they predict (R²) was measured in each band. High values mean the signal is shared, which the Laplacian removes; low values mean it is local, which the Laplacian keeps.</p>
+ <div class="controls"><label for="lrBand">Band</label> <select id="lrBand"><option>Delta</option><option>Theta</option><option selected>Alpha</option><option>Beta</option><option>Gamma</option></select>
+  <label for="lrCond">Recording</label> <select id="lrCond"><option value="test2">Baseline</option><option value="test3">Phone task</option></select></div>
+ <div id="lapR2" class="plot" aria-label="Share of each contact's signal predicted by its neighbors"></div>
+ <p class="small muted">Cleaned recordings, average reference, kept 2-s windows; T7, Cz and CPz (interpolated) left out. Values below −0.5 are drawn at −0.5: the neighbors’ prediction is worse than predicting zero.</p>
+ <ul>
+  <li><strong>Alpha is mostly shared.</strong> At a typical contact the neighbors predict about 93% of the alpha signal in the baseline. Alpha comes from large patches of cortex and spreads widely, so after the Laplacian much of the alpha at any one contact is assigned elsewhere, and what remains is more focal.</li>
+  <li><strong>Gamma is more local, at the edge most of all.</strong> The neighbors predict a median of 72% of gamma in the baseline, but almost none of it at T8, F11, M1 and Fp1. Those are the places where muscle under the contact, and contacts with neighbors on one side only, put signal that nothing nearby shares. The Laplacian keeps that signal; it cannot tell local muscle from local brain.</li>
+  <li><strong>A bridge looks like a perfect neighbor.</strong> FT12 is predicted almost completely in every band because its bridged partner F12 carries a copy of it. Bridged and interpolated contacts have no signal of their own for the Laplacian to keep; leave them out.</li>
+ </ul>
+
+ <h3>In the demo data: coupling against distance</h3>
+ <p>If neighbors share signal through volume conduction, measures of coupling between two contacts should be high for close pairs whatever the brain is doing. The Laplacian should remove most of that.</p>
+ <div class="controls"><label for="lcMeas">Measure</label> <select id="lcMeas"><option value="coh">Coherence</option><option value="aec">Amplitude-envelope correlation</option></select></div>
+ <div id="lapCoh" class="plot" aria-label="Alpha coupling between contact pairs against their distance, average reference and Laplacian"></div>
+ <p class="small muted">Alpha band (8–13 Hz), baseline, every pair of 27 contacts (interpolated contacts, Fp1, Fp2 and the bridged pairs left out). Lines: medians in 2-cm bins. Hover for the pair.</p>
+ <p>With the average reference, alpha coherence is about 0.80 for pairs under 5 cm apart, falls to about 0.26 at 10–15 cm, and then <em>rises</em> again to about 0.49 for the most distant pairs: over all pairs it does not fall with distance (ρ = −0.01). That rise is the shared reference: contacts on opposite sides of the head see the same large fields with opposite signs. After the Laplacian, coherence falls steadily with distance (ρ = −0.44), from 0.59 for close pairs to 0.14 for the most distant ones. Amplitude-envelope correlation behaves the same way.</p>
+
+ <h3>What it changed, and what it cannot do</h3>
+ <p>On the demo recordings the Laplacian made each contact more its own: the mean alpha-band correlation of a contact with its three nearest neighbors fell from 0.73 to 0.46. Central alpha became larger and more focal (−42% to −50%), and central gamma fell from +50% to +23%, consistent with muscle activity from farther away being removed (Fitzgibbon et al., 2013). Posterior gamma rose from +241% to +309%, because muscle under the back of the head is local to those contacts.</p>
+ <ul>
+  <li><strong>Muscle or a bad contact under the electrode stays.</strong> Locality is all the Laplacian can test.</li>
+  <li><strong>It also removes broad brain activity.</strong> Deep and widespread generators are smooth across the scalp, so they are attenuated along with the noise: the Laplacian favors patches of cortex a few centimeters across, while the raw potential favors much larger ones (Kayser and Tenke, 2015). It also amplifies noise that is sharp across the scalp. Raw potentials and Laplacians are complementary views (Vinck et al., 2011): report both.</li>
+  <li><strong>Edges and cap density.</strong> Contacts at the edge of the cap have neighbors on one side only; their values are extrapolations. Dense caps (64 or more contacts, under 2 cm apart) are preferred (Kayser and Tenke, 2015); with 32 contacts, read the Laplacian mainly at central contacts.</li>
+  <li><strong>Positions matter.</strong> The spline needs each contact’s position. We use a standard template, not measured positions.</li>
+ </ul>
+ <div class="callout info"><strong>On your recordings:</strong> Notebook 1 below saves a Laplacian version of your cleaned data, and Notebook 2 compares it with the average reference, runs the neighbor-prediction and distance checks above, and shows where the two views disagree.</div>
+</div>
+
 <div class="panel">
  <h2>How strongly to filter before ICA</h2>
  <p>ICA works better on high-pass-filtered data, and the filter is then applied back to the unfiltered recording. Klug and Gramann (2021) compared settings on 16 to 157 channels: a cutoff of 0.5 Hz was acceptable for stationary recordings with 64 channels, more channels or more movement called for 1–2 Hz, and 1 Hz was a safe default. They stress that a filter should be described by its <strong>half-amplitude (−6 dB) cutoff</strong>, not by the “passband edge” that many programs ask for. MNE’s <code>filter(1, 100)</code>, which we used, has its −6 dB point at 0.5 Hz. For free viewing with many eye movements, 1–1.5 Hz worked best (Dimigen, 2020), so we repeated the whole cleaning with cutoffs of 1.0 and 1.5 Hz.</p>
@@ -136,13 +209,34 @@
  <p>For the student recordings: ask the participant not to talk during recording blocks and log any talking; record the rest with the same screen and posture as the task where you can; and record the second rest.</p>
 </div>
 
-<div class="panel">
- <h2>Do it on your own recordings</h2>
- <p>The whole cleaning is one Python script: <a href="eeg_denoise.py" download><code>eeg_denoise.py</code></a>. Put it anywhere, install the packages it needs, and give it the folder that holds your two <code>.cdt</code> files (each with its <code>.cdt.dpa</code>):</p>
- <pre><code>pip install mne mne-icalabel onnxruntime python-picard pyprep meegkit scipy pandas
-python eeg_denoise.py path/to/folder</code></pre>
- <p>It expects the baseline as <code>test2.cdt</code> and the task as <code>test3.cdt</code>; for your files, change the two names near the top. Then change, and write down, the contacts to interpolate (from its printed PREP and bridge checks). It writes cleaned files and a table of components to <code>eeg_denoise_out/</code>. The thresholds for the eye and muscle checks were set for this demonstration: fix yours <em>before</em> you look at band power, and report the contacts interpolated, the components removed and the variance they carried, and the windows kept. Running ICA takes a few minutes per pair of files.</p>
- <p class="small muted">Full write-up with the literature review: the instructor’s EEG demo reports (Advanced). Analyses run with MNE-Python 1.13 (Gramfort et al., 2013), mne-icalabel 0.10, python-picard 0.8 (Ablin et al., 2018), pyprep 0.10 and meegkit 0.2.</p>
+<div class="panel" id="your-recordings">
+ <h2>Do it on your own recordings, in Google Colab</h2>
+ <p>Two notebooks run the whole analysis in <a href="https://colab.research.google.com/">Google Colab</a>, in your browser, with nothing to install on your computer. All you need is a Google account.</p>
+ <div class="card-grid">
+  <div class="card">
+   <h3>Notebook 1: Clean your recordings</h3>
+   <p class="small">Contact checks (PREP, near-flat contacts, gel bridges), line noise, interpolation, average reference, ICA with eye and muscle checks, and a surface-Laplacian version. About 10 minutes.</p>
+   <p><a class="button" href="https://colab.research.google.com/github/DGIRE/psych332/blob/main/data/eeg-denoising/notebooks/01_clean_eeg.ipynb" target="_blank" rel="noopener">Open in Colab</a> <a class="button secondary" href="notebooks/01_clean_eeg.ipynb" download>Download .ipynb</a></p>
+  </div>
+  <div class="card">
+   <h3>Notebook 2: Compare baseline and task</h3>
+   <p class="small">Band power by contact and group, average reference and Laplacian; the alpha peak separated from the 1/f background with a muscle check; the Laplacian’s space checks; alpha over time.</p>
+   <p><a class="button" href="https://colab.research.google.com/github/DGIRE/psych332/blob/main/data/eeg-denoising/notebooks/02_compare_conditions.ipynb" target="_blank" rel="noopener">Open in Colab</a> <a class="button secondary" href="notebooks/02_compare_conditions.ipynb" download>Download .ipynb</a></p>
+  </div>
+ </div>
+ <h3>Step by step</h3>
+ <ol>
+  <li><strong>Put your files in Google Drive.</strong> Make a folder, for example <code>MyDrive/PSYCH332/EEG</code>, and copy in your two recordings: each <code>.cdt</code> file <em>with its <code>.cdt.dpa</code> header beside it</em>, same name. To practice first, copy <code>test2</code> and <code>test3</code> (four files) from the <code>tests/</code> folder of the <a href="https://drive.google.com/drive/folders/1FXzJBNwcWkGpUDzmcnjiBHdzHGl_RUjp?usp=drive_link">EEG demo folder</a>.</li>
+  <li><strong>Open Notebook 1 in Colab</strong> with the button above, and choose <em>File › Save a copy in Drive</em>, so your settings and decisions are kept.</li>
+  <li><strong>Run the first cell</strong> (▶ or Shift+Enter). It installs MNE-Python and the other packages in about 2 minutes. If Colab asks to restart the session, restart and go on with the next cell.</li>
+  <li><strong>Fill in the settings form:</strong> the folder path (in the file browser on the left, right-click the folder › <em>Copy path</em>) and your two file names without <code>.cdt</code>. Set the eye and muscle thresholds now, before you see any results. When the next cell runs, allow Colab to open your Drive.</li>
+  <li><strong>Run the cells in order, and stop at the two <em>Decide</em> cells:</strong> which contacts to interpolate (from the contact checks), and which components to remove (from the component maps, spectra and eye-channel correlations). Write down your choices and reasons.</li>
+  <li><strong>Find the results in your Drive,</strong> in <code>eeg_clean_out/</code> inside your folder: the cleaned recordings (<code>*_clean_raw.fif</code>), their Laplacian versions (<code>*_clean_csd_raw.fif</code>), a table of components and <code>cleaning_summary.json</code>, which records every setting and decision.</li>
+  <li><strong>Open Notebook 2</strong>, save a copy, enter the same folder and names, and run all cells. Its figures and tables go to <code>eeg_clean_out/figures/</code>.</li>
+ </ol>
+ <p class="small muted">The free Colab runtime is enough; no GPU is needed. A session that sits idle for a while is closed, but everything saved to your Drive stays. Your recordings stay in your own Drive: do not post them anywhere public. Without Drive, tick <code>USE_UPLOAD</code> in Notebook 1 to upload the files instead, and download the results at the end. To run the cleaning on your own computer instead, the same steps are in one script, <a href="eeg_denoise.py" download><code>eeg_denoise.py</code></a>.</p>
+ <p>For your report: state the contacts interpolated, the bridged pairs, the components removed and the variance they carried, the windows kept, and your thresholds; compare conditions within each participant and test across participants.</p>
+ <p class="small muted">Full write-up with the literature review: the instructor’s EEG demo reports (Advanced). Analyses run with MNE-Python 1.13 (Gramfort et al., 2013), mne-icalabel 0.10, python-picard 0.8 (Ablin et al., 2018), pyprep 0.10, meegkit 0.2 and FOOOF 1.1 (Donoghue et al., 2020).</p>
 </div>
 
 <div class="panel">
@@ -154,12 +248,16 @@ python eeg_denoise.py path/to/folder</code></pre>
   <li>Delorme A (2023). EEG is better left alone. <em>Scientific Reports</em> 13:2372. <a href="https://doi.org/10.1038/s41598-023-27528-0">doi:10.1038/s41598-023-27528-0</a></li>
   <li>Dimigen O, Sommer W, Hohlfeld A, Jacobs AM, Kliegl R (2011). Coregistration of eye movements and EEG in natural reading: analyses and review. <em>Journal of Experimental Psychology: General</em> 140:552–572. <a href="https://doi.org/10.1037/a0023885">doi:10.1037/a0023885</a> (not read in full)</li>
   <li>Dimigen O (2020). Optimizing the ICA-based removal of ocular EEG artifacts from free viewing experiments. <em>NeuroImage</em> 207:116117. <a href="https://doi.org/10.1016/j.neuroimage.2019.116117">doi:10.1016/j.neuroimage.2019.116117</a></li>
+  <li>Donoghue T, Haller M, Peterson EJ, et al. (2020). Parameterizing neural power spectra into periodic and aperiodic components. <em>Nature Neuroscience</em> 23:1655–1665. <a href="https://doi.org/10.1038/s41593-020-00744-x">doi:10.1038/s41593-020-00744-x</a></li>
   <li>Fitzgibbon SP, Lewis TW, Powers DMW, et al. (2013). Surface Laplacian of central scalp electrical signals is insensitive to muscle contamination. <em>IEEE Transactions on Biomedical Engineering</em> 60:4–9. <a href="https://doi.org/10.1109/TBME.2012.2195662">doi:10.1109/TBME.2012.2195662</a></li>
   <li>Gramfort A, Luessi M, Larson E, et al. (2013). MEG and EEG data analysis with MNE-Python. <em>Frontiers in Neuroscience</em> 7:267. <a href="https://doi.org/10.3389/fnins.2013.00267">doi:10.3389/fnins.2013.00267</a></li>
+  <li>Kayser J, Tenke CE (2015). Issues and considerations for using the scalp surface Laplacian in EEG/ERP research: a tutorial review. <em>International Journal of Psychophysiology</em> 97:189–209. <a href="https://doi.org/10.1016/j.ijpsycho.2015.04.012">doi:10.1016/j.ijpsycho.2015.04.012</a></li>
   <li>Klug M, Gramann K (2021). Identifying key factors for improving ICA-based decomposition of EEG data in mobile and stationary experiments. <em>European Journal of Neuroscience</em> 54:8406–8420. <a href="https://doi.org/10.1111/ejn.14992">doi:10.1111/ejn.14992</a></li>
   <li>Klug M, Kloosterman NA (2022). Zapline-plus: a Zapline extension for automatic and adaptive removal of frequency-specific noise artifacts in M/EEG. <em>Human Brain Mapping</em> 43:2743–2758. <a href="https://doi.org/10.1002/hbm.25832">doi:10.1002/hbm.25832</a></li>
+  <li>Perrin F, Pernier J, Bertrand O, Echallier JF (1989). Spherical splines for scalp potential and current density mapping. <em>Electroencephalography and Clinical Neurophysiology</em> 72:184–187. <a href="https://doi.org/10.1016/0013-4694(89)90180-6">doi:10.1016/0013-4694(89)90180-6</a> (not read in full)</li>
   <li>Pion-Tonachini L, Kreutz-Delgado K, Makeig S (2019). ICLabel: an automated electroencephalographic independent component classifier, dataset, and website. <em>NeuroImage</em> 198:181–197. <a href="https://doi.org/10.1016/j.neuroimage.2019.05.026">doi:10.1016/j.neuroimage.2019.05.026</a></li>
   <li>Pope KJ, Lewis TW, Fitzgibbon SP, et al. (2022). Managing electromyogram contamination in scalp recordings. <em>Brain and Behavior</em> 12:e2721. <a href="https://doi.org/10.1002/brb3.2721">doi:10.1002/brb3.2721</a></li>
+   <li>Vinck M, Oostenveld R, van Wingerden M, Battaglia F, Pennartz CMA (2011). An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias. <em>NeuroImage</em> 55:1548–1565. <a href="https://doi.org/10.1016/j.neuroimage.2011.01.055">doi:10.1016/j.neuroimage.2011.01.055</a></li>
  </ul>
  <p class="small muted">Papers marked “not read in full” were read only as abstracts.</p>
 </div>

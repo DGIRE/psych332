@@ -1,5 +1,6 @@
 // Denoising the EEG demo: draws the results of the channel-preserving cleaning of the two demo
-// recordings (data/eeg-denoising/eeg_denoising.json, computed with MNE 1.13, mne-icalabel, pyprep and meegkit).
+// recordings (data/eeg-denoising/eeg_denoising.json, computed with MNE 1.13, mne-icalabel, pyprep and meegkit),
+// and the surface-Laplacian section (a simulation, and data/eeg-denoising/laplacian.json).
 /* global Plotly */
 
 const $ = (id) => document.getElementById(id);
@@ -164,6 +165,82 @@ function fillTables() {
   ].join('');
 }
 
+
+/* ---------- Step 5: surface Laplacian ---------- */
+// Simulation: 15 contacts in a line; Laplacian of each source and of their sum, V[i] - (V[i-1] + V[i+1]) / 2.
+const LS = { n: 15, spacing: 3.5 };
+const gauss = (x, mu, s) => Math.exp(-0.5 * ((x - mu) / s) ** 2);
+const SRC = {
+  local: { label: 'Local brain source', color: '#5cc98a', f: (i) => 10 * gauss(i, 7, 0.9) },
+  broad: { label: 'Distant source', color: '#5fb6ff', f: (i, w) => 12 * gauss(i, 2.5, w) },
+  ref: { label: 'Reference', color: '#9aa7b4', f: () => 8 },
+  mus: { label: 'Muscle under one contact', color: '#ff8a7a', f: (i) => 9 * gauss(i, 11, 0.55) },
+};
+const lapOf = (v) => v.map((x, i) => (i === 0 || i === v.length - 1 ? null : x - (v[i - 1] + v[i + 1]) / 2));
+const peak = (v) => Math.max(...v.filter((x) => x != null).map(Math.abs));
+function drawLapSim() {
+  const w = Number($('lsWidth').value); $('lsWidthL').textContent = `${(w * LS.spacing).toFixed(0)} cm`;
+  const on = { local: $('lsLocal').checked, broad: $('lsBroad').checked, ref: $('lsRef').checked, mus: $('lsMus').checked };
+  const idx = [...Array(LS.n).keys()]; const x = idx.map((i) => i + 1);
+  const comp = Object.fromEntries(Object.keys(SRC).map((k) => [k, idx.map((i) => SRC[k].f(i, w))]));
+  const total = idx.map((i) => Object.keys(SRC).reduce((a, k) => a + (on[k] ? comp[k][i] : 0), 0));
+  const L = lapOf(total);
+  const traces = [];
+  for (const k of Object.keys(SRC)) if (on[k]) traces.push({ x, y: comp[k], xaxis: 'x', yaxis: 'y', type: 'scatter', mode: 'lines', name: SRC[k].label, line: { color: SRC[k].color, width: 1.6, dash: 'dash' }, hovertemplate: `${SRC[k].label}<br>contact %{x}: %{y:.1f}<extra></extra>` });
+  traces.push({ x, y: total, xaxis: 'x', yaxis: 'y', type: 'scatter', mode: 'lines+markers', name: 'Recorded (sum)', line: { color: '#dbe7f3', width: 2 }, marker: { size: 8 }, hovertemplate: 'Recorded at contact %{x}: %{y:.1f}<extra></extra>' });
+  traces.push({ x, y: L, xaxis: 'x2', yaxis: 'y2', type: 'bar', name: 'Laplacian', showlegend: false, marker: { color: L.map((v) => (v == null ? 'rgba(0,0,0,0)' : v >= 0 ? '#f2c14e' : '#b48ce0')) }, hovertemplate: 'Laplacian at contact %{x}: %{y:.2f}<extra></extra>' });
+  Plotly.react('lapSim', traces, { ...BG, height: 470, margin: { l: 70, r: 10, t: 10, b: 50 }, legend: { orientation: 'h', y: 1.1 },
+    grid: { rows: 2, columns: 1, pattern: 'independent', roworder: 'top to bottom' },
+    xaxis: { anchor: 'y', domain: [0, 1], showticklabels: false, range: [0.5, 15.5], gridcolor: GRID, fixedrange: true },
+    yaxis: { domain: [0.5, 1], title: 'potential (µV)', gridcolor: GRID, range: [0, 32], fixedrange: true },
+    xaxis2: { anchor: 'y2', domain: [0, 1], title: 'contact (front → back, 3.5 cm apart)', range: [0.5, 15.5], dtick: 1, gridcolor: GRID, fixedrange: true },
+    yaxis2: { domain: [0, 0.4], title: 'Laplacian (µV)', gridcolor: GRID, zeroline: true, zerolinecolor: '#dbe7f3', range: [-4, 7.5], fixedrange: true },
+    annotations: [{ xref: 'x2', yref: 'y2', x: 1, y: 6.5, text: 'end contacts: no value', showarrow: false, xanchor: 'left', font: { size: 11, color: '#9aa7b4' } }] }, CFG);
+  const ref = peak(comp.local), refL = peak(lapOf(comp.local));
+  const fmt = (v) => (v < 0.005 ? '0 (removed)' : `${v.toFixed(2)}×`);
+  $('lapSimTable').querySelector('tbody').innerHTML = Object.keys(SRC).filter((k) => on[k]).map((k) =>
+    `<tr><td><span style="color:${SRC[k].color}">■</span> ${SRC[k].label}</td><td class="num">${(peak(comp[k]) / ref).toFixed(2)}×</td><td class="num">${fmt(peak(lapOf(comp[k])) / refL)}</td></tr>`).join('');
+}
+
+let LAP;
+function drawLapR2() {
+  const b = $('lrBand').value; const n = $('lrCond').value; const d = LAP.r2[n][b];
+  const ch = D ? D.channels.filter((c) => c in d) : Object.keys(d);
+  const y = ch.map((c) => Math.max(-0.5, d[c]));
+  const med = [...ch.map((c) => d[c])].sort((a, c) => a - c)[Math.floor(ch.length / 2)];
+  Plotly.react('lapR2', [{ x: ch, y, type: 'bar', marker: { color: y.map((v) => (v >= 0.8 ? '#5fb6ff' : v >= 0.5 ? '#9fb8ce' : '#ff8a7a')) },
+    customdata: ch.map((c) => d[c].toFixed(2)), hovertemplate: '%{x}: R² = %{customdata}<extra></extra>' }],
+  { ...BG, height: 330, margin: { l: 70, r: 10, t: 30, b: 70 },
+    title: { text: `${b}, ${n === 'test2' ? 'baseline' : 'phone task'}: median ${med.toFixed(2)} (blue: mostly shared, removed by the Laplacian; gray: partly; red: mostly local, kept)`, font: { size: 12 }, x: 0.01, xanchor: 'left', y: 0.98 },
+    shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: med, y1: med, line: { color: '#dbe7f3', dash: 'dot', width: 1 } }],
+    xaxis: { tickangle: -60, tickfont: { size: 10 }, fixedrange: true },
+    yaxis: { title: 'share predicted by neighbors (R²)', gridcolor: GRID, range: [-0.55, 1.02], fixedrange: true, zeroline: true, zerolinecolor: '#dbe7f3' } }, CFG);
+}
+function drawLapCoh() {
+  const m = $('lcMeas').value; const C = LAP.coh; const bins = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+  const V = { avg: { label: 'Average reference', color: '#5fb6ff' }, csd: { label: 'Laplacian', color: '#5cc98a' } };
+  const traces = [];
+  for (const v of ['avg', 'csd']) {
+    const y = C[`${m}_${v}`];
+    traces.push({ x: C.d, y, type: 'scatter', mode: 'markers', name: V[v].label, marker: { size: 5, color: V[v].color, opacity: 0.45 }, text: C.pairs,
+      hovertemplate: `${V[v].label}<br>%{text}: %{y:.2f} at %{x:.1f} cm<extra></extra>` });
+    const med = bins.map((b) => { const s = y.filter((_, i) => C.d[i] >= b && C.d[i] < b + 2).sort((a, c) => a - c); return s.length > 3 ? s[Math.floor(s.length / 2)] : null; });
+    traces.push({ x: bins.map((b) => b + 1), y: med, type: 'scatter', mode: 'lines', name: `${V[v].label}, median`, line: { color: V[v].color, width: 3.5 }, hoverinfo: 'skip' });
+  }
+  Plotly.react('lapCoh', traces, { ...BG, height: 360, margin: { l: 70, r: 10, t: 10, b: 50 }, legend: { orientation: 'h', y: 1.12 },
+    xaxis: { title: 'distance between contacts (cm)', gridcolor: GRID, range: [2, 21.5], fixedrange: true },
+    yaxis: { title: m === 'coh' ? 'alpha coherence' : 'alpha envelope correlation', gridcolor: GRID, range: [0, 1], fixedrange: true } }, CFG);
+}
+async function initLaplacian() {
+  for (const id of ['lsLocal', 'lsBroad', 'lsWidth', 'lsRef', 'lsMus']) $(id).addEventListener('input', drawLapSim);
+  drawLapSim();
+  try {
+    const res = await fetch('laplacian.json'); if (!res.ok) throw new Error(`HTTP ${res.status}`); LAP = await res.json();
+  } catch (e) { $('lapR2').textContent = `Could not load the Laplacian results (${e.message}).`; return; }
+  for (const [id, fn] of [['lrBand', drawLapR2], ['lrCond', drawLapR2], ['lcMeas', drawLapCoh]]) $(id).addEventListener('change', fn);
+  drawLapR2(); drawLapCoh();
+}
+
 async function main() {
   const status = $('status');
   try {
@@ -171,7 +248,7 @@ async function main() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     D = await res.json();
   } catch (e) {
-    status.textContent = `Could not load the results (${e.message}).`; return;
+    status.textContent = `Could not load the results (${e.message}).`; initLaplacian(); return;
   }
   status.textContent = '';
   status.hidden = true;
@@ -180,5 +257,6 @@ async function main() {
     $(id).addEventListener('change', fn); fn();
   }
   drawIdentity();
+  initLaplacian();
 }
 main();
