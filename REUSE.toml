@@ -3,7 +3,7 @@
 version = 1
 
 [[annotations]]
-path = ["**/*.js", "**/*.py", "**/*.css", "**/*.yml", "**/*.toml", "**/*.json", "**/*.svg", "**/*.cff", ".gitignore", ".gitattributes", "*.csv", "tools/src/**"]
+path = ["**/*.js", "**/*.py", "**/*.ipynb", "**/*.css", "**/*.yml", "**/*.toml", "**/*.json", "**/*.svg", "**/*.cff", ".gitignore", ".gitattributes", "*.csv", "tools/src/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "MIT"
