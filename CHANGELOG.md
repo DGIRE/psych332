@@ -2,6 +2,10 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Lab 9 runs in Colab — 21 December 2026
+
+- **Lab 9: EEG analysis clinic** no longer asks for a local Python install (`mne`, `curryreader`). The plan now runs Notebook 1 (check and clean, if not finished in Lab 8) and Notebook 2 (compare rest against each load level) in Google Colab, with links to both and to Denoising the EEG demo; settings ask for a laptop, the EEG files and a Google account. The optional ICA step now compares results with and without the components removed in Notebook 1. Search index updated.
+
 ## Denoising the EEG demo: the surface Laplacian and Colab notebooks — 19 December 2026
 
 - **Denoising the EEG demo** gains **Step 5: The surface Laplacian**, framed by the course's space-and-time theme: the structure it expects (distant sources and the reference are smooth across the scalp, local cortex is sharp), what it computes (the potential minus its neighbors' average; curvature, current source density, reference-free), an interactive simulation of a line of 15 contacts with a local source, a distant source of adjustable spread, a reference and muscle under one contact, and two real-data charts: the share of each contact's signal that its neighbors predict, by band and recording, and alpha coherence and envelope correlation against distance, average reference and Laplacian. Its limits (local muscle stays, broad brain activity is lost, edges, cap density, template positions). New data file `data/eeg-denoising/laplacian.json`.
