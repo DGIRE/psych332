@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning your EEG: which contacts to record · PSYCH 332</title>
+  <meta name="description" content="Fewer contacts mean a shorter set-up but a weaker recording. How much time a smaller montage saves, what it costs in data quality, and a coverage optimizer that turns your choice of contacts into the best montage of the same size, based on the course's EEG demo recordings.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+  <script src="../../assets/vendor/plotly-2.35.2.min.js"></script>
+  <style>
+    .heads { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+    .heads figure { margin: 0; }
+    .heads svg { width: 100%; max-width: 460px; height: auto; display: block; margin: 0 auto; background: rgba(0,0,0,0.18); border-radius: 10px; }
+    .heads figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+    .contact { cursor: pointer; }
+    .contact:focus { outline: none; }
+    .contact:focus circle { stroke: #ffffff; stroke-width: 3; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid #fff; }
+    .swatch.dash { background: none; border: 2px dashed #ff8a7a; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .presets button { padding: 5px 10px; font-size: 0.88rem; }
+    .slider-row { display: grid; grid-template-columns: minmax(180px, 280px) 1fr 60px; gap: 10px; align-items: center; margin: 6px 0; }
+    .slider-row input { width: 100%; }
+    #rec-why li, #rec-warn li { margin: 6px 0; }
+    .terms td:first-child { white-space: nowrap; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a> › <a href="../eeg-system/">Recording EEG with the lab system</a></p>
+<h1>Planning your EEG: which contacts to record</h1>
+<p class="lede">Every contact you gel costs set-up time, and every contact you leave out costs information. This page estimates both for the lab’s 32-channel cap, and its coverage optimizer turns the contacts you would pick into the best montage of the same size, judged on the course’s EEG demo recordings.</p>
+
+<div class="callout">Draft for Winter 2027. We are considering recording from a subset of the 32 contacts to shorten sessions. Use this page to choose the contacts your question needs; the final montage for each group is agreed with the instructor before the sessions <span class="badge soon">to confirm</span>.</div>
+
+<div class="panel">
+ <h2>The trade-off in one paragraph</h2>
+ <p>Gelling fewer contacts saves minutes per participant, which can go into a lower impedance at the contacts you keep, a calmer participant and a second rest block. But a smaller montage weakens three things the cleaning depends on: the <strong>average reference</strong> becomes a worse estimate of zero (Dien, 1998, not read in full; Junghöfer et al., 1999, not read in full); a contact that fails can no longer be <strong>rebuilt from its neighbors</strong> (Perrin et al., 1989, not read in full; Bigdely-Shamlo et al., 2015); and <strong>ICA</strong> has fewer components to separate eye and muscle activity from brain activity (Lau et al., 2012; Klug &amp; Gramann, 2021). Which contacts you keep matters too: on the demo recordings, avoiding a few poor contacts brought small montages much closer to the full cap’s results (see <a href="#validation">Does it help?</a>).</p>
+</div>
+
+<div class="panel" id="time">
+ <h2>1. Set-up time</h2>
+ <p>Published comparisons of gel and dry caps give a sense of how long a gel cap takes, from putting it on to starting the recording:</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Published set-up times"><table><caption>Published preparation times for gel caps</caption>
+  <thead><tr><th scope="col">Study</th><th scope="col" class="num">Gel contacts</th><th scope="col">Impedance target</th><th scope="col" class="num">Preparation time</th></tr></thead>
+  <tbody>
+   <tr><td>Heijs et al. (2021), 15 volunteers</td><td class="num">32</td><td>below 20 kΩ</td><td class="num">31 min (median)</td></tr>
+   <tr><td>Ng et al. (2022), 115 volunteers, 6 countries</td><td class="num">64</td><td>below 30 kΩ at 90% of contacts</td><td class="num">32 ± 14 min (mean ± SD)</td></tr>
+   <tr><td>Fiedler et al. (2022), 30 volunteers</td><td class="num">256</td><td>below 50 kΩ at 90% of contacts</td><td class="num">62 ± 9 min (mean ± SD)</td></tr>
+  </tbody></table></div>
+ <p>Two things stand out. First, a large part of the time does not depend on the number of contacts: measuring the head, fitting the cap, the ground, reference and eye electrodes, the impedance check and instructing the participant. A rough line through the 64- and 256-contact studies puts that fixed part at about 22 minutes, and each extra contact at about 10 seconds, for trained operators working to a lenient target. Second, the target matters: these studies accepted 20–50 kΩ, and our protocol aims lower (for example 10 kΩ <span class="badge soon">to confirm</span>), which takes longer per contact, especially for students learning the technique. Low impedance is worth the time: high-impedance contacts record more low-frequency noise, especially in a warm room, and need more trials to reach the same statistical power (Kappenman &amp; Luck, 2010, not read in full).</p>
+ <p>The course estimate below therefore uses a smaller fixed part and a longer time per contact. Move the sliders to your own experience; the lab’s <a href="../eeg-system/">session plan</a> allows about 30 minutes for the full cap.</p>
+ <div class="slider-row"><label for="t-fixed">Fixed part (min)</label><input id="t-fixed" type="range" min="5" max="30" step="1" value="10"><output id="t-fixed-out">10</output></div>
+ <div class="slider-row"><label for="t-per">Seconds per contact</label><input id="t-per" type="range" min="5" max="90" step="5" value="30"><output id="t-per-out">30</output></div>
+ <div class="slider-row"><label for="t-fix">Contacts needing a second round of gel (%; 2 min each)</label><input id="t-fix" type="range" min="0" max="30" step="1" value="10"><output id="t-fix-out">10</output></div>
+ <div class="presets"><button class="secondary" data-time="10 30 10">Course estimate (students, low target)</button><button class="secondary" data-time="22 10 0">Trained operators, lenient target (published studies)</button></div>
+ <p id="time-out" class="status" aria-live="polite"></p>
+ <div id="time-plot" class="plot" style="min-height:260px"></div>
+ <p class="small muted">With the course estimate, a 16-contact montage saves about 11 minutes per participant; with the published estimate it saves under 3. Gelling time is not the only cost of a contact: each one is also a chance for a gel bridge to its neighbor (Alschuler et al., 2014), and the time to clean the cap afterward does not change much.</p>
+</div>
+
+<div class="panel" id="quality">
+ <h2>2. What a smaller montage costs</h2>
+ <ul>
+  <li><strong>The average reference.</strong> Re-referencing to the average of all contacts approximates a neutral reference only if the contacts sample the whole head densely and evenly. With few contacts, or contacts bunched on top of the head, the average is pulled toward the region they cover, and differences shrink at its center and grow at its edges (Dien, 1998, not read in full; Junghöfer et al., 1999, not read in full). Covering the lower parts of the head helps (Song et al., 2015, not read in full).</li>
+  <li><strong>Rebuilding a failed contact.</strong> A broken contact is replaced by spherical-spline interpolation from the others (Perrin et al., 1989, not read in full), and the PREP checks that find it compare each contact with what its neighbors predict (Bigdely-Shamlo et al., 2015). Both need neighbors. In the demo, the PREP checks run on 8 or 19 contacts flagged good contacts as broken, simply because their neighbors were missing (run the <a href="../../data/eeg-denoising/#your-recordings">EEG planning notebook</a> to see this).</li>
+  <li><strong>ICA.</strong> ICA can separate at most as many sources as there are independent contacts. In walking recordings, the two strongest brain sources survived a cut from 125 to 35 contacts, but weaker sources and their scalp maps degraded steadily (Lau et al., 2012). With 8 contacts, ICA on the demo found only 3–4 components, too few to pull eye and muscle activity apart from brain activity.</li>
+  <li><strong>The surface Laplacian</strong> estimates what is local to each contact from its neighbors, and needs dense, even coverage to do so (Kayser &amp; Tenke, 2015; Srinivasan et al., 1998, not read in full). Below about 16 contacts, do not use it.</li>
+  <li><strong>Where you put the contacts.</strong> Muscle activity is strongest at the edge of the cap, over the temporalis and frontalis muscles, though it reaches the vertex (Goncharova et al., 2003, not read in full); eye movements and blinks dominate the contacts near the eyes (Croft &amp; Barry, 2000, not read in full). And on this cap the reference electrode sits on the midline between Cz and CPz (the default for Neuroscan Quik-Caps; <a href="https://www.cmu.edu/dietrich/psychology/memorylab/EEG/REF.html">CMU Memory Lab notes</a>) <span class="badge soon">to confirm for our cap</span>: a contact 2 cm from the reference records the tiny difference between two nearly identical points. In the demo, Cz and CPz were nearly flat.</li>
+ </ul>
+ <h3>The demo’s contacts, one by one</h3>
+ <p>For each contact, the share of its 1–30 Hz signal that the course cleaning (Notebook 1’s ICA, with eye and muscle checks) removed as eye or muscle activity, averaged over the two demo recordings. Dashed white rings mark contacts that failed in the demo or sit next to the reference. Hover (or tap) a contact for its details.</p>
+ <div class="heads"><figure><svg id="assess-svg" role="img" aria-label="Map of the 32 contacts colored by the share of their signal that was eye or muscle activity in the demo"></svg>
+  <figcaption><span class="swatch" style="background:#5cc98a"></span>under 20% removed <span class="swatch" style="background:#ad9d7f"></span>about 50% <span class="swatch" style="background:#ff8a7a"></span>over 90% <span class="swatch dash" style="border-color:#fff"></span>failed in the demo, or next to the reference</figcaption></figure>
+  <div><p>The pattern follows the literature: Fp1 and Fp2 (eyes) lost over 90% of their signal; the low frontal and mastoid contacts on the left (F7, F11, FT11, M1) lost 77–88% (muscle, and a horizontal eye component); the central and parietal contacts (C3, CP3, P3, FC3, FCz, Pz) lost 20% or less. T7 was broken in the task recording, and Cz and CPz were nearly flat in both; all three had to be interpolated, so their values on the map are the average of their three nearest working contacts. Gel bridged Cz–CPz, F11–FT11 and F12–FT12.</p>
+  <p>Some of this is general (eyes and jaw are where they are, and so is the reference electrode); some belongs to this one recording on this one head (which contact broke, which pair bridged, the left–right difference). The optimizer below lets you include or leave out the demo-specific part.</p></div></div>
+</div>
+
+<div class="panel" id="optimizer">
+ <h2>3. Coverage optimizer</h2>
+ <p><strong>Choose the contacts you would record</strong> by clicking them on the head (or pick a starting set). Click a chosen contact again to make it <em>required</em> (gold): the optimizer will never move it. A third click removes it. Then press <strong>Recommend</strong>: the optimizer returns a montage with the same number of contacts, covering the same regions, arranged to give the cleaning steps the best chance on the demo data.</p>
+ <div class="presets" role="group" aria-label="Starting sets">
+  <button class="secondary" data-preset="Fz Cz Pz Oz O1 O2 T7 T8">8: midline and back</button>
+  <button class="secondary" data-preset="Fp1 Fp2 Fz Cz CPz Pz F3 F4 C3 C4 P3 P4">12: frontal to parietal</button>
+  <button class="secondary" data-preset="Fp1 Fp2 F7 F8 F3 F4 Fz T7 T8 C3 C4 Cz P7 P8 Pz Oz">16: whole head</button>
+  <button class="secondary" data-preset="O1 Oz O2 P3 Pz P4 FCz C3 C4 CP3 CP4 T8 P7 P8 F11 F12 FT11 FT12">18: the course’s contact groups</button>
+  <button class="secondary" data-preset="Fp1 Fp2 F7 F3 Fz F4 F8 T7 C3 Cz C4 T8 P7 P3 Pz P4 P8 O1 O2">19: classic 10-20</button>
+  <button class="secondary" id="clear-btn">Clear</button>
+ </div>
+ <div class="heads">
+  <figure><svg id="pick-svg" role="group" aria-label="Clickable map of the 32 contacts"></svg>
+   <figcaption><span id="pick-count">0 contacts chosen</span> · <span class="swatch" style="background:#3aa0e6"></span>chosen <span class="swatch" style="background:#f2c14e"></span>required <span class="swatch" style="background:#1d3449"></span>not chosen · ◆ REF: reference electrode</figcaption></figure>
+  <div>
+   <p><label><input type="checkbox" id="use-demo" checked> Use this recording’s contact faults (broken contacts, high impedance, gel bridges)</label></p>
+   <p><button id="rec-btn" disabled>Recommend</button> <span id="rec-hint" class="small muted"></span></p>
+   <p id="plan-status" class="status"></p>
+   <p class="small muted">Always add the eye channels (VEOG and HEOG): they are not part of the count, but without them ICA’s eye check has nothing to compare against.</p>
+  </div>
+ </div>
+ <div id="rec-out" hidden>
+  <div class="heads">
+   <figure><svg id="rec-svg" role="img" aria-label="Recommended montage"></svg>
+    <figcaption><span class="swatch" style="background:#5cc98a"></span>recommended <span class="swatch dash"></span>your contact, moved · gold arrows: where each of your contacts went (each contact you chose is paired with the nearest recommended one)</figcaption></figure>
+   <div>
+    <h3>Recommended montage</h3>
+    <p id="rec-list" style="font-weight:700"></p>
+    <p id="rec-summary" class="small"></p>
+    <h3>Why each change</h3>
+    <ol id="rec-why"></ol>
+    <div id="rec-warn-wrap" hidden><h3>Kept, but watch these</h3><ul id="rec-warn"></ul></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="panel" id="how">
+ <h2>4. How the optimizer decides</h2>
+ <p>It gives every possible montage a score (lower is better) and, starting from your choice, swaps one contact at a time for the swap that lowers the score most, until no swap helps. Required contacts are never swapped. The score adds up these terms:</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Terms of the score"><table class="terms"><caption>The terms of the score, and why each is there</caption>
+  <thead><tr><th scope="col">Term</th><th scope="col">What it measures</th><th scope="col">Why</th></tr></thead>
+  <tbody>
+   <tr><td>Same target</td><td>For each contact you chose, the distance to the nearest recommended contact; and for each recommended contact, the distance to the nearest contact you chose (squared, in units of the cap’s typical spacing of 3.6 cm; any distance above 5.7 cm costs extra).</td><td>Keeps the regions you asked for covered, and keeps the montage from drifting to regions you did not ask for.</td></tr>
+   <tr><td>Eye and muscle load</td><td>The share of each contact’s signal that was eye or muscle activity in the demo (weight 2).</td><td>Contacts near the eyes and over the jaw and temple muscles carry the most artifact (Croft &amp; Barry, 2000; Goncharova et al., 2003, both not read in full); what ICA removes from them leaves little brain signal.</td></tr>
+   <tr><td>Next to the reference</td><td>Contacts within 3 cm of the reference electrode: Cz and CPz (weight 6).</td><td>They record almost nothing; in the demo they were nearly flat.</td></tr>
+   <tr><td>Demo faults (optional)</td><td>Contacts that failed in the demo (weight 1.5) or were above the impedance target (weight 0.45); both members of a gel-bridged pair (weight 1).</td><td>A contact that failed once may fail again on this cap; two bridged contacts record one signal (Alschuler et al., 2014).</td></tr>
+   <tr><td>Crowding</td><td>Pairs of recommended contacts closer than 2.9 cm.</td><td>Very close contacts record nearly the same signal and are the easiest to bridge with gel; even spacing samples the scalp field better (Srinivasan et al., 1998, not read in full).</td></tr>
+   <tr><td>Neighbors</td><td>Recommended contacts with fewer than two other contacts within 5.7 cm (weight 0.2 each).</td><td>A contact with neighbors can be checked and, if it fails, rebuilt from them (Perrin et al., 1989, not read in full; Bigdely-Shamlo et al., 2015).</td></tr>
+   <tr><td>Balance</td><td>How far the center of the recommended contacts lies from the center of the full cap (weight 0.3 × number of contacts).</td><td>The average reference is less biased when the contacts are spread evenly over the head (Junghöfer et al., 1999, not read in full).</td></tr>
+  </tbody></table></div>
+ <p class="small muted">The weights were set by hand, before the test below, so that moving a contact by one spacing (3.6 cm) costs about as much as a contact that loses all of its signal to artifact. They are a starting point, not a law: the course data are one participant on one day.</p>
+</div>
+
+<div class="panel" id="validation">
+ <h2>5. Does it help? A test on the demo recordings</h2>
+ <p>For six starting montages, the demo recordings were cleaned and analyzed twice with the automatic pipeline of the EEG planning notebook: once with the requested contacts, once with the recommended ones, each time as if only those contacts had been recorded. The result at each <em>requested</em> contact (rest-to-task change in theta, alpha and beta power, as log2 ratios, estimated by spline interpolation where a requested contact was moved) was compared with the full 32-contact cap. Lower error means closer to what the full cap shows.</p>
+ <div class="table-wrap" tabindex="0" role="region" aria-label="Validation"><table><caption>Error against the full cap (mean absolute difference in log2 ratio; 0.1 ≈ a 7% difference in the task-to-rest ratio)</caption>
+  <thead><tr><th scope="col">Starting montage</th><th scope="col">Swaps (− out, + in)</th><th scope="col" class="num">Theta–beta error, requested</th><th scope="col" class="num">… recommended</th><th scope="col" class="num">Gamma error, requested</th><th scope="col" class="num">… recommended</th><th scope="col">Interpolated, requested</th><th scope="col">… recommended</th></tr></thead>
+  <tbody id="val-body"></tbody></table></div>
+ <div id="val-plot" class="plot"></div>
+ <p id="val-text">The recommendation came closer to the full cap in four of the six tests. The gain was largest where a small montage relied on Cz or CPz, the two contacts next to the reference: for the 8-contact montage, swapping Cz for FCz cut the error from 2.20 to 0.45, and for the 10-contact montage, swapping Cz and CPz for CP4 and CP3 cut it from 0.32 to 0.24 and left one interpolated contact instead of five. For the course’s 18 contacts, swapping FT11 (bridged with F11, and 82% artifact) for FC3 cut it from 0.16 to 0.12. In the two whole-head montages, the one swap (Cz for FCz) made no difference for 16 contacts (0.22 both) and made the 19-contact result worse (0.17 to 0.21), partly because the automatic rule then flagged C3 as broken. So: the optimizer’s strongest advice, avoid the contacts next to the reference and avoid gel-bridged pairs, is the advice that held up; with 16 or more contacts spread over the head, its swaps matter little, and the number of contacts matters more.</p>
+ <p class="small muted">Contacts are interpolated by the automatic rule of the planning notebook (flagged by PREP in both recordings, or nearly flat); with few contacts that rule also flags good contacts. The comparison uses the full cap as the best available estimate, though it is itself cleaned data from one participant.</p>
+</div>
+
+<div class="panel">
+ <h2>Limits</h2>
+ <ul>
+  <li>Everything here rests on one participant and two 10-minute recordings. Which contact breaks or bridges differs between sessions; untick “Use this recording’s contact faults” to see the montage chosen on general grounds only.</li>
+  <li>Contact positions are template positions of the 10-05 system, not measured on the participant.</li>
+  <li>The optimizer swaps one contact at a time from your choice, so it finds a good montage near yours, not necessarily the best montage of that size overall.</li>
+  <li>A smaller montage is a design decision: say in your report which contacts you recorded and why, and do not analyze regions you did not cover.</li>
+  <li>To test any montage in full on the demo recordings, run the <a href="../../data/eeg-denoising/#your-recordings">EEG planning notebook</a> in Google Colab.</li>
+ </ul>
+</div>
+
+<div class="panel">
+ <h2>References</h2>
+ <ul class="small">
+  <li>Alschuler DM, Tenke CE, Bruder GE, Kayser J (2014). Identifying electrode bridging from electrical distance distributions: a survey of publicly-available EEG data using a new method. <em>Clinical Neurophysiology</em> 125:484–490. <a href="https://doi.org/10.1016/j.clinph.2013.08.024">doi:10.1016/j.clinph.2013.08.024</a> (not read in full)</li>
+  <li>Bigdely-Shamlo N, Mullen T, Kothe C, Su K-M, Robbins KA (2015). The PREP pipeline: standardized preprocessing for large-scale EEG analysis. <em>Frontiers in Neuroinformatics</em> 9:16. <a href="https://doi.org/10.3389/fninf.2015.00016">doi:10.3389/fninf.2015.00016</a></li>
+  <li>Croft RJ, Barry RJ (2000). Removal of ocular artifact from the EEG: a review. <em>Neurophysiologie Clinique</em> 30:5–19. <a href="https://doi.org/10.1016/S0987-7053%2800%2900055-1">doi:10.1016/S0987-7053(00)00055-1</a> (not read in full)</li>
+  <li>Dien J (1998). Issues in the application of the average reference: review, critiques, and recommendations. <em>Behavior Research Methods, Instruments, &amp; Computers</em> 30:34–43. <a href="https://doi.org/10.3758/BF03209414">doi:10.3758/BF03209414</a> (not read in full)</li>
+  <li>Fiedler P, Fonseca C, Supriyanto E, Zanow F, Haueisen J (2022). A high-density 256-channel cap for dry electroencephalography. <em>Human Brain Mapping</em> 43:1295–1308. <a href="https://doi.org/10.1002/hbm.25721">doi:10.1002/hbm.25721</a></li>
+  <li>Goncharova II, McFarland DJ, Vaughan TM, Wolpaw JR (2003). EMG contamination of EEG: spectral and topographical characteristics. <em>Clinical Neurophysiology</em> 114:1580–1593. <a href="https://doi.org/10.1016/S1388-2457%2803%2900093-2">doi:10.1016/S1388-2457(03)00093-2</a> (not read in full)</li>
+  <li>Heijs JJA, Havelaar RJ, Fiedler P, van Wezel RJA, Heida T (2021). Validation of soft multipin dry EEG electrodes. <em>Sensors</em> 21:6827. <a href="https://doi.org/10.3390/s21206827">doi:10.3390/s21206827</a></li>
+  <li>Junghöfer M, Elbert T, Tucker DM, Braun C (1999). The polar average reference effect: a bias in estimating the head surface integral in EEG recording. <em>Clinical Neurophysiology</em> 110:1149–1155. <a href="https://doi.org/10.1016/S1388-2457%2899%2900044-9">doi:10.1016/S1388-2457(99)00044-9</a> (not read in full)</li>
+  <li>Kappenman ES, Luck SJ (2010). The effects of electrode impedance on data quality and statistical significance in ERP recordings. <em>Psychophysiology</em> 47:888–904. <a href="https://doi.org/10.1111/j.1469-8986.2010.01009.x">doi:10.1111/j.1469-8986.2010.01009.x</a> (not read in full)</li>
+  <li>Kayser J, Tenke CE (2015). Issues and considerations for using the scalp surface Laplacian in EEG/ERP research: a tutorial review. <em>International Journal of Psychophysiology</em> 97:189–209. <a href="https://doi.org/10.1016/j.ijpsycho.2015.04.012">doi:10.1016/j.ijpsycho.2015.04.012</a></li>
+  <li>Klug M, Gramann K (2021). Identifying key factors for improving ICA-based decomposition of EEG data in mobile and stationary experiments. <em>European Journal of Neuroscience</em> 54:8406–8420. <a href="https://doi.org/10.1111/ejn.14992">doi:10.1111/ejn.14992</a></li>
+  <li>Lau TM, Gwin JT, Ferris DP (2012). How many electrodes are really needed for EEG-based mobile brain imaging? <em>Journal of Behavioral and Brain Science</em> 2:387–393. <a href="https://doi.org/10.4236/jbbs.2012.23044">doi:10.4236/jbbs.2012.23044</a></li>
+  <li>Ng CR, Fiedler P, Kuhlmann L, et al. (2022). Multi-center evaluation of gel-based and dry multipin EEG caps. <em>Sensors</em> 22:8079. <a href="https://doi.org/10.3390/s22208079">doi:10.3390/s22208079</a></li>
+  <li>Perrin F, Pernier J, Bertrand O, Echallier JF (1989). Spherical splines for scalp potential and current density mapping. <em>Electroencephalography and Clinical Neurophysiology</em> 72:184–187. <a href="https://doi.org/10.1016/0013-4694%2889%2990180-6">doi:10.1016/0013-4694(89)90180-6</a> (not read in full)</li>
+  <li>Song J, Davey C, Poulsen C, et al. (2015). EEG source localization: sensor density and head surface coverage. <em>Journal of Neuroscience Methods</em> 256:9–21. <a href="https://doi.org/10.1016/j.jneumeth.2015.08.015">doi:10.1016/j.jneumeth.2015.08.015</a> (not read in full)</li>
+  <li>Srinivasan R, Tucker DM, Murias M (1998). Estimating the spatial Nyquist of the human EEG. <em>Behavior Research Methods, Instruments, &amp; Computers</em> 30:8–19. <a href="https://doi.org/10.3758/BF03209412">doi:10.3758/BF03209412</a> (not read in full)</li>
+ </ul>
+ <p class="small muted">Papers marked “not read in full” were read only as abstracts or summaries. Data: the course’s EEG demo recordings, analyzed with MNE-Python (Gramfort et al., 2013), pyprep, meegkit, python-picard and mne-icalabel; the analysis files are <a href="planning.json"><code>planning.json</code></a> and the <a href="../../data/eeg-denoising/#your-recordings">EEG planning notebook</a>.</p>
+</div>
+</main>
+<script type="module" src="../../assets/js/eeg-planning.js"></script>
+</body>
+</html>

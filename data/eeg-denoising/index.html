@@ -211,28 +211,33 @@
 
 <div class="panel" id="your-recordings">
  <h2>Do it on your own recordings, in Google Colab</h2>
- <p>Two notebooks run the whole analysis in <a href="https://colab.research.google.com/">Google Colab</a>, in your browser, with nothing to install on your computer. All you need is a Google account.</p>
+ <p>Three notebooks run the whole analysis in <a href="https://colab.research.google.com/">Google Colab</a>, in your browser, with nothing to install on your computer. All you need is a Google account.</p>
  <div class="card-grid">
   <div class="card">
    <h3>Notebook 1: Clean your recordings</h3>
-   <p class="small">Contact checks (PREP, near-flat contacts, gel bridges), line noise, interpolation, average reference, ICA with eye and muscle checks, and a surface-Laplacian version. About 10 minutes.</p>
+   <p class="small">Any number of files and cap fittings (sessions). First what the files say about the recording: start times, durations, amplifier and cap, and the impedance checks; then a quality report of every contact and file (impedance, line noise, muscle, drift, large swings, neighbor correlation, gel bridges, blink rate, heartbeat) with a verdict on each file. Then contact checks, line noise, interpolation, average reference, ICA with eye and muscle checks, and a surface-Laplacian version. About 10 minutes for the demo.</p>
    <p><a class="button" href="https://colab.research.google.com/github/DGIRE/psych332/blob/main/data/eeg-denoising/notebooks/01_clean_eeg.ipynb" target="_blank" rel="noopener">Open in Colab</a> <a class="button secondary" href="notebooks/01_clean_eeg.ipynb" download>Download .ipynb</a></p>
   </div>
   <div class="card">
-   <h3>Notebook 2: Compare baseline and task</h3>
-   <p class="small">Band power by contact and group, average reference and Laplacian; the alpha peak separated from the 1/f background with a muscle check; the Laplacian’s space checks; alpha over time.</p>
+   <h3>Notebook 2: Compare conditions</h3>
+   <p class="small">Every condition against the reference (rest): band power by contact and group, average reference and Laplacian; the alpha peak separated from the 1/f background with a muscle check; the Laplacian’s space checks; alpha over the whole session and rest against rest2; one value per participant, and tests across participants when several are given.</p>
    <p><a class="button" href="https://colab.research.google.com/github/DGIRE/psych332/blob/main/data/eeg-denoising/notebooks/02_compare_conditions.ipynb" target="_blank" rel="noopener">Open in Colab</a> <a class="button secondary" href="notebooks/02_compare_conditions.ipynb" download>Download .ipynb</a></p>
+  </div>
+  <div class="card">
+   <h3>EEG planning: which contacts do we need?</h3>
+   <p class="small">On the demo recordings: choose a subset of contacts (a preset or your own list), and the notebook cleans and analyzes the data as if only those contacts had been recorded. It then compares every result with the full 32-contact cap, so you can see which findings a smaller montage keeps. About 10 minutes. See also <a href="../../labs/eeg-planning/">Planning your EEG</a>.</p>
+   <p><a class="button" href="https://colab.research.google.com/github/DGIRE/psych332/blob/main/data/eeg-denoising/notebooks/00_eeg_planning.ipynb" target="_blank" rel="noopener">Open in Colab</a> <a class="button secondary" href="notebooks/00_eeg_planning.ipynb" download>Download .ipynb</a></p>
   </div>
  </div>
  <h3>Step by step</h3>
  <ol>
-  <li><strong>Put your files in Google Drive.</strong> Make a folder, for example <code>MyDrive/PSYCH332/EEG</code>, and copy in your two recordings: each <code>.cdt</code> file <em>with its <code>.cdt.dpa</code> header beside it</em>, same name. To practice first, copy <code>test2</code> and <code>test3</code> (four files) from the <code>tests/</code> folder of the <a href="https://drive.google.com/drive/folders/1FXzJBNwcWkGpUDzmcnjiBHdzHGl_RUjp?usp=drive_link">EEG demo folder</a>.</li>
+  <li><strong>Put your files in Google Drive.</strong> Make a folder, for example <code>MyDrive/PSYCH332/EEG</code>, and copy in your recordings (one file per condition, for example rest, easy, medium, hard and rest2): each <code>.cdt</code> file <em>with its <code>.cdt.dpa</code> header beside it</em>, same name. To practice first, copy <code>test2</code> and <code>test3</code> (four files) from the <code>tests/</code> folder of the <a href="https://drive.google.com/drive/folders/1FXzJBNwcWkGpUDzmcnjiBHdzHGl_RUjp?usp=drive_link">EEG demo folder</a>.</li>
   <li><strong>Open Notebook 1 in Colab</strong> with the button above, and choose <em>File › Save a copy in Drive</em>, so your settings and decisions are kept.</li>
   <li><strong>Run the first cell</strong> (▶ or Shift+Enter). It installs MNE-Python and the other packages in about 2 minutes. If Colab asks to restart the session, restart and go on with the next cell.</li>
-  <li><strong>Fill in the settings form:</strong> the folder path (in the file browser on the left, right-click the folder › <em>Copy path</em>) and your two file names without <code>.cdt</code>. Set the eye and muscle thresholds now, before you see any results. When the next cell runs, allow Colab to open your Drive.</li>
-  <li><strong>Run the cells in order, and stop at the two <em>Decide</em> cells:</strong> which contacts to interpolate (from the contact checks), and which components to remove (from the component maps, spectra and eye-channel correlations). Write down your choices and reasons.</li>
-  <li><strong>Find the results in your Drive,</strong> in <code>eeg_clean_out/</code> inside your folder: the cleaned recordings (<code>*_clean_raw.fif</code>), their Laplacian versions (<code>*_clean_csd_raw.fif</code>), a table of components and <code>cleaning_summary.json</code>, which records every setting and decision.</li>
-  <li><strong>Open Notebook 2</strong>, save a copy, enter the same folder and names, and run all cells. Its figures and tables go to <code>eeg_clean_out/figures/</code>.</li>
+  <li><strong>Fill in the settings form:</strong> the folder path (in the file browser on the left, right-click the folder › <em>Copy path</em>), your file names without <code>.cdt</code> in recording order, a condition label for each (read from the name if it ends in <code>_EEG_rest</code>, <code>_EEG_hard</code> and so on), the session of each file if the cap was fitted more than once, and the participant code. Set the impedance target and the eye and muscle thresholds now, before you see any results. When the next cell runs, allow Colab to open your Drive.</li>
+  <li><strong>Run the cells in order, and stop at the three <em>Decide</em> cells:</strong> whether each file is good enough (from the recording information and quality report), which contacts to interpolate (from the contact checks), and which components to remove (from the component maps, spectra and eye-channel correlations). Write down your choices and reasons.</li>
+  <li><strong>Find the results in your Drive,</strong> in <code>eeg_clean_out/</code> inside your folder (one subfolder per participant code): the recording information and quality report (<code>recording_info.csv</code>, <code>quality_by_file.csv</code>, <code>impedances_kohm.csv</code>), the cleaned recordings (<code>*_clean_raw.fif</code>), their Laplacian versions (<code>*_clean_csd_raw.fif</code>), a table of components and <code>cleaning_summary.json</code>, which records every setting and decision.</li>
+  <li><strong>Open Notebook 2</strong>, save a copy, enter the same folder and participant code (or several codes, to pool participants), and run all cells. Its figures and tables go to <code>eeg_clean_out/figures/</code>.</li>
  </ol>
  <p class="small muted">The free Colab runtime is enough; no GPU is needed. A session that sits idle for a while is closed, but everything saved to your Drive stays. Your recordings stay in your own Drive: do not post them anywhere public. Without Drive, tick <code>USE_UPLOAD</code> in Notebook 1 to upload the files instead, and download the results at the end. To run the cleaning on your own computer instead, the same steps are in one script, <a href="eeg_denoise.py" download><code>eeg_denoise.py</code></a>.</p>
  <p>For your report: state the contacts interpolated, the bridged pairs, the components removed and the variance they carried, the windows kept, and your thresholds; compare conditions within each participant and test across participants.</p>
