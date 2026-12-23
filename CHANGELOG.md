@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## 3D brain viewer — 23 December 2026
+
+- New page **3D brain viewer** (`data/brain-3d/`): 31 Neurosynth association maps and 54 brain regions on one MNI152 brain that can be turned, moved, zoomed and cut open along three planes. Up to eight functions at once, each with its own colormap, opacity, threshold and scale; each region with its own color and opacity; adjustable brain surface. Clicking the brain gives MNI coordinates, z values and nearby regions; each map lists its strongest points. Views can be saved as a picture or shared as a link.
+- Data: 2.6 MB in all, built by `tools/build_brain3d.py` from the aligned NRRD volumes (about 270 MB, not in the repository); a first visit loads the brain surface, one map and one region, and the rest loads when switched on. Uses the Three.js copy already on the site; code in `assets/js/brain3d.js`.
+- Source notes: the fMRI files and the base brain use different grids, so the transform was checked against the data (see the script); the mask named “medial frontal gyrus” lies on the lateral surface and is shown as the middle frontal gyrus; the hypothalamus and septal nucleus masks are spheres and are labeled as such.
+- Linked from Data; search index, URL list, licenses (new `LicenseRef-MNI-ICBM152`) and the smoke test updated.
+
 ## Lessons: the EEG recording as Module 2's end goal — 22 December 2026
 
 - **Lessons** index: Module 2 now states its end goal (each group's own EEG recording, 22 February–4 March, the data for Part B of the Module 2 report).

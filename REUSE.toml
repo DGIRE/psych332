@@ -105,6 +105,24 @@ SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["data/brain-3d/brain.mesh.gz", "data/brain-3d/anatomy.vol.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University"
+SPDX-License-Identifier = "LicenseRef-MNI-ICBM152"
+
+[[annotations]]
+path = ["data/brain-3d/fmri/**", "data/brain-3d/index.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Neurosynth (Yarkoni et al., 2011); 2026 DGIRE (derived files)"
+SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
+path = ["data/brain-3d/regions/**", "data/brain-3d/labels.vol.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE (course region masks)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["data/eeg-demo/eeg_demo.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE (EEG demo recordings, derived values)"

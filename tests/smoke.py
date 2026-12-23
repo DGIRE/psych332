@@ -25,6 +25,7 @@ READY = {
     'data/disorders/': '#map canvas',
     'data/rhythms/': '#map canvas',
     'data/compare/': '#scatter .main-svg',
+    'data/brain-3d/': '#b3[data-ready]',
     'data/explorer/': '#content[style*="block"], #content:not([style*="none"])',
     'this-week/': '.week',
     'info/calendar/': '#week-10',

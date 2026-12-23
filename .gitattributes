@@ -7,6 +7,7 @@
 *.npz binary
 *.wav binary
 *.mp4 binary
+*.gz binary
 
 # The data release is checksummed in MANIFEST.csv, so Git must keep its bytes exactly as
 # they are on every platform: no end-of-line conversion (this rule wins, being last).

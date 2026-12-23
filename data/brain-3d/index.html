@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D brain viewer · PSYCH 332</title>
+  <meta name="description" content="Overlay fMRI functions and brain regions on one standard brain, and turn it in 3D.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="../../assets/vendor/three-0.160.1/three.module.min.js">
+  <link rel="preload" href="brain.mesh.gz" as="fetch" crossorigin>
+  <script type="module" src="../../assets/js/site.js"></script>
+  <style>
+    main.wide { max-width: 1480px; }
+    .b3 { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
+    .b3-left { position: sticky; top: 60px; min-width: 0; }
+    .b3-stage { position: relative; height: clamp(400px, calc(100vh - 300px), 820px); border-radius: var(--radius); overflow: hidden; background: #0b1827; border: 1px solid var(--border); }
+    .b3-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    .b3-stage canvas:active { cursor: grabbing; }
+    .b3-stage canvas:focus-visible { outline-offset: -3px; }
+    .b3-loading, .b3-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--muted); pointer-events: none; }
+    .b3-none { pointer-events: auto; display: block; padding-top: 25%; }
+    .b3-legend { position: absolute; left: 14px; top: 12px; font-size: .84rem; font-weight: 600; pointer-events: none; display: grid; gap: 3px; }
+    .b3-legend div { display: grid; grid-template-columns: 112px 84px auto; gap: 8px; align-items: center; }
+    .b3-legend i { height: 9px; border-radius: 3px; } .b3-legend small { font-weight: 400; opacity: .85; }
+    .b3-stage.light .b3-legend, .b3-stage.light .b3-compass { color: #14202c; }
+    .b3-compass { position: absolute; right: 52px; bottom: 50px; width: 0; height: 0; font-size: .76rem; font-weight: 700; pointer-events: none; }
+    .b3-compass span { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; line-height: 16px; text-align: center; }
+    .b3-dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid #ffd166; border-radius: 50%; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1px #000; pointer-events: none; }
+    .b3-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; align-items: center; }
+    .b3-tools button { padding: 5px 11px; font-size: .86rem; background: var(--panel-strong); border: 1px solid var(--border); color: var(--text); min-height: 32px; }
+    .b3-tools button[aria-pressed=true] { background: var(--accent-strong); }
+    .b3-tools .sep { flex: 1; }
+    .b3-readout { margin: 10px 0 0; min-height: 3.2em; font-size: .9rem; }
+    .b3-val { white-space: nowrap; margin-left: 12px; } .b3-val i, .b3-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+    .b3-side { display: grid; gap: 12px; min-width: 0; }
+    .b3-side .panel { margin: 0; padding: 14px 16px; }
+    .b3-side h2 { font-size: 1.08rem; margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
+    .b3-side h2 small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .b3-side h2 button { margin-left: auto; font-size: .78rem; padding: 2px 9px; background: transparent; border: 1px solid var(--border); }
+    .b3-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .b3-chip { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text); font-weight: 500; font-size: .84rem; padding: 3px 9px; border-radius: 999px; min-height: 28px; line-height: 1.25; }
+    .b3-chip[aria-pressed=true] { background: var(--accent-strong); border-color: #8fd0ff; }
+    .b3-group h4 { margin: 10px 0 5px; font-size: .84rem; color: var(--muted); } .b3-group .b3-chip { margin: 0 4px 5px 0; }
+    .b3-all { background: transparent; color: #7cc4ff; padding: 2px 6px; font-size: .8rem; font-weight: 500; text-decoration: underline; min-height: 24px; }
+    .b3-cards { display: grid; gap: 8px; margin: 10px 0 0; } .b3-cards:empty { display: none; }
+    .b3-card { background: rgba(0,0,0,.2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; } .b3-card.off > :not(.b3-head) { opacity: .45; }
+    .b3-head { display: flex; align-items: center; gap: 8px; } .b3-head strong { flex: 1; font-size: .94rem; line-height: 1.25; } .b3-eye { display: flex; } .b3-eye input { width: 17px; height: 17px; }
+    .b3-head input[type=color] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 5px; background: none; cursor: pointer; }
+    .b3-x { background: transparent; color: var(--muted); padding: 2px 8px; min-height: 26px; }
+    .b3-bar { display: flex; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); margin: 5px 0; } .b3-bar i { flex: 1; height: 10px; border-radius: 3px; }
+    .b3-slide { display: grid; grid-template-columns: 92px minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: .82rem; font-weight: 500; margin: 3px 0; } .b3-slide input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; min-height: 22px; }
+    .b3-slide select { grid-column: 2 / 4; padding: 3px 6px; font-size: .84rem; } .b3-slide output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; } .b3-slide label { font-size: .82rem; font-weight: 500; }
+    #b3-slices .b3-slide { grid-template-columns: 108px minmax(0, 1fr) 46px; }
+    .b3-check { display: flex; gap: 8px; font-weight: 500; font-size: .85rem; margin: 6px 0; align-items: flex-start; } .b3-check input { margin-top: 4px; }
+    .b3-card details { margin: 6px 0 0; font-size: .84rem; } .b3-card details summary { font-weight: 500; color: var(--muted); }
+    .b3-peaks table { font-size: .8rem; } .b3-peaks th, .b3-peaks td { padding: 3px 6px; position: static; } .b3-peaks p { margin: 6px 0 0; }
+    .b3-go { background: transparent; color: #7cc4ff; padding: 1px 0; font-size: .8rem; font-weight: 500; text-decoration: underline; white-space: nowrap; min-height: 24px; }
+    .b3-warn { margin: 6px 0 0; font-size: .8rem; color: var(--gold); line-height: 1.4; }
+    .b3:fullscreen { background: var(--bg1); padding: 14px; overflow: auto; } .b3:fullscreen .b3-left { top: 0; } .b3:fullscreen .b3-stage { height: calc(100vh - 140px); max-height: none; }
+    @media (max-width: 980px) { .b3 { grid-template-columns: minmax(0, 1fr); } .b3-left { position: static; } .b3-stage { height: min(62vh, 560px); } }
+  </style>
+</head>
+<body>
+<main id="main" class="wide">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
+<h1>3D brain viewer</h1>
+<p class="lede">Overlay fMRI functions and brain regions on one standard brain, and turn it in 3D.</p>
+
+<div class="b3" id="b3">
+  <div class="b3-left">
+    <div class="b3-stage" id="b3-stage">
+      <canvas id="b3-canvas" tabindex="0" role="img" aria-label="3D brain"></canvas>
+      <div class="b3-legend" id="b3-legend" aria-hidden="true"></div>
+      <div class="b3-compass" id="b3-compass" aria-hidden="true"><span data-v="-1,0,0">L</span><span data-v="1,0,0">R</span><span data-v="0,1,0">A</span><span data-v="0,-1,0">P</span><span data-v="0,0,1">S</span><span data-v="0,0,-1">I</span></div>
+      <div class="b3-dot" id="b3-dot" hidden></div>
+      <p class="b3-loading" id="b3-loading">Loading the brain…</p>
+    </div>
+    <div class="b3-tools" role="group" aria-label="View">
+      <span id="b3-views" style="display:contents"></span><button type="button" id="b3-home">Reset view</button>
+      <button type="button" id="b3-in" aria-label="Zoom in">+</button><button type="button" id="b3-out" aria-label="Zoom out">−</button>
+      <button type="button" id="b3-pan" aria-pressed="false" title="Drag moves the brain instead of turning it">Drag to move</button>
+      <span class="sep"></span><button type="button" id="b3-full">Full screen</button><button type="button" id="b3-save">Save picture</button><button type="button" id="b3-link">Copy link</button>
+    </div>
+    <div class="b3-readout" id="b3-readout" aria-live="polite"><span class="muted">Drag to turn, scroll or pinch to zoom, Shift-drag (or right-drag) to move. Click the brain or a colored area to read its coordinates, z values and nearby regions.</span></div>
+    <p class="status" id="b3-status" role="status"></p>
+  </div>
+
+  <div class="b3-side">
+    <section class="panel" aria-label="fMRI functions"><h2>fMRI functions <small id="b3-fcount"></small><button type="button" id="b3-fclear" hidden>Clear</button></h2>
+      <div class="b3-chips" id="b3-flist"></div>
+      <div class="b3-cards" id="b3-maps"></div></section>
+    <section class="panel" aria-label="Brain regions"><h2>Brain regions <small id="b3-rcount"></small><button type="button" id="b3-rclear" hidden>Clear</button></h2>
+      <details><summary>Choose regions</summary><div id="b3-rlist"></div></details>
+      <label class="b3-check"><input type="checkbox" id="b3-mirror"> Mirror onto the right hemisphere (regions were traced on the left only)</label>
+      <div class="b3-cards" id="b3-regions"></div></section>
+    <section class="panel" aria-label="Brain surface"><h2>Brain surface</h2>
+      <div id="b3-shell"></div>
+      <label class="b3-check"><input type="checkbox" id="b3-paint"> Color the surface with activity just beneath it</label>
+      <label class="b3-check"><input type="checkbox" id="b3-light"> White background</label></section>
+    <section class="panel" aria-label="Cross-sections"><h2>Cross-sections</h2>
+      <div id="b3-slices"></div>
+      <label class="b3-check"><input type="checkbox" id="b3-cut"> Cut the brain open at the section</label></section>
+  </div>
+</div>
+
+<h2>Reading the viewer</h2>
+<div class="grid-2">
+<div class="panel"><h3>What the colors mean</h3>
+<p>Each function map comes from Neurosynth: at every point of the brain it asks whether studies that use a term (such as “memory”) report activity there more often than studies that do not. The z value says how strong that association is. Neurosynth has already removed values that did not pass its false-discovery-rate test, and these maps hold positive associations only, so every colormap here runs from weaker to stronger.</p>
+<p>The color you see is the largest z along your line of sight through that patch. Colors start at the threshold, so raising it changes the colors as well as the size of a patch. Each map has its own scale: to compare two maps by color, open “Strongest points and source” and set <em>Full color at</em> and <em>Threshold</em> to the same numbers in both.</p></div>
+<div class="panel"><h3>What to keep in mind</h3>
+<ul>
+<li>A patch that overlaps a region does not mean the region “does” the function. It means studies of that topic often report activity there.</li>
+<li>Reported peaks are blurred over about 10 mm in these maps, and small nuclei are only a few millimeters across. Read small structures with care.</li>
+<li>The base brain stops at z = −50 mm, so the lowest part of the cerebellum and brainstem, and any activity there, is missing. This matters most for <em>sleep</em> and <em>heart rate</em>.</li>
+<li>Regions were traced on the left hemisphere. The mirrored right side is an approximation, because real brains are not symmetric.</li>
+<li>The outlines do not cover every part of the cortex. The strongest <em>face</em> points, for example, lie in the fusiform area at the bottom of the temporal lobe, where no outline reaches, so the nearest one listed is the cerebellum just below.</li>
+<li>Hypothalamus and septal nucleus are spheres that mark a position, not traced outlines.</li>
+<li>These maps show single points in the brain. The <a href="../../data/functions/">fMRI functions</a> page gives one tested value for each course region, and those values are the ones the quizzes use.</li>
+</ul></div>
+</div>
+<div class="panel"><h3>Sources</h3>
+<p class="small">fMRI maps: Neurosynth association-test maps (Yarkoni, Poldrack, Nichols, Van Essen &amp; Wager, 2011, <em>Nature Methods, 8</em>, 665–670, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License. Base brain: ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <em>NeuroImage, 54</em>, 313–327, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>), © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Regions: course region masks drawn on that brain. All layers were placed on one MNI152 grid and checked against each other; the method is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">tools/build_brain3d.py</a>.</p></div>
+</main>
+<script type="module" src="../../assets/js/brain3d.js"></script>
+</body>
+</html>
