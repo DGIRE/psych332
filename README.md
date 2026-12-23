@@ -14,7 +14,7 @@ The website for PSYCH 332 at the University of Washington, Winter 2027: tools an
 | `assets/data/schedule.json` | The Winter 2027 schedule: sessions, quizzes, labs and deadlines. This Week, the calendar, the quiz and lab pages all read it. |
 | `assets/vendor/` | Pinned copies of Plotly.js 2.35.2, PapaParse 5.4.1 and React 18.3.1 (production). Nothing loads from a CDN. |
 | `data/release/v2027.1/` | The frozen data release: source tables, generated JSON, documentation and `MANIFEST.csv`. |
-| `tools/` | `build_data.py` (tables → JSON and manifest), `build_brain3d.py` (aligned NRRD volumes → the 3D brain viewer’s files), `validate.py` (data checks), `check_site.py` (page and link checks), `check_licenses.py` (license coverage), `make_old_site_redirects.py`, and `src/` (sources for the precompiled EKG explorer and lab stylesheet). |
+| `tools/` | `build_data.py` (tables → JSON and manifest), `build_brain3d.py` and `build_head3d.py` (aligned NRRD volumes and the MNI head atlas → the 3D brain viewer’s files), `validate.py` (data checks), `check_site.py` (page and link checks), `check_licenses.py` (license coverage), `make_old_site_redirects.py`, and `src/` (sources for the precompiled EKG explorer and lab stylesheet). |
 | `tests/smoke.py` | Opens every page in a headless browser and fails on JavaScript errors. |
 | `LICENSES/`, `REUSE.toml` | License texts and which license covers which files. |
 | `urls.csv`, `redirects.csv` | Every permanent address, and where each old-site page now lives. |

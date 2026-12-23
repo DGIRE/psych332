@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3D brain viewer · PSYCH 332</title>
-  <meta name="description" content="Overlay fMRI functions and brain regions on one standard brain, and turn it in 3D.">
+  <meta name="description" content="Overlay fMRI functions, brain regions, the head and the EEG contacts on one standard brain, and turn it in 3D.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="../../assets/vendor/three-0.160.1/three.module.min.js">
@@ -46,7 +46,10 @@
     .b3-cards { display: grid; gap: 8px; margin: 10px 0 0; } .b3-cards:empty { display: none; }
     .b3-card { background: rgba(0,0,0,.2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; } .b3-card.off > :not(.b3-head) { opacity: .45; }
     .b3-head { display: flex; align-items: center; gap: 8px; } .b3-head strong { flex: 1; font-size: .94rem; line-height: 1.25; } .b3-eye { display: flex; } .b3-eye input { width: 17px; height: 17px; }
-    .b3-head input[type=color] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 5px; background: none; cursor: pointer; }
+    .b3-row { display: flex; gap: 18px; margin-top: 8px; } .b3-row .b3-check { align-items: center; } .b3-row .b3-check input { margin: 0; }
+    #b3-contact { margin-bottom: 10px; border-color: #ffdc4d; } #b3-contact p { margin: 4px 0 6px; font-size: .84rem; }
+    [data-contact] { min-width: 46px; padding: 3px 6px; } [data-contact][aria-pressed=true] { background: #ffdc4d; border-color: #fff; color: #111; }
+    .b3-row input[type=color], .b3-head input[type=color] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 5px; background: none; cursor: pointer; }
     .b3-x { background: transparent; color: var(--muted); padding: 2px 8px; min-height: 26px; }
     .b3-bar { display: flex; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); margin: 5px 0; } .b3-bar i { flex: 1; height: 10px; border-radius: 3px; }
     .b3-slide { display: grid; grid-template-columns: 92px minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: .82rem; font-weight: 500; margin: 3px 0; } .b3-slide input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; min-height: 22px; }
@@ -65,7 +68,7 @@
 <main id="main" class="wide">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
 <h1>3D brain viewer</h1>
-<p class="lede">Overlay fMRI functions and brain regions on one standard brain, and turn it in 3D.</p>
+<p class="lede">fMRI functions, brain regions, the head and the EEG contacts on one standard brain, in 3D.</p>
 
 <div class="b3" id="b3">
   <div class="b3-left">
@@ -82,7 +85,7 @@
       <button type="button" id="b3-pan" aria-pressed="false" title="Drag moves the brain instead of turning it">Drag to move</button>
       <span class="sep"></span><button type="button" id="b3-full">Full screen</button><button type="button" id="b3-save">Save picture</button><button type="button" id="b3-link">Copy link</button>
     </div>
-    <div class="b3-readout" id="b3-readout" aria-live="polite"><span class="muted">Drag to turn, scroll or pinch to zoom, Shift-drag (or right-drag) to move. Click the brain or a colored area to read its coordinates, z values and nearby regions.</span></div>
+    <div class="b3-readout" id="b3-readout" aria-live="polite"><span class="muted">Drag to turn, scroll or pinch to zoom, Shift-drag (or right-drag) to move. Click a contact to make it glow, or the brain or a colored area to read its coordinates, z values and nearby regions.</span></div>
     <p class="status" id="b3-status" role="status"></p>
   </div>
 
@@ -90,17 +93,23 @@
     <section class="panel" aria-label="fMRI functions"><h2>fMRI functions <small id="b3-fcount"></small><button type="button" id="b3-fclear" hidden>Clear</button></h2>
       <div class="b3-chips" id="b3-flist"></div>
       <div class="b3-cards" id="b3-maps"></div></section>
+    <section class="panel" aria-label="EEG contacts"><h2>EEG contacts <small>32-channel cap</small></h2>
+      <div class="b3-card" id="b3-contact" aria-live="polite" hidden></div>
+      <div class="b3-chips" id="b3-elist"></div>
+      <div class="b3-row"><label class="b3-check"><input type="checkbox" id="b3-eeg-show"> Show</label><label class="b3-check"><input type="checkbox" id="b3-eeg-tags"> Names</label><label class="b3-check">Color <input type="color" id="b3-eeg-color"></label></div>
+      <div id="b3-eeg-opacity"></div></section>
     <section class="panel" aria-label="Brain regions"><h2>Brain regions <small id="b3-rcount"></small><button type="button" id="b3-rclear" hidden>Clear</button></h2>
       <details><summary>Choose regions</summary><div id="b3-rlist"></div></details>
       <label class="b3-check"><input type="checkbox" id="b3-mirror"> Mirror onto the right hemisphere (regions were traced on the left only)</label>
       <div class="b3-cards" id="b3-regions"></div></section>
-    <section class="panel" aria-label="Brain surface"><h2>Brain surface</h2>
-      <div id="b3-shell"></div>
-      <label class="b3-check"><input type="checkbox" id="b3-paint"> Color the surface with activity just beneath it</label>
+    <section class="panel" aria-label="Head and brain"><h2>Head and brain</h2>
+      <div class="b3-cards" id="b3-layers" style="margin-top:0"></div>
+      <label class="b3-check"><input type="checkbox" id="b3-paint"> Color the brain surface with activity just beneath it</label>
       <label class="b3-check"><input type="checkbox" id="b3-light"> White background</label></section>
     <section class="panel" aria-label="Cross-sections"><h2>Cross-sections</h2>
       <div id="b3-slices"></div>
-      <label class="b3-check"><input type="checkbox" id="b3-cut"> Cut the brain open at the section</label></section>
+      <label class="b3-check"><input type="checkbox" id="b3-cut"> Cut everything open at the section</label>
+      <label class="b3-check"><input type="checkbox" id="b3-headslice"> Show the head around the brain in the section</label></section>
   </div>
 </div>
 
@@ -113,7 +122,9 @@
 <ul>
 <li>A patch that overlaps a region does not mean the region “does” the function. It means studies of that topic often report activity there.</li>
 <li>Reported peaks are blurred over about 10 mm in these maps, and small nuclei are only a few millimeters across. Read small structures with care.</li>
-<li>The base brain stops at z = −50 mm, so the lowest part of the cerebellum and brainstem, and any activity there, is missing. This matters most for <em>sleep</em> and <em>heart rate</em>.</li>
+<li>The head is an average of 152 people, so nobody looks exactly like it. The scan ends at z = −72 mm, just below the nose: there is no mouth, chin or neck.</li>
+<li>Bone and air are both dark in this type of MRI, so the skull is an estimate. It is dependable over the top and sides of the head and rough in the face and around the ears.</li>
+<li>EEG contacts are where the cap puts them on this average head. On a real person they can be off by about a centimeter. The nearest brain is not the only source of a contact’s signal: activity spreads through the skull and scalp, and each contact picks up a wide area.</li>
 <li>Regions were traced on the left hemisphere. The mirrored right side is an approximation, because real brains are not symmetric.</li>
 <li>The outlines do not cover every part of the cortex. The strongest <em>face</em> points, for example, lie in the fusiform area at the bottom of the temporal lobe, where no outline reaches, so the nearest one listed is the cerebellum just below.</li>
 <li>Hypothalamus and septal nucleus are spheres that mark a position, not traced outlines.</li>
@@ -121,7 +132,7 @@
 </ul></div>
 </div>
 <div class="panel"><h3>Sources</h3>
-<p class="small">fMRI maps: Neurosynth association-test maps (Yarkoni, Poldrack, Nichols, Van Essen &amp; Wager, 2011, <em>Nature Methods, 8</em>, 665–670, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License. Base brain: ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <em>NeuroImage, 54</em>, 313–327, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>), © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Regions: course region masks drawn on that brain. All layers were placed on one MNI152 grid and checked against each other; the method is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">tools/build_brain3d.py</a>.</p></div>
+<p class="small">fMRI maps: Neurosynth association-test maps (Yarkoni, Poldrack, Nichols, Van Essen &amp; Wager, 2011, <em>Nature Methods, 8</em>, 665–670, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License. Base brain: ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <em>NeuroImage, 54</em>, 313–327, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>), © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Head, skull, eyes and the brain below z = −50: ICBM152 nonlinear 6th generation symmetric average (Grabner et al., 2006, <em>MICCAI, 9</em>, 58–66, <a href="https://doi.org/10.1007/11866763_8">doi.org/10.1007/11866763_8</a>), same copyright, fitted to the base brain. EEG contacts: 26 sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the layout of the lab’s 32-channel cap. Regions: course region masks drawn on that brain. All layers were placed on one MNI152 grid and checked against each other; the method is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">tools/build_brain3d.py</a> and <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_head3d.py">build_head3d.py</a>.</p></div>
 </main>
 <script type="module" src="../../assets/js/brain3d.js"></script>
 </body>

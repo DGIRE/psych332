@@ -105,7 +105,7 @@ SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["data/brain-3d/brain.mesh.gz", "data/brain-3d/anatomy.vol.gz"]
+path = ["data/brain-3d/brain.mesh.gz", "data/brain-3d/scalp.mesh.gz", "data/brain-3d/skull.mesh.gz", "data/brain-3d/anatomy.vol.gz", "data/brain-3d/head.vol.gz"]
 precedence = "override"
 SPDX-FileCopyrightText = "1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University"
 SPDX-License-Identifier = "LicenseRef-MNI-ICBM152"

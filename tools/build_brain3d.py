@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Build the compact files behind the 3D brain viewer (data/brain-3d/) from the aligned NRRD volumes.
 
-    python3 tools/build_brain3d.py "../Resources/Aligned Brains"
+    python3 tools/build_brain3d.py "../Resources/Aligned Brains" "../Resources/MNI head atlas"
 
 Input folder (not in this repository; about 270 MB):
     MNI-152 Standard Brain.nrrd   the base brain, 157 x 189 x 136 voxels of 1 mm
     Brain areas/*.nrrd            one mask per region, on the base brain's grid
     fMRI/*_BEST.nrrd              Neurosynth association-test z maps, 193 x 229 x 193 voxels of 1 mm
+and the unzipped MNI ICBM152 6th generation atlas, for the head and the lower brainstem (see build_head3d.py)
 
-Output (about 2.7 MB), written to data/brain-3d/:
+Output (about 3.4 MB), written to data/brain-3d/:
     index.json                    names, sizes, value ranges, colors, strongest points
     brain.mesh.gz                 the brain surface
     regions/<id>.mesh.gz          one surface per region, loaded when it is switched on
     labels.vol.gz                 which region each 2 mm voxel belongs to (left hemisphere, as traced)
-    anatomy.vol.gz                the base brain at 1 mm, for the cross-sections
+    scalp.mesh.gz, skull.mesh.gz  the head around it
+    anatomy.vol.gz                the base brain at 1 mm, for the cross-sections; below z = -50 the warped atlas
+    head.vol.gz                   the head around the brain at 2 mm, for the cross-sections
     fmri/<name>.vol.gz            each map at 2 mm (Neurosynth's own resolution), 0-255 = 0 to its largest z
 
 Alignment. The NRRD headers do not agree on an origin, so the transforms were checked against the data
@@ -33,11 +36,15 @@ import numpy as np
 from scipy import ndimage as ndi
 from skimage.measure import marching_cubes
 import fast_simplification
+import build_head3d as head3d
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'brain-3d')
-SHAPE = (157, 189, 136)
-LO = np.array([-78., -112., -50.])          # mm of voxel (0, 0, 0) once a base-grid volume is put in x, y, z order
+SHAPE = (157, 189, 136)                     # the base brain's files; it is cut off at z = -50
+BELOW = 22                                  # 1 mm slices added underneath, to z = -72
+FULL = (157, 189, 158)
+LO = np.array([-78., -112., -72.])          # mm of voxel (0, 0, 0) once a volume is put in x, y, z order
+MESH_LO = np.array([-102., -140., -76.])
 STEP = 2                                    # mm between voxels of the fMRI files
 
 # file stem -> (id, name shown, group, color, crosses the midline)
@@ -96,10 +103,10 @@ def read_nrrd(path):
 
 
 def base_grid(path):
-    """A volume on the base brain's grid, in increasing x, y, z order."""
+    """A volume on the base brain's grid, in increasing x, y, z order, with empty slices down to z = -72."""
     a = read_nrrd(path)
     assert a.shape == SHAPE, (path, a.shape)
-    return a[::-1, ::-1, :]
+    return np.pad(a[::-1, ::-1, :], ((0, 0), (0, 0), (BELOW, 0)))
 
 
 def fmri_grid(path, step):
@@ -107,7 +114,7 @@ def fmri_grid(path, step):
     a = read_nrrd(path).astype('f4')
     assert a.shape == (193, 229, 193), (path, a.shape)
     i0, j0, k0 = (LO + [96, 132, 78]).astype(int)
-    return a[i0:i0 + 157:step, j0:j0 + 189:step, k0:k0 + 136:step]
+    return a[i0:i0 + 157:step, j0:j0 + 189:step, k0:k0 + 158:step]
 
 
 def write_gz(path, data):
@@ -117,14 +124,15 @@ def write_gz(path, data):
     return len(blob)
 
 
-def surface(field, level, target):
+def surface(field, level, target, lo=None, open_below=False):
     """Isosurface in mm, reduced to about `target` triangles, facing outward."""
     pad = np.pad(field, 2)
+    if open_below: pad = np.concatenate([np.repeat(pad[:, :, 2:3], 2, 2), pad[:, :, 2:]], 2)
     v, f, _, _ = marching_cubes(pad, level)
     f = f[:, ::-1]
     if len(f) > target:
         v, f = fast_simplification.simplify(v.astype('f4'), f.astype('i4'), 1 - target / len(f), agg=4)
-    v = v - 2 + LO
+    v = v - 2 + (LO if lo is None else lo)
     p = v[f]
     if np.einsum('ij,ij->i', p[:, 0], np.cross(p[:, 1], p[:, 2])).sum() < 0:
         f = f[:, ::-1]
@@ -132,13 +140,14 @@ def surface(field, level, target):
 
 
 def pack_mesh(v, f):
-    """Positions as 16-bit steps of 1/64 mm from LO - 4, and triangle corners; both stored as differences so gzip works well."""
-    q = np.round((v - (LO - 4)) * 64).astype(int)
+    """Positions as 16-bit steps of 1/64 mm from MESH_LO, and triangle corners; both stored as differences so gzip works well."""
+    q = np.round((v - MESH_LO) * 64).astype(int)
+    assert q.min() >= 0
     q, inv = np.unique(q, axis=0, return_inverse=True)
     f = inv.reshape(-1)[f]
     f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
     code = np.zeros(len(q), 'i8')                               # order vertices along a space-filling curve
-    for b in range(10):
+    for b in range(11):
         for a in range(3):
             code |= ((q[:, a] >> (b + 4)) & 1).astype('i8') << (3 * b + a)
     o = np.argsort(code, kind='stable'); rank = np.empty_like(o); rank[o] = np.arange(len(o))
@@ -155,20 +164,32 @@ def pack_mesh(v, f):
 def check(src):
     fear = fmri_grid(os.path.join(src, 'fMRI', 'fear_BEST.nrrd'), 1)
     rf = read_nrrd(os.path.join(src, 'fMRI', 'rfear_BEST.nrrd'))
-    r = np.corrcoef(fear.ravel(), rf.ravel())[0, 1]
+    r = np.corrcoef(fear[:, :, BELOW:].ravel(), rf.ravel())[0, 1]
     a = read_nrrd(os.path.join(src, 'fMRI', 'reward_BEST.nrrd'))
     peak = np.array(np.unravel_index(a.argmax(), a.shape)) - [96, 132, 78]
     print(f'alignment: fear against rfear r = {r:.3f}; reward peak at {peak.tolist()} mm')
     assert r > 0.99 and np.abs(np.abs(peak) - [12, 11, 9]).max() <= 3
 
 
-def main(src):
+def main(src, atlas):
     check(src)
-    index = {'origin': LO.tolist(), 'meshOrigin': (LO - 4).tolist(), 'meshScale': 1 / 64}
+    index = {'origin': LO.tolist(), 'meshOrigin': MESH_LO.tolist(), 'meshScale': 1 / 64}
     total = 0
 
     # ---- base brain: surface and 1 mm anatomy
     base = base_grid(os.path.join(src, 'MNI-152 Standard Brain.nrrd'))
+    W = head3d.register(atlas, base[:, :, BELOW:], LO + [0, 0, BELOW])
+    T, M, H = (head3d.warped(atlas, W, p) for p in ('', '_mask', '_headmask'))
+    o = (LO - head3d.HLO).astype(int); box = tuple(slice(o[k], o[k] + FULL[k]) for k in range(3))
+    under = np.where(M[box] > .5, T[box], 0)                    # the atlas brain on the base grid, in the base brain's grays
+    seam = (slice(None), slice(None), slice(BELOW + 1, BELOW + 9)); both = (base[seam] > 40) & (under[seam] > 20)
+    gain, shift = np.polyfit(under[seam][both], base[seam][both].astype(float), 1)
+    above = (slice(None), slice(None), slice(BELOW, None)); k = (base[above] > 0) & (under[above] > 5)
+    print(f'atlas brain warped to the base brain: r = {np.corrcoef(base[above][k], under[above][k])[0, 1]:.3f}')
+    under = np.where(under > 0, np.clip(under * gain + shift, 1, 127), 0)
+    mix = np.clip((np.arange(FULL[2]) - BELOW) / 5, 0, 1)       # fade over the 5 mm above the cut
+    base = np.where((base > 0) | (np.arange(FULL[2]) < BELOW + 1), base * mix + under * (1 - mix), 0)
+    base = np.round(base).astype('u1')
     head = ndi.binary_fill_holes(base > 0)
     solid = base.astype('f4')
     tissue = base > 62
@@ -178,7 +199,7 @@ def main(src):
     solid[inner] = 110                                          # no ventricle walls hidden inside the surface
     solid[~(tissue | inner)] = np.minimum(solid[~(tissue | inner)], 55)
     solid = ndi.gaussian_filter(solid, 0.7)
-    v, f = surface(solid, 62, 90000)
+    v, f = surface(solid, 62, 96000); v_brain = v
     blob, nv, nf = pack_mesh(v, f)
     size = write_gz(os.path.join(OUT, 'brain.mesh.gz'), blob); total += size
     index['brain'] = {'vertices': nv, 'triangles': nf}
@@ -187,8 +208,28 @@ def main(src):
     an = (np.minimum(base, 127) & 0xFE).astype('u1')            # 64 gray levels are enough to look at
     an = np.diff(an.transpose(2, 1, 0), axis=2, prepend=0).astype('u1')
     size = write_gz(os.path.join(OUT, 'anatomy.vol.gz'), an.tobytes()); total += size
-    index['anatomy'] = {'dims': list(SHAPE), 'step': 1, 'max': 127, 'delta': True}
+    index['anatomy'] = {'dims': list(FULL), 'step': 1, 'max': 127, 'delta': True}
     print(f'anatomy: {size/1024:.0f} KB')
+
+    # ---- the head: scalp, skull, eyes, contacts, and what the cross-sections show around the brain
+    skin, bone, eyes = head3d.segment(T, M > .5, H)
+    for name, m, sig, n in (('scalp', skin, 2.0, 36000), ('skull', bone, 1.1, 60000)):
+        sv, sf = surface(head3d.soft(m, sig), .5, n, head3d.HLO, True)
+        blob, nv, nf = pack_mesh(sv, sf)
+        size = write_gz(os.path.join(OUT, name + '.mesh.gz'), blob); total += size
+        index[name] = {'vertices': nv, 'triangles': nf}
+        print(f'{name}: {nv} vertices, {nf} triangles, {size/1024:.0f} KB')
+        if name == 'scalp': skin_points = sv
+    index['eyes'] = [[*np.round(c, 1).tolist(), round(float(r) - 0.8, 1)] for c, r in eyes]
+    print('eyes', index['eyes'])
+    t = np.clip(T / 90 * 127, 0, 127) * skin
+    o = (LO - head3d.HLO).astype(int)
+    inner = np.zeros(head3d.HSHAPE, bool); inner[box] = ndi.binary_erosion(base > 0, iterations=2); t[inner] = 0
+    t = (t[2::2, 2::2, ::2]).astype('u1') & 0xFE                # x from -96, y from -134, z from -72
+    size = write_gz(os.path.join(OUT, 'head.vol.gz'), np.diff(t.transpose(2, 1, 0), axis=2, prepend=0).astype('u1').tobytes()); total += size
+    index['head'] = {'dims': list(t.shape), 'origin': [-96, -134, -72], 'step': 2}
+    print(f'head for the cross-sections: {t.shape}, {size/1024:.0f} KB')
+    placed = head3d.contacts(skin)
 
     # ---- regions
     regions, masks, rsize = [], [], 0
@@ -209,13 +250,33 @@ def main(src):
         if stem in MARKERS: r['marker'] = True
         regions.append(r); masks.append(m)
         rsize += write_gz(os.path.join(OUT, 'regions', r['id'] + '.mesh.gz'), blob)
-    labels = np.zeros(SHAPE, 'u1')                              # where masks overlap, the smaller region wins
+    labels = np.zeros(FULL, 'u1')                              # where masks overlap, the smaller region wins
     for n in np.argsort([-r['mm3'] for r in regions]): labels[masks[n]] = n + 1
     labels = labels[::STEP, ::STEP, ::STEP]
     size = rsize + write_gz(os.path.join(OUT, 'labels.vol.gz'), labels.transpose(2, 1, 0).tobytes()); total += size
     index['regions'] = regions
     print(f'{len(regions)} regions: {sum(r["triangles"] for r in regions)} triangles, {size/1024:.0f} KB with labels')
     both = np.where(labels > 0, labels, labels[::-1])           # the right side borrows the left side's outlines
+
+    g = np.stack(np.meshgrid(*[np.arange(d) * STEP for d in both.shape], indexing='ij'))
+
+    def nearby(at):
+        """Every region within 6 mm (10 mm where no outline covers the point, as under the temporal lobe), nearest
+        first: at a border one name would claim more than the masks can support."""
+        d2 = ((g - np.array(at)[:, None, None, None] * STEP) ** 2).sum(0)
+        ball = (d2 <= (36 if both[at] else 100)) & (both > 0); near = {}
+        for n, d in zip(both[ball], d2[ball]): near[int(n)] = min(near.get(int(n), 99), int(d))
+        return d2, [n - 1 for n in sorted(near, key=near.get)[:3]]
+
+    # ---- EEG contacts: where each sits, and the nearest point of the brain surface
+    tree, scalp, eeg = head3d.cKDTree(v_brain), head3d.cKDTree(skin_points), []
+    for name, (p, d, how) in placed.items():
+        p = p + d * ((skin_points[scalp.query(p)[1]] - p) @ d)      # onto the drawn scalp, straight along its normal
+        gap, i = tree.query(p); c = v_brain[i]
+        near = nearby(tuple(np.clip(np.round((c - LO) / STEP), 0, np.array(both.shape) - 1).astype(int)))[1]
+        eeg.append({'name': name, 'at': np.round(p, 1).tolist(), 'out': np.round(d, 3).tolist(), 'brain': np.round(c, 1).tolist(),
+                    'gap': round(float(gap), 1), 'near': near, **({'cap': True} if how == 'cap' else {})})
+    index['eeg'] = eeg
 
     # ---- fMRI maps
     keep = ndi.binary_dilation(head[::STEP, ::STEP, ::STEP])
@@ -232,26 +293,21 @@ def main(src):
         key, t = byterm.get(term, (term, {}))                   # fear is not one of the 50 terms in the release tables
         size = write_gz(os.path.join(OUT, 'fmri', key + '.vol.gz'), q.transpose(2, 1, 0).tobytes()); sizes.append(size); total += size
         peaks, left = [], a.copy()                              # strongest points, at least 16 mm apart
-        g = np.stack(np.meshgrid(*[np.arange(d) * STEP for d in a.shape], indexing='ij'))
         while len(peaks) < 6 and left.max() >= 3:
             at = np.unravel_index(left.argmax(), left.shape)
             x, y, z = (np.array(at) * STEP + LO).astype(int).tolist()
-            d2 = ((g - np.array(at)[:, None, None, None] * STEP) ** 2).sum(0)
-            ball = (d2 <= (36 if both[at] else 100)) & (both > 0)   # every region within 6 mm (10 mm where no outline
-            # covers the point, as under the temporal lobe), nearest first: at a border
-            near = {}                                           # one name would claim more than the masks can support
-            for n, d in zip(both[ball], d2[ball]): near[int(n)] = min(near.get(int(n), 99), int(d))
-            peaks.append([x, y, z, round(float(left[at]), 1), [n - 1 for n in sorted(near, key=near.get)[:3]]])
+            d2, near = nearby(at)
+            peaks.append([x, y, z, round(float(left[at]), 1), near])
             left[d2 < 256] = 0
         maps.append({'id': key, 'name': term[0].upper() + term[1:], 'studies': t.get('n_studies'), 'max': round(top, 2),
                      'url': t.get('url', f'https://neurosynth.org/analyses/terms/{term}/'), 'kept': round(float(a.sum()) / full, 3), 'peaks': peaks})
         print(f'  {term:16s} max z {top:5.2f}  inside the base brain {a.sum()/full:.0%}  {size/1024:.0f} KB')
-    index['fmri'] = {'dims': [79, 95, 68], 'step': STEP, 'maps': maps}
+    index['fmri'] = {'dims': [79, 95, 79], 'step': STEP, 'maps': maps}
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'), ensure_ascii=False)
     total += os.path.getsize(os.path.join(OUT, 'index.json'))
     print(f'{len(maps)} fMRI maps: {sum(sizes)/1024:.0f} KB (median {np.median(sizes)/1024:.0f} KB each)\ntotal {total/1e6:.2f} MB')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2: sys.exit(__doc__)
-    main(sys.argv[1])
+    if len(sys.argv) != 3: sys.exit(__doc__)
+    main(*sys.argv[1:])

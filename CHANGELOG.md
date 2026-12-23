@@ -2,6 +2,14 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## 3D brain viewer: head, skull, eyes, brainstem and EEG contacts — 23 December 2026
+
+- **3D brain viewer** (`data/brain-3d/`): the head (scalp), skull and eyes around the brain, each with its own color and opacity; the brainstem and cerebellum completed down to z = −72 mm; and the 32 contacts of the lab’s cap, named, with adjustable color and opacity. Click a contact, or choose it from the list, and it glows, with a line to the nearest brain surface, the distance and the regions there. Cross-sections can show the head around the brain. Links and saved pictures include all of this; older links open as before.
+- Source: the MNI ICBM152 nonlinear 6th generation symmetric average, warped onto the viewer’s base brain (affine, then SyN; correlation inside the brain 0.83 before, 0.92 after). Skull, scalp and eyes were segmented from it. New script `tools/build_head3d.py`; the atlas itself stays outside the repository.
+- Contacts: 26 standard sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the cap layout stored in the lab’s Curry files, which matches the 26 measured sites to about 2 mm (median).
+- The fMRI maps now reach z = −72 mm too: 99% of the *sleep* map’s signal is shown (52% before) and 94% of *heart rate* (82% before).
+- Data: 3.2 MB in all (2.6 MB before); the skull and the head for the cross-sections load only when switched on.
+
 ## 3D brain viewer — 23 December 2026
 
 - New page **3D brain viewer** (`data/brain-3d/`): 31 Neurosynth association maps and 54 brain regions on one MNI152 brain that can be turned, moved, zoomed and cut open along three planes. Up to eight functions at once, each with its own colormap, opacity, threshold and scale; each region with its own color and opacity; adjustable brain surface. Clicking the brain gives MNI coordinates, z values and nearby regions; each map lists its strongest points. Views can be saved as a picture or shared as a link.

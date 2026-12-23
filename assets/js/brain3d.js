@@ -1,10 +1,11 @@
-// 3D brain viewer (data/brain-3d/): fMRI maps and brain regions on one MNI152 brain.
+// 3D brain viewer (data/brain-3d/): fMRI maps, brain regions, the head and the EEG contacts on one MNI152 brain.
 //
 // How it draws, back to front, only when something changes:
 //   1. cross-sections and region surfaces go to an off-screen image with depth;
 //   2. a ray through each pixel walks the fMRI volume up to that depth. Each stretch of a ray that stays above a
 //      map's threshold becomes one layer, colored by the largest z along it, so opacity means what it says;
-//   3. the brain surface goes on top, with the activity just beneath it painted on.
+//   3. the brain surface goes on top, with the activity just beneath it painted on, then skull and scalp;
+//   4. the EEG contacts on the near side come last (those on the far side belong to step 1).
 // Up to 8 maps share two RGBA 3D textures, so 4 maps cost one texture read. While the view moves it draws
 // fewer pixels and longer steps, then redraws sharply.
 // Coordinates are MNI millimeters: x < 0 left, y > 0 front, z > 0 up. Data: tools/build_brain3d.py.
@@ -41,8 +42,15 @@ function colorAt(cmap, t) {
 }
 
 const VIEWS = { Left: [180, 0], Right: [0, 0], Front: [90, 0], Back: [-90, 0], Top: [-90, 89.9], Bottom: [90, -89.9] };
-const HOME = { az: 152, el: 14, dist: 430, target: [0, -18, 15] };
-const AXES = [['x', 'Left–right', -76, 76], ['y', 'Back–front', -108, 74], ['z', 'Bottom–top', -48, 84]];
+const HOME = { az: 152, el: 14, dist: 590, target: [0, -15, 10] };
+const AXES = [['x', 'Left–right', -88, 88], ['y', 'Back–front', -120, 90], ['z', 'Bottom–top', -71, 102]];
+const D = [79, 95, 79], LO = [-78, -112, -72], N = D[0] * D[1] * D[2]; // 2 mm grid of the maps; mm of its first voxel
+const LAYERS = { // the shells, inside out, and the eyes
+  brain: { name: 'Brain', color: '#e6d6c9', opacity: 0.3, visible: true },
+  eyes: { name: 'Eyes', color: '#ffffff', opacity: 1, visible: true },
+  skull: { name: 'Skull', color: '#e9e0c8', opacity: 0.35, visible: false },
+  scalp: { name: 'Head (scalp)', color: '#d9a98c', opacity: 0.12, visible: true },
+};
 
 // ------------------------------------------------------------------ loading
 async function bytes(path) {
@@ -112,7 +120,7 @@ uniform sampler2D lut;
 uniform int uN;
 uniform float uThr[8], uHi[8], uOp[8];
 uniform vec3 uCut, uCutSign, uCam;   // sign 0 = that plane does not cut
-const vec3 LO = vec3(-78., -112., -50.), DIM = vec3(79., 95., 68.);
+const vec3 LO = vec3(-78., -112., -72.), DIM = vec3(79., 95., 79.);
 void values(vec3 p, out float v[8]) {
   vec3 q = (p - LO) * .5;
   for (int k = 0; k < 8; k++) v[k] = 0.;
@@ -136,12 +144,13 @@ in float fold; out vec3 vP; out vec3 vN; out float vFold; invariant gl_Position;
 void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vFold = fold;
   gl_Position = projectionMatrix * viewMatrix * w; }`;
 const SLICE_FRAG = COMMON + /* glsl */`
-uniform sampler3D anat; uniform float uAnat; in vec3 vP; out vec4 o;
+uniform sampler3D anat, headVol; uniform float uAnat, uHead; in vec3 vP; out vec4 o;
 void main() {
-  vec3 q = (vP - LO + .5) / vec3(157., 189., 136.);
-  if (uAnat < .5) { o = vec4(.3, .34, .4, 1.); discard; }
-  float g = texture(anat, q).r * 2.;
-  if (g < .12) discard;
+  if (uAnat < .5) discard;
+  vec3 q = (vP - LO + .5) / vec3(157., 189., 158.), h = (vP - vec3(-96., -134., -72.) + 1.) / vec3(196., 232., 180.);
+  bool inBrain = all(greaterThan(q, vec3(0.))) && all(lessThan(q, vec3(1.)));
+  float g = inBrain ? texture(anat, q).r * 2. : 0.;
+  if (g < .12) { g = uHead > .5 && all(greaterThan(h, vec3(0.))) && all(lessThan(h, vec3(1.))) ? texture(headVol, h).r * 1.9 : 0.; if (g < .03) discard; }
   vec3 c = vec3(pow(g, 1.15));
   float v[8]; values(vP, v);
   for (int k = 0; k < uN; k++) if (v[k] >= uThr[k]) c = mix(c, mapColor(k, v[k]), uOp[k]);
@@ -198,12 +207,12 @@ void main() {
   o = vec4(col + left * bg, 1.);
 }`;
 const SHELL_FRAG = COMMON + /* glsl */`
-uniform sampler2D tDepth; uniform float uAlpha; uniform bool uPaint; in vec3 vP; in vec3 vN; in float vFold; out vec4 o;
+uniform sampler2D tDepth; uniform float uAlpha; uniform bool uPaint; uniform vec3 uTint; in vec3 vP; in vec3 vN; in float vFold; out vec4 o;
 void main() {
   if (gl_FragCoord.z > texelFetch(tDepth, ivec2(gl_FragCoord.xy), 0).r + 2e-5) discard;
   if (cutAway(vP)) discard;
   vec3 n = normalize(vN), e = normalize(uCam - vP); float d = max(dot(n, e), 0.);
-  vec3 c = mix(vec3(.90, .84, .79), vec3(.47, .41, .40), vFold);
+  vec3 c = uTint * mix(vec3(1.), vec3(.52, .49, .5), vFold);
   float solid = uAlpha * uAlpha * uAlpha, a = mix(uAlpha * mix(2.2, .55, sqrt(d)), 1., solid);
   if (uPaint && uN > 0) {
     float m[8], v[8]; for (int k = 0; k < 8; k++) m[k] = 0.;
@@ -214,6 +223,37 @@ void main() {
   o = vec4(c, clamp(a, 0., 1.));
 }`;
 
+const EYE_FRAG = /* glsl */`
+precision highp float; uniform vec3 uColor, uCam, uCenter; uniform float uAlpha; in vec3 vP; in vec3 vN; out vec4 o;
+void main() { vec3 n = normalize(vP - uCenter), e = normalize(uCam - vP); float f = n.y, d = max(dot(n, e), 0.);
+  vec3 c = mix(uColor, vec3(.33, .2, .11), smoothstep(.885, .895, f)); c = mix(c, vec3(.02), smoothstep(.975, .981, f));
+  o = vec4(c * (.45 + .6 * d) + vec3(.35) * pow(max(dot(n, normalize(e + vec3(.2, .1, .4))), 0.), 60.), uAlpha); }`;
+// EEG contacts: discs, name tags of a fixed size on the screen, and the glow of the chosen one. uSide 1 = near side only, -1 = far side;
+// the chosen contact is always drawn with the near ones, so it shows from any direction.
+const DISC_VERT = /* glsl */`
+in vec3 iAt, iOut; in float iId; uniform vec3 uCam; uniform float uSide, uPick; out vec3 vN; out vec3 vP; flat out float vPick;
+void main() { vec3 a = normalize(abs(iOut.z) < .9 ? cross(iOut, vec3(0., 0., 1.)) : cross(iOut, vec3(1., 0., 0.))), b = cross(iOut, a);
+  mat3 m = mat3(a, b, iOut); vPick = iId == uPick ? 1. : 0.; vP = iAt + m * (position * vec3(1. + .3 * vPick, 1. + .3 * vPick, 1.)); vN = m * normal;
+  gl_Position = (vPick > .5 ? uSide : dot(iOut, uCam - iAt) * uSide) > 0. ? projectionMatrix * viewMatrix * vec4(vP, 1.) : vec4(2., 2., 2., 1.); }`;
+const DISC_FRAG = /* glsl */`
+precision highp float; uniform vec3 uColor, uCam; uniform float uAlpha; in vec3 vN; in vec3 vP; flat in float vPick; out vec4 o;
+void main() { float d = abs(dot(normalize(vN), normalize(uCam - vP))); vec3 c = mix(uColor * (.45 + .6 * d), vec3(1., .86, .3), vPick); o = vec4(c, max(uAlpha, vPick)); }`;
+const TAG_VERT = /* glsl */`
+in vec3 iAt, iOut; in float iId; uniform vec3 uCam; uniform float uSide, uPick; uniform vec2 uView; out vec2 vUv; flat out float vPick;
+void main() { vPick = iId == uPick ? 1. : 0.; vec4 p = projectionMatrix * viewMatrix * vec4(iAt + iOut * 5., 1.);
+  p.xy += position.xy * vec2(34., 17.) * (1. + .3 * vPick) / uView * 2. * p.w; p.z -= vPick * .002 * p.w;
+  vUv = (vec2(mod(iId, 8.), 3. - floor(iId / 8.)) + uv) / vec2(8., 4.);
+  gl_Position = (vPick > .5 ? uSide : dot(iOut, uCam - iAt) * uSide) > 0. ? p : vec4(2., 2., 2., 1.); }`;
+const TAG_FRAG = /* glsl */`
+precision highp float; uniform sampler2D tags; uniform float uAlpha, uSide; in vec2 vUv; flat in float vPick; out vec4 o;
+void main() { vec4 t = texture(tags, vUv); vec3 c = mix(mix(vec3(.02, .1, .17), vec3(1.), t.r), mix(vec3(1., .86, .3), vec3(.05), t.r), vPick);
+  o = vec4(c, t.a * max(uSide > 0. ? sqrt(uAlpha) : .6 * sqrt(uAlpha), vPick)); if (o.a < .02) discard; }`;
+const GLOW_VERT = /* glsl */`
+uniform vec3 uAt; uniform vec2 uView; uniform float uSize; out vec2 vUv;
+void main() { vUv = position.xy * 2.; vec4 v = viewMatrix * vec4(uAt, 1.); v.xy += position.xy * uSize; gl_Position = projectionMatrix * v; }`;
+const GLOW_FRAG = /* glsl */`
+precision highp float; in vec2 vUv; out vec4 o; void main() { float r = length(vUv); float g = pow(max(1. - r, 0.), 2.2); o = vec4(vec3(1., .8, .25) * g * 1.25, g * .5); }`;
+
 // ------------------------------------------------------------------ the viewer
 class Viewer {
   constructor(canvas) {
@@ -223,7 +263,7 @@ class Viewer {
     this.r = new THREE.WebGLRenderer({ canvas, context: gl });
     this.r.autoClear = false;
     this.maps = []; this.regions = new Map(); this.slices = { x: null, y: null, z: null };
-    this.cut = true; this.paint = true; this.shell = 0.3; this.mirror = false; this.bg = '#0b1827';
+    this.cut = true; this.paint = true; this.mirror = false; this.bg = '#0b1827';
     this.az = HOME.az; this.el = HOME.el; this.dist = HOME.dist; this.target = new THREE.Vector3(...HOME.target);
     this.cam = new THREE.PerspectiveCamera(24, 1, 10, 4000); this.cam.up.set(0, 0, 1);
     this.scale = 1; this.moving = false; this.listeners = [];
@@ -232,8 +272,10 @@ class Viewer {
       t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
     };
     this.tex3 = tex3;
-    const D = [79, 95, 68];
-    this.packA = tex3(new Uint8Array(D[0] * D[1] * D[2] * 4), D, THREE.RGBAFormat);
+    this.layers = Object.fromEntries(Object.entries(LAYERS).map(([k, v]) => [k, { id: k, ...v }]));
+    this.eeg = { visible: true, tags: true, opacity: 1, color: '#24b3ff', pick: -1 };
+    this.headSlices = false;
+    this.packA = tex3(new Uint8Array(N * 4), D, THREE.RGBAFormat);
     this.packB = tex3(new Uint8Array(4), [1, 1, 1], THREE.RGBAFormat);
     this.lut = new THREE.DataTexture(new Uint8Array(256 * MAX * 4), 256, MAX); this.lut.minFilter = this.lut.magFilter = THREE.LinearFilter; this.lut.needsUpdate = true;
     this.shared = {
@@ -246,14 +288,14 @@ class Viewer {
     const mat = (vertexShader, fragmentShader, uniforms, opt = {}) =>
       new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...this.shared, ...uniforms }, ...opt });
     this.mat = mat;
-    this.inside = new THREE.Scene(); this.outside = new THREE.Scene(); this.full = new THREE.Scene();
-    this.anat = { value: null }; this.hasAnat = { value: 0 };
+    this.inside = new THREE.Scene(); this.shells = {}; this.front = new THREE.Scene(); this.full = new THREE.Scene();
+    this.anat = { value: null }; this.hasAnat = { value: 0 }; this.headTex = { value: null }; this.hasHead = { value: 0 };
     this.planes = {};
     for (const [a] of AXES) {
       const g = new THREE.PlaneGeometry(1, 1), i = 'xyz'.indexOf(a), P = g.attributes.position;
-      const lo = [-79, -113, -50.5], hi = [79, 77, 86], [u, w] = [0, 1, 2].filter(k => k !== i);
+      const lo = [-96, -134, -72], hi = [98, 98, 106], [u, w] = [0, 1, 2].filter(k => k !== i);
       for (let n = 0; n < 4; n++) { const c = [0, 0, 0]; c[u] = P.getX(n) < 0 ? lo[u] : hi[u]; c[w] = P.getY(n) < 0 ? lo[w] : hi[w]; P.setXYZ(n, ...c); }
-      const m = new THREE.Mesh(g, mat(VERT, SLICE_FRAG, { anat: this.anat, uAnat: this.hasAnat }, { side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(g, mat(VERT, SLICE_FRAG, { anat: this.anat, uAnat: this.hasAnat, headVol: this.headTex, uHead: this.hasHead }, { side: THREE.DoubleSide }));
       m.visible = false; m.frustumCulled = false; this.planes[a] = m; this.inside.add(m);
     }
     this.vol = mat('out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', VOLUME_FRAG, {
@@ -261,24 +303,66 @@ class Viewer {
       uMin: { value: new THREE.Vector3() }, uMax: { value: new THREE.Vector3() }, uStep: { value: 1 }, uDraw: { value: false },
     }, { depthTest: false, depthWrite: false });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.vol); quad.frustumCulled = false; this.full.add(quad);
-    this.shellU = { tDepth: { value: this.rt.depthTexture }, uAlpha: { value: this.shell }, uPaint: { value: true } };
+    this.view = { value: new THREE.Vector2(1, 1) };
     this.ray = new THREE.Raycaster();
     new ResizeObserver(() => this.invalidate()).observe(canvas.parentElement);
     canvas.addEventListener('webglcontextrestored', () => this.invalidate());
   }
 
-  setBrain(g) {
-    const pre = this.mat(VERT, SHELL_FRAG, this.shellU, { colorWrite: false }), col = this.mat(VERT, SHELL_FRAG, this.shellU, { transparent: true, depthWrite: false });
-    const a = new THREE.Mesh(g, pre), b = new THREE.Mesh(g, col); a.renderOrder = 0; b.renderOrder = 1;
-    this.brain = b; this.outside.add(a, b); this.invalidate();
+  /** The brain, skull or scalp surface. */
+  setShell(id, g) {
+    const u = { tDepth: { value: this.rt.depthTexture }, uAlpha: { value: 1 }, uPaint: { value: false }, uTint: { value: new THREE.Vector3() } };
+    const pre = this.mat(VERT, SHELL_FRAG, u, { colorWrite: false }), col = this.mat(VERT, SHELL_FRAG, u, { transparent: true, depthWrite: false });
+    const a = new THREE.Mesh(g, pre), b = new THREE.Mesh(g, col), scene = new THREE.Scene(); a.renderOrder = 0; b.renderOrder = 1; scene.add(a, b);
+    this.shells[id] = { scene, mesh: b, u }; this.invalidate();
+  }
+  setEyes(list) {
+    this.eyeMats = list.map(([x, y, z, r]) => {
+      const u = { uColor: { value: new THREE.Vector3() }, uAlpha: { value: 1 }, uCenter: { value: new THREE.Vector3(x, y, z) } }, m = this.mat(VERT, EYE_FRAG, u);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m); e.position.set(x, y, z); e.updateMatrixWorld(); e.renderOrder = 3000; this.inside.add(e); m.userData.mesh = e; return m;
+    });
+  }
+  setContacts(list) {
+    this.contacts = list.map((c, i) => ({ ...c, i, p: new THREE.Vector3(...c.at), n: new THREE.Vector3(...c.out), b: new THREE.Vector3(...c.brain) }));
+    const inst = g => { const o = new THREE.InstancedBufferGeometry(); o.index = g.index; for (const k in g.attributes) o.setAttribute(k, g.attributes[k]);
+      o.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(c => c.at)), 3)); o.setAttribute('iOut', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(c => c.out)), 3));
+      o.setAttribute('iId', new THREE.InstancedBufferAttribute(new Float32Array(list.map((c, i) => i)), 1)); o.instanceCount = list.length; return o; };
+    const disc = new THREE.CylinderGeometry(5.6, 6.4, 4, 28); disc.rotateX(Math.PI / 2); disc.translate(0, 0, 1.6);
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 256; g.textAlign = 'center'; g.textBaseline = 'middle';
+    list.forEach((e, i) => { // red channel = letters, alpha = tag
+      const x = i % 8 * 128, y = Math.floor(i / 8) * 64; g.fillStyle = '#000'; g.beginPath(); g.roundRect(x + 5, y + 4, 118, 56, 20); g.fill();
+      g.fillStyle = '#f00'; g.font = `700 ${e.name.length > 3 ? 40 : 44}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`; g.fillText(e.name, x + 64, y + 34); });
+    const tags = new THREE.CanvasTexture(c); tags.generateMipmaps = true; tags.minFilter = THREE.LinearMipmapLinearFilter; tags.premultiplyAlpha = false;
+    const U = this.eegU = { uColor: { value: new THREE.Vector3() }, uAlpha: { value: 1 }, uPick: { value: -1 }, uView: this.view, tags: { value: tags } };
+    this.eegMesh = [1, -1].map(side => {
+      const d = new THREE.Mesh(inst(disc), this.mat(DISC_VERT, DISC_FRAG, { ...U, uSide: { value: side } }, { transparent: true }));
+      const t = new THREE.Mesh(inst(new THREE.PlaneGeometry(1, 1)), this.mat(TAG_VERT, TAG_FRAG, { ...U, uSide: { value: side } }, { transparent: true, depthWrite: false, depthTest: side < 0 }));
+      d.frustumCulled = t.frustumCulled = false; d.renderOrder = side > 0 ? 10 : 3001; t.renderOrder = side > 0 ? 11 : 3002; (side > 0 ? this.front : this.inside).add(d, t); return [d, t];
+    });
+    const glow = size => { const u = { uAt: { value: new THREE.Vector3() }, uSize: { value: size }, uView: this.view };
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat(GLOW_VERT, GLOW_FRAG, u, { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+      m.frustumCulled = false; m.visible = false; this.front.add(m); return { m, u }; };
+    this.glow = [glow(52), glow(20)]; this.glow[0].m.renderOrder = 5; this.glow[1].m.renderOrder = 6;
+    this.stem = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 1, 10), this.mat(VERT, 'precision highp float; in vec3 vP; out vec4 o; void main() { o = vec4(1., .86, .3, .85); }', {}, { transparent: true, depthTest: false, depthWrite: false }));
+    this.stem.visible = false; this.stem.renderOrder = 7; this.stem.frustumCulled = false; this.front.add(this.stem);
+  }
+  /** Make one contact glow (-1 = none), with a line to the nearest point of the brain. */
+  choose(i) {
+    this.eeg.pick = i; const c = this.contacts[i];
+    if (c) {
+      this.glow[0].u.uAt.value.copy(c.p); this.glow[1].u.uAt.value.copy(c.b);
+      this.stem.position.copy(c.p).add(c.b).multiplyScalar(.5); this.stem.scale.set(1, c.p.distanceTo(c.b), 1);
+      this.stem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.p.clone().sub(c.b).normalize()); this.stem.updateMatrixWorld();
+    }
+    this.invalidate();
   }
 
   /** Put the visible maps into the two textures. Called when maps are added, removed, hidden or shown. */
   repack() {
-    const on = this.maps.filter(m => m.visible), n = 79 * 95 * 68;
+    const on = this.maps.filter(m => m.visible), n = N;
     this.active = on;
     if (on.length > 4 && this.packB.image.data.length === 4) {
-      this.packB.dispose(); this.packB = this.tex3(new Uint8Array(n * 4), [79, 95, 68], THREE.RGBAFormat); this.shared.volB.value = this.packB;
+      this.packB.dispose(); this.packB = this.tex3(new Uint8Array(n * 4), D, THREE.RGBAFormat); this.shared.volB.value = this.packB;
     }
     [this.packA, this.packB].forEach((t, s) => {
       const d = t.image.data; if (d.length === 4) return;
@@ -355,16 +439,34 @@ class Viewer {
       const [x, y, z] = r.center, c = this.cam.position, far = x => 2000 - Math.hypot(c.x - x, c.y - y, c.z - z);
       left.renderOrder = far(x); right.renderOrder = far(-x);
     }
+    this.view.value.set(w, h);
+    for (const m of this.eyeMats || []) {
+      const a = this.op('eyes'); m.uniforms.uAlpha.value = a; m.uniforms.uColor.value.set(...rgb(this.layers.eyes.color).map(v => v / 255)); m.userData.mesh.visible = a > 0.005;
+      if (m.transparent !== a < 0.995) { m.transparent = a < 0.995; m.depthWrite = !m.transparent; m.needsUpdate = true; }
+    }
+    if (this.contacts) {
+      const e = this.eeg, on = e.pick >= 0, hide = this.op('scalp') > 0.9 && !this.anyCut();
+      this.eegU.uAlpha.value = e.opacity; this.eegU.uPick.value = e.pick; this.eegU.uColor.value.set(...rgb(e.color).map(v => v / 255));
+      this.eegMesh.forEach(([d, t], far) => { d.visible = e.visible && !(far && hide); t.visible = d.visible && e.tags; d.material.depthWrite = e.opacity > 0.995; });
+      this.glow.forEach(g => { g.m.visible = on; }); this.stem.visible = on;
+    }
+    this.hasHead.value = this.headData && this.headSlices ? 1 : 0;
     this.r.setRenderTarget(this.rt); this.r.setClearColor(this.bg, 1); this.r.clear(); this.r.render(this.inside, this.cam);
     this.r.setRenderTarget(null); this.r.clear();
     const u = this.vol.uniforms;
     u.uInv.value.copy(this.cam.projectionMatrix).invert().premultiply(this.cam.matrixWorld);
-    u.uStep.value = this.moving ? 2.2 : 1; u.uDraw.value = this.hasVolume && (this.shell < 0.995 || this.anyCut());
+    u.uStep.value = this.moving ? 2.2 : 1; u.uDraw.value = this.hasVolume && (this.op('brain') < 0.995 && this.op('scalp') < 0.995 || this.anyCut());
     this.r.render(this.full, this.cam);
-    this.shellU.uAlpha.value = this.shell; this.shellU.uPaint.value = this.paint;
-    if (this.brain && this.shell > 0.005) this.r.render(this.outside, this.cam);
+    for (const id of ['brain', 'skull', 'scalp']) {
+      const s = this.shells[id], a = this.op(id); if (!s || a < 0.005) continue;
+      s.u.uAlpha.value = a; s.u.uTint.value.set(...rgb(this.layers[id].color).map(v => v / 255)); s.u.uPaint.value = id === 'brain' && this.paint;
+      this.r.render(s.scene, this.cam);
+      if (a < 0.995) this.r.clearDepth(); // a see-through layer hides nothing outside it
+    }
+    if (this.contacts && this.eeg.visible) { this.r.clearDepth(); this.r.render(this.front, this.cam); }
     this.listeners.forEach(f => f());
   }
+  op(id) { const l = this.layers[id]; return l.visible ? l.opacity : 0; }
   anyCut() { return this.cut && AXES.some(([k]) => this.slices[k] !== null); }
   cutAway(p) { if (!this.anyCut()) return false; const c = this.shared.uCut.value, s = this.shared.uCutSign.value; return [0, 1, 2].every(i => s.getComponent(i) === 0 || (p.getComponent(i) - c.getComponent(i)) * s.getComponent(i) > 0.02); }
 
@@ -378,9 +480,10 @@ class Viewer {
       const t = (this.slices[k] - o.getComponent(i)) / d.getComponent(i), p = at(t);
       if (t > 0 && this.anatAt(p) > 14) hits.push({ t, p, kind: 'slice' });
     });
-    if (this.shell > 0.05 && this.brain) {
-      const h = this.ray.intersectObject(this.brain).find(h => !this.cutAway(h.point));
-      if (h) hits.push({ t: h.distance, p: h.point, n: h.face.normal, kind: 'surface' });
+    for (const id of ['brain', 'skull', 'scalp']) {
+      const s = this.shells[id]; if (!s || this.op(id) < (id === 'brain' ? 0.05 : 0.7)) continue; // look through a thin skull or scalp
+      const h = this.ray.intersectObject(s.mesh).find(h => !this.cutAway(h.point));
+      if (h) hits.push({ t: h.distance, p: h.point, n: h.face.normal, kind: id === 'brain' ? 'surface' : id });
     }
     if (this.hasVolume) {
       const near = Math.min(...hits.filter(h => h.kind !== 'surface').map(h => h.t), 1e9);
@@ -398,17 +501,34 @@ class Viewer {
     }
     hits.sort((a, b) => a.t - b.t);
     const solid = hits[0];
-    if (solid && solid.kind === 'surface' && this.shell < 0.7) return hits[1] || solid; // look through the glass
+    if (solid && solid.kind === 'surface' && this.op('brain') < 0.7) return hits[1] || solid; // look through the glass
     return solid || null;
   }
-  anatAt(p) { const i = Math.round(p.x + 78), j = Math.round(p.y + 112), k = Math.round(p.z + 50); return i < 0 || j < 0 || k < 0 || i > 156 || j > 188 || k > 135 ? 0 : this.anatData[(k * 189 + j) * 157 + i]; }
+  anatAt(p) { const i = Math.round(p.x + 78), j = Math.round(p.y + 112), k = Math.round(p.z + 72); return i < 0 || j < 0 || k < 0 || i > 156 || j > 188 || k > 157 ? 0 : this.anatData[(k * 189 + j) * 157 + i]; }
   async needAnatomy() {
     if (this.anatData) return;
     const b = await once('anatomy.vol.gz');
     if (this.anatData) return;
     const d = new Uint8Array(b.length); // stored as differences along x
     for (let s = 0; s < b.length; s += 157) for (let i = 0, v = 0; i < 157; i++) { v = (v + b[s + i]) & 255; d[s + i] = v; }
-    this.anatData = d; this.anat.value = this.tex3(d, [157, 189, 136], THREE.RedFormat); this.hasAnat.value = 1; this.invalidate();
+    this.anatData = d; this.anat.value = this.tex3(d, [157, 189, 158], THREE.RedFormat); this.hasAnat.value = 1; this.invalidate();
+  }
+  async needHead() {
+    if (this.headData) return;
+    const b = await once('head.vol.gz'), [w, h, n] = index.head.dims, d = new Uint8Array(b.length);
+    for (let s = 0; s < b.length; s += w) for (let i = 0, v = 0; i < w; i++) { v = (v + b[s + i]) & 255; d[s + i] = v; }
+    this.headData = d; this.headTex.value = this.tex3(d, [w, h, n], THREE.RedFormat); this.invalidate();
+  }
+  /** The contact under a point of the picture (CSS pixels), if any: the nearest disc or tag. */
+  contactAt(x, y) {
+    if (!this.contacts || !this.eeg.visible) return -1;
+    const far = this.op('scalp') < 0.7 || this.anyCut(); let best = -1, d = 1e9;
+    for (const c of this.contacts) {
+      const near = c.n.dot(this.cam.position.clone().sub(c.p)) > 0; if (!near && !far) continue;
+      const [a, b] = this.project(c.p.clone().addScaledVector(c.n, 4)), dx = Math.abs(a - x), dy = Math.abs(b - y);
+      const e = Math.hypot(dx, dy) + (near ? 0 : 6); if (dx < 18 && dy < 14 && e < d) { d = e; best = c.i; }
+    }
+    return best;
   }
   project(p) { const v = p.clone().project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
 }
@@ -416,17 +536,17 @@ class Viewer {
 /** Box (mm) around the voxels at or above a level. */
 function extent(d, level) {
   let x0 = 99, x1 = -1, y0 = 99, y1 = -1, z0 = 99, z1 = -1, n = 0;
-  for (let z = 0; z < 68; z++) for (let y = 0; y < 95; y++) for (let x = 0; x < 79; x++, n++) if (d[n] >= level) {
+  for (let z = 0; z < D[2]; z++) for (let y = 0; y < D[1]; y++) for (let x = 0; x < D[0]; x++, n++) if (d[n] >= level) {
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
   }
-  return x1 < 0 ? [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]] : [[x0 * 2 - 80, y0 * 2 - 114, Math.max(z0 * 2 - 52, -51)], [x1 * 2 - 76, y1 * 2 - 110, z1 * 2 - 48]];
+  return x1 < 0 ? [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]] : [[x0 * 2 - 80, y0 * 2 - 114, Math.max(z0 * 2 - 74, -73)], [x1 * 2 - 76, y1 * 2 - 110, z1 * 2 - 70]];
 }
 /** z of a map at a point, between voxels. */
 function sample(d, max, p) {
-  const x = (p.x + 78) / 2, y = (p.y + 112) / 2, z = (p.z + 50) / 2, i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+  const x = (p.x + 78) / 2, y = (p.y + 112) / 2, z = (p.z + 72) / 2, i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
   let s = 0;
   for (let c = 0; c < 8; c++) {
-    const a = clamp(i + (c & 1), 0, 78), b = clamp(j + (c >> 1 & 1), 0, 94), e = clamp(k + (c >> 2), 0, 67);
+    const a = clamp(i + (c & 1), 0, 78), b = clamp(j + (c >> 1 & 1), 0, 94), e = clamp(k + (c >> 2), 0, 78);
     s += d[(e * 95 + b) * 79 + a] * (c & 1 ? x - i : 1 - x + i) * (c >> 1 & 1 ? y - j : 1 - y + j) * (c >> 2 ? z - k : 1 - z + k);
   }
   return s / 255 * max;
@@ -511,7 +631,7 @@ function mapCard(m) {
   c.append(bar, sel,
     slider('Opacity', 0, 100, 1, m.opacity * 100, pct, v => { m.opacity = v / 100; view.restyle(); }),
     slider('Threshold', 1, Math.floor((m.max - 0.2) * 10) / 10, 0.1, m.thr, v => 'z ' + v.toFixed(1), v => { m.thr = v; if (m.hi < v + 0.1) { m.hi = v + 0.1; hi.set(m.hi); } view.restyle(); redraw(); }));
-  if (m.kept < 0.9) { const w = document.createElement('p'); w.className = 'b3-warn'; w.textContent = `${Math.round((1 - m.kept) * 100)}% of this map’s signal is in the lower brainstem and cerebellum, below the base brain’s cut edge, and is not shown.`; c.append(w); }
+  if (m.kept < 0.9) { const w = document.createElement('p'); w.className = 'b3-warn'; w.textContent = `${Math.round((1 - m.kept) * 100)}% of this map’s signal lies outside the base brain and is not shown.`; c.append(w); }
   c.append(more); $('b3-maps').append(c); redraw();
 }
 const lower = s => s[0].toLowerCase() + s.slice(1);
@@ -524,16 +644,43 @@ function regionCard(r) {
   $('b3-regions').append(c);
 }
 
+/** One row for a layer of the head: show, color, opacity. */
+function layerCard(l, load) {
+  const c = document.createElement('div'); c.className = 'b3-card' + (l.visible ? '' : ' off');
+  c.innerHTML = `<div class="b3-head"><label class="b3-eye"><input type="checkbox"${l.visible ? ' checked' : ''} aria-label="Show ${esc(l.name)}"></label><input type="color" value="${l.color}" aria-label="Color of ${esc(l.name)}"><strong>${esc(l.name)}</strong></div>`;
+  const [box, col] = c.querySelectorAll('input');
+  const show = on => { l.visible = on; box.checked = on; c.classList.toggle('off', !on); if (on) load?.(); view.invalidate(); };
+  box.addEventListener('change', () => show(box.checked)); col.addEventListener('input', () => { l.color = col.value; view.invalidate(); });
+  c.append(slider('Opacity', 0, 100, 1, l.opacity * 100, pct, v => { l.opacity = v / 100; if (!l.visible) show(true); }));
+  return c;
+}
+const loadShell = id => once(id + '.mesh.gz', b => meshGeometry(b, index[id].vertices, index[id].triangles)).then(g => { if (!view.shells[id]) view.setShell(id, g); }).catch(failed);
+
+function chooseContact(i, look) {
+  view.choose(i); const c = view.contacts[i], card = $('b3-contact');
+  document.querySelectorAll('[data-contact]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.contact === i));
+  card.hidden = !c; if (!c) { card.innerHTML = ''; return; }
+  if (!view.eeg.visible) $('b3-eeg-show').click();
+  marker = null; placeMarker();
+  const p = c.p, text = `${c.name}: MNI ${mm(p)} mm`;
+  card.innerHTML = `<div class="b3-head"><strong>${c.name}</strong><button type="button" class="b3-x" aria-label="Stop highlighting ${c.name}">✕</button></div>
+    <p>On the scalp at ${mm(p)} mm. The nearest brain surface is <strong>${Math.round(c.gap)} mm</strong> away${c.near.length ? ', near:' : '.'}</p>
+    ${c.near.map(n => { const r = index.regions[n]; return `<button type="button" class="b3-chip" data-region="${r.id}" aria-pressed="${shownRegions.has(r.id)}"><i style="background:${r.color}"></i>${esc(r.name)}</button>`; }).join(' ')}
+    ${c.cap ? `<p class="b3-warn">Placed from the cap’s own layout, not from 10-20 head measurements, so allow about 1 cm.${/^FT1/.test(c.name) ? ' The head scan ends here; the real site is about 1 cm lower.' : ''}</p>` : ''}`;
+  $('b3-readout').innerHTML = `<strong>${text}</strong>, ${Math.round(c.gap)} mm from the nearest brain surface.`;
+  if (look) { const n = c.n; turn(Math.hypot(n.x, n.y) > 0.25 ? Math.atan2(n.y, n.x) * 180 / Math.PI : view.az, clamp(Math.asin(clamp(n.z, -1, 1)) * 180 / Math.PI * 0.75, -20, 70)); }
+}
+
 function legend() {
   $('b3-legend').innerHTML = (view.active || []).map(m => `<div>${esc(m.name)}<i style="background:${gradient(m.cmap)}"></i><small>z ${m.thr.toFixed(1)}–${m.hi.toFixed(1)}</small></div>`).join('');
-  view.canvas.setAttribute('aria-label', `3D brain. Functions shown: ${(view.active || []).map(m => m.name).join(', ') || 'none'}. Regions shown: ${[...shownRegions.values()].map(r => r.name).join(', ') || 'none'}. Arrow keys rotate, plus and minus zoom.`);
+  view.canvas.setAttribute('aria-label', `3D brain. Functions shown: ${(view.active || []).map(m => m.name).join(', ') || 'none'}. Regions shown: ${[...shownRegions.values()].map(r => r.name).join(', ') || 'none'}. EEG contacts: ${view.eeg.visible ? 'shown' : 'hidden'}. Arrow keys rotate, plus and minus zoom.`);
 }
 
 /** Every region near a point, nearest first (right side: the left outlines, mirrored). */
 async function regionsNear(p) {
   labels ||= await once('labels.vol.gz');
   const near = new Map();
-  const at = (x, y, z) => { const i = (x + 78) / 2, j = (y + 112) / 2, k = (z + 50) / 2; return i < 0 || j < 0 || k < 0 || i > 78 || j > 94 || k > 67 ? 0 : labels[(k * 95 + j) * 79 + i]; };
+  const at = (x, y, z) => { const i = (x + 78) / 2, j = (y + 112) / 2, k = (z + 72) / 2; return i < 0 || j < 0 || k < 0 || i > 78 || j > 94 || k > 78 ? 0 : labels[(k * 95 + j) * 79 + i]; };
   const c = [p.x, p.y, p.z].map(v => Math.round(v / 2) * 2);
   const R = at(...c) || at(-c[0], c[1], c[2]) ? 6 : 10; // look farther where no outline covers the point
   for (let a = -R; a <= R; a += 2) for (let b = -R; b <= R; b += 2) for (let d = -R; d <= R; d += 2) {
@@ -546,6 +693,7 @@ async function readout(hit) {
   const box = $('b3-readout');
   marker = hit ? hit.p.clone() : null; placeMarker();
   if (!hit) { box.innerHTML = '<span class="muted">Nothing there. Click the brain, a colored area or a cross-section.</span>'; return; }
+  if (hit.kind === 'scalp' || hit.kind === 'skull') { box.innerHTML = `<strong>${mm(hit.p)}</strong> mm, on the ${hit.kind}. To click what is inside, lower its opacity or cut the head open.`; return; }
   const p = hit.p, side = Math.abs(p.x) < 3 ? 'midline' : p.x < 0 ? 'left' : 'right';
   const z = (view.active || []).map(m => {
     let v = m.z(p);
@@ -601,7 +749,7 @@ function mouse(c) {
   });
   const up = e => {
     if (!pts.delete(e.pointerId)) return; gap = 0;
-    if (e.type === 'pointerup' && moved < 4 && !pts.size && e.button === 0) { const r = c.getBoundingClientRect(); readout(view.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2)); }
+    if (e.type === 'pointerup' && moved < 4 && !pts.size && e.button === 0) { const r = c.getBoundingClientRect(), i = view.contactAt(e.clientX - r.left, e.clientY - r.top); if (i >= 0) { chooseContact(i === view.eeg.pick ? -1 : i); return; } readout(view.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2)); }
   };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * 0.0015)); }, { passive: false });
@@ -624,7 +772,9 @@ function link() {
   const q = new URLSearchParams();
   q.set('f', view.maps.map(m => [m.id, m.cmap, Math.round(m.opacity * 100), m.thr].join(':')).join(','));
   q.set('r', [...shownRegions.values()].map(r => `${r.id}:${Math.round(r.opacity * 100)}`).join(','));
-  q.set('s', Math.round(view.shell * 100)); q.set('v', [view.az, view.el, view.dist].map(Math.round).join(','));
+  q.set('h', [...Object.values(view.layers), { id: 'eeg', ...view.eeg }].map(l => `${l.id}:${l.visible ? Math.round(l.opacity * 100) : 0}:${l.color.slice(1)}`).join(','));
+  if (view.eeg.pick >= 0) q.set('c', view.contacts[view.eeg.pick].name); if (!view.eeg.tags) q.set('n', 0); if (view.headSlices) q.set('hs', 1);
+  q.set('v', [view.az, view.el, view.dist].map(Math.round).join(','));
   AXES.forEach(([k]) => view.slices[k] !== null && q.set(k, view.slices[k])); if (view.mirror) q.set('m', 1);
   return location.origin + location.pathname + '?' + q.toString().replace(/%3A/g, ':').replace(/%2C/g, ',');
 }
@@ -655,9 +805,19 @@ async function start() {
   $('b3-readout').addEventListener('click', e => { const b = e.target.closest('[data-show]'); if (b) { addRegion(b.dataset.show); b.outerHTML = `<span>${b.textContent.replace(' +', '')}</span>`; } });
 
   const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) && Number.isFinite(+q.get(k)) ? +q.get(k) : d;
-  view.shell = clamp(num('s', 30), 0, 100) / 100; view.mirror = q.get('m') === '1';
+  if (q.has('s')) { view.layers.brain.opacity = clamp(num('s', 30), 0, 100) / 100; view.layers.scalp.visible = view.layers.eyes.visible = view.eeg.visible = false; } // links made before the head was added
+  for (const t of (q.get('h') || '').split(',')) { const [id, o, c] = t.split(':'), l = id === 'eeg' ? view.eeg : view.layers[id]; if (!l || !Number.isFinite(+o)) continue; l.visible = +o > 0; if (+o > 0) l.opacity = clamp(+o, 0, 100) / 100; if (/^[0-9a-f]{6}$/i.test(c || '')) l.color = '#' + c; }
+  if (q.get('n') === '0') view.eeg.tags = false; if (q.get('hs') === '1') view.headSlices = true;
+  view.mirror = q.get('m') === '1';
   const v = (q.get('v') || '').split(',').map(Number); if (v.length === 3 && v.every(Number.isFinite)) { view.az = v[0]; view.el = clamp(v[1], -89.9, 89.9); view.dist = clamp(v[2], 90, 1100); }
-  $('b3-shell').append(slider('Opacity', 0, 100, 1, view.shell * 100, pct, x => { view.shell = x / 100; }));
+  for (const id of ['scalp', 'skull', 'eyes', 'brain']) $('b3-layers').append(layerCard(view.layers[id], id === 'skull' || id === 'scalp' ? () => loadShell(id) : null));
+  view.setEyes(index.eyes); view.setContacts(index.eeg);
+  $('b3-elist').innerHTML = view.contacts.map(c => `<button type="button" class="b3-chip" data-contact="${c.i}" aria-pressed="false">${c.name}</button>`).join('');
+  $('b3-elist').addEventListener('click', e => { const b = e.target.closest('[data-contact]'); if (b) { const i = +b.dataset.contact; chooseContact(i === view.eeg.pick ? -1 : i, true); } });
+  $('b3-contact').addEventListener('click', e => { if (e.target.closest('.b3-x')) chooseContact(-1); const b = e.target.closest('[data-region]'); if (b) shownRegions.has(b.dataset.region) ? removeRegion(b.dataset.region) : addRegion(b.dataset.region); });
+  const E = view.eeg, show = $('b3-eeg-show'), tags = $('b3-eeg-tags'), ecol = $('b3-eeg-color'); show.checked = E.visible; tags.checked = E.tags; ecol.value = E.color;
+  show.addEventListener('change', () => { E.visible = show.checked; view.invalidate(); }); tags.addEventListener('change', () => { E.tags = tags.checked; view.invalidate(); }); ecol.addEventListener('input', () => { E.color = ecol.value; view.invalidate(); });
+  $('b3-eeg-opacity').append(slider('Opacity', 0, 100, 1, E.opacity * 100, pct, x => { E.opacity = x / 100; if (!E.visible) show.click(); }));
   for (const [k, name, lo, hi] of AXES) {
     const l = document.createElement('div'); l.className = 'b3-slide';
     l.innerHTML = `<label><input type="checkbox"> ${name}</label><input type="range" min="${lo}" max="${hi}" step="1" value="${k === 'x' ? -24 : k === 'y' ? -18 : 0}" disabled aria-label="${name} position in mm"><output>off</output>`;
@@ -667,6 +827,8 @@ async function start() {
   }
   const tick = (id, key, then) => { const c = $(id); c.checked = view[key]; c.addEventListener('change', () => { view[key] = c.checked; then?.(); view.invalidate(); }); };
   tick('b3-cut', 'cut'); tick('b3-paint', 'paint'); tick('b3-mirror', 'mirror', () => shownRegions.forEach(r => view.styleRegion(r)));
+  const hs = $('b3-headslice'); hs.checked = view.headSlices; const getHead = () => view.headSlices && AXES.some(([k]) => view.slices[k] !== null) && view.needHead().catch(failed);
+  hs.addEventListener('change', () => { view.headSlices = hs.checked; getHead(); view.invalidate(); }); $('b3-slices').addEventListener('change', getHead); getHead();
   $('b3-light').addEventListener('change', e => { view.bg = e.target.checked ? '#ffffff' : '#0b1827'; $('b3-stage').classList.toggle('light', e.target.checked); view.invalidate(); });
   $('b3-views').innerHTML = Object.keys(VIEWS).map(n => `<button type="button" data-view="${n}">${n}</button>`).join('');
   $('b3-views').addEventListener('click', e => { const n = e.target.dataset.view; if (n) turn(...VIEWS[n]); });
@@ -677,12 +839,13 @@ async function start() {
   $('b3-save').addEventListener('click', savePicture);
   $('b3-link').addEventListener('click', async () => { const u = link(); try { await navigator.clipboard.writeText(u); status('Link copied. It opens this same view.'); } catch { history.replaceState(null, '', u); status('The address bar now holds the link to this view.'); } });
 
-  const brain = once('brain.mesh.gz', b => addFolds(meshGeometry(b, index.brain.vertices, index.brain.triangles))).then(g => view.setBrain(g));
+  const brain = once('brain.mesh.gz', b => addFolds(meshGeometry(b, index.brain.vertices, index.brain.triangles))).then(g => view.setShell('brain', g));
+  const shells = ['skull', 'scalp'].filter(id => view.op(id) > 0).map(loadShell);
   const first = [];
   for (const s of (q.has('f') ? q.get('f') : 'memory').split(',').filter(Boolean)) { const [id, c, o, t] = s.split(':'); first.push(addMap(id, { cmap: c, opacity: o && +o >= 0 ? clamp(+o, 0, 100) / 100 : undefined, thr: +t || undefined })); }
   for (const s of (q.has('r') ? q.get('r') : q.has('f') ? '' : 'hippocampus').split(',').filter(Boolean)) { const [id, o] = s.split(':'); first.push(addRegion(id, { opacity: +o ? clamp(+o, 5, 100) / 100 : undefined })); }
   chips();
-  try { await Promise.all([brain, ...first]); $('b3-loading').hidden = true; view.draw(); $('b3').dataset.ready = '1'; } catch (e) { $('b3-loading').textContent = 'The brain could not be loaded. Reload the page to try again.'; failed(e); }
+  try { await Promise.all([brain, ...shells, ...first]); $('b3-loading').hidden = true; view.draw(); const c = view.contacts.findIndex(c => c.name === q.get('c')); if (c >= 0) chooseContact(c); $('b3').dataset.ready = '1'; } catch (e) { $('b3-loading').textContent = 'The brain could not be loaded. Reload the page to try again.'; failed(e); }
   window.brain3d = view; // for tests and the curious
 }
 start();
