@@ -2,6 +2,12 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Lessons: the EEG recording as Module 2's end goal — 22 December 2026
+
+- **Lessons** index: Module 2 now states its end goal (each group's own EEG recording, 22 February–4 March, the data for Part B of the Module 2 report).
+- Lessons 6–10 each open with a short "Toward your EEG recording" note: what the lesson adds to the EEG analysis, where it stands in the recording timeline, and links to Recording EEG with the lab system, Planning your EEG and the Colab notebooks.
+- Corrections: Lesson 6 said EEG recording starts in Week 7 (sessions run in Weeks 8–9) and that the mains returns "in Week 8" (it returns in the Lab 6 noise-lab file, Week 7, and in the EEG recordings); Lesson 9 said two pairs of demo contacts were gel-bridged (three pairs, two in both recordings) and now notes that the contacts beside the reference (Cz, CPz) were nearly flat.
+
 ## Planning your EEG: contact selection and a coverage optimizer — 22 December 2026
 
 - New page **Planning your EEG: which contacts to record** (`labs/eeg-planning/`): the trade-off between set-up time and coverage for the 32-contact gel cap. Published gel-cap preparation times (Heijs et al., 2021; Ng et al., 2022; Fiedler et al., 2022) and an adjustable course estimate (fixed part + time per contact + re-gelling), with a chart; what a smaller montage costs (average reference, interpolation and PREP checks, ICA, the surface Laplacian, contacts near the eyes, muscles and the reference electrode), with references; a map of the demo's contacts colored by the share of their signal that was eye or muscle activity.
