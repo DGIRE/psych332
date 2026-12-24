@@ -7,7 +7,7 @@ kept showing the old values on the old color scale. This script regenerates them
 release itself, using the same diverging scale the explorer canvas uses, so the two cannot
 drift apart again.
 
-    python3 tools/render_fmri_maps.py [--release v2027.1] [--check]
+    python3 tools/render_fmri_maps.py [--release v2027.2] [--check]
 
 --check re-renders into a temporary directory and reports which maps differ in pixel
 content from the ones in the release, without writing anything. It compares pixels rather
@@ -124,7 +124,7 @@ def render(lab, names, values, title, subtitle):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--release', default='v2027.1')
+    ap.add_argument('--release', default='v2027.2')
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     rel = os.path.join(ROOT, 'data', 'release', a.release)

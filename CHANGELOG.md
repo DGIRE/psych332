@@ -2,6 +2,23 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Data release v2027.2: complete region masks — 23 December 2026
+
+- **What was wrong.** The Allen 3D atlas labels each voxel with the finest structure drawn there. The masks of v2027.1 used each structure’s own label, so they held only what was left once its parts were outlined: thalamus 6.1 of 21.1 cm³, amygdala 0.9 of 4.5, hypothalamus 0.1 of 2.6, fusiform gyrus 19.3 of 35.4 (its perirhinal part, where over half of the course’s fusiform samples were taken, was missing) and putamen 12.9 of 13.4. The fMRI and PET values of these regions were measured with those masks. All other masks were checked against the atlas and are complete.
+- **What changed.** Five rows of the fMRI table and of the two PET tables. The 48 other masked regions keep their published values: the extraction was rewritten (`tools/build_region_values.py`) and reproduces every one of them. Gene, drug, DTI, resting-state, disorder and rhythm values are unchanged.
+- **Rebuilt to match.** Region atlas, distances and size flags; fMRI map pictures; the 10,200 fMRI and PET rows of the spatial null tests (`tools/build_spatial_nulls.py`, new: the earlier script was not in the repository); the 200 random maps of each fMRI and PET map; the fMRI tables in `rhythms/`; two `pilot-analyses/` tables (`tools/build_fmri_derived.py`); the 3D viewer’s region solids.
+- **Results that moved.** mRNA against PET: six of 13 receptors hold up inside the cortex as well as across the brain, not seven (D1 moves from p = 0.046 to 0.058). Gene-against-map pairs that survive the spatial test: 26.7% of 11,400 (25.0% before). DTI against functional connectivity with distance removed: 12 of 43 seeds pass, not 13. DRD2 against *reward*: ρ = 0.535, spatial p = 0.022.
+- `data/release/v2027.1/` is now `data/release/v2027.2/`; v2027.1 remains in the Git history.
+
+## 3D brain viewer: every dataset, and a simpler page — 23 December 2026
+
+- **3D brain viewer** (`data/brain-3d/`) now shows every course dataset, each at the best coordinates it has. Voxel by voxel: fMRI (51 functions; 20 new) and PET (18 maps, from the published volumes). At the MNI point where it was taken: each of the 3,702 Allen tissue samples, for the 150 course genes. By course region, on the release’s MNI atlas: genes (also any of the 20,736 in the repository), drug targets, drug classes, antipsychotics, rhythms, disorders, DTI wiring and resting-state connectivity, painted on the brain or as solids, with the release’s own values.
+- Colormaps by kind of data: 11 for values from zero up; 5 centered on zero for signed values. The page remembers the choice for each dataset while it is open.
+- Page: one panel with four tabs (Data, Regions, EEG, View), buttons on the picture for the head, skull, contacts and a cut through the middle, and the explanations folded below. Older links still open.
+- Checks: PET region means against the release, median r = 0.99; tissue samples averaged by region against the release, median r = 0.998; the 20 new fMRI maps use Neurosynth’s method, which gives r = 0.68–0.92 against seven maps from neurosynth.org.
+- **Found in the release:** the region masks behind the fMRI and PET values were incomplete for five regions. Corrected in data release v2027.2, above.
+- Data: 5.7 MB in all; a first visit loads about the same as before, the rest only when chosen. New script `tools/build_layers3d.py`.
+
 ## 3D brain viewer: head, skull, eyes, brainstem and EEG contacts — 23 December 2026
 
 - **3D brain viewer** (`data/brain-3d/`): the head (scalp), skull and eyes around the brain, each with its own color and opacity; the brainstem and cerebellum completed down to z = −72 mm; and the 32 contacts of the lab’s cap, named, with adjustable color and opacity. Click a contact, or choose it from the list, and it glows, with a line to the nearest brain surface, the distance and the regions there. Cross-sections can show the head around the brain. Links and saved pictures include all of this; older links open as before.

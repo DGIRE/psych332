@@ -1,0 +1,8 @@
+test,rho,p_independent,p_spatial,n
+"PVALB mRNA vs ""vision"" (neocortex)",0.5496,0.00076,0.182,34
+"OXTR mRNA vs ""social"" (neocortex)",0.6351,5.45e-05,0.0549,34
+"DRD2 mRNA vs ""reward"" (all regions)",0.5346,3.74e-05,0.022,53
+HTR2A mRNA vs 5-HT2A PET (all regions),0.71,2.12e-10,0.000999,60
+OPRM1 mRNA vs MOR PET (all regions),0.6006,3.92e-07,0.002,60
+PVALB mRNA vs depression thinning,0.69363,1.51e-05,0.003,31
+PVALB mRNA vs epilepsy thinning,-0.58653,0.000525,0.03097,31

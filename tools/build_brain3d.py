@@ -280,7 +280,7 @@ def main(src, atlas):
 
     # ---- fMRI maps
     keep = ndi.binary_dilation(head[::STEP, ::STEP, ::STEP])
-    info = json.load(open(os.path.join(ROOT, 'data', 'release', 'v2027.1', 'fmri_term_info.json'), encoding='utf-8'))
+    info = json.load(open(os.path.join(ROOT, 'data', 'release', 'v2027.2', 'fmri_term_info.json'), encoding='utf-8'))
     byterm = {t['neurosynth_term']: (k, t) for k, t in info.items()}
     maps, sizes = [], []
     for p in sorted(glob.glob(os.path.join(src, 'fMRI', '*_BEST.nrrd'))):

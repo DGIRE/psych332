@@ -7,7 +7,7 @@ December 2026 to normalize within structural class, every one of them went stale
 script regenerates them from gene_expression.csv itself, reusing the drawing code in
 render_fmri_maps.py so the two sets cannot drift apart in style or geometry.
 
-    python3 tools/render_gene_maps.py [--release v2027.1] [--check]
+    python3 tools/render_gene_maps.py [--release v2027.2] [--check]
 
 --check re-renders into a temporary directory and reports which maps differ in pixel
 content from the ones in the release, without writing anything.
@@ -26,7 +26,7 @@ META = ('Name', 'structure_abbreviation', 'top_level_structure_name',
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--release', default='v2027.1')
+    ap.add_argument('--release', default='v2027.2')
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     rel = os.path.join(ROOT, 'data', 'release', a.release)

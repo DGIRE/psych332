@@ -2589,7 +2589,7 @@
             <span class="detail-label">Course region:</span>
             <span class="detail-value">${dataName} ${has(true, 'genes')} ${has(COURSE_DTI_REGIONS.has(dataName), 'DTI')} ${has(COURSE_FMRI_REGIONS.has(dataName), 'fMRI')}</span>
           </div>
-          <img class="region-thumb" loading="lazy" src="../../data/release/v2027.1/area-selection/${encodeURIComponent(dataName)}.png" alt="Course map pixels for ${dataName}" onerror="this.style.display='none'">`;
+          <img class="region-thumb" loading="lazy" src="../../data/release/v2027.2/area-selection/${encodeURIComponent(dataName)}.png" alt="Course map pixels for ${dataName}" onerror="this.style.display='none'">`;
     }
 
     function createResultCard(result) {
@@ -3672,7 +3672,7 @@
   let lookup = null, loading = null;
   function load() {
     if (lookup || loading) return loading;
-    loading = fetch('../../data/release/v2027.1/region_pixel_lookup.json').then(r => r.ok ? r.json() : null).then(d => {
+    loading = fetch('../../data/release/v2027.2/region_pixel_lookup.json').then(r => r.ok ? r.json() : null).then(d => {
       if (!d) return null;
       const W = d.width, H = d.height, px = new Uint8Array(W * H);
       d.rle_rows.forEach((row, y) => { let x = 0; for (let i = 0; i < row.length; i += 2) { px.fill(row[i], y * W + x, y * W + x + row[i + 1]); x += row[i + 1]; } });

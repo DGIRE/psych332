@@ -1,0 +1,14 @@
+map,receptor,gene,differential_stability,rho_all,p_all_independent,p_all_spatial,n_all,rho_neocortex,p_ctx_independent,p_ctx_spatial,n_ctx,holds_up
+5HT1a_way_hc36_savli,5HT1a,HTR1A,0.896,0.7252,5.62e-11,0.000999,60,0.6859,1.44e-06,0.024,39,yes
+5HT2a_cimbi_hc29_beliveau,5HT2a,HTR2A,0.879,0.71,2.12e-10,0.000999,60,0.4886,0.0016,0.103,39,no
+D2_flb457_hc55_sandiego,D2,DRD2,0.773,0.6943,7.65e-10,0.000999,60,0.7097,4.21e-07,0.002,39,yes
+M1_lsn_hc24_naganawa,M1,CHRM1,0.729,0.5668,2.35e-06,0.000999,60,0.4316,0.00608,0.012,39,yes
+MU_carfentanil_hc204_kantonen,MU,OPRM1,0.81,0.6006,3.92e-07,0.002,60,0.8666,1.01e-12,0.002,39,yes
+D1_SCH23390_hc13_kaller,D1,DRD1,0.786,0.4439,0.000381,0.000999,60,0.2919,0.0713,0.0579,39,no
+CB1_omar_hc77_normandin,CB1,CNR1,0.874,0.4313,0.000581,0.024,60,0.7134,3.45e-07,0.024,39,yes
+5HT4_sb20_hc59_beliveau,5HT4,HTR4,0.87,0.3514,0.00591,0.00599,60,0.4974,0.00127,0.003,39,yes
+GABAa-bz_flumazenil_hc16_norgaard,GABAa-bz,GABRA1,0.852,0.3472,0.00658,0.104,60,0.41,0.00953,0.255,39,no
+A4B2_flubatine_hc30_hillmer,A4B2,CHRNA4,0.615,0.3488,0.00631,0.00599,60,0.3243,0.044,0.163,39,no
+NMDA_ge179_hc29_galovic,NMDA,GRIN1,0.705,-0.0354,0.788,0.815,60,0.0715,0.666,0.622,39,no
+5HT1b_p943_hc65_gallezot,5HT1b,HTR1B,0.178,-0.131,0.319,0.333,60,-0.223,0.172,0.35,39,no
+5HT6_gsk_hc30_radhakrishnan,5HT6,HTR6,0.351,-0.2499,0.0541,0.0669,60,-0.2402,0.141,0.468,39,no

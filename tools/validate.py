@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check data release v2027.1 before anything is published.
+"""Check data release v2027.2 before anything is published.
 
 1. Every region table lists only the 62 course regions, by the names in metadata.json.
 2. Gene and fMRI tables have all 62 regions, in metadata.json order, with no missing values.
@@ -13,7 +13,7 @@ SPDX-License-Identifier: MIT
 import csv, hashlib, json, os, subprocess, sys, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.1')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
 problems = []
 
 meta = json.load(open(os.path.join(REL, 'metadata.json'), encoding='utf-8'))
@@ -56,11 +56,11 @@ for f in FULL + SUBSET:
 tmp = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(tmp, 'tools'))
-    shutil.copytree(REL, os.path.join(tmp, 'data', 'release', 'v2027.1'))
+    shutil.copytree(REL, os.path.join(tmp, 'data', 'release', 'v2027.2'))
     subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'build_data.py')], check=True, capture_output=True)
     for f in sorted(os.listdir(os.path.join(REL, 'json'))) + ['datasets.json']:
         a = os.path.join(REL, 'json', f) if f != 'datasets.json' else os.path.join(REL, f)
-        b = os.path.join(tmp, 'data', 'release', 'v2027.1', 'json', f) if f != 'datasets.json' else os.path.join(tmp, 'data', 'release', 'v2027.1', f)
+        b = os.path.join(tmp, 'data', 'release', 'v2027.2', 'json', f) if f != 'datasets.json' else os.path.join(tmp, 'data', 'release', 'v2027.2', f)
         if open(a, 'rb').read() != open(b, 'rb').read():
             problems.append(f'{os.path.relpath(a, ROOT)} is out of date: run python tools/build_data.py')
 finally:
@@ -90,4 +90,4 @@ for rel in listed:
 
 if problems:
     print('Data release problems:'); [print(' -', p) for p in problems]; sys.exit(1)
-print(f'Data release v2027.1 OK: 62 regions, {len(FULL) + len(SUBSET)} tables checked, manifest matches.')
+print(f'Data release v2027.2 OK: 62 regions, {len(FULL) + len(SUBSET)} tables checked, manifest matches.')

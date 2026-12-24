@@ -1129,7 +1129,7 @@
         <!-- Header -->
         <header>
             <h1>Data Explorer</h1>
-            <p class="subtitle">Every Module 1 analysis tool in one place: gene, region, DTI and fMRI explorers, heatmaps, PCA, UMAP and clustergrams. Data release v2027.1.</p>
+            <p class="subtitle">Every Module 1 analysis tool in one place: gene, region, DTI and fMRI explorers, heatmaps, PCA, UMAP and clustergrams. Data release v2027.2.</p>
             <p id="viewBar" class="subtitle" style="font-size:14px;margin-top:10px"></p>
         </header>
 
@@ -1485,7 +1485,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>Gene Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 60 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s average for that part of the brain (cerebrum, brainstem or cerebellum) and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.1/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Allen Human Brain Atlas microarray expression for the 150 course genes (105 receptor and ion-channel genes plus 45 widely studied genes added in December 2026) in each of the 60 course regions, from all six Allen donors. Values are z-scores: 0 is the gene&rsquo;s average for that part of the brain (cerebrum, brainstem or cerebellum) and +1 is one standard deviation above it, so compare regions <em>within</em> a gene. Any other gene measured by the Allen microarray can be added below. See <a href="../../data/release/v2027.2/gene_expression_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="geneSelect">Select Gene:</label>
                     <select id="geneSelect"></select>
@@ -1522,7 +1522,7 @@
             <section class="section">
                 <div class="section-label">Interactive Visualization</div>
                 <h2>fMRI Functional Explorer</h2>
-                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z scores computed for each of the 60 course regions: how much more often studies about the term report activation in that region than other studies do. Positive = reported more; negative = reported less; near zero = no preference either way. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
+                <p style="color: #8aacc8; font-size: 14px; margin-bottom: 16px;">Values are Neurosynth <em>association-test</em> z scores computed for each of the 60 course regions: how much more often studies about the term report activation in that region than other studies do. Positive = reported more; negative = reported less; near zero = no preference either way. Compare regions <em>within</em> a term; the number of studies behind each term is shown below. See <a href="../../data/release/v2027.2/fmri_functions_README.md" style="color:#0779be;">the data README</a>.</p>
                 <div class="control-group">
                     <label for="fmriSelect">Select Function:</label>
                     <select id="fmriSelect"></select>
@@ -1545,12 +1545,12 @@
                         <p><b>What a value means:</b> log-transformed streamline density between two regions from diffusion MRI tractography; 0 = no consistent connection. Undirected and averaged over hemispheres.</p>
                         <p><b>Source:</b> Human Connectome Project group connectome, 207 healthy adults, distributed with the ENIGMA Toolbox (Larivi&egrave;re et al., 2021).</p>
                         <p><b>Size:</b> 43 &times; 43 course regions (19 regions not covered).</p>
-                        <p><b>Limits:</b> tractography misses some real tracts and reports some false ones, so treat values as rankings; 11 pairs of course regions share an atlas region and use filled values (see <a href="../../data/release/v2027.1/dti_connections_README.md" style="color:#0779be;">the DTI README</a>).</p></div>
+                        <p><b>Limits:</b> tractography misses some real tracts and reports some false ones, so treat values as rankings; 11 pairs of course regions share an atlas region and use filled values (see <a href="../../data/release/v2027.2/dti_connections_README.md" style="color:#0779be;">the DTI README</a>).</p></div>
                     <div class="prov-card"><h3>fMRI functions</h3>
                         <p><b>What a value means:</b> the signed Neurosynth association-test z for a term and a region: studies are split by whether their abstract carries the term, and a 2 &times; 2 chi-square compares how often each group reports a peak within 10 mm of the region's mask. Positive = that term's studies report the region more often than other studies do; negative = less often. 53 regions were computed this way; the other nine keep older point-sampled values, where 0 still means &ldquo;no specific association&rdquo;.</p>
                         <p><b>Source:</b> Neurosynth automated meta-analysis of published fMRI studies (Yarkoni et al., 2011); 72&ndash;2,744 studies per term (shown in the fMRI Explorer).</p>
                         <p><b>Size:</b> 50 terms &times; all 60 course regions (20 terms added in December 2026).</p>
-                        <p><b>Limits:</b> Neurosynth extracts coordinates and terms automatically and its database is no longer updated; terms with fewer studies give noisier maps; compare regions within a term rather than across terms (see <a href="../../data/release/v2027.1/fmri_functions_README.md" style="color:#0779be;">the fMRI README</a>).</p></div>
+                        <p><b>Limits:</b> Neurosynth extracts coordinates and terms automatically and its database is no longer updated; terms with fewer studies give noisier maps; compare regions within a term rather than across terms (see <a href="../../data/release/v2027.2/fmri_functions_README.md" style="color:#0779be;">the fMRI README</a>).</p></div>
                 </div>
                 <h3 style="margin-top:20px;">How to cite the course data</h3>
                 <ul class="cite-list">
@@ -1817,7 +1817,7 @@
         }
 
         // ========== ADD A GENE (full Allen repository, Data/gene-repository) ==========
-        const GENE_REPO = '../../data/release/v2027.1/gene-repository/';
+        const GENE_REPO = '../../data/release/v2027.2/gene-repository/';
         const ADDED_GENES_KEY = 'psych332_added_genes';
         let geneRepoIndex = null;      // { regions, scale, genes: [[symbol, name, stability, detected, shard], ...] }
         let geneRepoLookup = null;     // upper-case symbol -> index entry
@@ -2308,15 +2308,15 @@
 
                 // Load CSV files
                 const [geneResp, dtiResp, fmriResp, metaResp, brainMapResp, regionMapResp] = await Promise.all([
-                    fetch('../../data/release/v2027.1/gene_expression.csv' + cb),
-                    fetch('../../data/release/v2027.1/dti_connections.csv' + cb),
-                    fetch('../../data/release/v2027.1/fmri_functions.csv' + cb),
-                    fetch('../../data/release/v2027.1/metadata.json' + cb),
-                    fetch('../../data/release/v2027.1/labeled_brain_map.json' + cb),
-                    fetch('../../data/release/v2027.1/region_id_map.json' + cb)
+                    fetch('../../data/release/v2027.2/gene_expression.csv' + cb),
+                    fetch('../../data/release/v2027.2/dti_connections.csv' + cb),
+                    fetch('../../data/release/v2027.2/fmri_functions.csv' + cb),
+                    fetch('../../data/release/v2027.2/metadata.json' + cb),
+                    fetch('../../data/release/v2027.2/labeled_brain_map.json' + cb),
+                    fetch('../../data/release/v2027.2/region_id_map.json' + cb)
                 ]);
                 // Not fatal: without it the displays simply do not collapse.
-                fetch('../../data/release/v2027.1/duplicate_regions.json' + cb)
+                fetch('../../data/release/v2027.2/duplicate_regions.json' + cb)
                     .then(r => r.ok ? r.json() : null)
                     .then(d => { duplicateRegionGroups = d; })
                     .catch(() => { duplicateRegionGroups = null; });
@@ -2353,7 +2353,7 @@
                 applyDisplayMerges();
 
                 // Load brain image
-                const imgResp = await fetch('../../data/release/v2027.1/blank_brain_map.png');
+                const imgResp = await fetch('../../data/release/v2027.2/blank_brain_map.png');
                 const imgBlob = await imgResp.blob();
                 blankBrainImage = new Image();
                 blankBrainImage.src = URL.createObjectURL(imgBlob);
@@ -2367,7 +2367,7 @@
 
                 // Hidden reference genes (optional: the page works without them)
                 try {
-                    const aResp = await fetch('../../data/release/v2027.1/gene_structure_anchors.csv' + cb);
+                    const aResp = await fetch('../../data/release/v2027.2/gene_structure_anchors.csv' + cb);
                     if (aResp.ok) {
                         const a = parseAnchorCSV(await aResp.text());
                         anchorGenes = a.genes;
@@ -4796,7 +4796,7 @@
             html += `<p style="margin: 18px 0 0; text-align: center; color: #8aacc8; font-size: 13px;">Click any region on the map to select it.</p>`;
             html += `<div style="margin-top: 8px; text-align: center;">
                 <img id="structureBrainImg"
-                     src="../../data/release/v2027.1/area-selection/${imgFile}"
+                     src="../../data/release/v2027.2/area-selection/${imgFile}"
                      alt="Brain area: ${region.Name}"
                      style="width: 100%; max-width: 800px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #fff;"
                      onerror="this.style.display='none'; document.getElementById('structureImgFallback').style.display='block';">
@@ -4992,7 +4992,7 @@
             </div><div class="map-actions" id="geneMapActions"></div></div><div class="export-group"><button class="export-btn" onclick="saveCanvasAsPNG('geneBrainMap', 'gene_map_${safeName}')">&#128190; Save Brain Map as PNG</button></div>`;
             else html += `<div class="map-with-actions"><div class="map-main">
                 <img id="geneBrainImg"
-                     src="../../data/release/v2027.1/gene-maps/${safeName}_expression_map.png"
+                     src="../../data/release/v2027.2/gene-maps/${safeName}_expression_map.png"
                      alt="Gene expression map: ${geneName}"
                      style="width: 100%; max-width: 800px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #fff;"
                      onerror="this.style.display='none'; document.getElementById('geneBrainMapFallback').style.display='block';">
@@ -5163,7 +5163,7 @@
             html += `<div class="export-group"><button class="export-btn" onclick="savePlotlyAsPNG('fmriBarPlot', 'fmri_barplot_${safeName}')">&#128190; Save as PNG</button><button class="export-btn" onclick="savePlotlyAsJPG('fmriBarPlot', 'fmri_barplot_${safeName}')">&#128247; Save as JPG</button></div>`;
             html += `<div class="map-with-actions"><div class="map-main">
                 <img id="fmriBrainImg"
-                     src="../../data/release/v2027.1/fmri-maps/${safeName}_expression_map.png"
+                     src="../../data/release/v2027.2/fmri-maps/${safeName}_expression_map.png"
                      alt="fMRI function map: ${funcName}"
                      style="width: 100%; max-width: 800px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #fff;"
                      onerror="this.style.display='none'; document.getElementById('fmriBrainMapFallback').style.display='block';">

@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 export const ROOT = new URL('../../', import.meta.url).href;
-export const RELEASE = 'v2027.1';
+export const RELEASE = 'v2027.2';
 export const DATA = ROOT + 'data/release/' + RELEASE + '/';
 
 const SECTIONS = [

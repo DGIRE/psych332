@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3D brain viewer · PSYCH 332</title>
-  <meta name="description" content="Overlay fMRI functions, brain regions, the head and the EEG contacts on one standard brain, and turn it in 3D.">
+  <meta name="description" content="Put any course dataset on one standard brain in 3D: fMRI, receptors, genes, drugs, rhythms, disorders and connections, with the head and the EEG contacts.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="../../assets/vendor/three-0.160.1/three.module.min.js">
@@ -12,16 +12,17 @@
   <script type="module" src="../../assets/js/site.js"></script>
   <style>
     main.wide { max-width: 1480px; }
-    .b3 { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
-    .b3-left { position: sticky; top: 60px; min-width: 0; }
-    .b3-stage { position: relative; height: clamp(400px, calc(100vh - 300px), 820px); border-radius: var(--radius); overflow: hidden; background: #0b1827; border: 1px solid var(--border); }
+    main.wide h1 { margin: 2px 0 0; font-size: 1.7rem; } main.wide .lede { margin: 2px 0 12px; font-size: 1rem; }
+    .b3 { --h: clamp(400px, calc(100vh - 290px), 820px); display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    .b3-left { min-width: 0; }
+    .b3-stage { position: relative; height: var(--h); border-radius: var(--radius); overflow: hidden; background: #0b1827; border: 1px solid var(--border); }
     .b3-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
     .b3-stage canvas:active { cursor: grabbing; }
     .b3-stage canvas:focus-visible { outline-offset: -3px; }
     .b3-loading, .b3-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--muted); pointer-events: none; }
     .b3-none { pointer-events: auto; display: block; padding-top: 25%; }
     .b3-legend { position: absolute; left: 14px; top: 12px; font-size: .84rem; font-weight: 600; pointer-events: none; display: grid; gap: 3px; }
-    .b3-legend div { display: grid; grid-template-columns: 112px 84px auto; gap: 8px; align-items: center; }
+    .b3-legend div { display: grid; grid-template-columns: minmax(60px, auto) 84px auto; gap: 8px; align-items: center; justify-content: start; } .b3-legend b { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .b3-legend i { height: 9px; border-radius: 3px; } .b3-legend small { font-weight: 400; opacity: .85; }
     .b3-stage.light .b3-legend, .b3-stage.light .b3-compass { color: #14202c; }
     .b3-compass { position: absolute; right: 52px; bottom: 50px; width: 0; height: 0; font-size: .76rem; font-weight: 700; pointer-events: none; }
@@ -33,11 +34,21 @@
     .b3-tools .sep { flex: 1; }
     .b3-readout { margin: 10px 0 0; min-height: 3.2em; font-size: .9rem; }
     .b3-val { white-space: nowrap; margin-left: 12px; } .b3-val i, .b3-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
-    .b3-side { display: grid; gap: 12px; min-width: 0; }
-    .b3-side .panel { margin: 0; padding: 14px 16px; }
-    .b3-side h2 { font-size: 1.08rem; margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
-    .b3-side h2 small { font-size: .8rem; font-weight: 400; color: var(--muted); }
-    .b3-side h2 button { margin-left: auto; font-size: .78rem; padding: 2px 9px; background: transparent; border: 1px solid var(--border); }
+    .b3-panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; display: flex; flex-direction: column; height: calc(var(--h) + 48px); }
+    .b3-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); flex: none; }
+    .b3-tabs button { background: transparent; border-radius: 0; color: var(--muted); padding: 11px 4px; font-size: .92rem; border-bottom: 3px solid transparent; }
+    .b3-tabs button[aria-selected=true] { color: #fff; border-bottom-color: var(--accent); background: rgba(255,255,255,.05); }
+    .b3-side { padding: 14px 16px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
+    .b3-side h3 { font-size: .95rem; margin: 18px 0 8px; } .b3-side h3:first-child { margin-top: 0; }
+    .b3-pick { display: block; } .b3-pick select { width: 100%; font-size: 1rem; font-weight: 600; padding: 9px 10px; }
+    .b3-about { margin: 9px 0 10px; font-size: .85rem; line-height: 1.45; } .b3-find { display: block; margin: 0 0 8px; } .b3-find input { width: 100%; font-size: .88rem; padding: 6px 10px; }
+    .b3-list { max-height: 186px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+    .b3-list h4 { margin: 8px 0 5px; } .b3-list .b3-group:first-child h4 { margin-top: 0; }
+    .b3-now { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: .88rem; font-weight: 600; } .b3-now button { background: transparent; border: 1px solid var(--border); font-size: .8rem; padding: 3px 10px; font-weight: 500; }
+    .b3-seg { display: flex; margin: 6px 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; } .b3-seg button { flex: 1; background: transparent; border-radius: 0; font-size: .8rem; font-weight: 500; padding: 5px 4px; } .b3-seg button[aria-pressed=true] { background: var(--accent-strong); }
+    .b3-scroll { max-height: 190px; overflow-y: auto; margin-top: 6px; } .b3-where { max-width: 860px; } .b3-where th { position: static; }
+    .b3-quick { position: absolute; right: 12px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .b3-quick button { font-size: .82rem; padding: 4px 11px; background: rgba(10,24,39,.78); border: 1px solid var(--border); font-weight: 500; min-height: 30px; } .b3-quick button[aria-pressed=true] { background: var(--accent-strong); border-color: #8fd0ff; }
+    details.panel { padding: 12px 18px; margin: 12px 0; } details.panel > summary { font-size: 1.02rem; } details.panel[open] > summary { margin-bottom: 8px; }
     .b3-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .b3-chip { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text); font-weight: 500; font-size: .84rem; padding: 3px 9px; border-radius: 999px; min-height: 28px; line-height: 1.25; }
     .b3-chip[aria-pressed=true] { background: var(--accent-strong); border-color: #8fd0ff; }
@@ -60,15 +71,15 @@
     .b3-peaks table { font-size: .8rem; } .b3-peaks th, .b3-peaks td { padding: 3px 6px; position: static; } .b3-peaks p { margin: 6px 0 0; }
     .b3-go { background: transparent; color: #7cc4ff; padding: 1px 0; font-size: .8rem; font-weight: 500; text-decoration: underline; white-space: nowrap; min-height: 24px; }
     .b3-warn { margin: 6px 0 0; font-size: .8rem; color: var(--gold); line-height: 1.4; }
-    .b3:fullscreen { background: var(--bg1); padding: 14px; overflow: auto; } .b3:fullscreen .b3-left { top: 0; } .b3:fullscreen .b3-stage { height: calc(100vh - 140px); max-height: none; }
-    @media (max-width: 980px) { .b3 { grid-template-columns: minmax(0, 1fr); } .b3-left { position: static; } .b3-stage { height: min(62vh, 560px); } }
+    .b3:fullscreen { background: var(--bg1); padding: 14px; overflow: auto; } .b3:fullscreen { --h: calc(100vh - 140px); }
+    @media (max-width: 980px) { .b3 { --h: min(56vh, 560px); grid-template-columns: minmax(0, 1fr); } .b3-panel { height: auto; } .b3-side { overflow: visible; } .b3-legend { top: auto; bottom: 12px; } .b3-quick { left: 10px; right: 10px; justify-content: flex-start; } .b3-tools .sep { display: none; } }
   </style>
 </head>
 <body>
 <main id="main" class="wide">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
 <h1>3D brain viewer</h1>
-<p class="lede">fMRI functions, brain regions, the head and the EEG contacts on one standard brain, in 3D.</p>
+<p class="lede">Every course dataset, the head and the EEG contacts on one standard brain.</p>
 
 <div class="b3" id="b3">
   <div class="b3-left">
@@ -77,6 +88,7 @@
       <div class="b3-legend" id="b3-legend" aria-hidden="true"></div>
       <div class="b3-compass" id="b3-compass" aria-hidden="true"><span data-v="-1,0,0">L</span><span data-v="1,0,0">R</span><span data-v="0,1,0">A</span><span data-v="0,-1,0">P</span><span data-v="0,0,1">S</span><span data-v="0,0,-1">I</span></div>
       <div class="b3-dot" id="b3-dot" hidden></div>
+      <div class="b3-quick" role="group" aria-label="Show"><button type="button" data-quick="head" aria-pressed="false">Head</button><button type="button" data-quick="skull" aria-pressed="false">Skull</button><button type="button" data-quick="eeg" aria-pressed="false">EEG contacts</button><button type="button" data-quick="cut" aria-pressed="false">Cut open</button></div>
       <p class="b3-loading" id="b3-loading">Loading the brain…</p>
     </div>
     <div class="b3-tools" role="group" aria-label="View">
@@ -85,54 +97,74 @@
       <button type="button" id="b3-pan" aria-pressed="false" title="Drag moves the brain instead of turning it">Drag to move</button>
       <span class="sep"></span><button type="button" id="b3-full">Full screen</button><button type="button" id="b3-save">Save picture</button><button type="button" id="b3-link">Copy link</button>
     </div>
-    <div class="b3-readout" id="b3-readout" aria-live="polite"><span class="muted">Drag to turn, scroll or pinch to zoom, Shift-drag (or right-drag) to move. Click a contact to make it glow, or the brain or a colored area to read its coordinates, z values and nearby regions.</span></div>
+    <div class="b3-readout" id="b3-readout" aria-live="polite"><span class="muted">Drag to turn, scroll or pinch to zoom, Shift-drag (or right-drag) to move. Click anything to read where it is and its value.</span></div>
     <p class="status" id="b3-status" role="status"></p>
   </div>
 
-  <div class="b3-side">
-    <section class="panel" aria-label="fMRI functions"><h2>fMRI functions <small id="b3-fcount"></small><button type="button" id="b3-fclear" hidden>Clear</button></h2>
-      <div class="b3-chips" id="b3-flist"></div>
-      <div class="b3-cards" id="b3-maps"></div></section>
-    <section class="panel" aria-label="EEG contacts"><h2>EEG contacts <small>32-channel cap</small></h2>
+  <div class="b3-panel">
+    <div class="b3-tabs" role="tablist" aria-label="Controls"><button type="button" role="tab" id="tab-data" data-tab="data" aria-controls="b3-t-data" aria-selected="true">Data</button><button type="button" role="tab" id="tab-regions" data-tab="regions" aria-controls="b3-t-regions" aria-selected="false" tabindex="-1">Regions</button><button type="button" role="tab" id="tab-eeg" data-tab="eeg" aria-controls="b3-t-eeg" aria-selected="false" tabindex="-1">EEG</button><button type="button" role="tab" id="tab-view" data-tab="view" aria-controls="b3-t-view" aria-selected="false" tabindex="-1">View</button></div>
+    <div class="b3-side" id="b3-side">
+    <div role="tabpanel" id="b3-t-data" aria-labelledby="tab-data">
+      <label class="b3-pick"><span class="sr-only">Dataset</span><select id="b3-set"></select></label>
+      <p class="b3-about" id="b3-about"></p>
+      <label class="b3-find"><span class="sr-only">Find a map</span><input type="search" id="b3-find" autocomplete="off" spellcheck="false"></label>
+      <div class="b3-list" id="b3-list"></div>
+      <div class="b3-now" id="b3-shown" hidden><span></span><button type="button" id="b3-fclear">Clear all</button></div>
+      <div class="b3-cards" id="b3-layer"></div>
+      <div class="b3-cards" id="b3-maps"></div>
+    </div>
+    <div role="tabpanel" id="b3-t-regions" aria-labelledby="tab-regions" hidden>
+      <p class="b3-about">Outlines of brain regions, to see which data fall inside them. <small id="b3-rcount"></small> <button type="button" id="b3-rclear" class="b3-all" hidden>Clear</button></p>
+      <label class="b3-check"><input type="checkbox" id="b3-mirror"> Mirror onto the right side (outlines were traced on the left)</label>
+      <div class="b3-cards" id="b3-regions"></div>
+      <div id="b3-rlist"></div>
+    </div>
+    <div role="tabpanel" id="b3-t-eeg" aria-labelledby="tab-eeg" hidden>
+      <p class="b3-about">The 32 contacts of the lab’s cap. Choose one to make it glow.</p>
       <div class="b3-card" id="b3-contact" aria-live="polite" hidden></div>
       <div class="b3-chips" id="b3-elist"></div>
       <div class="b3-row"><label class="b3-check"><input type="checkbox" id="b3-eeg-show"> Show</label><label class="b3-check"><input type="checkbox" id="b3-eeg-tags"> Names</label><label class="b3-check">Color <input type="color" id="b3-eeg-color"></label></div>
-      <div id="b3-eeg-opacity"></div></section>
-    <section class="panel" aria-label="Brain regions"><h2>Brain regions <small id="b3-rcount"></small><button type="button" id="b3-rclear" hidden>Clear</button></h2>
-      <details><summary>Choose regions</summary><div id="b3-rlist"></div></details>
-      <label class="b3-check"><input type="checkbox" id="b3-mirror"> Mirror onto the right hemisphere (regions were traced on the left only)</label>
-      <div class="b3-cards" id="b3-regions"></div></section>
-    <section class="panel" aria-label="Head and brain"><h2>Head and brain</h2>
-      <div class="b3-cards" id="b3-layers" style="margin-top:0"></div>
-      <label class="b3-check"><input type="checkbox" id="b3-paint"> Color the brain surface with activity just beneath it</label>
-      <label class="b3-check"><input type="checkbox" id="b3-light"> White background</label></section>
-    <section class="panel" aria-label="Cross-sections"><h2>Cross-sections</h2>
+      <div id="b3-eeg-opacity"></div>
+    </div>
+    <div role="tabpanel" id="b3-t-view" aria-labelledby="tab-view" hidden>
+      <h3>Head and brain</h3>
+      <div class="b3-cards" id="b3-layers"></div>
+      <h3>Cross-sections</h3>
       <div id="b3-slices"></div>
       <label class="b3-check"><input type="checkbox" id="b3-cut"> Cut everything open at the section</label>
-      <label class="b3-check"><input type="checkbox" id="b3-headslice"> Show the head around the brain in the section</label></section>
+      <label class="b3-check"><input type="checkbox" id="b3-headslice"> Show the head around the brain in the section</label>
+      <h3>Picture</h3>
+      <label class="b3-check"><input type="checkbox" id="b3-paint"> Color the brain surface with fMRI and PET just beneath it</label>
+      <label class="b3-check"><input type="checkbox" id="b3-light"> White background</label>
+    </div>
+    </div>
   </div>
 </div>
 
-<h2>Reading the viewer</h2>
-<div class="grid-2">
-<div class="panel"><h3>What the colors mean</h3>
-<p>Each function map comes from Neurosynth: at every point of the brain it asks whether studies that use a term (such as “memory”) report activity there more often than studies that do not. The z value says how strong that association is. Neurosynth has already removed values that did not pass its false-discovery-rate test, and these maps hold positive associations only, so every colormap here runs from weaker to stronger.</p>
-<p>The color you see is the largest z along your line of sight through that patch. Colors start at the threshold, so raising it changes the colors as well as the size of a patch. Each map has its own scale: to compare two maps by color, open “Strongest points and source” and set <em>Full color at</em> and <em>Threshold</em> to the same numbers in both.</p></div>
-<div class="panel"><h3>What to keep in mind</h3>
+<details class="panel"><summary>How to read it</summary>
+<table class="b3-where"><caption class="sr-only">How each dataset is placed on the brain</caption><thead><tr><th>Data</th><th>Where the colors go</th></tr></thead><tbody>
+<tr><td>fMRI functions</td><td>Voxel by voxel, from the MNI coordinates that studies reported, blurred over about 10 mm.</td></tr>
+<tr><td>Receptors (PET)</td><td>Voxel by voxel, from the published MNI maps. PET itself blurs over about 5 mm.</td></tr>
+<tr><td>Gene expression</td><td>Region averages, or each of the 3,702 tissue samples at the MNI point where it was taken.</td></tr>
+<tr><td>Drugs, rhythms, disorders, DTI wiring, resting state</td><td>One value for a whole region. The edges are the region’s, not the data’s: nothing is known about differences inside it.</td></tr></tbody></table>
 <ul>
-<li>A patch that overlaps a region does not mean the region “does” the function. It means studies of that topic often report activity there.</li>
-<li>Reported peaks are blurred over about 10 mm in these maps, and small nuclei are only a few millimeters across. Read small structures with care.</li>
-<li>The head is an average of 152 people, so nobody looks exactly like it. The scan ends at z = −72 mm, just below the nose: there is no mouth, chin or neck.</li>
-<li>Bone and air are both dark in this type of MRI, so the skull is an estimate. It is dependable over the top and sides of the head and rough in the face and around the ears.</li>
-<li>EEG contacts are where the cap puts them on this average head. On a real person they can be off by about a centimeter. The nearest brain is not the only source of a contact’s signal: activity spreads through the skull and scalp, and each contact picks up a wide area.</li>
-<li>Regions were traced on the left hemisphere. The mirrored right side is an approximation, because real brains are not symmetric.</li>
-<li>The outlines do not cover every part of the cortex. The strongest <em>face</em> points, for example, lie in the fusiform area at the bottom of the temporal lobe, where no outline reaches, so the nearest one listed is the cerebellum just below.</li>
-<li>Hypothalamus and septal nucleus are spheres that mark a position, not traced outlines.</li>
-<li>These maps show single points in the brain. The <a href="../../data/functions/">fMRI functions</a> page gives one tested value for each course region, and those values are the ones the quizzes use.</li>
-</ul></div>
-</div>
-<div class="panel"><h3>Sources</h3>
-<p class="small">fMRI maps: Neurosynth association-test maps (Yarkoni, Poldrack, Nichols, Van Essen &amp; Wager, 2011, <em>Nature Methods, 8</em>, 665–670, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License. Base brain: ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <em>NeuroImage, 54</em>, 313–327, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>), © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Head, skull, eyes and the brain below z = −50: ICBM152 nonlinear 6th generation symmetric average (Grabner et al., 2006, <em>MICCAI, 9</em>, 58–66, <a href="https://doi.org/10.1007/11866763_8">doi.org/10.1007/11866763_8</a>), same copyright, fitted to the base brain. EEG contacts: 26 sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the layout of the lab’s 32-channel cap. Regions: course region masks drawn on that brain. All layers were placed on one MNI152 grid and checked against each other; the method is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">tools/build_brain3d.py</a> and <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_head3d.py">build_head3d.py</a>.</p></div>
+<li>fMRI and PET colors show the largest value along your line of sight through a patch, starting at the threshold. Each map has its own scale. To compare two maps by color, give both the same <em>Threshold</em> and <em>Full color at</em>.</li>
+<li>For values above and below zero, the middle color is always 0. Hiding small values makes the strongest regions, and the structures behind them, easier to see.</li>
+<li>Region values here are the same ones the quizzes and the other data pages use. Regions with no value stay clear.</li>
+<li>Two maps that overlap are not proof of a link: many brain maps share the same broad patterns. Test pairs on <a href="../../data/compare/">Compare two maps</a>.</li>
+<li>A patch on a region does not mean the region “does” the function. It means studies of that topic often report activity there.</li>
+</ul></details>
+<details class="panel"><summary>Limits of the brain, head and contacts</summary>
+<ul>
+<li>Datasets come in slightly different versions of MNI space, which differ by 1 to 2 mm (more in a few places). Read small nuclei with care.</li>
+<li>The region values are drawn on the course atlas, on both sides. The outlines on the Regions tab were traced separately, on the left only, so the two do not match exactly. Hypothalamus and septal nucleus there are spheres that mark a position.</li>
+<li>The paraterminal gyrus, substantia innominata and superior rostral gyrus have values but no outline to draw them in. They are listed under “Values and source”.</li>
+<li>The head is an average of 152 people. The scan ends at z = −72 mm, just below the nose. Bone and air are both dark in this type of MRI, so the skull is dependable over the top and sides and rough in the face.</li>
+<li>EEG contacts are where the cap puts them on this average head; allow about a centimeter on a real person. Each contact picks up a wide area, not only the brain beneath it.</li>
+</ul></details>
+<details class="panel"><summary>Sources and methods</summary>
+<p class="small"><strong>fMRI:</strong> Neurosynth association-test maps (Yarkoni et al., 2011, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License; 31 from neurosynth.org and 20 computed here from its database (version 7) with the same test. <strong>PET:</strong> Hansen et al. (2022, <a href="https://doi.org/10.1038/s41593-022-01186-3">doi.org/10.1038/s41593-022-01186-3</a>) and the original studies, CC BY-NC-SA 4.0. <strong>Genes:</strong> Allen Human Brain Atlas (Hawrylycz et al., 2012, <a href="https://doi.org/10.1038/nature11405">doi.org/10.1038/nature11405</a>), sample coordinates as corrected in alleninf (Gorgolewski et al.). <strong>Region atlas:</strong> Allen Human Reference Atlas – 3D, 2020. <strong>Other region values:</strong> the <a href="../../data/downloads/">course data release</a>, with a citation for each dataset.</p>
+<p class="small"><strong>Brain and head:</strong> ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>); head, skull, eyes and the brain below z = −50 from the ICBM152 6th generation average (Grabner et al., 2006, <a href="https://doi.org/10.1007/11866763_8">doi.org/10.1007/11866763_8</a>), fitted to it. © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. <strong>EEG contacts:</strong> 26 sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the layout of the lab’s cap. <strong>Outlines on the Regions tab:</strong> course region masks. Every step is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">build_brain3d.py</a>, <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_head3d.py">build_head3d.py</a> and <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_layers3d.py">build_layers3d.py</a>.</p></details>
 </main>
 <script type="module" src="../../assets/js/brain3d.js"></script>
 </body>

@@ -19,6 +19,8 @@ variants are written to <dataset>.<set>.bin and listed under "variants" in index
 Compare page picks, for each comparison, random maps generated over (almost exactly) the
 regions it compares.
 
+    python tools/build_surrogates.py --only functions receptors [--assemble]     # the datasets whose values changed
+
 Generation stops after --budget seconds and picks up where it left off on the next run.
 Output: data/release/<REL>/spatial-nulls/surrogates/{<dataset>.bin, index.json}.
 """
@@ -30,7 +32,7 @@ from brainsmash.mapgen.base import Base
 import warnings; warnings.filterwarnings('ignore')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.1')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
 OUT = os.path.join(REL, 'spatial-nulls', 'surrogates')
 CACHE = os.path.join(ROOT, '.surrogate_cache')   # git-ignored; safe to delete after --assemble
 S = 200
@@ -107,15 +109,17 @@ def generate(budget, only=None, which='all'):
             made += 1
     print(f'all maps done ({made} made this run, {skipped} too small to model)'); return True
 
-def assemble(which='all'):
+def assemble(which='all', only=None):
     R, D, dup, data, ctx = load(); os.makedirs(OUT, exist_ok=True)
-    if which != 'all': return assemble_variant(which, data)
+    if which != 'all': return assemble_variant(which, data, only)
     index = {'surrogates': S, 'method': 'BrainSMASH 0.11.0 variogram-matched surrogates (exponential kernel, values resampled), '
              'generated over each map\'s merged units. Each surrogate is stored as one byte per unit: the position of its value '
              'in the map\'s own unit values sorted ascending. Rebuild a surrogate by sorting the real map\'s unit values (unit = mean '
              'of its member regions) and reading them in the stored order.', 'built': time.strftime('%Y-%m-%d'), 'datasets': {}}
     total = 0
+    prev = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))['datasets'] if only else {}
     for ds, names in slots(data).items():
+        if only and ds not in only: index['datasets'][ds] = prev[ds]; continue     # not rebuilt: keep its files
         blob, entries, offsets = bytearray(), {}, {}
         for rep in sorted(set(names.values())):
             f = os.path.join(cache_dir('all', ds), hashlib.md5(rep.encode()).hexdigest() + '.npz')
@@ -141,12 +145,12 @@ def assemble(which='all'):
         json.dump(index, fh, separators=(',', ':'))
     print(f'total {total/1e6:.2f} MB of surrogate ranks')
 
-def assemble_variant(which, data):
+def assemble_variant(which, data, only=None):
     path = os.path.join(OUT, 'index.json')
     index = json.load(open(path, encoding='utf-8'))
     total = 0
     for ds, names in slots(data).items():
-        if ds not in index['datasets']: continue
+        if ds not in index['datasets'] or (only and ds not in only): continue
         blob, entries, offsets = bytearray(), {}, {}
         for rep in sorted(set(names.values())):
             f = os.path.join(cache_dir(which, ds), hashlib.md5(rep.encode()).hexdigest() + '.npz')
@@ -177,4 +181,4 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--assemble', action='store_true'); ap.add_argument('--budget', type=float, default=160); ap.add_argument('--only', nargs='*')
     ap.add_argument('--set', default='all', choices=['all', 'cortex', 'sub'])
     a = ap.parse_args()
-    assemble(a.set) if a.assemble else generate(a.budget, a.only, a.set)
+    assemble(a.set, a.only) if a.assemble else generate(a.budget, a.only, a.set)

@@ -57,49 +57,49 @@ SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["data/release/v2027.1/**"]
+path = ["data/release/v2027.2/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2010 Allen Institute for Brain Science; 2026 DGIRE (derived tables)"
 SPDX-License-Identifier = "LicenseRef-Allen-Institute-Terms-of-Use"
 
 [[annotations]]
-path = ["data/release/v2027.1/fmri_functions.csv", "data/release/v2027.1/fmri_term_info.json", "data/release/v2027.1/fmri-maps/**", "data/release/v2027.1/json/functions.json"]
+path = ["data/release/v2027.2/fmri_functions.csv", "data/release/v2027.2/fmri_term_info.json", "data/release/v2027.2/fmri-maps/**", "data/release/v2027.2/json/functions.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Neurosynth (Yarkoni et al., 2011); 2026 DGIRE (derived tables)"
 SPDX-License-Identifier = "ODbL-1.0"
 
 [[annotations]]
-path = ["data/release/v2027.1/dti_connections.csv", "data/release/v2027.1/dti-maps/**", "data/release/v2027.1/connectivity/**", "data/release/v2027.1/json/wiring.json", "data/release/v2027.1/json/connectivity.json"]
+path = ["data/release/v2027.2/dti_connections.csv", "data/release/v2027.2/dti-maps/**", "data/release/v2027.2/connectivity/**", "data/release/v2027.2/json/wiring.json", "data/release/v2027.2/json/connectivity.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "WU-Minn Human Connectome Project; ENIGMA Toolbox"
 SPDX-License-Identifier = "LicenseRef-HCP-Open-Access-Data-Use-Terms"
 
 [[annotations]]
-path = ["data/release/v2027.1/receptors/**", "data/release/v2027.1/json/receptors.json"]
+path = ["data/release/v2027.2/receptors/**", "data/release/v2027.2/json/receptors.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Hansen et al. (2022) and the original PET studies"
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
 
 [[annotations]]
-path = ["data/release/v2027.1/pharmacology/**", "data/release/v2027.1/json/drugs.json", "data/release/v2027.1/json/drug-classes.json", "data/release/v2027.1/json/antipsychotics.json"]
+path = ["data/release/v2027.2/pharmacology/**", "data/release/v2027.2/json/drugs.json", "data/release/v2027.2/json/drug-classes.json", "data/release/v2027.2/json/antipsychotics.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "ChEMBL (EMBL-EBI); DGIdb open sources; 2026 DGIRE (derived tables)"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = ["data/release/v2027.1/disorders/**", "data/release/v2027.1/json/disorders.json"]
+path = ["data/release/v2027.2/disorders/**", "data/release/v2027.2/json/disorders.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "ENIGMA working groups via the ENIGMA Toolbox"
 SPDX-License-Identifier = "LicenseRef-ENIGMA-permission-requested"
 
 [[annotations]]
-path = ["data/release/v2027.1/rhythms/**", "data/release/v2027.1/json/rhythms.json"]
+path = ["data/release/v2027.2/rhythms/**", "data/release/v2027.2/json/rhythms.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Taylor et al. (2022); 2026 DGIRE (derived tables)"
 SPDX-License-Identifier = "LicenseRef-see-rhythms-README"
 
 [[annotations]]
-path = ["data/release/v2027.1/pilot-analyses/**", "data/release/v2027.1/README.md", "data/release/v2027.1/MANIFEST.csv", "data/release/v2027.1/datasets.json"]
+path = ["data/release/v2027.2/pilot-analyses/**", "data/release/v2027.2/README.md", "data/release/v2027.2/MANIFEST.csv", "data/release/v2027.2/datasets.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -111,10 +111,28 @@ SPDX-FileCopyrightText = "1993-2004 Louis Collins, McConnell Brain Imaging Centr
 SPDX-License-Identifier = "LicenseRef-MNI-ICBM152"
 
 [[annotations]]
-path = ["data/brain-3d/fmri/**", "data/brain-3d/index.json"]
+path = ["data/brain-3d/fmri/**", "data/brain-3d/index.json", "data/brain-3d/layers.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Neurosynth (Yarkoni et al., 2011); 2026 DGIRE (derived files)"
 SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
+path = ["data/brain-3d/pet/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Hansen et al. (2022) and the original PET studies"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+[[annotations]]
+path = ["data/brain-3d/genes/**", "data/brain-3d/atlas.vol.gz", "data/brain-3d/surface.gz", "data/brain-3d/deep.mesh.gz", "data/brain-3d/cortex.mesh.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2020 Allen Institute for Brain Science; 2026 DGIRE (derived files)"
+SPDX-License-Identifier = "LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["data/brain-3d/mask.vol.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University"
+SPDX-License-Identifier = "LicenseRef-MNI-ICBM152"
 
 [[annotations]]
 path = ["data/brain-3d/regions/**", "data/brain-3d/labels.vol.gz"]

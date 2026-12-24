@@ -5,8 +5,8 @@ type: software
 authors:
   - name: "DGIRE"
     affiliation: "University of Washington, Department of Psychology"
-version: "v2027.1"
-date-released: "2026-12-11"
+version: "v2027.2"
+date-released: "2026-12-23"
 url: "https://dgire.github.io/psych332/"
 repository-code: "https://github.com/DGIRE/psych332"
 license: MIT
