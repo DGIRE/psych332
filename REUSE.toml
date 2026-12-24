@@ -21,6 +21,12 @@ SPDX-FileCopyrightText = "2026 DGIRE (videos made with Google NotebookLM)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["assets/video/intracranial-vs-eeg.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["assets/vendor/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Plotly, Inc.; Matthew Holt; Meta Platforms, Inc. and affiliates"
@@ -111,6 +117,12 @@ SPDX-FileCopyrightText = "1993-2004 Louis Collins, McConnell Brain Imaging Centr
 SPDX-License-Identifier = "LicenseRef-MNI-ICBM152"
 
 [[annotations]]
+path = ["data/brain-3d/muscles.mesh.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "The Database Center for Life Science (BodyParts3D); 2026 DGIRE (fitted to the MNI head)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["data/brain-3d/fmri/**", "data/brain-3d/index.json", "data/brain-3d/layers.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "Neurosynth (Yarkoni et al., 2011); 2026 DGIRE (derived files)"
@@ -145,3 +157,9 @@ path = ["data/eeg-demo/eeg_demo.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE (EEG demo recordings, derived values)"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["data/human-neurophysiology/*.gz", "data/human-neurophysiology/index.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Dimakopoulos, Mégevand, Stieglitz, Imbach and Sarnthein (OpenNeuro ds004752, version 1.0.1); 2026 DGIRE (selected and compressed)"
+SPDX-License-Identifier = "CC0-1.0"

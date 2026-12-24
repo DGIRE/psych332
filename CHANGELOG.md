@@ -2,6 +2,36 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Human Neurophysiology: scalp and intracranial EEG together — 24 December 2026
+
+- **New page** (`data/human-neurophysiology/`): scalp EEG and intracranial recordings made at the same moment, during a working memory task (OpenNeuro ds004752, CC0; Dimakopoulos et al., 2022; Boran et al., 2019). Click a contact on the 3D head, or choose it from a list, to see its trace, spectrum and spectrogram; up to six sites at once, on the same scale and for the same stretch of time. Skin, muscles, bone, eyes, brain and hippocampus can each be shown, hidden or faded.
+- **Ten moments to study**: waves that reach the scalp and waves that do not, blinks, jaw muscle, gamma, alpha during memory, and the reference. The page also explains the task and has the new video *EEG and intracranial recording* with captions.
+- **Data**: 26 trials of 5 participants, 9.4 MB in 32 files; a visit loads one trial at a time (0.5 MB at most). Intracranial positions are the published MNI coordinates, with two ordering errors in the dataset’s tables corrected (sub-10, sub-11; the evidence is printed by the build script) and nine region labels that contradict their coordinates left out. Scalp contacts are at the standard 10–20 sites, because the study did not measure them.
+- The data release is unchanged. New build script: `tools/build_human_neurophysiology.py`.
+
+## The MAZE patient’s ECoG contacts in the 3D brain viewer — 23 December 2026
+
+- **Intracranial contacts (ECoG)** is a new dataset in the viewer’s Data menu, with its own button: the 62 contacts of 8 electrodes (four strips, four depth electrodes), numbered and colored as in the course’s pictures. Each electrode can be shown or hidden. A chosen contact glows, and its card gives the structure it is in or over, MNI coordinates, the value of any map shown there, and the quality notes from the data release.
+- **How they were placed.** From two pictures of the contacts on the patient’s own right hemisphere (side and below), fitted to the course brain by its outline (median 0.6 mm); strip contacts were then seated on the brain’s surface (moved about 2 mm on average). RAF was placed by its height within the frontal lobe instead: undoing the tilt between the two brains had carried it too far forward and down (corrected after an anatomical review the same day). Allow about 1 cm. Not used in the fit: both hippocampal electrodes came out in the hippocampus and amygdala.
+- The data release is unchanged: the frontal electrodes still have no course region in `patient_electrodes.json`.
+- Links from the MAZE session page and the Quiz 6 workspace. Short addresses: `?ecog=1`, `?ecog=RAHD,RPHD`, `&ep=RAHD4` (one contact). New build script: `tools/build_ecog3d.py`.
+
+## Muscles in the 3D brain viewer — 23 December 2026
+
+- **Muscles** is a new button in the viewer: 12 muscles of the jaw, face, back of the head and neck, left and right, with the lower jaw. They are real anatomy (BodyParts3D, CC BY 4.0) fitted to the course head: skull within 0.9 mm and scalp within 0.7 mm (median), then checked against muscle tissue in the MRI. 0.3 MB, loaded only when switched on.
+- **Each contact lists its possible noise sources**: the muscles within 30 mm and the eyes, with the distance and what sets them off, and those muscles light up. A montage lists them for all its contacts. Clicking a muscle names it and the contacts near it.
+- New panel, “Eyes and muscles as noise in EEG”. Links from Labs 3, 4, 5, 7 and 9, Recording EEG, Planning your EEG, the EEG demo, Signal processing, Lesson 9 and Quiz 7 open the muscles they mention. Short address: `?mus=1` or `?mus=temporalis,masseter`.
+- New build script: `tools/build_muscles3d.py`.
+
+## The 3D brain viewer across the site — 23 December 2026
+
+- **Planning your EEG and the viewer work together.** The viewer’s EEG tab can show a montage: the 8, 12, 16, 18 and 19-contact sets of the planning page, or your own; contacts left out turn into small gray discs, and a list gives the brain regions nearest to the contacts in use. “Take this montage to Planning your EEG” opens the planner with the same contacts; the planner opens your choice, or its recommendation, on the head in 3D.
+- **See this map in 3D** on every data page (with any marked regions outlined), beside each target map on the drug pages, on Compare (map A, map B, or both when at least one is fMRI or PET) and in the Data Explorer’s region, gene, DTI and fMRI tools.
+- Direct links where the text names contacts or regions: Recording EEG, both EEG demo pages, Labs 1, 3 and 5–9, Lessons 1, 2, 5, 6, 7 and 9, Signal processing, Exporting a figure, the glossary (new: MNI coordinates, montage), both report hubs and the workspaces of the practice quiz and Quizzes 1–5 and 7.
+- **3D Brain** is in the navigation bar, and on the home and Labs pages.
+- Short addresses for the viewer: `?e=Fz,Cz` (montage), `?c=Cz` (one contact), `?f=memory` or `?g=genes~DRD2` (a map), `?r=caudate` (outlines), `&t=data|regions|eeg|view` (tab). Older links still open.
+- Corrected: a heading on the spatial nulls tutorial still said 60 regions are worth about 34 observations; the median is 31.
+
 ## Data release v2027.2: complete region masks — 23 December 2026
 
 - **What was wrong.** The Allen 3D atlas labels each voxel with the finest structure drawn there. The masks of v2027.1 used each structure’s own label, so they held only what was left once its parts were outlined: thalamus 6.1 of 21.1 cm³, amygdala 0.9 of 4.5, hypothalamus 0.1 of 2.6, fusiform gyrus 19.3 of 35.4 (its perirhinal part, where over half of the course’s fusiform samples were taken, was missing) and putamen 12.9 of 13.4. The fMRI and PET values of these regions were measured with those masks. All other masks were checked against the atlas and are complete.

@@ -58,7 +58,7 @@
 <div class="panel">
  <h2>Step 2: Broken and bridged contacts</h2>
  <p>After a robust (median) reference, the PREP criteria flagged only <strong>T7</strong>, in both files. Two warnings came from trying other settings: on the raw reference, the detector also flagged Cz and CPz; and the full PREP routine would have interpolated seven of the 32 contacts in the baseline, mostly because of blinks. Automatic detectors built for dense caps need their reasons checked on a 32-channel cap.</p>
- <p>The PREP criteria do not look for <strong>gel bridges</strong>: two contacts joined by gel record almost the same signal. The electrical distance between two contacts is the variance of their difference; for a bridged pair it is close to zero. Gel bridges are common in gel recordings (Alschuler et al., 2014, not read in full).</p>
+ <p>The PREP criteria do not look for <strong>gel bridges</strong>: two contacts joined by gel record almost the same signal. The electrical distance between two contacts is the variance of their difference; for a bridged pair it is close to zero. All three bridged pairs here are close neighbors on the cap: <a href="../../data/brain-3d/?e=Cz,CPz,F11,FT11,F12,FT12">see them in 3D</a>. Gel bridges are common in gel recordings (Alschuler et al., 2014, not read in full).</p>
  <div id="bridges" class="plot" aria-label="Electrical distance from each contact to its closest contact, baseline and task"></div>
  <p class="small muted">Electrical distance from each contact to its closest contact (log scale); the median over all pairs is about 130 µV² in the baseline. Red names: bridged contacts.</p>
  <ul>
@@ -110,7 +110,7 @@
 
 <div class="panel" id="laplacian">
  <h2>Step 5: The surface Laplacian: keep what the neighbors cannot predict</h2>
- <p>ICA separates noise from brain activity by its <em>time course</em>. The surface Laplacian separates them by their <em>layout across the scalp</em>. It follows the idea that runs through the course’s <a href="../../lessons/space-and-time/">space and time</a> lesson: neighboring samples of a recording, and neighboring contacts on the scalp, are not independent. That structure misleads ordinary statistics, but it can also be used. In time, a high-pass filter removes what changes slowly from one sample to the next. In space, the Laplacian removes what changes slowly from one contact to the next.</p>
+ <p>See how far apart the contacts are, and how far each is from the brain, <a href="../../data/brain-3d/?t=eeg">in 3D</a>. ICA separates noise from brain activity by its <em>time course</em>. The surface Laplacian separates them by their <em>layout across the scalp</em>. It follows the idea that runs through the course’s <a href="../../lessons/space-and-time/">space and time</a> lesson: neighboring samples of a recording, and neighboring contacts on the scalp, are not independent. That structure misleads ordinary statistics, but it can also be used. In time, a high-pass filter removes what changes slowly from one sample to the next. In space, the Laplacian removes what changes slowly from one contact to the next.</p>
 
  <h3>The structure it expects</h3>
  <ul>

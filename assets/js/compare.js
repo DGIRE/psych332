@@ -13,7 +13,7 @@
 //  - DTI wiring maps have distance from the seed removed before correlating;
 //  - pairings built from the same data (genes and drug maps; rhythm bands with each other)
 //    are not offered, and identical maps are listed once.
-import { ROOT } from './site.js';
+import { ROOT, in3D } from './site.js';
 import { loadIndex, loadDataset, repoGene, loadRepoIndex, loadAllRepoShards, spearman, pearson, paired, corrP,
   loadSpatialNulls, loadDistances, spatialLookup, loadDuplicateGroups, collapseGroups, collapsePair,
   unitDistances, effectiveNUnits, smallestDetectable, corrAdjusted, surrogatesFor, surrogatesOver, surrogateP, notOffered, mapUnit,
@@ -68,6 +68,7 @@ app.innerHTML = `
       <button id="csv" class="secondary">Download paired values (CSV)</button>
       <button id="link" class="secondary">Copy link to this comparison</button>
     </div>
+    <p class="small" id="b3Links"></p>
     <p class="status" id="status" role="status"></p>
     <div class="grid-2">
       <div><div id="scatter" class="plot" style="min-height:460px"></div></div>
@@ -343,6 +344,10 @@ async function analyze() {
   const q = new URLSearchParams({ a: A.ds.id + ':' + A.name, b: B.ds.id + ':' + B.name });
   if (setNow !== 'all') q.set('set', setNow);
   history.replaceState(null, '', '?' + q + location.hash);
+  {   // the 3D viewer draws any number of voxel maps (fMRI, PET) but one region map at a time
+    const a = [A.ds.id, A.name], b = [B.ds.id, B.name], voxel = m => ['functions', 'receptors'].includes(m[0]), to = (m, t) => `<a href="${in3D(m)}">${t}</a>`;
+    app.querySelector('#b3Links').innerHTML = 'On a 3D brain: ' + [to([a], 'map A'), to([b], 'map B'), ...(voxel(a) || voxel(b) ? [to([a, b], 'both together')] : [])].join(' · ');
+  }
   app.querySelector('#nullStatus').textContent = ''; window.Plotly.purge('nullPlot');
   const genomeBtn = app.querySelector('#genome'), why = genomeBlocked();
   genomeBtn.disabled = !!why; genomeBtn.title = why;

@@ -1129,7 +1129,7 @@
         <!-- Header -->
         <header>
             <h1>Data Explorer</h1>
-            <p class="subtitle">Every Module 1 analysis tool in one place: gene, region, DTI and fMRI explorers, heatmaps, PCA, UMAP and clustergrams. Data release v2027.2.</p>
+            <p class="subtitle"><a href="../brain-3d/" style="color:#9fcbf0">3D brain viewer</a> · Every Module 1 analysis tool in one place: gene, region, DTI and fMRI explorers, heatmaps, PCA, UMAP and clustergrams. Data release v2027.2.</p>
             <p id="viewBar" class="subtitle" style="font-size:14px;margin-top:10px"></p>
         </header>
 
@@ -6570,6 +6570,16 @@
     if (keep.indexOf(h.textContent.trim()) < 0) s.style.display = 'none';
   });
 })();
+</script>
+<script type="module">
+// "See it in 3D" beside the four map tools: the 3D brain viewer, opened on the map chosen in the menu.
+import { in3D } from '../../assets/js/site.js';
+const TOOLS = { structureSelect: ['See this region in 3D', v => in3D([], [v])], geneSelect: ['See this gene in 3D', v => in3D([['genes', v]])],
+  dtiTargetSelect: ['See this wiring map in 3D', v => in3D([['wiring', v]])], fmriSelect: ['See this function in 3D', v => in3D([['functions', v]])] };
+for (const [id, [label, url]] of Object.entries(TOOLS)) {
+  const sel = document.getElementById(id), a = document.createElement('a'); a.textContent = label; a.href = '../brain-3d/'; a.style.cssText = 'color:#9fcbf0;margin-left:12px;font-size:14px;white-space:nowrap'; a.dataset.in3d = id; sel.after(a);
+  for (const e of ['pointerenter', 'focus', 'click']) a.addEventListener(e, () => { const box = a.parentElement, v = box.querySelector('.search-select-input')?.value.trim(); if ([...box.querySelectorAll('.search-select-option')].some(o => o.textContent.trim() === v)) a.href = url(v); });
+}
 </script>
 </body>
 </html>

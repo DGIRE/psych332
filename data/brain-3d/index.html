@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3D brain viewer · PSYCH 332</title>
-  <meta name="description" content="Put any course dataset on one standard brain in 3D: fMRI, receptors, genes, drugs, rhythms, disorders and connections, with the head and the EEG contacts.">
+  <meta name="description" content="Put any course dataset on one standard brain in 3D: fMRI, receptors, genes, drugs, rhythms, disorders and connections, with the head, its muscles and the EEG contacts.">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="../../assets/vendor/three-0.160.1/three.module.min.js">
@@ -51,6 +51,11 @@
     details.panel { padding: 12px 18px; margin: 12px 0; } details.panel > summary { font-size: 1.02rem; } details.panel[open] > summary { margin-bottom: 8px; }
     .b3-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .b3-chip { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text); font-weight: 500; font-size: .84rem; padding: 3px 9px; border-radius: 999px; min-height: 28px; line-height: 1.25; }
+    .b3-chip.off:not([aria-pressed=true]) { opacity: .45; border-style: dashed; } .b3-mont { grid-template-columns: 70px minmax(0, 1fr); margin-bottom: 9px; } .b3-mont select { grid-column: 2; }
+    .b3-noise { list-style: none; padding: 0; margin: 4px 0 8px; } .b3-noise li { margin: 5px 0; line-height: 1.35; } .b3-noise small, #b3-contact small { color: var(--muted); } #b3-contact h4 { margin: 10px 0 4px; font-size: .84rem; color: var(--muted); }
+    .b3-list.all { max-height: none; overflow: visible; padding: 0; } .b3-ec { padding: 7px 0; border-top: 1px solid var(--border); } .b3-ec label { display: flex; gap: 7px; align-items: center; font-size: .88rem; } .b3-ec small { color: var(--muted); font-weight: 400; } .b3-ec > div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .b3-ec.off > div { opacity: .45; }
+    .b3-ecdot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #000; flex: none; } [data-ecc] { min-width: 30px; padding: 2px 5px; } [data-ecc][aria-pressed=true] { background: #ffdc4d; border-color: #fff; color: #111; } #b3-ecard { border-color: #ffdc4d; margin-bottom: 8px; } #b3-ecard p { margin: 5px 0; font-size: .85rem; }
+    .b3-more { margin: 10px 0; font-size: .86rem; } .b3-more ul { list-style: none; padding: 0; margin: 8px 0; } .b3-more li { margin: 5px 0; } .b3-more small { color: var(--muted); }
     .b3-chip[aria-pressed=true] { background: var(--accent-strong); border-color: #8fd0ff; }
     .b3-group h4 { margin: 10px 0 5px; font-size: .84rem; color: var(--muted); } .b3-group .b3-chip { margin: 0 4px 5px 0; }
     .b3-all { background: transparent; color: #7cc4ff; padding: 2px 6px; font-size: .8rem; font-weight: 500; text-decoration: underline; min-height: 24px; }
@@ -79,7 +84,7 @@
 <main id="main" class="wide">
 <p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
 <h1>3D brain viewer</h1>
-<p class="lede">Every course dataset, the head and the EEG contacts on one standard brain.</p>
+<p class="lede">Every course dataset, the head and its muscles, and the EEG and ECoG contacts on one standard brain.</p>
 
 <div class="b3" id="b3">
   <div class="b3-left">
@@ -88,7 +93,7 @@
       <div class="b3-legend" id="b3-legend" aria-hidden="true"></div>
       <div class="b3-compass" id="b3-compass" aria-hidden="true"><span data-v="-1,0,0">L</span><span data-v="1,0,0">R</span><span data-v="0,1,0">A</span><span data-v="0,-1,0">P</span><span data-v="0,0,1">S</span><span data-v="0,0,-1">I</span></div>
       <div class="b3-dot" id="b3-dot" hidden></div>
-      <div class="b3-quick" role="group" aria-label="Show"><button type="button" data-quick="head" aria-pressed="false">Head</button><button type="button" data-quick="skull" aria-pressed="false">Skull</button><button type="button" data-quick="eeg" aria-pressed="false">EEG contacts</button><button type="button" data-quick="cut" aria-pressed="false">Cut open</button></div>
+      <div class="b3-quick" role="group" aria-label="Show"><button type="button" data-quick="head" aria-pressed="false">Head</button><button type="button" data-quick="skull" aria-pressed="false">Skull</button><button type="button" data-quick="muscles" aria-pressed="false">Muscles</button><button type="button" data-quick="eeg" aria-pressed="false">EEG contacts</button><button type="button" data-quick="ecog" aria-pressed="false">ECoG contacts</button><button type="button" data-quick="cut" aria-pressed="false">Cut open</button></div>
       <p class="b3-loading" id="b3-loading">Loading the brain…</p>
     </div>
     <div class="b3-tools" role="group" aria-label="View">
@@ -120,11 +125,20 @@
       <div id="b3-rlist"></div>
     </div>
     <div role="tabpanel" id="b3-t-eeg" aria-labelledby="tab-eeg" hidden>
-      <p class="b3-about">The 32 contacts of the lab’s cap. Choose one to make it glow.</p>
+      <p class="b3-about">The 32 contacts of the lab’s cap. Choose one to make it glow, or a montage to see what it covers.</p>
+      <label class="b3-slide b3-mont">Montage <select id="b3-montage"></select></label>
       <div class="b3-card" id="b3-contact" aria-live="polite" hidden></div>
       <div class="b3-chips" id="b3-elist"></div>
       <div class="b3-row"><label class="b3-check"><input type="checkbox" id="b3-eeg-show"> Show</label><label class="b3-check"><input type="checkbox" id="b3-eeg-tags"> Names</label><label class="b3-check">Color <input type="color" id="b3-eeg-color"></label></div>
       <div id="b3-eeg-opacity"></div>
+      <details class="b3-more"><summary>Brain nearest to these contacts</summary><ul id="b3-under"></ul><p class="small">Nearest is not the same as recorded: each contact picks up a wide area.</p></details>
+      <details class="b3-more"><summary>Muscles and eyes near these contacts</summary><ul id="b3-noisy"></ul><p class="small">Muscles within 30 mm, eyes within 80 mm. Strong activity spreads farther.</p></details>
+      <h3>Muscles and eyes: where noise comes from</h3>
+      <div class="b3-row"><label class="b3-check"><input type="checkbox" id="b3-mus-show"> Show the muscles</label></div>
+      <div id="b3-mus-opacity"></div>
+      <div id="b3-mus-list"></div>
+      <p class="small">Choose a contact to light up the muscles near it. Click a muscle on the head to see what sets it off.</p>
+      <p class="small"><a id="b3-plan" href="../../labs/eeg-planning/">Take this montage to Planning your EEG</a>: set-up time, data quality and the best set of the same size.</p>
     </div>
     <div role="tabpanel" id="b3-t-view" aria-labelledby="tab-view" hidden>
       <h3>Head and brain</h3>
@@ -150,21 +164,37 @@
 <ul>
 <li>fMRI and PET colors show the largest value along your line of sight through a patch, starting at the threshold. Each map has its own scale. To compare two maps by color, give both the same <em>Threshold</em> and <em>Full color at</em>.</li>
 <li>For values above and below zero, the middle color is always 0. Hiding small values makes the strongest regions, and the structures behind them, easier to see.</li>
+<li>ECoG contacts: choose “Intracranial contacts (ECoG)” in the Data menu, or press the button on the picture. Each electrode can be shown or hidden; click a contact, or its number in the list, to see where it is. Numbers and colors match the course’s pictures of the montage.</li>
 <li>Region values here are the same ones the quizzes and the other data pages use. Regions with no value stay clear.</li>
 <li>Two maps that overlap are not proof of a link: many brain maps share the same broad patterns. Test pairs on <a href="../../data/compare/">Compare two maps</a>.</li>
 <li>A patch on a region does not mean the region “does” the function. It means studies of that topic often report activity there.</li>
 </ul></details>
+<details class="panel"><summary>Eyes and muscles as noise in EEG</summary>
+<p>A contact records whatever voltage reaches it, and muscles and eyes make larger voltages than the brain does. Press <strong>Muscles</strong> above the picture, then choose a contact: the muscles near it light up and are listed with what sets them off.</p>
+<table class="b3-where"><caption class="sr-only">What eyes and muscles add to an EEG recording</caption><thead><tr><th>Source</th><th>Set off by</th><th>Strongest at</th><th>In the recording</th></tr></thead><tbody>
+<tr><td>Eyes and eyelids</td><td>Blinking, looking around</td><td>Fp1, Fp2, then F7, F8, F11, F12</td><td>Large slow swings, mostly below 4 Hz</td></tr>
+<tr><td>Forehead and brow: frontalis, corrugator, procerus</td><td>Raising the eyebrows, frowning, squinting at a screen</td><td>Fp1, Fp2, F3, F4, F7, F8</td><td>Broadband, largest at 20–30 Hz for frontalis</td></tr>
+<tr><td>Jaw: temporalis, masseter</td><td>Clenching, chewing, talking</td><td>F7, F8, T7, T8, F11, F12, FT11, FT12</td><td>Broadband, largest at 40–80 Hz for temporalis</td></tr>
+<tr><td>Back of the head and neck: occipitalis, trapezius, splenius, semispinalis, sternocleidomastoid</td><td>Looking down, turning the head, raised shoulders</td><td>O1, Oz, O2, P7, P8, M1, M2</td><td>Broadband, above about 20 Hz</td></tr></tbody></table>
+<ul>
+<li>Muscle activity runs from near 0 to over 200 Hz, so it can pass for beta or gamma, and even weak contractions can be seen far from the muscle. The top of the head has no muscle beneath it, but it is not free of muscle activity.</li>
+<li>The lists give distance only. How much noise you get depends on how hard the muscle works, so the best protection is a relaxed jaw, forehead and neck, and no talking.</li>
+<li>The tongue, throat and small ear muscles are not drawn. The tongue adds slow swings when people talk.</li>
+</ul>
+<p class="small">Frequencies and spread: Goncharova et al. (2003), <a href="https://doi.org/10.1016/S1388-2457%2803%2900093-2">doi.org/10.1016/S1388-2457(03)00093-2</a> (abstract). Which contacts pick up which muscles: McMenamin et al. (2010), <a href="https://doi.org/10.1016/j.neuroimage.2009.10.010">doi.org/10.1016/j.neuroimage.2009.10.010</a>.</p></details>
 <details class="panel"><summary>Limits of the brain, head and contacts</summary>
 <ul>
 <li>Datasets come in slightly different versions of MNI space, which differ by 1 to 2 mm (more in a few places). Read small nuclei with care.</li>
 <li>The region values are drawn on the course atlas, on both sides. The outlines on the Regions tab were traced separately, on the left only, so the two do not match exactly. Hypothalamus and septal nucleus there are spheres that mark a position.</li>
 <li>The paraterminal gyrus, substantia innominata and superior rostral gyrus have values but no outline to draw them in. They are listed under “Values and source”.</li>
 <li>The head is an average of 152 people. The scan ends at z = −72 mm, just below the nose. Bone and air are both dark in this type of MRI, so the skull is dependable over the top and sides and rough in the face.</li>
+<li>The muscles are one man’s real anatomy, reshaped to fit this average head: typically within 1 mm at the skull and scalp, less certain at the back of the neck. Thickness and exact edges differ between people. The jaw and neck lie below the scan, so they follow his proportions, and the neck muscles are cut off below the skull.</li>
+<li>ECoG contacts are estimates. They were read from two pictures of the patient’s own brain (side and below) and fitted to this one by its outline, so allow about 1 cm. The right anterior frontal strip (RAF) was placed by its height within the frontal lobe instead, after an anatomical review. Both hippocampal electrodes came out in the hippocampus and amygdala, which the fit did not use. Names of regions are those of the course atlas at the estimated point. Numbers 2 to 7 of RPHD, and most of the other depth contacts, are hidden in the pictures; they are spaced evenly between those that show.</li>
 <li>EEG contacts are where the cap puts them on this average head; allow about a centimeter on a real person. Each contact picks up a wide area, not only the brain beneath it.</li>
 </ul></details>
 <details class="panel"><summary>Sources and methods</summary>
 <p class="small"><strong>fMRI:</strong> Neurosynth association-test maps (Yarkoni et al., 2011, <a href="https://doi.org/10.1038/nmeth.1635">doi.org/10.1038/nmeth.1635</a>), Open Database License; 31 from neurosynth.org and 20 computed here from its database (version 7) with the same test. <strong>PET:</strong> Hansen et al. (2022, <a href="https://doi.org/10.1038/s41593-022-01186-3">doi.org/10.1038/s41593-022-01186-3</a>) and the original studies, CC BY-NC-SA 4.0. <strong>Genes:</strong> Allen Human Brain Atlas (Hawrylycz et al., 2012, <a href="https://doi.org/10.1038/nature11405">doi.org/10.1038/nature11405</a>), sample coordinates as corrected in alleninf (Gorgolewski et al.). <strong>Region atlas:</strong> Allen Human Reference Atlas – 3D, 2020. <strong>Other region values:</strong> the <a href="../../data/downloads/">course data release</a>, with a citation for each dataset.</p>
-<p class="small"><strong>Brain and head:</strong> ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>); head, skull, eyes and the brain below z = −50 from the ICBM152 6th generation average (Grabner et al., 2006, <a href="https://doi.org/10.1007/11866763_8">doi.org/10.1007/11866763_8</a>), fitted to it. © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. <strong>EEG contacts:</strong> 26 sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the layout of the lab’s cap. <strong>Outlines on the Regions tab:</strong> course region masks. Every step is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">build_brain3d.py</a>, <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_head3d.py">build_head3d.py</a> and <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_layers3d.py">build_layers3d.py</a>.</p></details>
+<p class="small"><strong>Brain and head:</strong> ICBM 2009 nonlinear MNI152 average (Fonov et al., 2011, <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033">doi.org/10.1016/j.neuroimage.2010.07.033</a>); head, skull, eyes and the brain below z = −50 from the ICBM152 6th generation average (Grabner et al., 2006, <a href="https://doi.org/10.1007/11866763_8">doi.org/10.1007/11866763_8</a>), fitted to it. © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. <strong>EEG contacts:</strong> 26 sites measured along the 10-20 arcs of this head; F11, F12, FT11, FT12, M1 and M2 from the layout of the lab’s cap. <strong>Outlines on the Regions tab:</strong> course region masks. <strong>Muscles and jaw:</strong> BodyParts3D, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">database</a>; Mitsuhashi et al., 2009, <a href="https://doi.org/10.1093/nar/gkn613">doi.org/10.1093/nar/gkn613</a>), fitted to this head and simplified. <strong>ECoG contacts:</strong> pictures of the montage of the MAZE patient, whose recording is used in Module 2; no scan of the patient is shown here (<a href="https://github.com/DGIRE/psych332/blob/main/tools/build_ecog3d.py">build_ecog3d.py</a>). Every step is in <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_brain3d.py">build_brain3d.py</a>, <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_head3d.py">build_head3d.py</a>, <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_muscles3d.py">build_muscles3d.py</a> and <a href="https://github.com/DGIRE/psych332/blob/main/tools/build_layers3d.py">build_layers3d.py</a>.</p></details>
 </main>
 <script type="module" src="../../assets/js/brain3d.js"></script>
 </body>

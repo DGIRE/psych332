@@ -2,7 +2,7 @@
 // ranked, as a distribution and as a table; download it; send it to Compare.
 // Usage: <div id="app" data-datasets="drugs,drug-classes,antipsychotics"></div>
 // SPDX-License-Identifier: MIT
-import { ROOT, DATA, RELEASE } from './site.js';
+import { ROOT, DATA, RELEASE, in3D } from './site.js';
 import { loadIndex, loadDataset, loadRepoIndex, repoGene, downloadCSV, escapeHTML, fmt, mapUnit } from './data.js';
 import { mapWidget, drawMap } from './brainmap.js';
 import { itemsFor, makePicker, petGene, petForGene, petInfo, seedName } from './catalog.js';
@@ -53,6 +53,7 @@ export async function mountDatasetPage(app) {
       <div class="controls no-print">
         <button id="pngBtn" class="secondary">Download map (PNG)</button>
         <button id="csvBtn" class="secondary">Download this map (CSV)</button>
+        <a id="b3Btn" class="button secondary" href="#">See it in 3D</a>
         <a id="cmpBtn" class="button secondary" href="#">Compare with another map</a>
         <a id="geneBtn" class="button secondary" href="#" hidden>Compare with its gene</a>
         <a id="expBtn" class="button secondary" href="#" hidden>Open in the Data Explorer</a>
@@ -147,6 +148,9 @@ export async function mountDatasetPage(app) {
     const q = new URLSearchParams(); if (ids.length > 1) q.set('ds', dsId); q.set('map', mapName);
     if (marked.size) q.set('mark', [...marked].map(i => index.regions[i]).join('|'));
     history.replaceState(null, '', '?' + q.toString() + location.hash);
+    const b3 = app.querySelector('#b3Btn'), outlined = [...marked].map(i => index.regions[i]);
+    b3.textContent = dsId === 'regions' ? (marked.size ? 'See the marked regions in 3D' : 'See the regions in 3D') : 'See this map in 3D';
+    b3.href = in3D(dsId === 'regions' ? [] : [[dsId, mapName]], outlined);
     app.querySelector('#cmpBtn').href = ROOT + 'data/compare/?a=' + encodeURIComponent(dsId + ':' + mapName);
     const gene = dsId === 'receptors' ? petGene(mapName) : null;
     const gb = app.querySelector('#geneBtn'); gb.hidden = !gene;
@@ -213,7 +217,7 @@ export async function mountDatasetPage(app) {
             <p class="small muted range"></p></figure>`
           : `<div class="target-none"><p class="small muted">No PET tracer map for this protein in the release. The 18 PET and SPECT maps cover the receptors and transporters with a published tracer atlas.</p></div>`}
         </div>
-        <p class="target-links small"><a href="${ROOT}data/genes/?map=${encodeURIComponent(g)}">Open the ${escapeHTML(g)} gene page</a>${
+        <p class="target-links small"><a href="${ROOT}data/genes/?map=${encodeURIComponent(g)}">Open the ${escapeHTML(g)} gene page</a> · <a href="${in3D([...(pet ? [['receptors', keys[0]]] : []), ['genes', g]])}">See ${pet ? 'mRNA and PET' : 'it'} in 3D</a>${
           pet ? ` · <a href="${ROOT}data/receptors/?map=${encodeURIComponent(keys[0])}">Open the PET page</a> · <a href="${cmp}#chance">Compare mRNA with PET</a>` : ` · <a href="${cmp}">Compare this gene with another map</a>`}</p>
       </div>`;
     }).join('');

@@ -5,6 +5,7 @@
 /* global Plotly */
 
 const $ = (id) => document.getElementById(id);
+const in3D = (list) => `../../data/brain-3d/?e=${list.join(',')}`; // the same contacts on the head, in the 3D brain viewer
 const SVGNS = 'http://www.w3.org/2000/svg';
 let D;
 
@@ -259,6 +260,7 @@ function minutes(n) {
 function update() {
   const R = D.names.filter((c) => STATE[c]); const locked = D.names.filter((c) => STATE[c] === 2);
   $('pick-count').textContent = `${R.length} contact${R.length === 1 ? '' : 's'} chosen` + (locked.length ? ` (${locked.length} required)` : '');
+  $('pick-3d').href = R.length ? in3D(R) : '../../data/brain-3d/?t=eeg'; $('pick-3d').textContent = R.length ? 'See these contacts on the head in 3D' : 'See all 32 contacts on the head in 3D';
   $('t-fixed-out').textContent = $('t-fixed').value; $('t-per-out').textContent = $('t-per').value; $('t-fix-out').textContent = $('t-fix').value;
   const tN = minutes(R.length); const t32 = minutes(32);
   $('time-out').innerHTML = R.length
@@ -284,7 +286,7 @@ function recommend() {
   const useDemo = $('use-demo').checked;
   const res = optimize(D, R, locked, useDemo);
   drawResult(res, R, locked); explain(res, R, useDemo);
-  $('rec-list').textContent = res.montage.join(', ');
+  $('rec-list').textContent = res.montage.join(', '); $('rec-3d').href = in3D(res.montage);
   const q = (S) => S.reduce((a, c) => a + D.contacts[c].artifact, 0) / S.length;
   $('rec-summary').innerHTML = `Mean share of signal lost to eye and muscle in the demo: <strong>${pct(q(R))}</strong> for your choice, <strong>${pct(q(res.montage))}</strong> for the recommendation. ` +
     `Contacts that failed in the demo or sit next to the reference: <strong>${R.filter((c) => D.contacts[c].fault >= 1 || D.contacts[c].ref_near).length}</strong> → <strong>${res.montage.filter((c) => D.contacts[c].fault >= 1 || D.contacts[c].ref_near).length}</strong>. ` +
@@ -337,6 +339,8 @@ async function init() {
   $('clear-btn').addEventListener('click', () => preset([]));
   for (const b of document.querySelectorAll('[data-time]')) b.addEventListener('click', () => { const [f, p, r] = b.dataset.time.split(' '); $('t-fixed').value = f; $('t-per').value = p; $('t-fix').value = r; update(); drawValidation(); });
   for (const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click', () => preset(b.dataset.preset.split(' ')));
+  const asked = (new URLSearchParams(location.search).get('e') || '').split(/[ ,]+/).filter((c) => D.names.includes(c)); // a montage sent by the 3D brain viewer
+  for (const c of asked) STATE[c] = 1;
   drawInput(); drawAssessment(); update(); drawValidation();
 }
 

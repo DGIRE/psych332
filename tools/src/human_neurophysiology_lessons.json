@@ -1,0 +1,379 @@
+{
+ "people": {
+  "sub-12": {
+   "name": "Participant 3: strip on the left (sub-12)",
+   "about": "Five depth electrodes and a strip of 6 contacts from the left occipital to the temporal lobe.",
+   "start": {
+    "trial": 13,
+    "sites": [
+     "PL1",
+     "O1"
+    ],
+    "view": [
+     195,
+     6,
+     640
+    ]
+   }
+  },
+  "sub-10": {
+   "name": "Participant 1: grid on the left (sub-10)",
+   "about": "A grid of 64 contacts on the left temporal, parietal and occipital lobes, and two depth electrodes in the left hippocampus.",
+   "start": {
+    "trial": 9,
+    "sites": [
+     "Grid C2",
+     "T3"
+    ],
+    "view": [
+     185,
+     6,
+     640
+    ]
+   }
+  },
+  "sub-11": {
+   "name": "Participant 2: strips on the left (sub-11)",
+   "about": "Three strips of 4 contacts on the left temporal lobe, and three depth electrodes, one on the left and two on the right.",
+   "start": {
+    "trial": 19,
+    "sites": [
+     "TBAL4",
+     "F7"
+    ],
+    "view": [
+     165,
+     2,
+     640
+    ]
+   }
+  },
+  "sub-13": {
+   "name": "Participant 4: strips on the right (sub-13)",
+   "about": "Two strips of 6 contacts over the right side of the brain and seven depth electrodes.",
+   "start": {
+    "trial": 36,
+    "sites": [
+     "GAR4",
+     "C4"
+    ],
+    "view": [
+     10,
+     20,
+     640
+    ]
+   }
+  },
+  "sub-01": {
+   "name": "Depth electrodes only (sub-01)",
+   "about": "Six depth electrodes, in and near the hippocampus and amygdala of both sides. No contacts on the brain’s surface.",
+   "start": {
+    "trial": 43,
+    "sites": [
+     "AHL1",
+     "Pz"
+    ],
+    "view": [
+     150,
+     10,
+     640
+    ]
+   }
+  }
+ },
+ "lessons": [
+  {
+   "id": "one-wave",
+   "p": "sub-12",
+   "trial": 44,
+   "win": [
+    5.5,
+    7.5
+   ],
+   "sites": [
+    "PL6",
+    "T5"
+   ],
+   "set": {
+    "ref": true,
+    "hum": true,
+    "same": false
+   },
+   "view": [
+    195,
+    6
+   ],
+   "title": "One wave, two sizes",
+   "short": "The scalp sees the same slow waves about 9 times smaller",
+   "text": [
+    "PL6 lies on the brain. T5 sits on the scalp nearby. Each trace is drawn at its own scale here, so the shapes can be compared: the slow waves rise and fall together.",
+    "Read the scale bars. In these two seconds the voltage at PL6 swings across about 720 µV and at T5 across about 80 µV. The skull, the skin and the distance shrink the signal, and the scalp contact also blends in the activity of a much wider area."
+   ],
+   "ask": "Tick <b>Same scale for all</b>. Can you still see the wave at T5? Then look at the spectra: how far apart are the two lines at 6 Hz, and where do they meet?",
+   "show": [
+    "skull"
+   ]
+  },
+  {
+   "id": "alpha",
+   "p": "sub-12",
+   "trial": 13,
+   "win": [
+    3,
+    6
+   ],
+   "sites": [
+    "PL1",
+    "O1"
+   ],
+   "set": {
+    "ref": true,
+    "hum": true,
+    "same": false
+   },
+   "view": [
+    215,
+    8
+   ],
+   "title": "Alpha while holding letters",
+   "short": "A rhythm that reaches the scalp",
+   "text": [
+    "The letters are gone and the participant is holding all 8 in memory. Near the back of the head, waves of about 8 to 12 per second build up, strongest around 5 s, at PL1 on the brain and at O1 on the scalp above it.",
+    "Rhythms like this pass through the skull well because a large patch of cortex moves together, so the many small voltages add up instead of canceling."
+   ],
+   "ask": "Choose PL2, PL3 and PL4 as well. How far along the strip does the rhythm reach?"
+  },
+  {
+   "id": "spike-through",
+   "p": "sub-11",
+   "trial": 19,
+   "win": [
+    5,
+    6
+   ],
+   "sites": [
+    "TBAL4",
+    "TBAL3",
+    "F7"
+   ],
+   "set": {
+    "ref": true
+   },
+   "view": [
+    165,
+    -2
+   ],
+   "title": "A giant wave that gets through",
+   "short": "Over 3,000 µV inside, a small bump outside",
+   "text": [
+    "At 5.45 s a spike-like wave of the kind seen in epilepsy sweeps the strip under the left temporal lobe. It is more than 3,000 µV tall at TBAL4 and large at the next contact too, so it covers a wide patch of cortex.",
+    "F7, the nearest scalp contact, shows a small bump at the same instant. Across the 100 largest waves like this in the session, the average was about 970 µV inside and 45 µV at F7: roughly 22 times smaller."
+   ],
+   "ask": "Untick <b>Same scale for all</b> to enlarge F7. Would you have noticed this bump if you had only the EEG?"
+  },
+  {
+   "id": "spike-deep",
+   "p": "sub-01",
+   "trial": 8,
+   "win": [
+    2.5,
+    3.1
+   ],
+   "sites": [
+    "AHL1",
+    "AHL2",
+    "AHL3",
+    "T3"
+   ],
+   "set": {
+    "ref": true,
+    "hum": true
+   },
+   "view": [
+    165,
+    4
+   ],
+   "title": "A deep wave that stays inside",
+   "short": "Large in the hippocampus, invisible on the scalp",
+   "text": [
+    "This depth electrode enters through the side of the head and ends in the hippocampus. At 2.8 s its innermost contact, AHL1, records a spike-like wave of about 1,200 µV. AHL2 is only 5 mm away and already sees about a third of that.",
+    "Nothing stands out at T3 on the scalp. The source is deep, small and far from the skin, so a normal-looking EEG does not mean that a deep structure is quiet."
+   ],
+   "ask": "Add AHL4, AHL5 and AHL6 one at a time and read their sizes. Is the drop with distance steady?"
+  },
+  {
+   "id": "local",
+   "p": "sub-10",
+   "trial": 22,
+   "win": [
+    1.2,
+    2
+   ],
+   "sites": [
+    "Grid D3",
+    "Grid D2",
+    "Grid E3",
+    "Grid C3",
+    "T5"
+   ],
+   "set": {
+    "ref": true
+   },
+   "view": [
+    182,
+    4,
+    470
+   ],
+   "title": "One contact’s own view",
+   "short": "Neighbors 1 cm apart see different things",
+   "text": [
+    "Grid contacts sit 1 cm apart on the brain’s surface. The sharp wave at 1.55 s swings across about 900 µV at Grid D3. Its neighbors record between about 150 and 450 µV in the same stretch.",
+    "A wave confined to such a small patch does not show at the scalp: T5 stays at its usual level of about 25 µV. This is the main reason surgeons sometimes record from inside: to find where activity starts to within a centimeter or so."
+   ],
+   "ask": "Choose the four contacts diagonal to D3 (C2, C4, E2, E4). Can you sketch the outline of the active patch?"
+  },
+  {
+   "id": "blink",
+   "p": "sub-10",
+   "trial": 8,
+   "win": [
+    0,
+    1.6
+   ],
+   "sites": [
+    "Fp1",
+    "F3",
+    "Grid A3",
+    "AHL1"
+   ],
+   "set": {
+    "ref": true
+   },
+   "view": [
+    120,
+    8
+   ],
+   "title": "Two blinks",
+   "short": "Huge at the forehead, absent inside",
+   "text": [
+    "The eye is electrically charged, front against back, and the lid sliding over it changes the voltage at the forehead. Two blinks, at about 0.3 and 1 s, make slow bumps at Fp1. They are much smaller at F3, farther back.",
+    "The grid and the hippocampus carry on with their own activity and show no bump at either blink."
+   ],
+   "ask": "Add Fp2, then T6 at the back. How does the bump change with distance from the eyes?"
+  },
+  {
+   "id": "muscle",
+   "p": "sub-10",
+   "trial": 14,
+   "win": [
+    0.5,
+    3.5
+   ],
+   "sites": [
+    "T3",
+    "F7",
+    "Grid B2"
+   ],
+   "set": {
+    "ref": true
+   },
+   "view": [
+    175,
+    4
+   ],
+   "title": "Jaw muscle",
+   "short": "Fast noise on the scalp, clean brain below",
+   "text": [
+    "From about 1.6 to 2.5 s the scalp contacts T3 and F7 fill with fast, spiky activity spread over all the higher frequencies. That pattern is typical of the muscles that close the jaw, which lie directly under these contacts. They are drawn on the head here.",
+    "Grid B2 lies on the brain beneath them and shows no such burst: the skull protects it from the muscles just as it hides the brain from the scalp."
+   ],
+   "ask": "Compare the three spectra above 30 Hz. If you had only T3, how could you tell this burst from gamma activity of the brain?",
+   "show": [
+    "muscles"
+   ]
+  },
+  {
+   "id": "letters",
+   "p": "sub-10",
+   "trial": 14,
+   "win": [
+    0,
+    8
+   ],
+   "sites": [
+    "Grid H3",
+    "T5"
+   ],
+   "set": {
+    "ref": true,
+    "hum": true,
+    "avg": true
+   },
+   "view": [
+    215,
+    4
+   ],
+   "title": "Gamma the scalp misses",
+   "short": "Visual cortex answers the letters",
+   "text": [
+    "These spectrograms average 17 trials. Red means more power than while waiting at the fixation square, blue less. While the letters are on screen, from 1 to 3 s, power above about 40 Hz more than doubles at Grid H3, over the visual part of the brain. When the letters disappear, so does the gamma.",
+    "T5 is the nearest usable scalp contact and shows no matching change. Fast activity is small and local, and it cancels or drowns on its way to the scalp. The 2022 paper reports this gamma increase at the same contact."
+   ],
+   "ask": "Switch the spectrogram to <b>This trial</b>. Is the gamma visible in a single trial? Then try Grid G6 and Grid A1 in the average."
+  },
+  {
+   "id": "memory",
+   "p": "sub-01",
+   "trial": 44,
+   "win": [
+    2,
+    8
+   ],
+   "sites": [
+    "Pz",
+    "AHL1"
+   ],
+   "set": {
+    "ref": true,
+    "hum": true,
+    "avg": true
+   },
+   "view": [
+    150,
+    14
+   ],
+   "title": "Memory seen from the scalp",
+   "short": "Alpha at Pz lasts as long as the letters are held",
+   "text": [
+    "In the average of 23 trials, power near 10 Hz at Pz stays raised from 3 to 6 s, while the letters are held in memory, and falls once the probe letter arrives. The 2019 paper found that this alpha grew with the number of letters in this participant.",
+    "The red bursts at AHL1 are something else: a few very large spike-like waves in single trials, big enough to survive averaging. An average can be shaped by a handful of events."
+   ],
+   "ask": "Go to trial 43 and find the spike in the raw trace of AHL1. Which burst in the average does it explain?"
+  },
+  {
+   "id": "reference",
+   "p": "sub-13",
+   "trial": 36,
+   "win": [
+    1.5,
+    3.5
+   ],
+   "sites": [
+    "GAR4",
+    "C4"
+   ],
+   "set": {},
+   "view": [
+    15,
+    24
+   ],
+   "title": "What the reference adds",
+   "short": "The same moment before and after cleaning",
+   "text": [
+    "Every voltage is a difference between two places. These are the traces as recorded. C4 looks as large as GAR4 on the brain, but most of what it shows is shared by every scalp contact: it comes from the reference, plus 50 Hz hum from the electricity in the walls.",
+    "Tick <b>Subtract the reference</b>, then <b>Remove 50 Hz hum</b>. C4 shrinks from over 500 µV to about 50 µV, and a rhythm of about 9 per second appears that matches GAR4."
+   ],
+   "ask": "Add Cz and O2 before cleaning. Why do all the scalp traces look alike?"
+  }
+ ]
+}

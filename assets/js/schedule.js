@@ -29,6 +29,7 @@ function dueItem(s, a) {
   const extra = q ? ` · <a href="${ROOT}quizzes/${q.id}/">workspace</a>`
     : lab ? ` · <a href="${ROOT}labs/lab-${lab[1]}/">lab page</a>`
     : /Module 1 (report|proposal)/.test(a.title) ? ` · <a href="${ROOT}reports/module-1/">report hub</a>`
+    : /protocol/i.test(a.title) ? ` · <a href="${ROOT}labs/eeg-planning/">plan your contacts</a> · <a href="${ROOT}data/brain-3d/?t=eeg">contacts in 3D</a>`
     : /Module 2/.test(a.title) ? ` · <a href="${ROOT}reports/module-2/">report hub</a>` : '';
   return `<li><strong>${fmtDate(a.date)}</strong> — <a href="${esc(a.href)}">${esc(a.title)}</a>${extra}</li>`;
 }

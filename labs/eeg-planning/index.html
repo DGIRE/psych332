@@ -33,7 +33,7 @@
 <h1>Planning your EEG: which contacts to record</h1>
 <p class="lede">Every contact you gel costs set-up time, and every contact you leave out costs information. This page estimates both for the lab’s 32-channel cap, and its coverage optimizer turns the contacts you would pick into the best montage of the same size, judged on the course’s EEG demo recordings.</p>
 
-<div class="callout">Draft for Winter 2027. We are considering recording from a subset of the 32 contacts to shorten sessions. Use this page to choose the contacts your question needs; the final montage for each group is agreed with the instructor before the sessions <span class="badge soon">to confirm</span>.</div>
+<div class="callout">Draft for Winter 2027. We are considering recording from a subset of the 32 contacts to shorten sessions. Use this page to choose the contacts your question needs, and the <a href="../../data/brain-3d/?t=eeg">3D brain viewer</a> to see where they sit on the head and which brain lies nearest; the final montage for each group is agreed with the instructor before the sessions <span class="badge soon">to confirm</span>.</div>
 
 <div class="panel">
  <h2>The trade-off in one paragraph</h2>
@@ -68,7 +68,7 @@
   <li><strong>Rebuilding a failed contact.</strong> A broken contact is replaced by spherical-spline interpolation from the others (Perrin et al., 1989, not read in full), and the PREP checks that find it compare each contact with what its neighbors predict (Bigdely-Shamlo et al., 2015). Both need neighbors. In the demo, the PREP checks run on 8 or 19 contacts flagged good contacts as broken, simply because their neighbors were missing (run the <a href="../../data/eeg-denoising/#your-recordings">EEG planning notebook</a> to see this).</li>
   <li><strong>ICA.</strong> ICA can separate at most as many sources as there are independent contacts. In walking recordings, the two strongest brain sources survived a cut from 125 to 35 contacts, but weaker sources and their scalp maps degraded steadily (Lau et al., 2012). With 8 contacts, ICA on the demo found only 3–4 components, too few to pull eye and muscle activity apart from brain activity.</li>
   <li><strong>The surface Laplacian</strong> estimates what is local to each contact from its neighbors, and needs dense, even coverage to do so (Kayser &amp; Tenke, 2015; Srinivasan et al., 1998, not read in full). Below about 16 contacts, do not use it.</li>
-  <li><strong>Where you put the contacts.</strong> Muscle activity is strongest at the edge of the cap, over the temporalis and frontalis muscles, though it reaches the vertex (Goncharova et al., 2003, not read in full); eye movements and blinks dominate the contacts near the eyes (Croft &amp; Barry, 2000, not read in full). And on this cap the reference electrode sits on the midline between Cz and CPz (the default for Neuroscan Quik-Caps; <a href="https://www.cmu.edu/dietrich/psychology/memorylab/EEG/REF.html">CMU Memory Lab notes</a>) <span class="badge soon">to confirm for our cap</span>: a contact 2 cm from the reference records the tiny difference between two nearly identical points. In the demo, Cz and CPz were nearly flat.</li>
+  <li><strong>Where you put the contacts.</strong> Muscle activity is strongest at the edge of the cap, over the temporalis and frontalis muscles (<a href="../../data/brain-3d/?mus=1">see which muscles lie under each contact</a>), though it reaches the vertex (Goncharova et al., 2003, not read in full); eye movements and blinks dominate the contacts near the eyes (Croft &amp; Barry, 2000, not read in full). And on this cap the reference electrode sits on the midline between Cz and CPz (the default for Neuroscan Quik-Caps; <a href="https://www.cmu.edu/dietrich/psychology/memorylab/EEG/REF.html">CMU Memory Lab notes</a>) <span class="badge soon">to confirm for our cap</span>: a contact 2 cm from the reference records the tiny difference between two nearly identical points. In the demo, Cz and CPz were nearly flat.</li>
  </ul>
  <h3>The demo’s contacts, one by one</h3>
  <p>For each contact, the share of its 1–30 Hz signal that the course cleaning (Notebook 1’s ICA, with eye and muscle checks) removed as eye or muscle activity, averaged over the two demo recordings. Dashed white rings mark contacts that failed in the demo or sit next to the reference. Hover (or tap) a contact for its details.</p>
@@ -80,7 +80,7 @@
 
 <div class="panel" id="optimizer">
  <h2>3. Coverage optimizer</h2>
- <p><strong>Choose the contacts you would record</strong> by clicking them on the head (or pick a starting set). Click a chosen contact again to make it <em>required</em> (gold): the optimizer will never move it. A third click removes it. Then press <strong>Recommend</strong>: the optimizer returns a montage with the same number of contacts, covering the same regions, arranged to give the cleaning steps the best chance on the demo data.</p>
+ <p><strong>Choose the contacts you would record</strong> by clicking them on the head (or pick a starting set). Click a chosen contact again to make it <em>required</em> (gold): the optimizer will never move it. A third click removes it. Then press <strong>Recommend</strong>: the optimizer returns a montage with the same number of contacts, covering the same regions, arranged to give the cleaning steps the best chance on the demo data. If your question starts from a brain region, open that region with the contacts <a href="../../data/brain-3d/?r=middle-frontal-gyrus&t=eeg">in the 3D viewer</a> (this example outlines the middle frontal gyrus; the Regions tab has 53 others), pick the contacts over it there, and bring them back with one click.</p>
  <div class="presets" role="group" aria-label="Starting sets">
   <button class="secondary" data-preset="Fz Cz Pz Oz O1 O2 T7 T8">8: midline and back</button>
   <button class="secondary" data-preset="Fp1 Fp2 Fz Cz CPz Pz F3 F4 C3 C4 P3 P4">12: frontal to parietal</button>
@@ -93,6 +93,7 @@
   <figure><svg id="pick-svg" role="group" aria-label="Clickable map of the 32 contacts"></svg>
    <figcaption><span id="pick-count">0 contacts chosen</span> · <span class="swatch" style="background:#3aa0e6"></span>chosen <span class="swatch" style="background:#f2c14e"></span>required <span class="swatch" style="background:#1d3449"></span>not chosen · ◆ REF: reference electrode</figcaption></figure>
   <div>
+   <p><a id="pick-3d" class="button secondary" href="../../data/brain-3d/?t=eeg">See all 32 contacts on the head in 3D</a></p>
    <p><label><input type="checkbox" id="use-demo" checked> Use this recording’s contact faults (broken contacts, high impedance, gel bridges)</label></p>
    <p><button id="rec-btn" disabled>Recommend</button> <span id="rec-hint" class="small muted"></span></p>
    <p id="plan-status" class="status"></p>
@@ -106,6 +107,7 @@
    <div>
     <h3>Recommended montage</h3>
     <p id="rec-list" style="font-weight:700"></p>
+   <p><a id="rec-3d" class="button secondary" href="../../data/brain-3d/?t=eeg">See the recommended montage in 3D</a></p>
     <p id="rec-summary" class="small"></p>
     <h3>Why each change</h3>
     <ol id="rec-why"></ol>
@@ -149,6 +151,7 @@
   <li>Everything here rests on one participant and two 10-minute recordings. Which contact breaks or bridges differs between sessions; untick “Use this recording’s contact faults” to see the montage chosen on general grounds only.</li>
   <li>Contact positions are template positions of the 10-05 system, not measured on the participant.</li>
   <li>The optimizer swaps one contact at a time from your choice, so it finds a good montage near yours, not necessarily the best montage of that size overall.</li>
+  <li>The contact above a region does not record that region alone: skull and scalp blur the signal, and each contact picks up a wide area. Use the 3D view to choose a sensible set, not to name the source of an effect.</li>
   <li>A smaller montage is a design decision: say in your report which contacts you recorded and why, and do not analyze regions you did not cover.</li>
   <li>To test any montage in full on the demo recordings, run the <a href="../../data/eeg-denoising/#your-recordings">EEG planning notebook</a> in Google Colab.</li>
  </ul>

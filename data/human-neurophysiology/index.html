@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human Neurophysiology · PSYCH 332</title>
+  <meta name="description" content="Scalp EEG and intracranial recordings made at the same moment: choose contacts on a 3D head and compare their traces, spectra and spectrograms.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="../../assets/vendor/three-0.160.1/three.module.min.js">
+  <link rel="preload" href="../brain-3d/brain.mesh.gz" as="fetch" crossorigin>
+  <script type="module" src="../../assets/js/site.js"></script>
+  <style>
+    main.wide { max-width: 1480px; } main.wide h1 { margin: 2px 0 0; font-size: 1.8rem; } main.wide .lede { margin: 2px 0 14px; font-size: 1.02rem; max-width: 960px; } main.wide > h2 { margin: 34px 0 10px; }
+    .hn-lessons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+    .hn-lessons button { text-align: left; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 9px 11px; display: grid; gap: 2px; align-content: start; font-weight: 500; line-height: 1.3; } .hn-lessons b { font-size: .92rem; } .hn-lessons small { color: var(--muted); font-size: .8rem; }
+    .hn-lessons button:hover { background: var(--panel-strong); } .hn-lessons button[aria-pressed=true] { border-color: var(--gold); background: rgba(242,193,78,.13); }
+    .hn { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; align-items: stretch; --h: clamp(430px, calc(100vh - 330px), 680px); }
+    .hn-stage { position: relative; height: var(--h); border-radius: var(--radius); overflow: hidden; background: #0b1827; border: 1px solid var(--border); } .hn-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } .hn-stage canvas:focus-visible { outline-offset: -3px; }
+    .hn-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--muted); pointer-events: none; }
+    .hn-views { position: absolute; left: 10px; top: 10px; display: flex; gap: 5px; flex-wrap: wrap; } .hn-views button { font-size: .8rem; font-weight: 500; padding: 4px 10px; min-height: 28px; background: rgba(10,24,39,.78); border: 1px solid var(--border); color: var(--text); }
+    .hn-parts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .hn-part { display: grid; gap: 2px; } .hn-part button { font-size: .82rem; font-weight: 500; padding: 5px 4px; min-height: 30px; background: transparent; border: 1px solid var(--border); color: var(--muted); } .hn-part button[aria-pressed=true] { background: var(--accent-strong); color: #fff; border-color: #8fd0ff; } .hn-part input { width: 100%; margin: 0; accent-color: var(--accent); min-height: 20px; }
+    .hn-hover { font-size: .86rem; min-height: 1.5em; margin: 8px 0 0; } .hn-warn { color: var(--gold); }
+    .hn-side { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 12px 14px; overflow-y: auto; scrollbar-width: thin; height: calc(var(--h) + 100px); box-sizing: border-box; }
+    .hn-side select { width: 100%; font-size: .95rem; padding: 8px; } .hn-side p { font-size: .84rem; margin: 7px 0 10px; line-height: 1.45; }
+    .hn-lesson { border: 1px solid var(--gold); background: rgba(242,193,78,.08); border-radius: var(--radius); padding: 10px 16px; margin: 12px 0 0; } .hn-lesson h3 { margin: 0 0 4px; font-size: 1.05rem; } .hn-lesson p { margin: 5px 0; font-size: .95rem; max-width: 1100px; }
+    .hn-gh { display: flex; margin: 12px 0 6px; } .hn-gh label { display: flex; gap: 7px; align-items: center; font-size: .86rem; color: var(--text); font-weight: 500; } .hn-gh small { color: var(--muted); font-weight: 400; } .hn-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #000; flex: none; }
+    .hn-map > div { display: flex; justify-content: center; gap: 5px; margin: 5px 0; } .hn-map .hn-chip { min-width: 42px; } .hn-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .hn-chip { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text); font-weight: 500; font-size: .8rem; padding: 2px 6px; min-width: 32px; min-height: 28px; border-radius: 8px; } .hn-chip.off { opacity: .55; border-style: dashed; } .hn-chip:hover { background: rgba(255,255,255,.18); }
+    .hn-chip[aria-pressed=true] { background: var(--c, #ffd23f); color: #0a1420; border-color: #fff; opacity: 1; font-weight: 700; }
+    .hn-grid { display: grid; grid-template-columns: 18px repeat(8, minmax(26px, 36px)); gap: 3px; justify-content: center; } .hn-grid > span { font-size: .76rem; color: var(--muted); display: grid; place-items: center; } .hn-grid .hn-chip { min-width: 0; padding: 0; min-height: 26px; font-size: .55rem; } .hn-grid .hn-chip[aria-pressed=true] { color: #0a1420 !important; }
+    .hn-sig { border: 1px solid var(--border); border-radius: var(--radius); background: rgba(6,14,24,.45); padding: 12px 14px 14px; margin-top: 12px; }
+    .hn-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; } .hn-bar select { font-size: .9rem; padding: 5px 8px; } .hn-bar label { font-size: .85rem; font-weight: 500; color: var(--text); display: inline-flex; gap: 6px; align-items: center; } .hn-bar input[type=number] { width: 68px; font-size: .88rem; padding: 4px 6px; } .hn-bar .sep { flex: 1; }
+    .hn-bar button, .hn-seg button { font-size: .82rem; font-weight: 500; padding: 4px 10px; min-height: 30px; background: var(--panel-strong); border: 1px solid var(--border); color: var(--text); } .hn-info { font-size: .88rem; margin: 0 0 8px; }
+    #hn-time { display: block; width: 100%; touch-action: none; cursor: ew-resize; border-radius: 4px; }
+    .hn-sites { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; } .hn-sites li { display: flex; gap: 8px; align-items: center; font-size: .86rem; } .hn-sites i, .hn-sizes i { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; } .hn-sites li span { flex: 1; min-width: 0; } .hn-sites button { background: transparent; color: var(--muted); padding: 1px 8px; min-height: 26px; }
+    .hn-plot { position: relative; } .hn-plot canvas { width: 100%; display: block; } .hn-line { position: absolute; top: 0; bottom: 20px; width: 1px; background: rgba(255,255,255,.8); pointer-events: none; }
+    .hn-sig h3 { font-size: 1rem; margin: 16px 0 6px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .hn-sig h3 small { font-weight: 400; color: var(--muted); font-size: .82rem; }
+    .hn-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; } .hn-sizes { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .84rem; margin: 6px 0 0; } .hn-sizes i { margin-right: 5px; vertical-align: -1px; }
+    .hn-seg { display: inline-flex; gap: 0; } .hn-seg button { border-radius: 0; } .hn-seg button:first-child { border-radius: 7px 0 0 7px; } .hn-seg button:last-child { border-radius: 0 7px 7px 0; border-left: 0; } .hn-seg button[aria-pressed=true] { background: var(--accent-strong); }
+    .hn-key { display: flex; gap: 7px; align-items: center; font-size: .78rem; color: var(--muted); font-weight: 400; } .hn-key i { width: 120px; height: 9px; border-radius: 3px; } .hn-read { min-height: 1.5em; font-size: .86rem; font-variant-numeric: tabular-nums; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; } .hn-hint { color: var(--gold); font-size: .86rem; margin: 6px 0 0; }
+    .hn-video { max-width: 960px; } .hn-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius); display: block; background: #000; }
+    .hn-task { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; } .hn-task li { background: var(--panel); border: 1px solid var(--border); border-top: 5px solid var(--k); border-radius: 10px; padding: 12px 14px; } .hn-task b { display: block; } .hn-task time { color: var(--muted); font-size: .84rem; } .hn-task p { margin: 8px 0 0; font-size: .92rem; } .hn-screen { height: 92px; border-radius: 8px; background: #05090f; display: grid; place-items: center; margin: 9px 0 0; font: 600 1.35rem/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; color: #fff; } .hn-screen i { width: 14px; height: 14px; background: #fff; }
+    @media (max-width: 1100px) { .hn { grid-template-columns: minmax(0, 1fr); --h: min(56vh, 520px); } .hn-side { height: auto; } .hn-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hn-two { grid-template-columns: minmax(0, 1fr); gap: 0; } .hn-task { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .hn-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hn-task { grid-template-columns: minmax(0, 1fr); } .hn-screen { font-size: 1.1rem; } .hn-map > div { gap: 3px; } .hn-map .hn-chip { min-width: 36px; padding: 2px 3px; } }
+  </style>
+</head>
+<body>
+<main id="main" class="wide">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../data/">Data</a></p>
+<h1>Human Neurophysiology</h1>
+<p class="lede">The same brains recorded from the scalp and from inside the skull at the same moment. Pick a moment to study, or choose contacts on the head, and compare what each one picks up.</p>
+
+<h2 class="sr-only">Moments to study</h2>
+<div class="hn-lessons" id="hn-lessons" role="group" aria-label="Moments to study"></div>
+
+<div class="hn">
+  <div>
+    <div class="hn-stage"><canvas id="hn-canvas" tabindex="0" role="img" aria-label="3D head with the contacts of this participant. Arrow keys turn it; plus and minus zoom. Every contact can also be chosen from the lists."></canvas><div class="hn-views" id="hn-views" role="group" aria-label="View from"></div><p class="hn-loading" id="hn-loading">Loading the head…</p></div>
+    <div class="hn-parts" id="hn-parts" role="group" aria-label="Show tissue"></div>
+    <p class="hn-hover" id="hn-hover" aria-live="off">&nbsp;</p>
+  </div>
+  <div class="hn-side">
+    <label class="sr-only" for="hn-person">Participant</label><select id="hn-person"></select>
+    <p id="hn-about"></p>
+    <div id="hn-eeg"></div>
+    <div id="hn-in"></div>
+  </div>
+</div>
+
+<div class="hn-lesson" id="hn-lesson" aria-live="polite" hidden></div>
+
+<div class="hn-sig">
+  <div class="hn-bar"><label>Trial <select id="hn-trial"></select></label><span class="sep"></span><label><input type="checkbox" id="hn-many"> Compare several sites</label><button type="button" id="hn-clear">Clear sites</button><button type="button" id="hn-link">Copy link</button></div>
+  <p class="hn-info" id="hn-info"></p>
+  <canvas id="hn-time" tabindex="0" role="slider" aria-label="Stretch of time shown. Arrow keys move it; Shift with arrow keys changes its length." aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"></canvas>
+  <div class="hn-bar" style="margin-top:8px"><label>From <input type="number" id="hn-from" min="0" max="7.8" step="0.1"></label><label>to <input type="number" id="hn-to" min="0.2" max="8" step="0.1"> s</label><button type="button" data-win="0,8">Whole trial</button><button type="button" data-win="0,1">Fixation</button><button type="button" data-win="1,3">Letters</button><button type="button" data-win="3,6">Memory</button><button type="button" data-win="6,8">Answer</button></div>
+  <ul class="hn-sites" id="hn-sites" aria-label="Chosen sites"></ul>
+  <p class="hn-hint" id="hn-hint" hidden></p>
+  <p class="muted" style="margin:4px 0 0;min-height:0" id="hn-note" role="status"></p>
+  <p id="hn-empty" class="muted" hidden>Choose a contact on the head or in the lists to see its recording.</p>
+  <p id="hn-wait" class="muted">Loading the recording…</p>
+  <div id="hn-plots" hidden>
+    <h3>Trace <span class="hn-bar" style="margin:0"><label><input type="checkbox" id="hn-same"> Same scale for all</label><label><input type="checkbox" id="hn-over"> Overlay</label><label><input type="checkbox" id="hn-ref"> Subtract the reference</label><label><input type="checkbox" id="hn-hum"> Remove 50 Hz hum</label></span></h3>
+    <div class="hn-plot"><canvas id="hn-traces" role="img" aria-label="Voltage over time at the chosen sites"></canvas><div class="hn-line" hidden></div></div>
+    <div class="hn-sizes" id="hn-sizes" aria-label="Peak-to-peak size in this stretch"></div>
+    <div class="hn-read" id="hn-read">&nbsp;</div>
+    <div class="hn-two">
+      <div><h3>Spectrum (FFT) <small>of the stretch shown above</small></h3><div class="hn-plot"><canvas id="hn-fft" role="img" aria-label="Power at each frequency at the chosen sites"></canvas></div></div>
+      <div><h3>Spectrogram <span class="hn-seg" role="group" aria-label="Spectrogram of"><button type="button" data-tf="trial" aria-pressed="true">This trial</button><button type="button" data-tf="avg" aria-pressed="false">Average of trials</button></span><span class="hn-key" id="hn-key"></span></h3><div class="hn-plot"><canvas id="hn-tf" role="img" aria-label="Power over time and frequency at the chosen sites"></canvas><div class="hn-line" hidden></div></div></div>
+    </div>
+  </div>
+</div>
+<h2 id="video">EEG and intracranial recording in two and a half minutes</h2>
+<div class="hn-video"><video controls preload="none" playsinline width="1600" height="900" poster="../../assets/video/intracranial-vs-eeg.jpg" aria-label="How scalp EEG and intracranial recordings differ"><source src="../../assets/video/intracranial-vs-eeg.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/intracranial-vs-eeg.vtt" srclang="en" label="English"></video></div>
+
+<h2 id="task">The task: hold these letters in mind</h2>
+<p style="max-width:960px">The participants played a working memory game, a version of the Sternberg task. Each trial lasted about 8 seconds, and the time line above the traces uses the same four colors. The letters below are an example.</p>
+<ol class="hn-task">
+<li style="--k:#51677f"><b>Fixation</b><time>0 to 1 s</time><div class="hn-screen" aria-hidden="true"><i></i></div><p>Look at the square and wait. This second is the baseline for the average spectrograms.</p></li>
+<li style="--k:#2f7fb8"><b>Letters on screen</b><time>1 to 3 s</time><div class="hn-screen" aria-hidden="true">XXKRTMXX</div><p>Eight consonants appear at once. Only the middle 4, 6 or 8 count; the rest of the places are filled with X. In the 2022 study the letters were also read aloud.</p></li>
+<li style="--k:#7a56b8"><b>Hold in memory</b><time>3 to 6 s</time><div class="hn-screen" aria-hidden="true"><i></i></div><p>The letters are gone. Most people repeat them silently for these three seconds.</p></li>
+<li style="--k:#b0663a"><b>Probe and answer</b><time>from 6 s</time><div class="hn-screen" aria-hidden="true">R</div><p>One letter appears. Was it in the set? Press IN or OUT. A tone then says whether the answer was right.</p></li>
+</ol>
+<div class="panel"><h3>What the two studies found</h3><ul>
+<li><strong>More letters are harder.</strong> The 15 participants of the 2022 study answered correctly 97%, 89% and 83% of the time with 4, 6 and 8 letters, and each extra letter added about 53 ms to the answer.</li>
+<li><strong>Hearing the letters, information runs inward; holding them, it runs back.</strong> The 2022 study compared auditory cortex with the hippocampus. During the letters, slow activity (about 4 to 10 Hz) in auditory cortex predicted the hippocampus. During the memory period the direction reversed. The reversal was missing on trials with a wrong answer.</li>
+<li><strong>Some hippocampal neurons stay active while letters are held.</strong> In the 2019 study about a fifth of the neurons in the hippocampus fired more during the memory period, and the more letters, the more they fired. The rhythm of the hippocampus also locked to the scalp EEG more strongly in 8 of 9 participants.</li>
+</ul><p class="muted">Finding that one signal predicts another does not prove that one area drives the other.</p></div>
+
+<h2 id="about">About these recordings</h2>
+<div class="panel"><ul>
+<li><strong>Who.</strong> People with epilepsy that medicines did not control. Surgeons placed the electrodes to find where the seizures start, so the placement follows each patient’s clinical need. Spike-like waves are common. On this page they were found by their size, not identified by a clinician.</li>
+<li><strong>Intracranial positions</strong> are the MNI coordinates published with the data. Two lists in the dataset’s tables were in the wrong order and are corrected here: in sub-10 every row belongs to the next electrode in the list, and in sub-11 the left and right posterior hippocampus were swapped. The recordings themselves and Figure 2 of the 2022 paper agree with the corrected order. Three contacts of sub-12 (LL6 to LL8) have no published position, so they are in the list but not on the head.</li>
+<li><strong>Scalp positions</strong> are the standard sites of the 10–20 system on the course head. The studies placed the contacts by that system and did not measure them. T3, T4, T5 and T6 are the older names of T7, T8, P7 and P8.</li>
+<li><strong>The head</strong> is the course’s average head, not the patient’s own. Contacts that lay on a patient’s brain can therefore fall several millimeters below this surface.</li>
+<li><strong>The signals</strong> are as recorded until you tick a box, resampled to 500 samples per second (200 for the scalp of sub-01). <em>Subtract the reference</em> takes the mean of the two ears (A1, A2) from the scalp contacts, and the median of all inside contacts from the inside ones. The averages use correct trials with 6 or 8 letters and always have the reference and the hum removed.</li>
+<li><strong>What is left out.</strong> The dataset has 15 participants and 68 sessions. This page carries 26 trials of 5 participants: the four with contacts on the brain’s surface and one with depth electrodes only. Contacts drawn gray or with a dashed outline had a poor signal in that session, or are the reference itself.</li>
+</ul></div>
+<div class="panel"><h3>Sources</h3><ul>
+<li>Dimakopoulos V, Mégevand P, Stieglitz LH, Imbach L, Sarnthein J (2022). Information flows from hippocampus to auditory cortex during replay of verbal working memory items. <em>eLife</em> 11, e78677. <a href="https://doi.org/10.7554/eLife.78677">doi.org/10.7554/eLife.78677</a></li>
+<li>Boran E, Fedele T, Klaver P, Hilfiker P, Stieglitz L, Grunwald T, Sarnthein J (2019). Persistent hippocampal neural firing and hippocampal-cortical coupling predict verbal working memory load. <em>Science Advances</em> 5, eaav3687. <a href="https://doi.org/10.1126/sciadv.aav3687">doi.org/10.1126/sciadv.aav3687</a></li>
+<li>Data: Simultaneous scalp EEG and intracranial EEG during working memory, OpenNeuro <a href="https://openneuro.org/datasets/ds004752/versions/1.0.1">ds004752, version 1.0.1</a> (CC0), also on <a href="https://github.com/OpenNeuroDatasets/ds004752">GitHub</a>.</li>
+<li>The head, brain and muscles come from the <a href="../brain-3d/">3D brain</a>, which lists their sources. How this page’s files were made: <code>tools/build_human_neurophysiology.py</code>.</li>
+</ul></div>
+</main>
+<script type="module" src="../../assets/js/human-neurophysiology.js"></script>
+</body>
+</html>

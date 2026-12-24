@@ -62,6 +62,7 @@ const SETS = {
   disorders: { menu: 'Disorders (cortical thickness)', page: 'disorders/', about: 'Cortex thinner (−) or thicker (+) in people with a disorder than in controls.', where: 'One value per cortical region.' },
   wiring: { menu: 'Wiring from a seed region (DTI)', page: 'wiring/', about: 'How strongly each region is wired to the seed region, shown in violet.', where: 'One value per course region.', seed: true },
   connectivity: { menu: 'Resting-state connectivity', page: 'connectivity/', about: 'How closely each region’s slow fMRI signal follows the seed region’s, shown in violet.', where: 'One value per course region.', seed: true },
+  ecog: { menu: 'Intracranial contacts (ECoG)', page: 'maze/', ecog: true, about: 'The 62 contacts inside the head of the patient who played the MAZE game: four strips on the brain and four depth electrodes in it, all on the right.', where: 'Placed from pictures of this patient’s own brain, fitted to this one.' },
 };
 const ADD_ORDER = ['reds', 'greens', 'purples', 'oranges', 'teals', 'pinks', 'blues', 'hot'];
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -261,6 +262,14 @@ const DOT_VERT = /* glsl */`
 in vec4 paint; uniform float uSize; out vec4 vPaint; out vec3 vP; void main() { vPaint = paint; vP = position; vec4 v = viewMatrix * vec4(position, 1.); gl_Position = paint.a > 0. ? projectionMatrix * v : vec4(2., 2., 2., 1.); gl_PointSize = uSize / -v.z; }`;
 const DOT_FRAG = COMMON + /* glsl */`
 in vec4 vPaint; in vec3 vP; out vec4 o; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1. || cutAway(vP)) discard; float z = sqrt(1. - r); o = vec4(vPaint.rgb * (.45 + .6 * z), vPaint.a); }`;
+// Muscles and the jaw: cut open with the head. uLit 1 = near the chosen contact, -1 = the others while one is chosen.
+const MUSCLE_FRAG = COMMON + /* glsl */`
+uniform vec3 uColor; uniform float uAlpha, uLit; in vec3 vP; in vec3 vN; out vec4 o;
+void main() { if (cutAway(vP)) discard; vec3 n = normalize(vN), e = normalize(uCam - vP); if (dot(n, e) < 0.) n = -n;
+  float d = dot(n, e), k = max(dot(n, normalize(e + vec3(0., 0., .7))), 0.); vec3 c = uColor;
+  if (uLit < 0.) c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .45) * .55;
+  c = c * (.26 + .5 * d + .34 * k) + vec3(.16) * pow(k, 28.); if (uLit > 0.) c = c * 1.12 + vec3(.05, .04, 0.);
+  o = vec4(c, uAlpha); }`;
 const EYE_FRAG = /* glsl */`
 precision highp float; uniform vec3 uColor, uCam, uCenter; uniform float uAlpha; in vec3 vP; in vec3 vN; out vec4 o;
 void main() { vec3 n = normalize(vP - uCenter), e = normalize(uCam - vP); float f = n.y, d = max(dot(n, e), 0.);
@@ -269,23 +278,38 @@ void main() { vec3 n = normalize(vP - uCenter), e = normalize(uCam - vP); float 
 // EEG contacts: discs, name tags of a fixed size on the screen, and the glow of the chosen one. uSide 1 = near side only, -1 = far side;
 // the chosen contact is always drawn with the near ones, so it shows from any direction.
 const DISC_VERT = /* glsl */`
-in vec3 iAt, iOut; in float iId; uniform vec3 uCam; uniform float uSide, uPick; out vec3 vN; out vec3 vP; flat out float vPick;
+in vec3 iAt, iOut; in float iId, iOn; uniform vec3 uCam; uniform float uSide, uPick; out vec3 vN; out vec3 vP; flat out float vPick, vOn;
 void main() { vec3 a = normalize(abs(iOut.z) < .9 ? cross(iOut, vec3(0., 0., 1.)) : cross(iOut, vec3(1., 0., 0.))), b = cross(iOut, a);
-  mat3 m = mat3(a, b, iOut); vPick = iId == uPick ? 1. : 0.; vP = iAt + m * (position * vec3(1. + .3 * vPick, 1. + .3 * vPick, 1.)); vN = m * normal;
+  mat3 m = mat3(a, b, iOut); vPick = iId == uPick ? 1. : 0.; vOn = iOn; vP = iAt + m * (position * vec3(vec2(mix(.5, 1., max(iOn, vPick)) + .3 * vPick), 1.)); vN = m * normal;
   gl_Position = (vPick > .5 ? uSide : dot(iOut, uCam - iAt) * uSide) > 0. ? projectionMatrix * viewMatrix * vec4(vP, 1.) : vec4(2., 2., 2., 1.); }`;
 const DISC_FRAG = /* glsl */`
-precision highp float; uniform vec3 uColor, uCam; uniform float uAlpha; in vec3 vN; in vec3 vP; flat in float vPick; out vec4 o;
-void main() { float d = abs(dot(normalize(vN), normalize(uCam - vP))); vec3 c = mix(uColor * (.45 + .6 * d), vec3(1., .86, .3), vPick); o = vec4(c, max(uAlpha, vPick)); }`;
+precision highp float; uniform vec3 uColor, uCam; uniform float uAlpha; in vec3 vN; in vec3 vP; flat in float vPick, vOn; out vec4 o;
+void main() { float d = abs(dot(normalize(vN), normalize(uCam - vP))); vec3 c = mix(mix(vec3(.42, .47, .52), uColor, vOn) * (.45 + .6 * d), vec3(1., .86, .3), vPick); o = vec4(c, max(uAlpha, vPick)); }`;
 const TAG_VERT = /* glsl */`
-in vec3 iAt, iOut; in float iId; uniform vec3 uCam; uniform float uSide, uPick; uniform vec2 uView; out vec2 vUv; flat out float vPick;
+in vec3 iAt, iOut; in float iId, iOn; uniform vec3 uCam; uniform float uSide, uPick; uniform vec2 uView; out vec2 vUv; flat out float vPick;
 void main() { vPick = iId == uPick ? 1. : 0.; vec4 p = projectionMatrix * viewMatrix * vec4(iAt + iOut * 5., 1.);
   p.xy += position.xy * vec2(34., 17.) * (1. + .3 * vPick) / uView * 2. * p.w; p.z -= vPick * .002 * p.w;
   vUv = (vec2(mod(iId, 8.), 3. - floor(iId / 8.)) + uv) / vec2(8., 4.);
-  gl_Position = (vPick > .5 ? uSide : dot(iOut, uCam - iAt) * uSide) > 0. ? p : vec4(2., 2., 2., 1.); }`;
+  gl_Position = max(iOn, vPick) < .5 ? vec4(2., 2., 2., 1.) : (vPick > .5 ? uSide : dot(iOut, uCam - iAt) * uSide) > 0. ? p : vec4(2., 2., 2., 1.); }`;
 const TAG_FRAG = /* glsl */`
 precision highp float; uniform sampler2D tags; uniform float uAlpha, uSide; in vec2 vUv; flat in float vPick; out vec4 o;
 void main() { vec4 t = texture(tags, vUv); vec3 c = mix(mix(vec3(.02, .1, .17), vec3(1.), t.r), mix(vec3(1., .86, .3), vec3(.05), t.r), vPick);
   o = vec4(c, t.a * max(uSide > 0. ? sqrt(uAlpha) : .6 * sqrt(uAlpha), vPick)); if (o.a < .02) discard; }`;
+// Intracranial contacts: numbered balls that always face the viewer, and a name at the end of each electrode.
+const BALL_VERT = /* glsl */`
+in vec3 iAt, iCol; in float iR, iNum, iId, iOn; uniform float uPick, uFront; out vec2 vQ; out vec3 vCol; flat out float vNum, vPick;
+void main() { vPick = iId == uPick ? 1. : 0.; vQ = position.xy * 2.; vCol = iCol; vNum = iNum; float rad = mix(iR, max(iR * 1.35, 3.6), vPick);
+  vec4 v = viewMatrix * vec4(iAt, 1.); v.xyz += vec3(vQ * rad, iR); gl_Position = iOn > .5 && vPick == uFront ? projectionMatrix * v : vec4(2., 2., 2., 1.); }`;
+const BALL_FRAG = /* glsl */`
+precision highp float; uniform sampler2D nums; in vec2 vQ; in vec3 vCol; flat in float vNum, vPick; out vec4 o;
+void main() { float q = dot(vQ, vQ); if (q > 1.) discard; float z = sqrt(1. - q), f = fwidth(q);
+  vec3 c = vCol * (.62 + .42 * z) + vec3(.22) * pow(max(dot(vec3(vQ, z), normalize(vec3(-.4, .6, .8))), 0.), 20.);
+  vec2 uv = vQ * .5 + .5; float t = texture(nums, (vec2(mod(vNum - 1., 4.), 3. - floor((vNum - 1.) / 4.)) + clamp(uv, .02, .98)) / 4.).r, dark = step(dot(vCol, vec3(.3, .59, .11)), .4);
+  c = mix(c, vec3(dark), t); float ring = smoothstep(.8 - f, .8 + f, q); c = mix(c, mix(vec3(.05), vec3(1., .93, .55), vPick), ring); o = vec4(c, 1.); }`;
+const NAME_VERT = /* glsl */`
+uniform vec3 uAt; uniform vec2 uView; out vec2 vUv; void main() { vUv = uv; vec4 p = projectionMatrix * viewMatrix * vec4(uAt, 1.); p.xy += position.xy * vec2(50., 19.) / uView * 2. * p.w; gl_Position = p; }`;
+const NAME_FRAG = /* glsl */`
+precision highp float; uniform sampler2D tag; in vec2 vUv; out vec4 o; void main() { o = texture(tag, vUv); if (o.a < .02) discard; }`;
 const GLOW_VERT = /* glsl */`
 uniform vec3 uAt; uniform vec2 uView; uniform float uSize; out vec2 vUv;
 void main() { vUv = position.xy * 2.; vec4 v = viewMatrix * vec4(uAt, 1.); v.xy += position.xy * uSize; gl_Position = projectionMatrix * v; }`;
@@ -311,8 +335,10 @@ class Viewer {
     };
     this.tex3 = tex3;
     this.layers = Object.fromEntries(Object.entries(LAYERS).map(([k, v]) => [k, { id: k, ...v }]));
-    this.eeg = { visible: true, tags: true, opacity: 1, color: '#24b3ff', pick: -1 };
+    this.eeg = { visible: true, tags: true, opacity: 1, color: '#24b3ff', pick: -1, set: null };   // set: the contacts of a chosen montage, or null for all
+    this.ecog = { visible: false, tags: true, hidden: new Set(), list: null, all: [], pick: -1 };   // all: every contact, electrode by electrode
     this.headSlices = false;
+    this.muscles = { visible: false, opacity: 1, hidden: new Set(), items: null, lit: null };   // lit: the ones near the chosen contact, or null
     this.packA = tex3(new Uint8Array(N * 4), D, THREE.RGBAFormat);
     this.packB = tex3(new Uint8Array(4), [1, 1, 1], THREE.RGBAFormat);
     this.lut = new THREE.DataTexture(new Uint8Array(256 * MAX * 4), 256, MAX); this.lut.minFilter = this.lut.magFilter = THREE.LinearFilter; this.lut.needsUpdate = true;
@@ -361,11 +387,31 @@ class Viewer {
       const e = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m); e.position.set(x, y, z); e.updateMatrixWorld(); e.renderOrder = 3000; this.inside.add(e); m.userData.mesh = e; return m;
     });
   }
+  /** The muscles, left and right, and the lower jaw that the chewing muscles pull on. */
+  setMuscles(b) {
+    if (this.muscles.items) return;
+    const add = (q, i, color) => {
+      const g = meshGeometry(b.subarray(q.at, q.at + q.v * 6 + q.t * 12), q.v, q.t); g.translate(0, 0, -index.lift); g.computeBoundingSphere();
+      const u = { uColor: { value: new THREE.Vector3(...rgb(color).map(v => v / 255)) }, uAlpha: { value: 1 }, uLit: { value: 0 } }, m = this.mat(VERT, MUSCLE_FRAG, u, { side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(g, m); mesh.visible = false; this.inside.add(mesh); return { i, u, m, mesh, c: g.boundingSphere.center };
+    };
+    this.muscles.items = [...index.muscles.flatMap((x, i) => x.parts.map(q => add(q, i, x.color))), add(index.jaw, -1, '#d8ccb0')]; this.styleMuscles();
+  }
+  styleMuscles() {
+    const M = this.muscles, glass = M.opacity < 0.995;
+    for (const e of M.items || []) {
+      e.mesh.visible = M.visible && M.opacity > 0.005 && (e.i >= 0 ? !M.hidden.has(e.i) : !M.hidden.has(0) || !M.hidden.has(1)); // the jaw comes with temporalis and masseter
+      e.u.uAlpha.value = M.opacity; e.u.uLit.value = !M.lit || e.i < 0 ? 0 : M.lit.has(e.i) ? 1 : -1;
+      if (e.m.transparent !== glass) { e.m.transparent = glass; e.m.depthWrite = !glass; e.m.needsUpdate = true; }
+    }
+    this.invalidate();
+  }
   setContacts(list) {
     this.contacts = list.map((c, i) => ({ ...c, i, p: new THREE.Vector3(...c.at), n: new THREE.Vector3(...c.out), b: new THREE.Vector3(...c.brain) }));
+    this.eegOn = new THREE.InstancedBufferAttribute(new Float32Array(list.length).fill(1), 1);
     const inst = g => { const o = new THREE.InstancedBufferGeometry(); o.index = g.index; for (const k in g.attributes) o.setAttribute(k, g.attributes[k]);
       o.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(c => c.at)), 3)); o.setAttribute('iOut', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(c => c.out)), 3));
-      o.setAttribute('iId', new THREE.InstancedBufferAttribute(new Float32Array(list.map((c, i) => i)), 1)); o.instanceCount = list.length; return o; };
+      o.setAttribute('iId', new THREE.InstancedBufferAttribute(new Float32Array(list.map((c, i) => i)), 1)); o.setAttribute('iOn', this.eegOn); o.instanceCount = list.length; return o; };
     const disc = new THREE.CylinderGeometry(5.6, 6.4, 4, 28); disc.rotateX(Math.PI / 2); disc.translate(0, 0, 1.6);
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 256; g.textAlign = 'center'; g.textBaseline = 'middle';
     list.forEach((e, i) => { // red channel = letters, alpha = tag
@@ -385,6 +431,42 @@ class Viewer {
     this.stem = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 1, 10), this.mat(VERT, 'precision highp float; in vec3 vP; out vec4 o; void main() { o = vec4(1., .86, .3, .85); }', {}, { transparent: true, depthTest: false, depthWrite: false }));
     this.stem.visible = false; this.stem.renderOrder = 7; this.stem.frustumCulled = false; this.front.add(this.stem);
   }
+  setEcog(list) {
+    const S = this.ecog; if (S.list) return; S.list = list; const col = h => rgb(h).map(v => v / 255);
+    list.forEach((e, n) => e.contacts.forEach((c, k) => { const strip = e.kind === 'strip', p = new THREE.Vector3(...c.at), o = new THREE.Vector3(...c.out); S.all.push({ ...c, e: n, k, i: S.all.length, id: e.id + (k + 1), p, r: strip ? 3.3 : 2, q: strip ? p.clone().addScaledVector(o, 1.2) : p }); }));
+    const quad = new THREE.PlaneGeometry(1, 1), f = (n, get) => new THREE.InstancedBufferAttribute(new Float32Array(S.all.flatMap(get)), n), g = new THREE.InstancedBufferGeometry();
+    g.index = quad.index; for (const k in quad.attributes) g.setAttribute(k, quad.attributes[k]); g.instanceCount = S.all.length;
+    g.setAttribute('iAt', f(3, c => c.q.toArray())); g.setAttribute('iCol', f(3, c => col(list[c.e].color))); g.setAttribute('iR', f(1, c => c.r)); g.setAttribute('iNum', f(1, c => c.k + 1)); g.setAttribute('iId', f(1, c => c.i));
+    S.on = f(1, () => 1); g.setAttribute('iOn', S.on);
+    const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = 512; x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#f00'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 76px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+    for (let n = 0; n < 16; n++) x.fillText(n + 1, n % 4 * 128 + 64, Math.floor(n / 4) * 128 + 68);
+    const nums = new THREE.CanvasTexture(cv); nums.minFilter = THREE.LinearMipmapLinearFilter; nums.anisotropy = 4; S.u = { uPick: { value: -1 }, nums: { value: nums } };
+    S.balls = [0, 1].map(front => { const m = new THREE.Mesh(g, this.mat(BALL_VERT, BALL_FRAG, { ...S.u, uFront: { value: front } }, front ? { depthTest: false, transparent: true } : {})); m.frustumCulled = false; m.renderOrder = front ? 9 : 0; (front ? this.front : this.inside).add(m); return m; });
+    S.parts = list.map((e, n) => { // the wire or strip the contacts sit on, and the name at its far end
+      const c = S.all.filter(c => c.e === n), P = c.map(c => c.p), last = P[P.length - 1], end = last.clone().sub(P[P.length - 2]).normalize(), path = e.kind === 'depth' ? [P[0], last.clone().addScaledVector(end, 7)] : P;
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 40, e.kind === 'depth' ? 0.55 : 0.8, 8), this.mat(VERT, REGION_FRAG, { uColor: { value: new THREE.Vector3(...col(e.color)).multiplyScalar(0.75) }, uAlpha: { value: 1 } })); this.inside.add(tube);
+      const t = document.createElement('canvas'), y = t.getContext('2d'); t.width = 200; t.height = 76; y.fillStyle = '#06111c'; y.beginPath(); y.roundRect(3, 3, 194, 70, 26); y.fill(); y.lineWidth = 6; y.strokeStyle = e.color; y.stroke(); y.fillStyle = '#fff'; y.font = '700 46px system-ui, -apple-system, "Segoe UI", Arial, sans-serif'; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText(e.id, 100, 41);
+      const tag = new THREE.CanvasTexture(t); tag.minFilter = THREE.LinearMipmapLinearFilter; tag.premultiplyAlpha = false;
+      const at = e.kind === 'depth' ? /^RA|FD$/.test(e.id) ? P[0].clone().addScaledVector(end, e.id === 'RPFD' ? -19 : -9) : last.clone().addScaledVector(end, 12) : P[0].clone().add(P[0].clone().sub(P[1]).normalize().multiplyScalar(9)).add(new THREE.Vector3(...c[0].out).multiplyScalar(4));
+      const name = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat(NAME_VERT, NAME_FRAG, { uAt: { value: at }, uView: this.view, tag: { value: tag } }, { transparent: true, depthTest: false, depthWrite: false })); name.frustumCulled = false; name.renderOrder = 12; this.front.add(name);
+      return { tube, name };
+    });
+    S.glow = [40, 17].map((size, n) => { const u = { uAt: { value: new THREE.Vector3() }, uSize: { value: size }, uView: this.view }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat(GLOW_VERT, GLOW_FRAG, u, { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.frustumCulled = false; m.renderOrder = 8; this.front.add(m); return { m, u }; });
+    this.styleEcog();
+  }
+  styleEcog() {
+    const S = this.ecog; if (!S.list) return; const on = n => S.visible && !S.hidden.has(n), c = S.all[S.pick], lit = !!c && on(c.e);
+    S.all.forEach(c => { S.on.array[c.i] = on(c.e) ? 1 : 0; }); S.on.needsUpdate = true; S.u.uPick.value = S.pick; S.balls.forEach(m => { m.visible = S.visible; });
+    S.parts.forEach((p, n) => { p.tube.visible = on(n); p.name.visible = on(n) && S.tags; }); S.glow.forEach(g => { g.m.visible = lit; if (lit) g.u.uAt.value.copy(c.q); }); this.invalidate();
+  }
+  /** The intracranial contact under a point of the picture, or -1. */
+  ecogAt(x, y) {
+    const S = this.ecog; if (!S.visible || !S.list) return -1; const k = this.h / (2 * Math.tan(this.cam.fov * Math.PI / 360)); let best = -1, z = 1e9;
+    for (const c of S.all) { if (S.hidden.has(c.e)) continue; const [a, b] = this.project(c.q), far = this.cam.position.distanceTo(c.q), rad = Math.max(c.r * k / far, 5) + 1; if (Math.hypot(a - x, b - y) < rad && far < z) { z = far; best = c.i; } }
+    return best;
+  }
+  /** Show a montage: the contacts left out become small gray discs. null = all contacts. */
+  montage(set) { this.eeg.set = set; this.contacts.forEach((c, i) => { this.eegOn.array[i] = !set || set.has(i) ? 1 : 0; }); this.eegOn.needsUpdate = true; this.invalidate(); }
   /** Make one contact glow (-1 = none), with a line to the nearest point of the brain. */
   choose(i) {
     this.eeg.pick = i; const c = this.contacts[i];
@@ -523,6 +605,7 @@ class Viewer {
     this.cam.updateProjectionMatrix(); this.place();
     for (const [k] of AXES) { const i = 'xyz'.indexOf(k), p = this.planes[k]; p.visible = this.slices[k] !== null; if (p.visible) { p.position.setComponent(i, this.slices[k]); p.updateMatrixWorld(); } }
     for (const e of this.solids) if (e.mesh.visible) e.mesh.renderOrder = 2000 - Math.hypot(this.cam.position.x - e.c[0], this.cam.position.y - e.c[1], this.cam.position.z - e.c[2]);
+    for (const e of this.muscles.items || []) if (e.mesh.visible) e.mesh.renderOrder = 2000 - e.c.distanceTo(this.cam.position);
     for (const { r, left, right } of this.regions.values()) { // see-through regions: farthest first
       const [x, y, z] = r.center, c = this.cam.position, far = x => 2000 - Math.hypot(c.x - x, c.y - y, c.z - z);
       left.renderOrder = far(x); right.renderOrder = far(-x);
@@ -533,7 +616,7 @@ class Viewer {
       if (m.transparent !== a < 0.995) { m.transparent = a < 0.995; m.depthWrite = !m.transparent; m.needsUpdate = true; }
     }
     if (this.contacts) {
-      const e = this.eeg, on = e.pick >= 0, hide = this.op('scalp') > 0.9 && !this.anyCut();
+      const e = this.eeg, on = e.visible && e.pick >= 0, hide = this.op('scalp') > 0.9 && !this.anyCut();
       this.eegU.uAlpha.value = e.opacity; this.eegU.uPick.value = e.pick; this.eegU.uColor.value.set(...rgb(e.color).map(v => v / 255));
       this.eegMesh.forEach(([d, t], far) => { d.visible = e.visible && !(far && hide); t.visible = d.visible && e.tags; d.material.depthWrite = e.opacity > 0.995; });
       this.glow.forEach(g => { g.m.visible = on; }); this.stem.visible = on;
@@ -552,7 +635,7 @@ class Viewer {
       this.r.render(s.scene, this.cam);
       if (a < 0.995) this.r.clearDepth(); // a see-through layer hides nothing outside it
     }
-    if (this.contacts && this.eeg.visible) { this.r.clearDepth(); this.r.render(this.front, this.cam); }
+    if (this.contacts && (this.eeg.visible || this.ecog.visible)) { this.r.clearDepth(); this.r.render(this.front, this.cam); }
     this.listeners.forEach(f => f());
   }
   op(id) { const l = this.layers[id]; return l.visible ? l.opacity : 0; }
@@ -564,7 +647,9 @@ class Viewer {
     this.place(); this.ray.setFromCamera(new THREE.Vector2(x, y), this.cam);
     const { origin: o, direction: d } = this.ray.ray, hits = [], at = t => o.clone().addScaledVector(d, t);
     for (const e of this.regions.values()) for (const m of [e.left, e.right]) if (m.visible && e.r.opacity > 0.05) { const h = this.ray.intersectObject(m)[0]; if (h) hits.push({ t: h.distance, p: h.point, kind: 'region' }); }
+    for (const m of this.eyeMats || []) if (m.userData.mesh.visible && this.op('eyes') > 0.3) { const h = this.ray.intersectObject(m.userData.mesh)[0]; if (h) hits.push({ t: h.distance, p: h.point, kind: 'eye' }); }
     for (const e of this.solids) if (e.mesh.visible && this.layer.opacity > 0.05) { const h = this.ray.intersectObject(e.mesh)[0]; if (h) hits.push({ t: h.distance, p: h.point, kind: 'solid', region: e.i }); }
+    for (const e of this.muscles.items || []) if (e.mesh.visible && this.muscles.opacity > 0.05) { const h = this.ray.intersectObject(e.mesh).find(h => !this.cutAway(h.point)); if (h) hits.push({ t: h.distance, p: h.point, kind: 'muscle', muscle: e.i }); }
     AXES.forEach(([k], i) => {
       if (this.slices[k] === null || !this.anatData) return;
       const t = (this.slices[k] - o.getComponent(i)) / d.getComponent(i), p = at(t);
@@ -782,7 +867,8 @@ let openSet = 'fmri';
 async function openData(set) {
   openSet = set; $('b3-set').value = set; const S = SETS[set], list = $('b3-list'), find = $('b3-find');
   $('b3-about').innerHTML = `${S.about} <span class="muted">${S.where}</span> <a href="../${S.page}">About these data</a>`;
-  find.value = ''; let groups;
+  find.value = ''; let groups; list.classList.toggle('all', !!S.ecog);
+  if (S.ecog) { find.parentElement.hidden = true; ecogList(); if (!view.ecog.visible) showEcog(true, true); return; }
   if (set === 'fmri') groups = [['', voxelMaps().map(m => [m.id, m.name])]];
   else if (set === 'pet') { const fam = m => /Serotonin|Dopamine/.exec(m.what)?.[0] || (/cholin/.test(m.what) ? 'Acetylcholine' : /GABA|Glut/.test(m.what) ? 'GABA and glutamate' : 'Others'); groups = [...new Set(layers.pet.map(fam))].map(g => [g, layers.pet.filter(m => fam(m) === g).map(m => ['pet.' + m.id, m.name])]); }
   else {
@@ -806,7 +892,7 @@ async function findEnter() { const q = $('b3-find').value.trim(); if (!q) return
 function tab(id) { document.querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('b3-t-' + b.dataset.tab).hidden = !on; }); $('b3-side').scrollTop = 0; }
 /** Buttons on the picture: the head, the skull, the contacts, a cut through the middle. */
 function quick() {
-  const on = { head: view.op('scalp') > 0, skull: view.op('skull') > 0, eeg: view.eeg.visible, cut: AXES.some(([k]) => view.slices[k] !== null) };
+  const on = { head: view.op('scalp') > 0, skull: view.op('skull') > 0, eeg: view.eeg.visible, muscles: view.muscles.visible, ecog: view.ecog.visible, cut: AXES.some(([k]) => view.slices[k] !== null) };
   document.querySelectorAll('[data-quick]').forEach(b => { const p = String(on[b.dataset.quick]); if (b.getAttribute('aria-pressed') !== p) b.setAttribute('aria-pressed', p); });
 }
 
@@ -870,25 +956,119 @@ function layerCard(l, load) {
 }
 const loadShell = id => once(id + '.mesh.gz', b => meshGeometry(b, index[id].vertices, index[id].triangles)).then(g => { if (!view.shells[id]) view.setShell(id, g); }).catch(failed);
 
+// Starting sets, the same as on Planning your EEG (labs/eeg-planning/).
+export const MONTAGES = { '8: midline and back': 'Fz Cz Pz Oz O1 O2 T7 T8', '12: frontal to parietal': 'Fp1 Fp2 Fz Cz CPz Pz F3 F4 C3 C4 P3 P4', '16: whole head': 'Fp1 Fp2 F7 F8 F3 F4 Fz T7 T8 C3 C4 Cz P7 P8 Pz Oz',
+  '18: the course’s contact groups': 'O1 Oz O2 P3 Pz P4 FCz C3 C4 CP3 CP4 T8 P7 P8 F11 F12 FT11 FT12', '19: classic 10-20': 'Fp1 Fp2 F7 F3 Fz F4 F8 T7 C3 Cz C4 T8 P7 P3 Pz P4 P8 O1 O2' };
+const names = () => view.contacts.filter(c => !view.eeg.set || view.eeg.set.has(c.i)).map(c => c.name);
+/** Show a montage (contact names, or null for the full cap) and say which brain lies nearest to it. */
+function showMontage(list) {
+  let set = list && new Set(view.contacts.filter(c => list.includes(c.name)).map(c => c.i)); if (set && set.size === view.contacts.length) set = null;
+  view.montage(set); const on = names(), key = Object.keys(MONTAGES).find(k => MONTAGES[k].split(' ').sort().join() === [...on].sort().join()), sel = $('b3-montage');
+  sel.innerHTML = `<option value="">All 32 contacts</option>${Object.keys(MONTAGES).map(k => `<option>${k}</option>`).join('')}${set && !key ? `<option value="own">Your own: ${on.length} contact${on.length === 1 ? '' : 's'}</option>` : ''}`; sel.value = set ? key || 'own' : '';
+  document.querySelectorAll('[data-contact]').forEach(b => b.classList.toggle('off', !!set && !set.has(+b.dataset.contact)));
+  const by = new Map(); for (const c of view.contacts) if (on.includes(c.name)) for (const n of c.near) (by.get(n) || by.set(n, []).get(n)).push(c.name);
+  $('b3-under').innerHTML = [...by].sort((a, b) => a[0] - b[0]).map(([n, l]) => { const r = index.regions[n]; return `<li><button type="button" class="b3-chip" data-region="${r.id}" aria-pressed="${shownRegions.has(r.id)}"><i style="background:${r.color}"></i>${esc(r.name)}</button> <small>${l.join(', ')}</small></li>`; }).join('');
+  const mus = new Map(), eyes = []; for (const c of view.contacts) if (on.includes(c.name)) { const n = noiseOf(c.i); n.close.forEach(([m]) => (mus.get(m) || mus.set(m, []).get(m)).push(c.name)); if (n.eye <= EYE) eyes.push(c.name); }
+  $('b3-noisy').innerHTML = (eyes.length ? `<li>${eyeChip()} <small>${eyes.join(', ')}</small></li>` : '') + [...mus].sort((a, b) => a[0] - b[0]).map(([m, l]) => `<li>${muscleChip(m)} <small>${l.join(', ')}</small></li>`).join('') || '<li><small>No muscle or eye close to these contacts.</small></li>';
+  $('b3-plan').href = `../../labs/eeg-planning/${set ? `?e=${on.join(',')}` : ''}#optimizer`;
+}
+function toggleInMontage(i) { const n = view.contacts[i].name, on = names(); showMontage(on.includes(n) ? on.filter(x => x !== n) : [...on, n]); chooseContact(i); }
+
+// ---- muscles and eyes as noise sources
+const NEAR = 30, EYE = 80, EYE_FAR = 125; // mm: "close" for a muscle and for the eyes, and how far blinks are still worth a warning
+/** Muscles near a contact: every one within 30 mm; where there are fewer than two, the next nearest within 75 mm as well. */
+function noiseOf(i) { const n = index.noise[i], close = n.muscles.filter(([, d]) => d <= NEAR); return { eye: n.eye, close, far: n.muscles.filter(([, d]) => d > NEAR).slice(0, Math.max(0, 2 - close.length)) }; }
+const eyesOn = () => view.op('eyes') > 0.005, muscleOn = m => view.muscles.visible && !view.muscles.hidden.has(m);
+const muscleChip = m => `<button type="button" class="b3-chip" data-muscle="${m}" aria-pressed="${muscleOn(m)}"><i style="background:${index.muscles[m].color}"></i>${esc(index.muscles[m].name)}</button>`;
+const eyeChip = () => `<button type="button" class="b3-chip" data-eyes aria-pressed="${eyesOn()}"><i style="background:#fff"></i>Eyes</button>`;
+function noiseList(i) {
+  const { eye, close, far } = noiseOf(i), row = ([m, d]) => [d, `<li>${muscleChip(m)} <small>${d} mm: ${index.muscles[m].when}</small></li>`];
+  const rows = [...close, ...far].map(row); if (eye <= EYE_FAR) rows.push([eye, `<li>${eyeChip()} <small>${eye} mm: blinking, looking around${eye <= EYE ? '' : ' (weaker this far away)'}</small></li>`]);
+  return `<h4>Possible noise sources</h4><ul class="b3-noise">${close.length ? '' : `<li><small>No muscle within ${NEAR} mm. Strong muscle activity can still spread this far.</small></li>`}${rows.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</ul>`;
+}
+/** Bring the buttons and the drawing in line with what is switched on. */
+function syncMuscles() {
+  const M = view.muscles, pick = view.eeg.pick; M.lit = pick >= 0 ? new Set(noiseOf(pick).close.map(([m]) => m)) : null; if (M.lit && !M.lit.size) M.lit = null;
+  document.querySelectorAll('[data-muscle]').forEach(b => b.setAttribute('aria-pressed', muscleOn(+b.dataset.muscle))); document.querySelectorAll('[data-eyes]').forEach(b => b.setAttribute('aria-pressed', eyesOn()));
+  $('b3-mus-show').checked = M.visible; view.styleMuscles(); legend();
+}
+const wide = () => { if (view.dist < 700) { view.dist = 720; view.target.set(0, -17, -24); view.move(); } }; // room for the jaw and neck
+async function showMuscles(on) {
+  const M = view.muscles; M.visible = on; if (on && M.hidden.size === index.muscles.length) M.hidden.clear(); syncMuscles(); if (!on) return;
+  wide(); if (!M.items) { status('Loading the muscles (0.3 MB, once)…'); try { view.setMuscles(await once('muscles.mesh.gz')); status(''); } catch (e) { M.visible = false; syncMuscles(); failed(e); } }
+}
+function toggleMuscle(m) {
+  const M = view.muscles;
+  if (!M.visible) { if (view.eeg.pick < 0) { M.hidden = new Set(index.muscles.keys()); } M.hidden.delete(m); showMuscles(true); return; } // from a contact's card: all, with its own ones lit
+  M.hidden.has(m) ? M.hidden.delete(m) : M.hidden.add(m); if (M.hidden.size === index.muscles.length) { M.visible = false; M.hidden.clear(); } syncMuscles();
+}
+
+// ---- intracranial contacts (ECoG)
+const regionName = i => layers.regions[i].name.replace(/^(cingulate gyrus) (\w+)( part)$/, '$1, $2$3');
+/** Where a contact is, in words. Strips lie on the brain; a depth contact more than 1.5 mm from gray matter is called white matter. */
+function ecogPlace(c) {
+  const say = c.near.map(([r]) => `the ${regionName(r)}`), list = say.length > 1 ? say.slice(0, -1).join(', ') + ' and ' + say.at(-1) : say[0];
+  if (view.ecog.list[c.e].kind === 'strip') return say.length > 1 ? `On the surface, over the border of ${list}` : `On the surface, over ${list}`;
+  return c.near[0][1] <= 1.5 ? `In ${say[0]}${say.length > 1 ? `, next to ${say.slice(1).join(' and ')}` : ''}` : `In or near white matter; closest gray matter: ${c.near.map(([r, d]) => `${regionName(r)} (${Math.round(d)} mm)`).join(', ')}`;
+}
+function ecogCard() {
+  const S = view.ecog, c = S.all[S.pick], card = $('b3-ecard'); if (!card) return; card.hidden = !c; if (!c) { card.innerHTML = ''; return; }
+  const e = S.list[c.e], n = e.contacts.length, maps = (view.active || []).map(m => `${esc(m.name)} ${m.pet ? '' : 'z '}${m.say(m.z(c.p))}`), val = regionValue({ p: c.p, region: -1 });
+  const chip = c.near.map(([r]) => index.regions.find(x => x.name.toLowerCase().replace(/[^a-z]/g, '') === layers.regions[r].name.replace(/[^a-z]/g, ''))).filter(Boolean);
+  card.innerHTML = `<div class="b3-head"><i class="b3-ecdot" style="background:${e.color}"></i><strong>${c.id}</strong><button type="button" class="b3-x" aria-label="Stop highlighting ${c.id}">✕</button></div>
+    <p>Contact ${c.k + 1} of ${n} on the ${e.name}${e.kind === 'depth' ? c.k === 0 ? ', at its deepest end' : c.k === n - 1 ? ', at its outer end' : '' : ''}.</p>
+    <p><strong>${ecogPlace(c)}.</strong><br>${mm(c.p)} mm.</p>
+    ${chip.length ? `<p>Outline: ${chip.map(x => `<button type="button" class="b3-chip" data-region="${x.id}" aria-pressed="${shownRegions.has(x.id)}"><i style="background:${x.color}"></i>${esc(x.name)}</button>`).join(' ')}</p>` : ''}
+    ${maps.length || val ? `<p>Maps here: ${maps.join('; ')} ${val}</p>` : ''}
+    ${c.flag ? `<p class="b3-warn">In this patient’s recording: ${esc(c.flag)}.</p>` : ''}
+    <p class="small muted">Estimated from pictures, so allow about 1 cm.</p>`;
+}
+function syncEcog() {
+  const S = view.ecog; view.styleEcog(); ecogCard(); legend();
+  document.querySelectorAll('[data-ec]').forEach(b => { b.checked = S.visible && !S.hidden.has(+b.dataset.ec); b.closest('.b3-ec').classList.toggle('off', !b.checked); });
+  document.querySelectorAll('[data-ecc]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ecc === S.pick)); const a = $('b3-ec-tags'); if (a) a.checked = S.tags;
+}
+async function showEcog(on, face) {
+  const S = view.ecog; S.visible = on; if (!on) S.pick = -1; else if (S.list && S.hidden.size === S.list.length) S.hidden.clear();
+  if (on && !S.list) { try { const l = await (await fetch(BASE + 'ecog.json')).json(); view.setEcog(l); } catch (e) { S.visible = false; failed(e); return; } if (openSet === 'ecog') ecogList(); }
+  if (on && face && Math.cos(view.az * Math.PI / 180) < 0.2) turn(28, 6); syncEcog(); // they are all on the right
+}
+function ecogList() {
+  const S = view.ecog, box = $('b3-list'); if (!S.list) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="b3-card" id="b3-ecard" aria-live="polite" hidden></div><div class="b3-row"><label class="b3-check"><input type="checkbox" id="b3-ec-tags"> Names</label><span><button type="button" class="b3-all" data-ec-all="1">Show all</button> <button type="button" class="b3-all" data-ec-all="">Hide all</button></span></div>` +
+    S.list.map((e, n) => `<div class="b3-ec"><label><input type="checkbox" data-ec="${n}"><i class="b3-ecdot" style="background:${e.color}"></i><strong>${e.id}</strong> <small>${e.name.replace(' electrode', '')}</small></label><div>${S.all.filter(c => c.e === n).map(c => `<button type="button" class="b3-chip" data-ecc="${c.i}" aria-pressed="false" aria-label="${c.id}">${c.k + 1}</button>`).join('')}</div></div>`).join('');
+  syncEcog();
+}
+function chooseEcog(i) {
+  const S = view.ecog, c = S.all[i]; S.pick = c ? i : -1;
+  if (c) { S.visible = true; S.hidden.delete(c.e); if (view.eeg.pick >= 0) chooseContact(-1); if (openSet !== 'ecog') openData('ecog'); tab('data'); marker = null; placeMarker();
+    $('b3-readout').innerHTML = `<strong>${c.id}</strong>, ${mm(c.p)} mm. ${ecogPlace(c)}.`; }
+  syncEcog(); if (c) $('b3-side').scrollTop = 0;
+}
+
 function chooseContact(i, look) {
+  if (i >= 0 && view.ecog.pick >= 0) { view.ecog.pick = -1; syncEcog(); }
   view.choose(i); const c = view.contacts[i], card = $('b3-contact');
   document.querySelectorAll('[data-contact]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.contact === i));
-  card.hidden = !c; if (!c) { card.innerHTML = ''; return; }
+  card.hidden = !c; if (!c) { card.innerHTML = ''; syncMuscles(); return; }
   if (!view.eeg.visible) $('b3-eeg-show').click();
   marker = null; placeMarker();
   const p = c.p, text = `${c.name}: MNI ${mm(p)} mm`;
   card.innerHTML = `<div class="b3-head"><strong>${c.name}</strong><button type="button" class="b3-x" aria-label="Stop highlighting ${c.name}">✕</button></div>
     <p>On the scalp at ${mm(p)} mm. The nearest brain surface is <strong>${Math.round(c.gap)} mm</strong> away${c.near.length ? ', near:' : '.'}</p>
     ${c.near.map(n => { const r = index.regions[n]; return `<button type="button" class="b3-chip" data-region="${r.id}" aria-pressed="${shownRegions.has(r.id)}"><i style="background:${r.color}"></i>${esc(r.name)}</button>`; }).join(' ')}
+    ${noiseList(i)}
+    <p><button type="button" class="b3-all" data-use="${c.i}">${names().includes(c.name) ? 'Leave out of the montage' : 'Add to the montage'}</button></p>
     ${c.cap ? `<p class="b3-warn">Placed from the cap’s own layout, not from 10-20 head measurements, so allow about 1 cm.${/^FT1/.test(c.name) ? ' The head scan ends here; the real site is about 1 cm lower.' : ''}</p>` : ''}`;
-  $('b3-readout').innerHTML = `<strong>${text}</strong>, ${Math.round(c.gap)} mm from the nearest brain surface.`;
+  $('b3-readout').innerHTML = `<strong>${text}</strong>, ${Math.round(c.gap)} mm from the nearest brain surface. Possible noise: ${[...noiseOf(i).close.map(([m]) => lower(index.muscles[m].name)), ...(noiseOf(i).eye <= EYE ? ['eyes'] : [])].join(', ') || 'no muscle or eye close by'}.`;
+  syncMuscles();
   if (look) { const n = c.n; turn(Math.hypot(n.x, n.y) > 0.25 ? Math.atan2(n.y, n.x) * 180 / Math.PI : view.az, clamp(Math.asin(clamp(n.z, -1, 1)) * 180 / Math.PI * 0.75, -20, 70)); }
 }
 
 const legendRows = () => { const L = view.layer && view.layer.visible ? view.layer : null; return [...(L ? [[L.label, L.cmap, L.signed ? `±${three2(L.hi)}` : `${three2(L.lo)}–${three2(L.hi)}`]] : []), ...(view.active || []).map(m => [m.name, m.cmap, `${m.pet ? '' : 'z '}${m.say(m.thr)}–${m.say(m.hi)}`])]; };
 function legend() {
   $('b3-legend').innerHTML = legendRows().map(([n, c, t]) => `<div><b>${esc(n)}</b><i style="background:${gradient(c)}"></i><small>${t}</small></div>`).join('');
-  view.canvas.setAttribute('aria-label', `3D brain. Maps shown: ${legendRows().map(x => x[0]).join(', ') || 'none'}. Regions outlined: ${[...shownRegions.values()].map(r => r.name).join(', ') || 'none'}. EEG contacts: ${view.eeg.visible ? 'shown' : 'hidden'}. Arrow keys rotate, plus and minus zoom.`);
+  view.canvas.setAttribute('aria-label', `3D brain. Maps shown: ${legendRows().map(x => x[0]).join(', ') || 'none'}. Regions outlined: ${[...shownRegions.values()].map(r => r.name).join(', ') || 'none'}. EEG contacts: ${view.eeg.visible ? 'shown' : 'hidden'}. Muscles: ${view.muscles.visible ? 'shown' : 'hidden'}. Intracranial contacts: ${view.ecog.visible ? 'shown' : 'hidden'}. Arrow keys rotate, plus and minus zoom.`);
 }
 
 /** Every region near a point, nearest first (right side: the left outlines, mirrored). */
@@ -917,6 +1097,11 @@ async function readout(hit) {
   marker = hit ? hit.p.clone() : null; placeMarker();
   if (!hit) { box.innerHTML = '<span class="muted">Nothing there. Click the brain, a colored area or a cross-section.</span>'; return; }
   if (hit.kind === 'scalp' || hit.kind === 'skull') { box.innerHTML = `<strong>${mm(hit.p)}</strong> mm, on the ${hit.kind}. To click what is inside, lower its opacity or cut the head open.`; return; }
+  if (hit.kind === 'eye' || hit.kind === 'muscle' && hit.muscle < 0) { box.innerHTML = hit.kind === 'eye' ? '<strong>Eye.</strong> The front of the eye is positive and the back negative, so every eye movement and blink shifts the voltage at contacts near it.' : '<strong>Lower jaw.</strong> Bone, shown because temporalis and masseter pull on it.'; return; }
+  if (hit.kind === 'muscle') {
+    const m = index.muscles[hit.muscle], by = index.noise.map((n, i) => [view.contacts[i], (n.muscles.find(x => x[0] === hit.muscle) || [0, 999])[1]]).filter(([c, d]) => d <= NEAR && (Math.abs(c.p.x) < 5 || c.p.x * hit.p.x > 0)).sort((a, b) => a[1] - b[1]);
+    box.innerHTML = `<strong>${esc(m.name)}</strong>, ${Math.abs(hit.p.x) < 2 ? 'midline' : hit.p.x < 0 ? 'left' : 'right'}, at ${mm(hit.p)} mm. Active when: ${m.when}.<br>${by.length ? `Contacts within ${NEAR} mm: ${by.map(([c]) => `<button type="button" class="b3-chip" data-go-contact="${c.i}">${c.name}</button>`).join(' ')}` : `No contact within ${NEAR} mm; it reaches the back contacts from below.`}`; return;
+  }
   const p = hit.p, side = Math.abs(p.x) < 3 ? 'midline' : p.x < 0 ? 'left' : 'right';
   const z = (view.active || []).map(m => {
     let v = m.z(p);
@@ -951,7 +1136,7 @@ function turn(az, el) { // short animated turn
   const step = () => { const t = ms ? clamp((performance.now() - t0) / ms, 0, 1) : 1, s = t * t * (3 - 2 * t); view.az = a0 + d * s; view.el = e0 + (el - e0) * s; view.move(); if (t < 1) requestAnimationFrame(step); };
   step();
 }
-function home() { view.dist = HOME.dist; view.target.set(...HOME.target); turn(HOME.az, HOME.el); }
+function home() { view.dist = HOME.dist; view.target.set(...HOME.target); if (view.muscles.visible) wide(); turn(HOME.az, HOME.el); }
 
 function mouse(c) {
   const pts = new Map(); let moved = 0, gap = 0, mid = null;
@@ -972,7 +1157,7 @@ function mouse(c) {
   });
   const up = e => {
     if (!pts.delete(e.pointerId)) return; gap = 0;
-    if (e.type === 'pointerup' && moved < 4 && !pts.size && e.button === 0) { const r = c.getBoundingClientRect(), i = view.contactAt(e.clientX - r.left, e.clientY - r.top); if (i >= 0) { chooseContact(i === view.eeg.pick ? -1 : i); return; } const d = view.dotAt(e.clientX - r.left, e.clientY - r.top); if (d >= 0) { readout({ p: new THREE.Vector3().fromArray(view.dots.geometry.attributes.position.array, d * 3), kind: 'sample', sample: d }); return; } readout(view.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2)); }
+    if (e.type === 'pointerup' && moved < 4 && !pts.size && e.button === 0) { const r = c.getBoundingClientRect(), i = view.contactAt(e.clientX - r.left, e.clientY - r.top); if (i >= 0) { chooseContact(i === view.eeg.pick ? -1 : i); return; } const w = view.ecogAt(e.clientX - r.left, e.clientY - r.top); if (w >= 0) { chooseEcog(w === view.ecog.pick ? -1 : w); return; } const d = view.dotAt(e.clientX - r.left, e.clientY - r.top); if (d >= 0) { readout({ p: new THREE.Vector3().fromArray(view.dots.geometry.attributes.position.array, d * 3), kind: 'sample', sample: d }); return; } readout(view.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2)); }
   };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * 0.0015)); }, { passive: false });
@@ -997,6 +1182,9 @@ function link() {
   const L = view.layer; if (L) q.set('g', [L.set, L.name, L.cmap, Math.round(L.opacity * 100), +L.thr.toFixed(4), +L.hi.toFixed(4), L.style].join('~'));
   q.set('r', [...shownRegions.values()].map(r => `${r.id}:${Math.round(r.opacity * 100)}`).join(','));
   q.set('h', [...Object.values(view.layers), { id: 'eeg', ...view.eeg }].map(l => `${l.id}:${l.visible ? Math.round(l.opacity * 100) : 0}:${l.color.slice(1)}`).join(','));
+  const M = view.muscles; if (M.visible) q.set('mus', `${M.hidden.size ? index.muscles.filter((m, i) => !M.hidden.has(i)).map(m => m.id).join(',') : 1}${M.opacity < 0.995 ? ':' + Math.round(M.opacity * 100) : ''}`);
+  const X = view.ecog; if (X.visible && X.list) { q.set('ecog', X.hidden.size ? X.list.filter((e, n) => !X.hidden.has(n)).map(e => e.id).join(',') : 1); if (X.pick >= 0) q.set('ep', X.all[X.pick].id); if (!X.tags) q.set('en', 0); }
+  if (view.eeg.set) q.set('e', names().join(','));
   if (view.eeg.pick >= 0) q.set('c', view.contacts[view.eeg.pick].name); if (!view.eeg.tags) q.set('n', 0); if (view.headSlices) q.set('hs', 1);
   q.set('v', [view.az, view.el, view.dist].map(Math.round).join(','));
   AXES.forEach(([k]) => view.slices[k] !== null && q.set(k, view.slices[k])); if (view.mirror) q.set('m', 1);
@@ -1008,6 +1196,8 @@ function savePicture() {
   let y = 20;
   for (const [n, c, t] of legendRows()) { g.fillStyle = ink; g.fillText(n, 14, y, 150); const l = g.createLinearGradient(170, 0, 270, 0); COLORMAPS[c][1].forEach((k, i, a) => l.addColorStop(i / (a.length - 1), k)); g.fillStyle = l; g.fillRect(170, y - 5, 100, 10); g.fillStyle = ink; g.fillText(t, 278, y); y += 20; }
   for (const r of shownRegions.values()) if (r.visible) { g.fillStyle = r.color; g.fillRect(14, y - 6, 12, 12); g.fillStyle = ink; g.fillText(r.name, 32, y); y += 20; }
+  if (view.muscles.visible) index.muscles.forEach((m, i) => { if (view.muscles.hidden.has(i)) return; g.fillStyle = m.color; g.fillRect(14, y - 6, 12, 12); g.fillStyle = ink; g.fillText(m.name, 32, y); y += 18; });
+  if (view.ecog.visible) view.ecog.list.forEach((e, n) => { if (view.ecog.hidden.has(n)) return; g.fillStyle = e.color; g.beginPath(); g.arc(20, y, 6, 0, 7); g.fill(); g.fillStyle = ink; g.fillText(`${e.id}: ${e.name}`, 32, y); y += 18; });
   o.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'brain-3d.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
 }
 
@@ -1019,7 +1209,12 @@ async function start() {
   const groups = [...new Set(index.regions.map(r => r.group))];
   $('b3-rlist').innerHTML = groups.map(g => `<div class="b3-group"><h4>${g} <button type="button" class="b3-all" data-group="${g}" aria-label="Show all: ${g}">all</button></h4>${index.regions.filter(r => r.group === g).map(r => `<button type="button" class="b3-chip" data-region="${r.id}" aria-pressed="false"><i style="background:${r.color}"></i>${esc(r.name)}</button>`).join('')}</div>`).join('');
   $('b3-set').innerHTML = Object.entries(SETS).map(([k, v]) => `<option value="${k}">${v.menu}</option>`).join(''); $('b3-set').addEventListener('change', e => openData(e.target.value));
+  $('b3-list').addEventListener('change', e => { const X = view.ecog; if (e.target.id === 'b3-ec-tags') X.tags = e.target.checked; else if (e.target.dataset.ec) { const n = +e.target.dataset.ec; if (!X.visible) { X.visible = true; X.hidden = new Set(X.list.keys()); } e.target.checked ? X.hidden.delete(n) : X.hidden.add(n); if (X.all[X.pick]?.e === n) X.pick = -1; } else return; syncEcog(); });
   $('b3-list').addEventListener('click', e => {
+    const X = view.ecog, w = e.target.closest('[data-ecc]'), a = e.target.closest('[data-ec-all]'), o = e.target.closest('[data-region]');
+    if (w) { chooseEcog(+w.dataset.ecc === X.pick ? -1 : +w.dataset.ecc); return; } if (e.target.closest('#b3-ecard .b3-x')) { chooseEcog(-1); return; }
+    if (a) { X.visible = true; X.hidden = new Set(a.dataset.ecAll ? [] : X.list.keys()); if (X.hidden.size) X.pick = -1; syncEcog(); return; }
+    if (o) { if (shownRegions.has(o.dataset.region)) removeRegion(o.dataset.region); else { if (!view.mirror) $('b3-mirror').click(); addRegion(o.dataset.region); } return; } // outlines were traced on the left; these contacts are on the right
     const b = e.target.closest('.b3-chip'); if (!b) return; const k = b.dataset.map, l = b.dataset.layer;
     if (k) { const m = view.maps.find(m => m.id === k); m ? removeMap(m) : addMap(k); } else if (view.layer && view.layer.set === openSet && view.layer.name === l) clearLayer(); else showLayer(openSet, l, view.layer && view.layer.set === openSet ? { style: view.layer.style, opacity: view.layer.opacity } : {});
   });
@@ -1031,20 +1226,31 @@ async function start() {
     if (b) shownRegions.has(b.dataset.region) ? removeRegion(b.dataset.region) : addRegion(b.dataset.region);
   });
   $('b3-fclear').addEventListener('click', () => { [...view.maps].forEach(removeMap); if (view.layer) clearLayer(); }); $('b3-rclear').addEventListener('click', () => [...shownRegions.keys()].forEach(removeRegion));
-  $('b3-readout').addEventListener('click', e => { const b = e.target.closest('[data-show]'); if (b) { addRegion(b.dataset.show); b.outerHTML = `<span>${b.textContent.replace(' +', '')}</span>`; } });
+  $('b3-readout').addEventListener('click', e => { const b = e.target.closest('[data-show]'), k = e.target.closest('[data-go-contact]'); if (k) { chooseContact(+k.dataset.goContact, true); tab('eeg'); return; } if (b) { addRegion(b.dataset.show); b.outerHTML = `<span>${b.textContent.replace(' +', '')}</span>`; } });
 
   const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) && Number.isFinite(+q.get(k)) ? +q.get(k) : d;
   if (q.has('s')) { view.layers.brain.opacity = clamp(num('s', 30), 0, 100) / 100; view.layers.scalp.visible = view.layers.eyes.visible = view.eeg.visible = false; } // links made before the head was added
   for (const t of (q.get('h') || '').split(',')) { const [id, o, c] = t.split(':'), l = id === 'eeg' ? view.eeg : view.layers[id]; if (!l || !Number.isFinite(+o)) continue; l.visible = +o > 0; if (+o > 0) l.opacity = clamp(+o, 0, 100) / 100; if (/^[0-9a-f]{6}$/i.test(c || '')) l.color = '#' + c; }
   if (q.get('n') === '0') view.eeg.tags = false; if (q.get('hs') === '1') view.headSlices = true;
-  if (q.has('h') || q.has('s')) ; else view.eeg.visible = q.has('c');
+  // short links from other pages: ?e=Fz,Cz (a montage), ?c=Cz (one contact), ?r=caudate (outlines), ?f=memory or ?g=genes~DRD2 (a map), &mus=1 or &mus=temporalis,masseter (muscles), ?ecog=1 or ?ecog=RAHD,RPHD&ep=RAHD4 (intracranial contacts, one chosen), &t=eeg (tab)
+  const mus = (q.get('mus') || '').split(':'), forEEG = q.has('e') || q.has('c') || q.has('mus') || q.get('t') === 'eeg', short = !q.has('h') && !q.has('s');
+  if (short) { view.eeg.visible = forEEG; if (forEEG) { view.layers.scalp.visible = view.layers.eyes.visible = true; if (!q.has('v')) { view.dist = 590; view.az = 125; view.el = q.has('mus') ? 12 : 28; } } }
+  if (q.has('ecog') && !q.has('v') && !forEEG) { view.az = 28; view.el = 6; view.dist = 440; view.target.set(8, -12, 2); }
   view.mirror = q.get('m') === '1';
   const v = (q.get('v') || '').split(',').map(Number); if (v.length === 3 && v.every(Number.isFinite)) { view.az = v[0]; view.el = clamp(v[1], -89.9, 89.9); view.dist = clamp(v[2], 90, 1100); }
+  if (mus[0] && mus[0] !== '0') { const ids = mus[0].split(','), M = view.muscles; if (+mus[1]) M.opacity = clamp(+mus[1], 5, 100) / 100; if (index.muscles.some(m => ids.includes(m.id))) index.muscles.forEach((m, i) => { if (!ids.includes(m.id)) M.hidden.add(i); }); if (!q.has('v')) wide(); else if (view.dist >= 560) view.target.set(0, -17, -24); }
   const cards = {}; for (const id of ['brain', 'scalp', 'skull', 'eyes']) $('b3-layers').append(cards[id] = layerCard(view.layers[id], id === 'skull' || id === 'scalp' ? () => loadShell(id) : null));
   view.setEyes(index.eyes); view.setContacts(index.eeg);
+  $('b3-mus-list').innerHTML = [...new Set(index.muscles.map(m => m.group))].map(g => `<div class="b3-group"><h4>${g}</h4>${index.muscles.map((m, i) => m.group === g ? muscleChip(i) : '').join('')}</div>`).join('') + `<div class="b3-group"><h4>Eyes</h4>${eyeChip()}</div>`;
+  $('b3-t-eeg').addEventListener('click', e => { const m = e.target.closest('[data-muscle]'); if (m) toggleMuscle(+m.dataset.muscle); if (e.target.closest('[data-eyes]')) { const c = cards.eyes.querySelector('.b3-eye input'); c.click(); syncMuscles(); } });
+  $('b3-mus-show').addEventListener('change', e => showMuscles(e.target.checked));
+  $('b3-mus-opacity').append(slider('Opacity', 5, 100, 1, view.muscles.opacity * 100, pct, x => { view.muscles.opacity = x / 100; view.muscles.visible ? view.styleMuscles() : showMuscles(true); }));
   $('b3-elist').innerHTML = view.contacts.map(c => `<button type="button" class="b3-chip" data-contact="${c.i}" aria-pressed="false">${c.name}</button>`).join('');
   $('b3-elist').addEventListener('click', e => { const b = e.target.closest('[data-contact]'); if (b) { const i = +b.dataset.contact; chooseContact(i === view.eeg.pick ? -1 : i, true); } });
-  $('b3-contact').addEventListener('click', e => { if (e.target.closest('.b3-x')) chooseContact(-1); const b = e.target.closest('[data-region]'); if (b) shownRegions.has(b.dataset.region) ? removeRegion(b.dataset.region) : addRegion(b.dataset.region); });
+  $('b3-contact').addEventListener('click', e => { if (e.target.closest('.b3-x')) chooseContact(-1); const u = e.target.closest('[data-use]'); if (u) { toggleInMontage(+u.dataset.use); return; } const b = e.target.closest('[data-region]'); if (b) shownRegions.has(b.dataset.region) ? removeRegion(b.dataset.region) : addRegion(b.dataset.region); });
+  showMontage(q.get('e') ? q.get('e').split(/[ ,]+/) : null); if (view.eeg.set && !view.eeg.set.size) showMontage(null);
+  $('b3-montage').addEventListener('change', e => { if (e.target.value !== 'own') showMontage(e.target.value ? MONTAGES[e.target.value].split(' ') : null); if (view.eeg.pick >= 0) chooseContact(view.eeg.pick); if (!E.visible) show.click(); });
+  $('b3-under').addEventListener('click', e => { const b = e.target.closest('[data-region]'); if (b) shownRegions.has(b.dataset.region) ? removeRegion(b.dataset.region) : addRegion(b.dataset.region); });
   const E = view.eeg, show = $('b3-eeg-show'), tags = $('b3-eeg-tags'), ecol = $('b3-eeg-color'); show.checked = E.visible; tags.checked = E.tags; ecol.value = E.color;
   show.addEventListener('change', () => { E.visible = show.checked; view.invalidate(); }); tags.addEventListener('change', () => { E.tags = tags.checked; view.invalidate(); }); ecol.addEventListener('input', () => { E.color = ecol.value; view.invalidate(); });
   $('b3-eeg-opacity').append(slider('Opacity', 0, 100, 1, E.opacity * 100, pct, x => { E.opacity = x / 100; if (!E.visible) show.click(); }));
@@ -1058,7 +1264,7 @@ async function start() {
   view.listeners.push(quick);
   document.querySelector('.b3-quick').addEventListener('click', e => {
     const b = e.target.closest('[data-quick]'); if (!b) return; const k = b.dataset.quick, on = b.getAttribute('aria-pressed') !== 'true', set = id => { const c = cards[id].querySelector('.b3-eye input'); if (c.checked !== on) c.click(); };
-    if (k === 'head') { set('scalp'); set('eyes'); if (on && view.dist < 560) { view.dist = 590; view.move(); } } else if (k === 'skull') set('skull'); else if (k === 'eeg') { if (show.checked !== on) show.click(); if (on && !view.layers.scalp.visible) set('scalp'); if (on && view.dist < 560) { view.dist = 590; view.move(); } if (!on && view.eeg.pick >= 0) chooseContact(-1); }
+    if (k === 'head') { set('scalp'); set('eyes'); if (on && view.dist < 560) { view.dist = 590; view.move(); } } else if (k === 'skull') set('skull'); else if (k === 'muscles') showMuscles(on); else if (k === 'ecog') { showEcog(on, true); if (on) { if (openSet !== 'ecog') openData('ecog'); tab('data'); } } else if (k === 'eeg') { if (show.checked !== on) show.click(); if (on && !view.layers.scalp.visible) set('scalp'); if (on && view.dist < 560) { view.dist = 590; view.move(); } if (!on && view.eeg.pick >= 0) chooseContact(-1); }
     else if (on) setSlice('x', 0); else AXES.forEach(([a]) => view.slices[a] !== null && setSlice(a, null));
   });
   const tick = (id, key, then) => { const c = $(id); c.checked = view[key]; c.addEventListener('change', () => { view[key] = c.checked; then?.(); view.invalidate(); }); };
@@ -1077,13 +1283,15 @@ async function start() {
 
   const brain = once('brain.mesh.gz', b => addFolds(meshGeometry(b, index.brain.vertices, index.brain.triangles))).then(g => { view.setShell('brain', g); if (view.layer) view.styleLayer(); });
   const shells = ['skull', 'scalp'].filter(id => view.op(id) > 0).map(loadShell);
-  const first = [];
-  for (const s of (q.has('f') ? q.get('f') : q.has('g') ? '' : 'memory').split(',').filter(Boolean)) { const [id, c, o, t] = s.split(':'); first.push(addMap(id, { cmap: c, opacity: o && +o >= 0 ? clamp(+o, 0, 100) / 100 : undefined, thr: +t || undefined })); }
+  const ec = q.get('ecog'), wantEcog = ec && ec !== '0' ? showEcog(true).then(() => { const X = view.ecog, l = ec.split(','); if (!X.list) return; if (X.list.some(e => l.includes(e.id))) X.list.forEach((e, n) => { if (!l.includes(e.id)) X.hidden.add(n); }); if (q.get('en') === '0') X.tags = false; }) : null;
+  const first = mus[0] && mus[0] !== '0' ? [showMuscles(true)] : [];
+  if (wantEcog) first.push(wantEcog);
+  for (const s of (q.has('f') ? q.get('f') : q.has('g') || q.has('r') || wantEcog || forEEG ? '' : 'memory').split(',').filter(Boolean)) { const [id, c, o, t] = s.split(':'); first.push(addMap(id, { cmap: c, opacity: o && +o >= 0 ? clamp(+o, 0, 100) / 100 : undefined, thr: +t || undefined })); }
   for (const s of (q.get('r') || '').split(',').filter(Boolean)) { const [id, o] = s.split(':'); first.push(addRegion(id, { opacity: +o ? clamp(+o, 5, 100) / 100 : undefined })); }
-  const g = (q.get('g') || '').split('~'), set = SETS[q.get('set')] ? q.get('set') : SETS[g[0]] ? g[0] : first.length && (q.get('f') || '').startsWith('pet.') ? 'pet' : 'fmri', n = i => g[i] && Number.isFinite(+g[i]) ? +g[i] : undefined;
+  const g = (q.get('g') || '').split('~'), set = SETS[q.get('set')] ? q.get('set') : SETS[g[0]] ? g[0] : wantEcog ? 'ecog' : first.length && (q.get('f') || '').startsWith('pet.') ? 'pet' : 'fmri', n = i => g[i] && Number.isFinite(+g[i]) ? +g[i] : undefined;
   if (SETS[g[0]] && !SETS[g[0]].voxel && g[1]) first.push(brain.then(() => showLayer(g[0], g[1], { cmap: g[2], opacity: n(3) === undefined ? undefined : clamp(n(3), 5, 100) / 100, thr: n(4), hi: n(5), style: g[6] })));
-  openData(set); chips();
-  try { await Promise.all([brain, ...shells, ...first]); $('b3-loading').hidden = true; view.draw(); const c = view.contacts.findIndex(c => c.name === q.get('c')); if (c >= 0) { chooseContact(c); tab('eeg'); } $('b3').dataset.ready = '1'; } catch (e) { $('b3-loading').textContent = 'The brain could not be loaded. Reload the page to try again.'; failed(e); }
+  openData(set); chips(); if (['data', 'regions', 'eeg', 'view'].includes(q.get('t'))) tab(q.get('t')); else if (q.has('e') || q.has('mus')) tab('eeg');
+  try { await Promise.all([brain, ...shells, ...first]); $('b3-loading').hidden = true; view.draw(); const c = view.contacts.findIndex(c => c.name === q.get('c')); if (c >= 0) { chooseContact(c); tab('eeg'); } if (wantEcog) { syncEcog(); const w = view.ecog.all.findIndex(c => c.id === q.get('ep')); if (w >= 0) chooseEcog(w); } $('b3').dataset.ready = '1'; } catch (e) { $('b3-loading').textContent = 'The brain could not be loaded. Reload the page to try again.'; failed(e); }
   window.brain3d = view; // for tests and the curious
 }
 start();

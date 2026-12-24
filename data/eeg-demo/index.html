@@ -96,9 +96,9 @@
 
 <div class="panel">
  <h2>Step 5: Where on the head? Scalp maps of the change</h2>
- <p>The same % change, computed at each of the 27 channels, drawn on a head seen from above (nose at the top, left ear on the left). Between electrodes the color is interpolated the way MNE’s <code>plot_topomap</code> does it. Red: more power during the experiment; blue: less. Each band has its own color scale, symmetric around zero, so compare colors within a map, not across maps. Hover over an electrode for its value.</p>
+ <p>The same % change, computed at each of the 27 channels, drawn on a head seen from above (nose at the top, left ear on the left). Between electrodes the color is interpolated the way MNE’s <code>plot_topomap</code> does it. Red: more power during the experiment; blue: less. Each band has its own color scale, symmetric around zero, so compare colors within a map, not across maps. Hover over an electrode for its value, or see <a href="../../data/brain-3d/?t=eeg">all the contacts on a head in 3D</a>.</p>
  <div id="topos" class="topo-row"></div>
- <p class="small muted">Electrode positions come from the standard 10-05 layout (the positions stored in these .cdt files plot rotated by 180° in MNE). The cap’s F11, F12, FT11 and FT12 sit close to the standard F9, F10, FT9 and FT10 sites, so they are drawn there.</p>
+ <p class="small muted">Electrode positions come from the standard 10-05 layout (the positions stored in these .cdt files plot rotated by 180° in MNE). The cap’s F11, F12, FT11 and FT12 sit close to the standard F9, F10, FT9 and FT10 sites, so they are drawn there; the <a href="../../data/brain-3d/?e=F11,F12,FT11,FT12">3D brain viewer</a> draws them where the cap itself puts them, 2 to 3 cm lower.</p>
 </div>
 
 <div class="panel">
@@ -106,9 +106,9 @@
  <div class="grid-2">
   <div><ul>
    <li><strong>Alpha down</strong>, most over the center and back of the head: the usual sign of an engaged, alert brain. Both recordings had the eyes open, so here it reflects going from a still fixation cross to a moving, attention-grabbing feed. The largest drops are at CP3, P3 and P4 (about −50%).</li>
-   <li><strong>Theta up at the frontal midline</strong> (Fz, FCz) often goes with mental effort. Here theta rises much more over the back of the head (O1, Oz, O2: +105 to +150%) than at Fz (+31%), which is not that pattern; part of it may be the slowed alpha peak spilling below 8 Hz. It stays after the eye components are removed, so it is not eye artifact; brain responses to each new fixation while scanning the feed, or jaw movement while talking, are candidates.</li>
+   <li><strong>Theta up at the frontal midline</strong> (<a href="../../data/brain-3d/?e=Fz,FCz">Fz, FCz</a>) often goes with mental effort. Here theta rises much more over the back of the head (O1, Oz, O2: +105 to +150%) than at Fz (+31%), which is not that pattern; part of it may be the slowed alpha peak spilling below 8 Hz. It stays after the eye components are removed, so it is not eye artifact; brain responses to each new fixation while scanning the feed, or jaw movement while talking, are candidates.</li>
    <li><strong>Beta up</strong> can mean alertness, but muscle also adds beta.</li>
-   <li><strong>Gamma up at the edge sites</strong> (F11, F12, FT11, FT12, the temporal and occipital sites) is muscle: jaw, temples, forehead and neck. Here FT11 (+329%), F11 (+303%), P7 (+262%) and O1 (+802%) lead. Talking works the jaw and temple muscles, and a head bent over a phone works the neck muscles under O1 and Oz.</li>
+   <li><strong>Gamma up at the edge sites</strong> (<a href="../../data/brain-3d/?e=F11,F12,FT11,FT12,T7,T8,P7,P8,O1,Oz,O2&mus=1">F11, F12, FT11, FT12, the temporal and occipital sites</a>) is muscle: jaw, temples, forehead and neck. Here FT11 (+329%), F11 (+303%), P7 (+262%) and O1 (+802%) lead. Talking works the jaw and temple muscles, and a head bent over a phone works the neck muscles under O1 and Oz.</li>
    <li><strong>Delta up at F11, F12, FT11 and FT12</strong>, the low frontal sites closest to the eyes, is eye movement: reading and scanning a feed means many eye movements. Here those four rise by 123–239%. Talking can add slow tongue and jaw potentials at the same sites.</li>
    <li><strong>The same change everywhere</strong> can be an electrode-contact or gel effect rather than the brain.</li>
   </ul></div>

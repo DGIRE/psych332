@@ -7,12 +7,25 @@ export const ROOT = new URL('../../', import.meta.url).href;
 export const RELEASE = 'v2027.2';
 export const DATA = ROOT + 'data/release/' + RELEASE + '/';
 
+// Links into the 3D brain viewer (data/brain-3d/). in3D: a map of any dataset, with outlines of any course regions.
+const REGION_3D = { 'cingulate gyrus frontal part': 'cingulate-gyrus-frontal-part', 'cingulate gyrus parietal part': 'cingulate-gyrus-parietal-part', 'cingulate gyrus retrosplenial part': 'cingulate-gyrus-retrosplenial-part',
+  'septal nuclei': 'septal-nucleus', 'transverse gyri': 'transverse-gyri', 'cerebellar nuclei': 'dentate-nucleus,interposed-nucleus,fastigial-nucleus',
+  // no outline of their own in the viewer:
+  'basal part of pons': '', 'inferior occipital gyrus': '', 'superior occipital gyrus': '', 'mesencephalon': '', 'paraterminal gyrus': '', 'posterior orbital gyrus': '', 'substantia innominata': '', 'superior rostral gyrus': '' };
+export const outline3D = names => names.map(n => REGION_3D[n] ?? n.replace(/ /g, '-')).filter(Boolean).join(',');
+const map3D = (ds, name) => ds === 'functions' ? { f: name } : ds === 'receptors' ? { f: 'pet.' + name } : { g: ds + '~' + name };
+export function in3D(maps, regions = []) {   // maps: [[dataset, map name], ...]; at most one of them may be a region map (anything but functions and receptors)
+  const q = { f: maps.map(m => map3D(...m).f).filter(Boolean).join(','), g: maps.map(m => map3D(...m).g).find(Boolean) || '', r: outline3D(regions) };
+  return ROOT + 'data/brain-3d/?' + Object.entries(q).filter(([k, v]) => v || k === 'f').map(([k, v]) => k + '=' + encodeURIComponent(v).replace(/%2C/g, ',').replace(/%7E/g, '~')).join('&') + (maps.length ? '' : '&t=regions');
+}
+
 const SECTIONS = [
   ['this-week/', 'This Week'],
   ['lessons/', 'Lessons'],
   ['quizzes/', 'Quizzes'],
   ['labs/', 'Labs'],
   ['data/', 'Data'],
+  ['data/brain-3d/', '3D Brain'],
   ['reports/', 'Reports'],
   ['info/', 'Course info'],
   ['learn/', 'Learn'],
@@ -53,7 +66,7 @@ class Psych332Nav extends HTMLElement {
     const here = location.href;
     const links = SECTIONS.map(([path, label]) => {
       const href = ROOT + path;
-      const current = here.startsWith(href) ? ' aria-current="page"' : '';
+      const current = here.startsWith(href) && !(path === 'data/' && here.startsWith(ROOT + 'data/brain-3d/')) ? ' aria-current="page"' : '';
       return `<a href="${href}"${current}>${label}</a>`;
     }).join('');
     root.innerHTML = `<style>${NAV_CSS}</style>
