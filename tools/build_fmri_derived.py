@@ -13,7 +13,7 @@ import numpy as np
 from scipy.stats import spearmanr
 import build_spatial_nulls as N
 
-REL = os.path.join(N.ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(N.ROOT, 'data', 'release', 'v2027.3')
 J = lambda f: json.load(open(os.path.join(REL, f), encoding='utf-8'))
 rd = lambda f: list(csv.DictReader(open(os.path.join(REL, f), newline='', encoding='utf-8')))
 CORTEX = {'frontal lobe', 'parietal lobe', 'temporal lobe', 'occipital lobe', 'insula', 'cingulate gyrus', 'parahippocampal gyrus'}   # as isCortex() in data.js

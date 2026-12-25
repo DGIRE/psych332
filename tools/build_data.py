@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build the browser-ready JSON for data release v2027.2 and its manifest.
+"""Build the browser-ready JSON for data release v2027.3 and its manifest.
 
-Reads the source tables in data/release/v2027.2/ (CSV, the format the course
+Reads the source tables in data/release/v2027.3/ (CSV, the format the course
 README files document) and writes:
 
-  data/release/v2027.2/json/<dataset>.json   one file per dataset, values in
+  data/release/v2027.3/json/<dataset>.json   one file per dataset, values in
                                              metadata.json region order
-  data/release/v2027.2/datasets.json         the data index every page reads
-  data/release/v2027.2/MANIFEST.csv          every file with its size and SHA-256
+  data/release/v2027.3/datasets.json         the data index every page reads
+  data/release/v2027.3/MANIFEST.csv          every file with its size and SHA-256
 
 Run from the repository root:  python tools/build_data.py
 Standard library only, so it runs anywhere Python 3.9+ runs.
@@ -21,7 +21,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.3')
 OUT = os.path.join(REL, 'json')
 
 ALLEN = 'LicenseRef-Allen-Institute-Terms-of-Use'
@@ -278,7 +278,7 @@ def main():
 
     # newline='\n': without it Windows writes CRLF line ends, and the file no longer matches the release
     with open(os.path.join(REL, 'datasets.json'), 'w', newline='\n', encoding='utf-8') as fh:
-        json.dump({'release': 'v2027.2', 'regions': regions,
+        json.dump({'release': 'v2027.3', 'regions': regions,
                    'groups': {r: rmeta[r]['top_level_structure_name'] for r in regions},
                    'abbr': {r: rmeta[r]['structure_abbreviation'] for r in regions},
                    'datasets': datasets}, fh, indent=1, ensure_ascii=False)

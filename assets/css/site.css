@@ -173,3 +173,7 @@ button.step { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
 .controls select,.controls button,.controls input[type=number],.controls input[type=search]{min-height:32px}
 .controls label{display:inline-flex;align-items:center;gap:6px;padding:4px 2px}
 .controls input[type=checkbox]{width:18px;height:18px}
+
+/* Links to a place on the page stop below the sticky menu */
+html { scroll-padding-top: 72px; }
+@media (max-width: 600px) { html { scroll-padding-top: 104px; } }

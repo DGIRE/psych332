@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 export const ROOT = new URL('../../', import.meta.url).href;
-export const RELEASE = 'v2027.2';
+export const RELEASE = 'v2027.3';
 export const DATA = ROOT + 'data/release/' + RELEASE + '/';
 
 // Links into the 3D brain viewer (data/brain-3d/). in3D: a map of any dataset, with outlines of any course regions.
@@ -182,3 +182,19 @@ function addNav() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { addNav(); addFooter(); labelFigures(); });
 else { addNav(); addFooter(); labelFigures(); }
+
+// A link to a place on the page (for example data/functions/#video): open the <details> around it, and keep it
+// in view while the maps above it load, until the reader scrolls, clicks or types (6 seconds at most).
+function showTarget() {
+  const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!el) return;
+  const box = el.closest('details:not([open])');
+  if (box) { box.open = true; el.scrollIntoView(); }
+  if (el.id !== 'video') return;
+  const watch = new ResizeObserver(() => el.scrollIntoView());
+  const stop = () => { watch.disconnect(); events.forEach(e => removeEventListener(e, stop)); };
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  events.forEach(e => addEventListener(e, stop, { passive: true }));
+  watch.observe(document.body); setTimeout(stop, 6000);
+}
+showTarget(); addEventListener('hashchange', showTarget);

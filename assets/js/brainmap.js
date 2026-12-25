@@ -204,7 +204,7 @@ export function mapWidget(container, { regions, label = '', unit = '', scale = '
     ctx.fillText(fmtv(m.vmin), 40, H + 58); ctx.fillText(fmtv(m.vmax), 400, H + 58);
     ctx.fillText(`${caption || current.label} (${current.unit})`, 470, H + 32);
     ctx.font = '16px Arial'; ctx.fillStyle = '#555';
-    ctx.fillText('PSYCH 332 · data release v2027.2 · gray = no data', 470, H + 60);
+    ctx.fillText('PSYCH 332 · data release v2027.3 · gray = no data', 470, H + 60);
     const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = filename; a.click();
   }
   return { update, exportPNG, canvas };

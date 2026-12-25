@@ -36,7 +36,7 @@ from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA, RELEASE = os.path.join(ROOT, 'data', 'brain-3d'), os.path.join(ROOT, 'data', 'release', 'v2027.2')
+DATA, RELEASE = os.path.join(ROOT, 'data', 'brain-3d'), os.path.join(ROOT, 'data', 'release', 'v2027.3')
 LO = np.array([-78, -112, -72])
 BETWEEN = 27.4                                                  # the side view shows the same front-back point this many pixels farther right
 

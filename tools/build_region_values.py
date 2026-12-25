@@ -34,7 +34,7 @@ import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.3')
 ADD = {'thalamus': ['DTH'], 'amygdala': ['AMY'], 'hypothalamus': ['HTH'], 'fusiform gyrus': ['PRG'], 'putamen': ['Pu']}
 PET_URL = 'https://raw.githubusercontent.com/netneurolab/hansen_receptors/main/data/PET_nifti_images/'
 NS = 'data-neurosynth_version-7_'

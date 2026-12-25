@@ -19,10 +19,14 @@
 <noscript><p>This player needs JavaScript. Watch the video on the <a href="../../data/">course website</a>.</p></noscript>
 <script>
   const VIDEOS = {
+    'one-brain-many-maps': 'One brain, many maps: an overview of the data sets on our website',
     'tissue-to-brain-map': 'From tissue to brain map: how the Allen Human Brain Atlas became our gene maps',
     'scanner-to-wiring-map': 'From scanner to wiring map: where the DTI maps on our website come from',
     'tracer-to-receptor-map': 'From tracer to receptor map: where the PET maps on our website come from',
     'resting-brain-to-connectivity-map': 'From resting brain to connectivity map: where the resting-state maps on our website come from',
+    'many-scans-to-standard-brain': 'From many scans to one standard brain: structural MRI and the MNI-152 brain',
+    'scans-to-function-maps': 'From brain scans to function maps: where the fMRI maps on our website come from',
+    'scans-to-thickness-maps': 'From brain scans to thickness maps: where the cortical thickness maps on our website come from',
   };
   const name = new URLSearchParams(location.search).get('v');
   if (Object.hasOwn(VIDEOS, name || '')) {

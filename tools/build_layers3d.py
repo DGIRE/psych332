@@ -34,7 +34,7 @@ from scipy.spatial import cKDTree
 import build_brain3d as B
 import build_head3d as H
 
-REL = os.path.join(B.ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(B.ROOT, 'data', 'release', 'v2027.3')
 OUT = B.OUT
 S2 = (79, 95, 79)
 load = lambda *p: json.load(open(os.path.join(*p), encoding='utf-8'))

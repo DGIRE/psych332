@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every course gene against every fMRI, PET and disorder map, tested against spatially matched random maps.
 
-    python3 tools/build_spatial_nulls.py [--release v2027.2] [--families fmri pet disorder] [--check]
+    python3 tools/build_spatial_nulls.py [--release v2027.3] [--families fmri pet disorder] [--check]
 
 Rewrites the rows of the chosen families in spatial-nulls/gene_map_null_tests.csv and the same values in
 gene_map_null_tests.json; rows of other families are kept. --check writes nothing and compares with the file.
@@ -57,7 +57,7 @@ def test(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--release', default='v2027.2'); ap.add_argument('--families', nargs='*', default=['fmri', 'pet']); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--release', default='v2027.3'); ap.add_argument('--families', nargs='*', default=['fmri', 'pet']); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
     rel = a.release if os.path.isdir(a.release) else os.path.join(ROOT, 'data', 'release', a.release); J = lambda *f: json.load(open(os.path.join(rel, *f), encoding='utf-8'))
     d = J('region_distances.json'); n = len(d['regions']); D = np.zeros((n, n)); D[np.triu_indices(n, 1)] = d['upper']; D += D.T; dup = J('duplicate_regions.json')['groups']
     M = lambda ds: {k: np.array([np.nan if x is None else x for x in v], float) for k, v in J('json', ds + '.json')['maps'].items()}

@@ -1,0 +1,388 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.645
+The cortex is the outer layer of the brain.
+
+2
+00:00:03.685 --> 00:00:07.259
+In most places, it is only two to three
+millimeters thick.
+
+3
+00:00:07.299 --> 00:00:10.701
+In some disorders, it is a little thinner,
+on average.
+
+4
+00:00:10.741 --> 00:00:12.344
+Our website shows where.
+
+5
+00:00:12.384 --> 00:00:16.280
+Let's follow the data, from one person in a
+scanner, to one map.
+
+6
+00:00:16.320 --> 00:00:18.544
+And let's see what the map can not tell us.
+
+7
+00:00:20.050 --> 00:00:22.512
+It starts with a structural MRI scan.
+
+8
+00:00:22.552 --> 00:00:25.296
+The volunteer lies still for several
+minutes, while the
+
+9
+00:00:25.316 --> 00:00:27.727
+scanner takes a picture of the whole head.
+
+10
+00:00:27.767 --> 00:00:31.451
+The picture is built from small blocks, one
+millimeter wide.
+
+11
+00:00:31.491 --> 00:00:35.214
+The cortex looks gray. The nerve fibers
+under it look white.
+
+12
+00:00:37.317 --> 00:00:40.187
+But one millimeter is too coarse, if the
+cortex is
+
+13
+00:00:40.207 --> 00:00:42.588
+only two or three millimeters thick.
+
+14
+00:00:42.628 --> 00:00:46.913
+So a computer program, called FreeSurfer,
+draws two smooth surfaces.
+
+15
+00:00:46.953 --> 00:00:49.685
+One follows the border between white and
+gray.
+
+16
+00:00:49.725 --> 00:00:52.140
+The other follows the outer edge of the
+gray.
+
+17
+00:00:54.417 --> 00:00:57.615
+The distance between the two surfaces is the
+thickness.
+
+18
+00:00:57.655 --> 00:01:01.154
+The program measures it at about two hundred
+thousand points.
+
+19
+00:01:01.194 --> 00:01:03.687
+This is the map of one real person.
+
+20
+00:01:03.727 --> 00:01:05.850
+White is thin, and red is thick.
+
+21
+00:01:07.950 --> 00:01:11.732
+Next, the points are grouped into thirty-
+four regions on each side.
+
+22
+00:01:11.772 --> 00:01:14.176
+This one is the fusiform gyrus.
+
+23
+00:01:14.216 --> 00:01:18.409
+In this person, it is two point five
+millimeters thick, on average.
+
+24
+00:01:18.449 --> 00:01:23.223
+Now a whole brain is only a short list of
+numbers, and people can be compared.
+
+25
+00:01:26.117 --> 00:01:29.425
+Here is a real comparison, from one research
+center.
+
+26
+00:01:29.465 --> 00:01:32.267
+One hundred and twenty-five volunteers
+without a
+
+27
+00:01:32.287 --> 00:01:35.350
+diagnosis, and fifty people with
+schizophrenia.
+
+28
+00:01:35.390 --> 00:01:40.018
+Each dot is one person. On average, the
+patients' cortex is thinner here by
+
+29
+00:01:40.038 --> 00:01:42.145
+three hundredths of a millimeter.
+
+30
+00:01:42.185 --> 00:01:44.154
+That is less than a sheet of paper.
+
+31
+00:01:44.194 --> 00:01:46.646
+The two groups overlap almost completely.
+
+32
+00:01:46.686 --> 00:01:49.739
+And with so few people, the difference could
+be chance.
+
+33
+00:01:51.617 --> 00:01:53.850
+To compare studies, researchers divide the
+
+34
+00:01:53.870 --> 00:01:56.317
+difference by the spread between people.
+
+35
+00:01:56.357 --> 00:01:58.887
+They also take age and sex into account.
+
+36
+00:01:58.927 --> 00:02:00.932
+The result is called Cohen's d.
+
+37
+00:02:00.972 --> 00:02:04.762
+Zero means no difference. Minus means
+thinner in patients.
+
+38
+00:02:04.802 --> 00:02:09.200
+Plus means thicker. In this small study, d
+is minus zero point two.
+
+39
+00:02:11.283 --> 00:02:13.662
+To be sure, we need many more people.
+
+40
+00:02:13.702 --> 00:02:18.601
+So research groups around the world joined
+forces, in a project called ENIGMA.
+
+41
+00:02:18.641 --> 00:02:22.221
+Every group follows the same steps, and
+shares its results.
+
+42
+00:02:22.261 --> 00:02:27.307
+For schizophrenia, thirty-nine centers took
+part, with four thousand, four hundred
+
+43
+00:02:27.327 --> 00:02:31.704
+and seventy-four patients, and more than
+five thousand volunteers.
+
+44
+00:02:31.744 --> 00:02:35.370
+Then all results are combined into one
+number for each region.
+
+45
+00:02:37.450 --> 00:02:41.942
+Here is our worked example: schizophrenia,
+and the fusiform gyrus.
+
+46
+00:02:41.982 --> 00:02:45.265
+On the left side, d is minus zero point four
+nine.
+
+47
+00:02:45.305 --> 00:02:48.648
+On the right side, it is minus zero point
+five four.
+
+48
+00:02:48.688 --> 00:02:52.547
+Our map has one color for both sides, so we
+take the average:
+
+49
+00:02:52.587 --> 00:02:57.810
+minus zero point five one. This is the
+largest difference on the schizophrenia map.
+
+50
+00:02:59.917 --> 00:03:02.815
+Is that a lot? For a brain study, yes.
+
+51
+00:03:02.855 --> 00:03:07.472
+For one person, no. The two groups still
+overlap by about eighty percent.
+
+52
+00:03:07.512 --> 00:03:09.961
+Pick one patient and one volunteer.
+
+53
+00:03:10.001 --> 00:03:14.653
+The patient has the thinner cortex only
+sixty-four times out of a hundred.
+
+54
+00:03:14.693 --> 00:03:19.067
+Chance alone gives fifty. So nobody can be
+diagnosed with this map.
+
+55
+00:03:20.950 --> 00:03:24.586
+We did the same for thirty-six regions, and
+eight disorders.
+
+56
+00:03:24.626 --> 00:03:26.565
+Then each region gets a color.
+
+57
+00:03:26.605 --> 00:03:29.312
+Blue means thinner than in the comparison
+group.
+
+58
+00:03:29.352 --> 00:03:33.424
+Red means thicker. For schizophrenia, every
+region is blue.
+
+59
+00:03:33.464 --> 00:03:37.386
+But a missing piece of chromosome twenty-two
+gives a different picture:
+
+60
+00:03:37.426 --> 00:03:39.657
+there, most of the cortex is thicker.
+
+61
+00:03:42.150 --> 00:03:45.980
+These are the maps on our website, and in
+the three-D brain viewer.
+
+62
+00:03:46.020 --> 00:03:48.721
+Before you use them, you need to know their
+limits.
+
+63
+00:03:50.417 --> 00:03:52.301
+First, these are averages.
+
+64
+00:03:52.341 --> 00:03:56.312
+Patients with the same diagnosis can differ
+a lot from each other.
+
+65
+00:03:56.352 --> 00:03:58.441
+Second, treatment is mixed in.
+
+66
+00:03:58.481 --> 00:04:02.200
+In schizophrenia, the difference was two to
+three times larger
+
+67
+00:04:02.220 --> 00:04:05.295
+in patients who took antipsychotic
+medication.
+
+68
+00:04:05.335 --> 00:04:08.486
+This does not prove that the medication is
+the cause.
+
+69
+00:04:08.526 --> 00:04:09.814
+Third, movement.
+
+70
+00:04:09.854 --> 00:04:13.862
+When people move in the scanner, their
+cortex looks thinner than it is.
+
+71
+00:04:13.902 --> 00:04:16.363
+And fourth, the scan does not count cells.
+
+72
+00:04:16.403 --> 00:04:19.518
+A thinner cortex does not mean that cells
+have died.
+
+73
+00:04:19.558 --> 00:04:22.007
+Even more myelin can make it look thinner.
+
+74
+00:04:24.083 --> 00:04:26.614
+Be careful when you compare disorders, too.
+
+75
+00:04:26.654 --> 00:04:31.052
+These are eight different studies, with
+different ages and different treatments.
+
+76
+00:04:31.092 --> 00:04:34.693
+For adults with ADHD, not one region passed
+the test, so
+
+77
+00:04:34.713 --> 00:04:37.729
+the colors on that map may be only chance.
+
+78
+00:04:37.769 --> 00:04:40.389
+And no map here can tell you what came
+first:
+
+79
+00:04:40.429 --> 00:04:43.489
+the disorder, the treatment, or the thinner
+cortex.
+
+80
+00:04:45.583 --> 00:04:49.697
+So use these maps to ask good questions, not
+to judge a person.
+
+81
+00:04:49.737 --> 00:04:52.453
+Because behind every number, there are
+people.
+
+82
+00:04:52.493 --> 00:04:55.607
+Thousands of them live with these disorders,
+and still gave
+
+83
+00:04:55.627 --> 00:04:58.282
+their time, so that we can understand them
+better.

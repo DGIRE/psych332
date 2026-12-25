@@ -32,7 +32,7 @@ from brainsmash.mapgen.base import Base
 import warnings; warnings.filterwarnings('ignore')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.3')
 OUT = os.path.join(REL, 'spatial-nulls', 'surrogates')
 CACHE = os.path.join(ROOT, '.surrogate_cache')   # git-ignored; safe to delete after --assemble
 S = 200

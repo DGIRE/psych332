@@ -2,6 +2,43 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Data release v2027.3: one probe per gene everywhere — 25 December 2026
+
+- **What was wrong:** since 13 December the gene repository used a different probe than `gene_expression.csv` for 23 of the 150 course genes, because its probes had been chosen again after the change of z-scores. The drug maps are built from the repository.
+- **Fixed:** the repository uses the original probes again (2,569 of 20,736 genes change). Rebuilt from it: the drug, drug-class and affinity-weighted antipsychotic maps, their random maps, and the rhythm–gene tables. The 150 course genes and all other datasets are unchanged. Details in the release README.
+- **New tool** `tools/build_gene_repository.py` rebuilds the repository and everything computed from it from the raw Allen data. `tools/validate.py` now fails if the gene tables or the drug maps disagree.
+- `data/release/v2027.2/` is now `data/release/v2027.3/`; v2027.2 remains in the Git history.
+
+## Overview video on the Data page: One brain, many maps — 25 December 2026
+
+- **New video** (5:01, captions) on the Data page (`data/#overview`), before the list of eight videos: one region, the precentral gyrus, looked up in all eight kinds of maps, then a worked comparison of two maps (DRD2 gene and D2 receptor, ρ = 0.69; 1 of 200 random maps did as well) and four limits. 720p, 16 MB, loaded only when played.
+- The eight videos keep their numbers. Video 1 now links back to the overview.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=one-brain-many-maps`.
+- The video shows one ENIGMA map (epilepsy), so it depends on the same permission as the Disorders maps (see `docs/permissions/`).
+- The data release is unchanged.
+
+## Video on the Disorders page: from brain scans to thickness maps — 25 December 2026
+
+- **New video** (5:10, captions) on the Disorders page, under “Where these maps come from”: from an MRI scan and the two FreeSurfer surfaces to thickness, Cohen’s d, the ENIGMA project and the map for schizophrenia. The worked example averages the left and right values of the fusiform gyrus (−0.491 and −0.536, giving −0.51). The last part covers the limits: averages, treatment, movement, myelin, eight different studies, and no cause. 720p, 13 MB, loaded only when played.
+- **Video list**: now eight videos. This one is number 7, before “EEG and intracranial recording”.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=scans-to-thickness-maps`.
+- The video shows ENIGMA values, so it depends on the same permission as the Disorders maps (see `docs/permissions/`).
+- The data release is unchanged.
+
+## Video on the fMRI functions page, and links between all videos — 25 December 2026
+
+- **New video** (4:56, captions) on the fMRI functions page, under “Where these maps come from”: from the face and house experiment and the BOLD signal to a table of coordinates, Neurosynth (14,371 studies), the test for each region and the map for “face”. The worked example counts the studies that report the fusiform gyrus (695 of 896 face studies, 7,894 of 13,475 others; z = 11.2). 720p, 16 MB, loaded only when played.
+- **One list of all seven videos** on the Data page (`data/#videos`), in course order. Each video now links to the one before, the one after and the list. References and Readings points to the list, and the search finds it.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=scans-to-function-maps`.
+- Links to a video (`#video`) open a closed box around it and stay at the video while the maps above it load. Links to a place on a page now stop below the menu bar.
+- The data release is unchanged.
+
+## Video on the 3D brain viewer page: from many scans to one standard brain — 24 December 2026
+
+- **New video** (4:59, captions) on the 3D brain viewer page, under “Where this brain comes from”: the scan procedure, the main ideas of MRI physics, and how the scans of 152 people became the MNI-152 brain. The worked example turns one point of a volunteer’s scan (the hand area of the motor cortex) into its MNI address, −37, −24, 60. 720p, 14 MB, loaded only when played.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=many-scans-to-standard-brain`.
+- The data release is unchanged.
+
 ## Video on the Resting-state connectivity page: from resting brain to connectivity map — 24 December 2026
 
 - **New video** (4:22, captions) on the Resting-state connectivity page, under “Where these maps come from”: from the resting scan and the BOLD signal to cleaned signals, correlation, the group table of 207 people, our 43 regions and the map of the angular gyrus. The worked example averages the left and right values of one pair (angular gyrus and precuneus, 0.93). 720p, 13 MB, loaded only when played.

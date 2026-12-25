@@ -1,0 +1,401 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:04.096
+Every map on our website is drawn on the
+same brain.
+
+2
+00:00:04.136 --> 00:00:06.494
+It is called MNI one fifty-two.
+
+3
+00:00:06.534 --> 00:00:08.936
+But it is not the brain of any one person.
+
+4
+00:00:08.975 --> 00:00:12.265
+It is the average of one hundred and fifty-
+two people.
+
+5
+00:00:12.305 --> 00:00:14.959
+Let's follow it, from the scanner to our
+website.
+
+6
+00:00:15.850 --> 00:00:18.289
+It starts with a structural MRI scan:
+
+7
+00:00:18.329 --> 00:00:20.440
+a picture of the brain's anatomy.
+
+8
+00:00:20.480 --> 00:00:24.678
+The magnet is always on, so every person is
+first checked for metal.
+
+9
+00:00:24.718 --> 00:00:27.228
+Earplugs protect against the loud noise.
+
+10
+00:00:27.268 --> 00:00:28.881
+Pads hold the head still.
+
+11
+00:00:28.921 --> 00:00:33.301
+And the frame around the head holds
+antennas, that will listen for signals.
+
+12
+00:00:33.341 --> 00:00:35.272
+Now the person has one job:
+
+13
+00:00:35.312 --> 00:00:37.514
+to lie still, for several minutes.
+
+14
+00:00:38.817 --> 00:00:40.801
+How can a magnet take a picture?
+
+15
+00:00:40.841 --> 00:00:44.449
+Your brain is mostly water, and water is
+full of hydrogen.
+
+16
+00:00:44.489 --> 00:00:47.816
+The nucleus of a hydrogen atom is a single
+proton,
+
+17
+00:00:47.836 --> 00:00:50.412
+and it behaves like a tiny magnet.
+
+18
+00:00:50.452 --> 00:00:53.507
+Normally, these magnets point in every
+direction.
+
+19
+00:00:53.547 --> 00:00:56.367
+But in the scanner's strong field, slightly
+more of them
+
+20
+00:00:56.387 --> 00:00:58.615
+point along the field than against it.
+
+21
+00:01:00.317 --> 00:01:04.917
+Now the scanner sends a short radio pulse,
+at exactly the right frequency.
+
+22
+00:01:04.957 --> 00:01:09.355
+It tips the magnets over, and makes them
+turn together, like spinning tops.
+
+23
+00:01:09.395 --> 00:01:13.115
+As they turn, they send out a faint radio
+signal of their own.
+
+24
+00:01:13.155 --> 00:01:14.788
+The antennas pick it up.
+
+25
+00:01:16.483 --> 00:01:19.147
+After the pulse, the magnets line up again.
+
+26
+00:01:19.187 --> 00:01:21.115
+In white matter, this is fast.
+
+27
+00:01:21.155 --> 00:01:23.125
+In gray matter, it is slower.
+
+28
+00:01:23.165 --> 00:01:25.160
+And in fluid, it is slowest.
+
+29
+00:01:25.200 --> 00:01:27.953
+The next pulse comes before they have all
+recovered.
+
+30
+00:01:27.993 --> 00:01:31.483
+So white matter gives the strongest signal,
+and looks bright.
+
+31
+00:01:31.523 --> 00:01:34.400
+Gray matter looks gray, and fluid looks
+dark.
+
+32
+00:01:34.440 --> 00:01:36.556
+This is a T1-weighted picture.
+
+33
+00:01:38.250 --> 00:01:40.178
+But where does each signal come from?
+
+34
+00:01:40.218 --> 00:01:43.152
+Extra coils, called gradients, make the
+field a little
+
+35
+00:01:43.172 --> 00:01:45.550
+stronger at one end than at the other.
+
+36
+00:01:45.590 --> 00:01:48.298
+Now the magnets turn faster at one end, so
+their
+
+37
+00:01:48.318 --> 00:01:50.550
+frequency tells us their position.
+
+38
+00:01:50.590 --> 00:01:53.248
+The scanner collects thousands of these
+signals.
+
+39
+00:01:53.288 --> 00:01:55.831
+Together, they do not look like a brain at
+all.
+
+40
+00:01:55.871 --> 00:02:00.331
+But a calculation, called the Fourier
+transform, turns them into a picture.
+
+41
+00:02:02.217 --> 00:02:07.608
+And here is the result. The whole head, in
+small cubes, one millimeter on each side.
+
+42
+00:02:09.683 --> 00:02:11.540
+But every brain is different.
+
+43
+00:02:11.580 --> 00:02:16.122
+Here are one hundred and fifty-two other
+volunteers, from a public collection.
+
+44
+00:02:16.162 --> 00:02:18.965
+We used them to repeat the main steps
+ourselves.
+
+45
+00:02:19.005 --> 00:02:21.669
+If you just put all the scans on top of each
+other,
+
+46
+00:02:21.689 --> 00:02:23.935
+and take the average, you get a blur.
+
+47
+00:02:25.817 --> 00:02:28.336
+So first, the brains must be lined up.
+
+48
+00:02:28.376 --> 00:02:32.985
+The Montreal Neurological Institute, or MNI,
+began in the early nineteen
+
+49
+00:02:33.005 --> 00:02:37.099
+nineties, with an average of three hundred
+and five people.
+
+50
+00:02:37.139 --> 00:02:41.231
+Then came better scans, of one hundred and
+fifty-two young adults.
+
+51
+00:02:41.271 --> 00:02:44.575
+Each brain was moved, turned, and stretched,
+until it fit.
+
+52
+00:02:44.615 --> 00:02:48.438
+Do the same with our volunteers, and the
+average is much clearer.
+
+53
+00:02:48.478 --> 00:02:50.273
+But the folds are still blurred.
+
+54
+00:02:51.950 --> 00:02:55.439
+So the next step was to bend each brain, a
+little here, and a
+
+55
+00:02:55.459 --> 00:02:58.635
+little there, until its folds matched the
+average.
+
+56
+00:02:58.675 --> 00:03:00.594
+This gives a sharper average.
+
+57
+00:03:00.634 --> 00:03:03.613
+Then every brain is fitted again, to the new
+average,
+
+58
+00:03:03.633 --> 00:03:05.914
+and so on, for about twenty rounds.
+
+59
+00:03:05.954 --> 00:03:08.847
+This is our average, after only three
+rounds.
+
+60
+00:03:08.887 --> 00:03:12.459
+And this is the real one: the brain on our
+website.
+
+61
+00:03:14.750 --> 00:03:17.364
+Now every place in the brain has an address:
+
+62
+00:03:17.404 --> 00:03:19.412
+three numbers, in millimeters.
+
+63
+00:03:19.452 --> 00:03:23.195
+The first is left or right. The second is
+back or front.
+
+64
+00:03:23.235 --> 00:03:27.220
+The third is down or up. Zero is deep in the
+middle of the brain.
+
+65
+00:03:28.917 --> 00:03:33.436
+Let's work out one address. This volunteer
+is a woman of forty-eight.
+
+66
+00:03:33.476 --> 00:03:35.427
+You know her from our other videos.
+
+67
+00:03:35.467 --> 00:03:39.534
+This knob-shaped fold is the hand area of
+her motor cortex.
+
+68
+00:03:39.574 --> 00:03:44.070
+In her own scan, it is at minus twenty-
+seven, minus thirteen, sixty-two.
+
+69
+00:03:44.110 --> 00:03:48.483
+Now we move and turn her brain, and stretch
+it by about eleven percent.
+
+70
+00:03:48.523 --> 00:03:51.436
+Then we bend it, by less than three
+millimeters.
+
+71
+00:03:51.476 --> 00:03:55.331
+The new address is minus thirty-seven, minus
+twenty-four, sixty.
+
+72
+00:03:57.217 --> 00:03:59.577
+Now look up this address on our website.
+
+73
+00:03:59.617 --> 00:04:02.955
+We are in the precentral gyrus, the motor
+cortex.
+
+74
+00:04:02.995 --> 00:04:07.569
+And we are right inside the area that is
+active when people tap their fingers.
+
+75
+00:04:07.609 --> 00:04:11.189
+That map comes from one hundred and thirty-
+two other studies.
+
+76
+00:04:11.229 --> 00:04:13.726
+The nearest EEG electrode is C3.
+
+77
+00:04:13.766 --> 00:04:16.025
+This is why we use a standard brain.
+
+78
+00:04:16.065 --> 00:04:19.853
+Different people, and different methods, can
+all share one address.
+
+79
+00:04:21.350 --> 00:04:24.493
+When you use the standard brain, remember
+four things.
+
+80
+00:04:24.533 --> 00:04:28.275
+It is an average, so no real brain looks
+exactly like it.
+
+81
+00:04:28.315 --> 00:04:30.216
+The fit is never perfect.
+
+82
+00:04:30.256 --> 00:04:33.043
+An address can be wrong by several
+millimeters.
+
+83
+00:04:33.083 --> 00:04:36.507
+The people were healthy young adults, and
+most of them were white.
+
+84
+00:04:36.547 --> 00:04:38.736
+So it may fit other people less well.
+
+85
+00:04:38.776 --> 00:04:42.513
+And there are several versions, so always
+say which one you used.
+
+86
+00:04:42.553 --> 00:04:45.503
+But behind this one brain, there are one
+hundred and
+
+87
+00:04:45.523 --> 00:04:47.637
+fifty-two people, who lay very still.

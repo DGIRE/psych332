@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Check data release v2027.2 before anything is published.
+"""Check data release v2027.3 before anything is published.
 
 1. Every region table lists only the 62 course regions, by the names in metadata.json.
 2. Gene and fMRI tables have all 62 regions, in metadata.json order, with no missing values.
+   Course genes hold the same values in gene_expression.csv and gene-repository/, and each drug map is the mean of its genes.
 3. The JSON built by tools/build_data.py matches the source tables (rebuilt and compared).
 4. Every file matches its SHA-256 checksum in MANIFEST.csv, and no file is missing from it,
    and every text file uses LF, so Git stores the same bytes the checksums cover.
@@ -13,7 +14,7 @@ SPDX-License-Identifier: MIT
 import csv, hashlib, json, os, subprocess, sys, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REL = os.path.join(ROOT, 'data', 'release', 'v2027.2')
+REL = os.path.join(ROOT, 'data', 'release', 'v2027.3')
 problems = []
 
 meta = json.load(open(os.path.join(REL, 'metadata.json'), encoding='utf-8'))
@@ -52,15 +53,29 @@ for f in FULL + SUBSET:
                 except ValueError:
                     problems.append(f'{f}: non-numeric value {v!r} in {x[0]} / {r[0][j]}'); break
 
+# Course genes must hold the same values here and in the gene repository, and the drug maps must follow from the repository.
+def shard(g):
+    return shards.setdefault(where[g], json.load(open(os.path.join(REL, 'gene-repository', f'genes_{where[g]}.json'), encoding='utf-8')) if where[g] not in shards else None)[g]
+where, shards = {g[0]: g[4] for g in json.load(open(os.path.join(REL, 'gene-repository', 'index.json'), encoding='utf-8'))['genes']}, {}
+t = rows(os.path.join(REL, 'gene_expression.csv'))
+for j, g in enumerate(t[0]):
+    if g in where and any(abs(float(x[j]) * 1000 - v) > .5 for x, v in zip(t[1:], shard(g))):
+        problems.append(f'{g}: gene_expression.csv and gene-repository/ disagree')
+t = rows(os.path.join(REL, 'pharmacology', 'drug_target_maps_by_course_region.csv'))
+used = {r[0]: r[2].split(';') for r in rows(os.path.join(REL, 'pharmacology', 'drug_target_maps_genes_used.csv'))[1:]}
+for j, d in enumerate(t[0][1:], 1):
+    if any(abs(float(x[j]) - sum(shard(g)[i] for g in used[d]) / len(used[d]) / 1000) > 2.1e-4 for i, x in enumerate(t[1:])):
+        problems.append(f'{d}: the drug map is not the mean of its target genes in gene-repository/')
+
 # 3. rebuild the JSON in a scratch copy and compare
 tmp = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(tmp, 'tools'))
-    shutil.copytree(REL, os.path.join(tmp, 'data', 'release', 'v2027.2'))
+    shutil.copytree(REL, os.path.join(tmp, 'data', 'release', 'v2027.3'))
     subprocess.run([sys.executable, os.path.join(tmp, 'tools', 'build_data.py')], check=True, capture_output=True)
     for f in sorted(os.listdir(os.path.join(REL, 'json'))) + ['datasets.json']:
         a = os.path.join(REL, 'json', f) if f != 'datasets.json' else os.path.join(REL, f)
-        b = os.path.join(tmp, 'data', 'release', 'v2027.2', 'json', f) if f != 'datasets.json' else os.path.join(tmp, 'data', 'release', 'v2027.2', f)
+        b = os.path.join(tmp, 'data', 'release', 'v2027.3', 'json', f) if f != 'datasets.json' else os.path.join(tmp, 'data', 'release', 'v2027.3', f)
         if open(a, 'rb').read() != open(b, 'rb').read():
             problems.append(f'{os.path.relpath(a, ROOT)} is out of date: run python tools/build_data.py')
 finally:
@@ -90,4 +105,4 @@ for rel in listed:
 
 if problems:
     print('Data release problems:'); [print(' -', p) for p in problems]; sys.exit(1)
-print(f'Data release v2027.2 OK: 62 regions, {len(FULL) + len(SUBSET)} tables checked, manifest matches.')
+print(f'Data release v2027.3 OK: 62 regions, {len(FULL) + len(SUBSET)} tables checked, manifest matches.')
