@@ -151,7 +151,9 @@
    "title": "Intro to human neurophysiology: currents, fields, EEG versus intracranial recording, bands and the 1/f spectrum",
    "sub": "Lab 6: Noise lab; pilot your EEG task",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-thursday-class"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-7-thursday-class",
+   "tool": "data/human-neurophysiology/",
+   "toolLabel": "Human Neurophysiology"
   },
   {
    "week": 8,
@@ -167,7 +169,9 @@
    "title": "Individual contacts: local, fast and high-dimensional activity; relation to the task",
    "sub": "Lab 8: Cleaning and spectra; check your EEG files",
    "module": 2,
-   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-thursday-class"
+   "page": "https://canvas.uw.edu/courses/1949072/pages/week-9-thursday-class",
+   "tool": "data/human-neurophysiology/?m=local",
+   "toolLabel": "Human Neurophysiology"
   },
   {
    "week": 10,

@@ -21,6 +21,30 @@ SPDX-FileCopyrightText = "2026 DGIRE (videos made with Google NotebookLM)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["assets/video/resting-brain-to-connectivity-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; scans: OpenNeuro ds001226 (CC0); connection values: Human Connectome Project via the ENIGMA Toolbox; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["assets/video/scanner-to-wiring-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; diffusion scans: OpenNeuro ds001226 (CC0); connection values: Human Connectome Project via the ENIGMA Toolbox; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["assets/video/tracer-to-receptor-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; receptor map: Beliveau et al. (2017), shared by Hansen et al. (2022); scans: OpenNeuro ds001421 (CC0); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+[[annotations]]
+path = ["assets/video/tissue-to-brain-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; MRI, stained sections and outlines: Allen Institute for Brain Science (Allen Human Brain Atlas); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
 path = ["assets/video/intracranial-vs-eeg.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); other sources are credited at the end of the video"

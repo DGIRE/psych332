@@ -2,6 +2,34 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Video on the Resting-state connectivity page: from resting brain to connectivity map — 24 December 2026
+
+- **New video** (4:22, captions) on the Resting-state connectivity page, under “Where these maps come from”: from the resting scan and the BOLD signal to cleaned signals, correlation, the group table of 207 people, our 43 regions and the map of the angular gyrus. The worked example averages the left and right values of one pair (angular gyrus and precuneus, 0.93). 720p, 13 MB, loaded only when played.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=resting-brain-to-connectivity-map`.
+- The data release is unchanged.
+
+## Video on the Receptors page: from tracer to receptor map — 24 December 2026
+
+- **New video** (4:33, captions) on the Receptors (PET) page, under “Where these maps come from”: from the radioactive tracer and the PET scanner to binding potential, the average of 59 people, receptor density and the map of the 5-HT4 receptor. The worked example averages the published map inside our caudate (4.34 pmol/ml). 720p, 13 MB, loaded only when played. License: CC BY-NC-SA 4.0, like the receptor map it shows.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=tracer-to-receptor-map`.
+- **Narration corrected** in the gene and DTI videos: “When you read these maps” was pronounced as the past tense. Pictures, timing and captions are unchanged.
+- The data release is unchanged.
+
+## Video on the DTI wiring page: from scanner to wiring map — 24 December 2026
+
+- **New video** (4:07, captions) on the DTI wiring page, under “Where these maps come from”: from water moving along nerve fibers to streamlines, the group table of 207 people, our 43 regions and the map of the caudate. The worked example averages six published values into one of ours (caudate and inferior frontal gyrus, 9.58). 720p, 17 MB, loaded only when played.
+- **Player for Canvas**: `assets/video/player.html?v=tissue-to-brain-map` and `?v=scanner-to-wiring-map` show one video with its captions and no site menu, for embedding.
+- The data release is unchanged.
+
+## Links to Human Neurophysiology across the site — 24 December 2026
+
+- The Human Neurophysiology page is now linked from the home page, Labs, Learn, This Week (Weeks 7 and 9), Lessons 6, 7 and 10, Labs 3, 5, 7 and 8, Recording EEG, Planning your EEG, the EEG demo, Denoising, Rhythm maps, the 3D viewer, the Quiz 6, 7 and 8 workspaces, the Module 2 report hub, the signal processing and spectrogram tutorials, and the glossary. Most links open the moment that fits: blinks, muscle, alpha, one contact’s own view, or the reference.
+- The data release is unchanged.
+
+## Video on the Genes page: from tissue to brain map — 24 December 2026
+
+- **New video** (3:27, captions) on the Genes page, under “Where these maps come from”: one real tissue sample followed from donor and MRI through slabs, sections, dissection, RNA and microarray to z-scores, region averages and the DRD2 map. It uses real Allen Human Brain Atlas images and all 3,702 samples; the lab scenes are computer renderings. 720p, 17 MB, loaded only when played.
+
 ## Human Neurophysiology: scalp and intracranial EEG together — 24 December 2026
 
 - **New page** (`data/human-neurophysiology/`): scalp EEG and intracranial recordings made at the same moment, during a working memory task (OpenNeuro ds004752, CC0; Dimakopoulos et al., 2022; Boran et al., 2019). Click a contact on the 3D head, or choose it from a list, to see its trace, spectrum and spectrogram; up to six sites at once, on the same scale and for the same stretch of time. Skin, muscles, bone, eyes, brain and hippocampus can each be shown, hidden or faded.

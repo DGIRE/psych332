@@ -1,0 +1,334 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:04.588
+Every resting-state map on our website began
+with people lying
+
+2
+00:00:04.608 --> 00:00:07.659
+still in an MRI scanner, doing nothing at
+all.
+
+3
+00:00:07.699 --> 00:00:10.287
+Let's follow the data from the scanner to
+the map,
+
+4
+00:00:10.307 --> 00:00:12.380
+and work out one number ourselves.
+
+5
+00:00:13.283 --> 00:00:16.178
+The numbers come from the Human Connectome
+Project:
+
+6
+00:00:16.218 --> 00:00:20.633
+two hundred and seven healthy adults, aged
+twenty-two to thirty-six.
+
+7
+00:00:20.673 --> 00:00:23.266
+They kept their eyes open, looked at a small
+cross,
+
+8
+00:00:23.286 --> 00:00:25.481
+and thought of nothing in particular.
+
+9
+00:00:25.521 --> 00:00:29.947
+The scans you will see here are from another
+volunteer, a woman of forty-eight.
+
+10
+00:00:29.986 --> 00:00:32.194
+You may know her from our wiring video.
+
+11
+00:00:33.283 --> 00:00:35.583
+But a resting brain is never silent.
+
+12
+00:00:35.623 --> 00:00:38.663
+When neurons become active, they use oxygen.
+
+13
+00:00:38.703 --> 00:00:41.457
+A few seconds later, fresh blood flows in,
+and it
+
+14
+00:00:41.477 --> 00:00:43.702
+brings more oxygen than they need.
+
+15
+00:00:43.742 --> 00:00:46.409
+This makes the scanner's picture slightly
+brighter.
+
+16
+00:00:46.449 --> 00:00:48.203
+It is called the BOLD signal.
+
+17
+00:00:49.683 --> 00:00:53.521
+So the scanner takes the same picture of the
+brain, again and again.
+
+18
+00:00:53.561 --> 00:00:58.369
+For our volunteer: one hundred and eighty
+pictures, in about seven minutes.
+
+19
+00:00:58.409 --> 00:01:00.882
+For each person in the original project:
+
+20
+00:01:00.922 --> 00:01:04.175
+four thousand eight hundred pictures, in
+about an hour.
+
+21
+00:01:04.215 --> 00:01:07.192
+The changes from one picture to the next are
+tiny.
+
+22
+00:01:07.232 --> 00:01:09.913
+You can hardly see them, but a computer can.
+
+23
+00:01:11.217 --> 00:01:13.520
+First, the pictures have to be cleaned.
+
+24
+00:01:13.560 --> 00:01:17.336
+People move their heads a little. They
+breathe, and their hearts beat.
+
+25
+00:01:17.376 --> 00:01:19.348
+All of this changes the signal.
+
+26
+00:01:19.388 --> 00:01:23.280
+So the computer lines up the pictures, and
+removes these changes.
+
+27
+00:01:23.320 --> 00:01:27.849
+What remains are slow waves, that rise and
+fall over ten seconds or more.
+
+28
+00:01:29.750 --> 00:01:32.681
+Then the brain is divided into eighty-two
+areas,
+
+29
+00:01:32.701 --> 00:01:35.214
+the same ones as in our wiring maps.
+
+30
+00:01:35.254 --> 00:01:40.119
+Take the average signal inside each area,
+and every area becomes one line.
+
+31
+00:01:41.417 --> 00:01:43.184
+Now, our worked example.
+
+32
+00:01:43.224 --> 00:01:47.674
+How closely do the angular gyrus and the
+precuneus follow each other?
+
+33
+00:01:47.714 --> 00:01:50.545
+The angular gyrus is on the side of the
+brain.
+
+34
+00:01:50.585 --> 00:01:54.033
+The precuneus is hidden in the middle, where
+the two halves meet.
+
+35
+00:01:54.073 --> 00:01:56.595
+Here are their signals, in our volunteer.
+
+36
+00:01:56.635 --> 00:02:01.302
+The two areas are about three centimeters
+apart, but they rise and fall together.
+
+37
+00:02:03.183 --> 00:02:06.506
+To put a number on this, turn each picture
+into one dot.
+
+38
+00:02:06.546 --> 00:02:10.402
+The angular gyrus goes across, and the
+precuneus goes up.
+
+39
+00:02:10.442 --> 00:02:14.016
+The closer the dots are to a line, the
+higher the correlation.
+
+40
+00:02:14.056 --> 00:02:17.706
+Zero means no relation, and one means a
+perfect match.
+
+41
+00:02:17.746 --> 00:02:21.432
+On our volunteer's left side, it is zero
+point seven one.
+
+42
+00:02:21.472 --> 00:02:24.222
+One more step, called the Fisher
+transformation,
+
+43
+00:02:24.242 --> 00:02:26.850
+stretches this to zero point eight nine.
+
+44
+00:02:26.890 --> 00:02:29.389
+This makes it fair to average many people.
+
+45
+00:02:30.883 --> 00:02:35.524
+The study did this for every pair of areas,
+in all two hundred and seven people.
+
+46
+00:02:35.564 --> 00:02:38.205
+Negative correlations were set to zero.
+
+47
+00:02:38.245 --> 00:02:40.789
+Then all the tables were averaged into one.
+
+48
+00:02:42.283 --> 00:02:44.903
+In that table, our pair has two numbers.
+
+49
+00:02:44.943 --> 00:02:47.056
+Zero point nine two on the left.
+
+50
+00:02:47.096 --> 00:02:49.367
+And zero point nine four on the right.
+
+51
+00:02:49.407 --> 00:02:53.503
+Add them, divide by two, and the answer is
+zero point nine three.
+
+52
+00:02:53.543 --> 00:02:55.684
+That is the number on our website.
+
+53
+00:02:57.183 --> 00:03:01.395
+Do the same for every pair, and you get the
+table behind our website:
+
+54
+00:03:01.435 --> 00:03:05.073
+forty-three regions, and eight hundred and
+ninety-six pairs.
+
+55
+00:03:05.950 --> 00:03:08.105
+To make a map, choose one region.
+
+56
+00:03:08.145 --> 00:03:12.869
+This is the row for the angular gyrus,
+sorted from strongest to weakest.
+
+57
+00:03:12.909 --> 00:03:17.317
+The precuneus is first. Several regions near
+the top belong to a famous
+
+58
+00:03:17.337 --> 00:03:19.832
+group, called the default mode network.
+
+59
+00:03:19.872 --> 00:03:22.890
+It is more active at rest than during many
+tasks.
+
+60
+00:03:22.930 --> 00:03:27.861
+Now give each value a color: white for the
+weakest, and dark red for the strongest.
+
+61
+00:03:29.550 --> 00:03:32.548
+Paint each region with its color, and you
+have the map.
+
+62
+00:03:32.588 --> 00:03:37.931
+The angular gyrus itself is violet, because
+a region is not compared with itself.
+
+63
+00:03:37.971 --> 00:03:42.434
+Gray regions have no data. This is exactly
+what you see on our website.
+
+64
+00:03:45.517 --> 00:03:48.172
+When you read these maps, remember four
+things.
+
+65
+00:03:48.212 --> 00:03:50.424
+A correlation is not a connection.
+
+66
+00:03:50.464 --> 00:03:53.659
+Two regions can match because they both
+follow a third.
+
+67
+00:03:53.699 --> 00:03:57.656
+You will never see a negative value, because
+those were set to zero.
+
+68
+00:03:57.696 --> 00:04:00.447
+Small head movements can create false
+patterns.
+
+69
+00:04:00.487 --> 00:04:03.316
+And our maps compare regions within each
+side of the
+
+70
+00:04:03.336 --> 00:04:05.444
+brain, not between the two sides.
+
+71
+00:04:05.484 --> 00:04:08.508
+But behind every color, there are real
+people, resting
+
+72
+00:04:08.528 --> 00:04:10.840
+quietly, while their brains kept working.

@@ -40,8 +40,9 @@ function session(kind, x) {
   const qid = q ? (q[1] || (/Practice/.test(q[0]) ? 'practice' : 'warm-up')) : null;
   const qLink = qid ? ` · <a href="${ROOT}quizzes/${qid}/">quiz workspace</a>` : '';
   const lessonLink = x.lesson ? ` · <a href="${ROOT}${esc(x.lesson)}">interactive lesson</a>` : '';
+  const toolLink = x.tool ? ` · <a href="${ROOT}${esc(x.tool)}">${esc(x.toolLabel || 'website page')}</a>` : '';
   return `<div class="session"><div class="when">${kind}<br>${fmtDate(x.date)}</div>
-    <div><a href="${esc(x.page)}">${esc(x.title)}</a><br><span class="muted small">${esc(x.sub || '')}</span>${labLink}${lessonLink}${qLink}</div></div>`;
+    <div><a href="${esc(x.page)}">${esc(x.title)}</a><br><span class="muted small">${esc(x.sub || '')}</span>${labLink}${lessonLink}${toolLink}${qLink}</div></div>`;
 }
 
 export function renderWeek(s, w, current = false) {

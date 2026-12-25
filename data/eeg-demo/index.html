@@ -53,7 +53,7 @@
  <ul>
   <li><strong>Raw.</strong> Each channel drifts slowly (sweat, electrodes settling into the gel). Cz is nearly flat: it shows only what differs between Cz and the recording reference, so it probably sits close to that reference. It is also joined by gel to its neighbor CPz, so the two carry almost no signal of their own (see <a href="../eeg-denoising/">Denoising the EEG demo</a>, Step 2).</li>
   <li><strong>High-pass 0.5 Hz.</strong> The drift is gone; the brain rhythms (1–45 Hz) are untouched. Fp1, just above the eye, still shows large slow blinks, and T7 is noisy: in this recording 76% of its 2-s windows swing more than 150 µV.</li>
-  <li><strong>Average reference.</strong> Each channel minus the mean of the 27 channels kept. Whatever all channels share, including activity at the reference electrode, cancels, so Cz now shows its own signal. A noisy channel left in would leak into every channel through that mean, which is why Fp1, Fp2, T7 and the mastoids M1 and M2 are removed <em>before</em> re-referencing.</li>
+  <li><strong>Average reference.</strong> Each channel minus the mean of the 27 channels kept. Whatever all channels share, including activity at the reference electrode, cancels, so Cz now shows its own signal. A noisy channel left in would leak into every channel through that mean, which is why Fp1, Fp2, T7 and the mastoids M1 and M2 are removed <em>before</em> re-referencing. <a href="../../data/human-neurophysiology/?m=reference">See what a reference adds</a> to a real recording.</li>
  </ul>
 </div>
 

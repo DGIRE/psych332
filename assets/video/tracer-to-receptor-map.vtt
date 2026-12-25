@@ -1,0 +1,323 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:05.888
+The receptor maps on our website began with
+people lying still in a brain scanner.
+
+2
+00:00:05.928 --> 00:00:08.516
+Let's follow the data from the scanner to
+the map,
+
+3
+00:00:08.536 --> 00:00:10.610
+and work out one number ourselves.
+
+4
+00:00:11.483 --> 00:00:17.455
+Our example is one of the brain's serotonin
+receptors, called the 5-HT4 receptor.
+
+5
+00:00:17.495 --> 00:00:21.880
+Its map comes from fifty-nine healthy
+adults, scanned in Copenhagen.
+
+6
+00:00:21.920 --> 00:00:25.472
+The scans you will see here are from one
+volunteer, a woman of
+
+7
+00:00:25.492 --> 00:00:28.556
+twenty-one, whose data are in the public
+domain.
+
+8
+00:00:28.596 --> 00:00:31.678
+She was scanned at the same center, with the
+same method.
+
+9
+00:00:32.583 --> 00:00:37.646
+It starts with a tracer. This is a molecule
+that sticks to one kind of receptor.
+
+10
+00:00:37.686 --> 00:00:39.921
+One of its atoms is radioactive:
+
+11
+00:00:39.961 --> 00:00:41.078
+carbon eleven.
+
+12
+00:00:41.098 --> 00:00:45.845
+Half of it is gone every twenty minutes, so
+it must be made just before the scan.
+
+13
+00:00:45.885 --> 00:00:50.976
+And the dose is tiny. Our volunteer received
+less than one millionth of a gram.
+
+14
+00:00:52.250 --> 00:00:56.701
+The tracer is injected into a vein, and the
+blood carries it to the brain.
+
+15
+00:00:56.741 --> 00:00:59.649
+Where there are many receptors, a lot of it
+sticks.
+
+16
+00:00:59.689 --> 00:01:02.147
+Where there are few, it washes out again.
+
+17
+00:01:03.050 --> 00:01:04.971
+But how can we see it from outside?
+
+18
+00:01:05.011 --> 00:01:08.916
+When a carbon eleven atom decays, it sends
+out a positron.
+
+19
+00:01:08.956 --> 00:01:11.982
+This is the antimatter twin of an electron.
+
+20
+00:01:12.022 --> 00:01:16.306
+After about a millimeter, it meets an
+electron, and both disappear.
+
+21
+00:01:16.346 --> 00:01:20.195
+In their place, two gamma rays fly off in
+opposite directions.
+
+22
+00:01:21.883 --> 00:01:23.587
+Detectors surround the head.
+
+23
+00:01:23.627 --> 00:01:26.755
+When two of them flash at almost the same
+moment, the decay
+
+24
+00:01:26.775 --> 00:01:29.583
+happened somewhere along the line between
+them.
+
+25
+00:01:29.623 --> 00:01:31.557
+One line tells us very little.
+
+26
+00:01:31.597 --> 00:01:34.565
+But the scanner records many millions of
+lines, and a
+
+27
+00:01:34.585 --> 00:01:36.857
+computer turns them into a picture.
+
+28
+00:01:38.350 --> 00:01:42.597
+The scan takes two hours. It is divided into
+thirty-eight pictures:
+
+29
+00:01:42.637 --> 00:01:45.692
+short ones at the start, and longer ones at
+the end.
+
+30
+00:01:45.732 --> 00:01:50.511
+This is our volunteer. At first, the tracer
+goes wherever the blood goes.
+
+31
+00:01:50.551 --> 00:01:53.553
+Later, it stays mostly where the receptors
+are.
+
+32
+00:01:55.050 --> 00:01:59.407
+Now, our worked example. How many of these
+receptors are in the caudate?
+
+33
+00:01:59.447 --> 00:02:01.719
+Here is the caudate, deep in the brain.
+
+34
+00:02:01.759 --> 00:02:05.567
+In every picture, take the average inside
+it, and you get a curve.
+
+35
+00:02:05.607 --> 00:02:10.052
+Then do the same for the cerebellum, which
+has almost none of these receptors.
+
+36
+00:02:10.092 --> 00:02:11.622
+This is our reference.
+
+37
+00:02:11.662 --> 00:02:15.368
+It shows what the tracer does when it has
+nothing to stick to.
+
+38
+00:02:16.650 --> 00:02:19.872
+The gap between the two curves comes from
+the receptors.
+
+39
+00:02:19.912 --> 00:02:23.138
+Fit a mathematical model to both curves, and
+you get one
+
+40
+00:02:23.158 --> 00:02:25.603
+number, called the binding potential.
+
+41
+00:02:25.643 --> 00:02:27.622
+Zero means that nothing sticks.
+
+42
+00:02:27.662 --> 00:02:30.716
+In our volunteer's caudate, it is two point
+six.
+
+43
+00:02:30.756 --> 00:02:34.096
+In other words, for every one part of the
+tracer that is
+
+44
+00:02:34.116 --> 00:02:36.936
+not on receptors, two point six parts are.
+
+45
+00:02:38.817 --> 00:02:43.147
+The study did this for all fifty-nine
+people, at every point in the brain.
+
+46
+00:02:43.187 --> 00:02:45.835
+Then it lined up the brains, and averaged
+them.
+
+47
+00:02:47.117 --> 00:02:49.677
+One more step turns binding into an amount.
+
+48
+00:02:49.717 --> 00:02:54.957
+In donated brains, other scientists had
+already measured these receptors directly.
+
+49
+00:02:54.997 --> 00:02:58.902
+Areas with more receptors also have a higher
+binding potential,
+
+50
+00:02:58.922 --> 00:03:02.150
+so a straight line converts one into the
+other.
+
+51
+00:03:02.190 --> 00:03:05.666
+The result is a density, in picomoles per
+milliliter.
+
+52
+00:03:06.950 --> 00:03:11.962
+Now, back to the caudate. We laid our own
+region map over that average brain.
+
+53
+00:03:12.002 --> 00:03:16.753
+Then we took the average of all the values
+inside the caudate, left and right.
+
+54
+00:03:16.793 --> 00:03:20.290
+The answer is four point three four
+picomoles per milliliter.
+
+55
+00:03:20.330 --> 00:03:22.471
+That is the number on our website.
+
+56
+00:03:24.350 --> 00:03:27.632
+Do the same for all sixty-two regions, and
+sort them.
+
+57
+00:03:27.672 --> 00:03:30.828
+The putamen is first. Our caudate is third.
+
+58
+00:03:30.868 --> 00:03:35.630
+The cerebellum is at the bottom, as we would
+expect, because it was the reference.
+
+59
+00:03:35.670 --> 00:03:40.431
+Now give each value a color: white for the
+lowest, and dark red for the highest.
+
+60
+00:03:42.317 --> 00:03:45.296
+Paint each region with its color, and you
+have the map.
+
+61
+00:03:45.336 --> 00:03:47.933
+This is exactly what you see on our website.
+
+62
+00:03:53.617 --> 00:03:56.272
+When you read these maps, remember four
+things.
+
+63
+00:03:56.312 --> 00:04:01.423
+Compare regions within one map, not between
+maps, because the units can differ.
+
+64
+00:04:01.463 --> 00:04:06.369
+The cerebellum is low partly because the
+method uses it as the zero point.
+
+65
+00:04:06.409 --> 00:04:11.149
+PET blurs fine detail, so small regions pick
+up signal from their neighbors.
+
+66
+00:04:11.189 --> 00:04:14.717
+And the map shows where the receptors are,
+not what they are doing.
+
+67
+00:04:14.757 --> 00:04:18.682
+But behind every color, there are real
+people, who lay still for two
+
+68
+00:04:18.702 --> 00:04:22.184
+hours, so that we could see the chemistry of
+a living brain.

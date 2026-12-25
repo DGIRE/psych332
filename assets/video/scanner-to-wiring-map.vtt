@@ -1,0 +1,315 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:06.318
+Every wiring map on our website began with
+people lying still in an MRI scanner.
+
+2
+00:00:06.358 --> 00:00:08.946
+Let's follow the data from the scanner to
+the map,
+
+3
+00:00:08.966 --> 00:00:11.039
+and work out one number ourselves.
+
+4
+00:00:11.917 --> 00:00:14.812
+The numbers come from the Human Connectome
+Project:
+
+5
+00:00:14.852 --> 00:00:19.268
+two hundred and seven healthy adults, aged
+twenty-two to thirty-six.
+
+6
+00:00:19.308 --> 00:00:22.996
+The scans you will see here are from another
+volunteer, a woman of
+
+7
+00:00:23.016 --> 00:00:26.069
+forty-eight, whose data are in the public
+domain.
+
+8
+00:00:26.109 --> 00:00:29.949
+We ran her scan through the same software,
+so you can see each step.
+
+9
+00:00:30.850 --> 00:00:32.997
+The scanner tracks how water moves.
+
+10
+00:00:33.037 --> 00:00:37.544
+In open fluid, water molecules wander
+equally in every direction.
+
+11
+00:00:37.584 --> 00:00:41.983
+Inside a bundle of nerve fibers, they move
+easily along the fibers.
+
+12
+00:00:42.023 --> 00:00:44.827
+Across the fibers, membranes get in the way.
+
+13
+00:00:46.117 --> 00:00:50.015
+To see this, the scanner takes the same
+picture again and again, each
+
+14
+00:00:50.035 --> 00:00:53.288
+time sensitive to movement in a different
+direction.
+
+15
+00:00:53.328 --> 00:00:57.140
+Where water moves along that direction, the
+picture gets darker.
+
+16
+00:00:57.180 --> 00:01:00.687
+Our volunteer's scan has ninety-six of these
+pictures.
+
+17
+00:01:01.583 --> 00:01:05.610
+Now look at one small cube of brain, two and
+a half millimeters wide.
+
+18
+00:01:05.650 --> 00:01:08.678
+Compare its brightness across all the
+directions, and you
+
+19
+00:01:08.698 --> 00:01:11.030
+can work out which way the fibers run.
+
+20
+00:01:11.070 --> 00:01:14.403
+Do this for every cube, and you get a map of
+directions:
+
+21
+00:01:14.443 --> 00:01:18.694
+red for left to right, green for front to
+back, and blue for up and down.
+
+22
+00:01:19.983 --> 00:01:22.842
+Next, the computer draws lines through that
+map.
+
+23
+00:01:22.882 --> 00:01:26.105
+It takes one small step at a time, always
+following the
+
+24
+00:01:26.125 --> 00:01:29.137
+local direction, until it reaches gray
+matter.
+
+25
+00:01:29.177 --> 00:01:32.721
+Each line is called a streamline. It is not
+a nerve fiber.
+
+26
+00:01:32.761 --> 00:01:35.376
+It is an estimate of the path that fibers
+take.
+
+27
+00:01:35.416 --> 00:01:39.182
+Here are some of the one million lines we
+drew for our volunteer.
+
+28
+00:01:39.222 --> 00:01:42.655
+The original study drew forty million for
+each person.
+
+29
+00:01:43.950 --> 00:01:46.859
+Then the brain is divided into eighty-two
+areas:
+
+30
+00:01:46.899 --> 00:01:50.259
+sixty-eight in the cortex, and fourteen deep
+inside.
+
+31
+00:01:50.299 --> 00:01:53.589
+For every pair of areas, count the lines
+that join them.
+
+32
+00:01:53.629 --> 00:01:56.886
+The count is weighted, so that it fits the
+measured signal.
+
+33
+00:01:56.926 --> 00:01:59.418
+The result is a table of connections.
+
+34
+00:02:00.317 --> 00:02:03.103
+The study made one table for each of the two
+hundred
+
+35
+00:02:03.123 --> 00:02:05.366
+and seven people, and combined them.
+
+36
+00:02:05.406 --> 00:02:08.124
+A connection stays only if enough people
+have it.
+
+37
+00:02:08.164 --> 00:02:13.079
+If not, it becomes zero. Finally, they took
+the logarithm, because some counts are
+
+38
+00:02:13.099 --> 00:02:15.494
+thousands of times larger than others.
+
+39
+00:02:15.534 --> 00:02:17.989
+This is that table, as it was published.
+
+40
+00:02:18.883 --> 00:02:20.649
+Now, our worked example.
+
+41
+00:02:20.689 --> 00:02:24.824
+How strongly is the caudate connected to the
+inferior frontal gyrus?
+
+42
+00:02:24.864 --> 00:02:28.700
+Here is the caudate. Here is the inferior
+frontal gyrus.
+
+43
+00:02:28.740 --> 00:02:31.996
+And here are the lines that join them in our
+volunteer.
+
+44
+00:02:33.883 --> 00:02:36.968
+In the published table, the inferior frontal
+gyrus has
+
+45
+00:02:36.988 --> 00:02:39.702
+three parts, on the left and on the right.
+
+46
+00:02:39.742 --> 00:02:42.917
+So we have six numbers. Three from the left
+side.
+
+47
+00:02:42.957 --> 00:02:44.449
+And three from the right.
+
+48
+00:02:44.489 --> 00:02:48.828
+Add them up, divide by six, and the answer
+is nine point five eight.
+
+49
+00:02:48.868 --> 00:02:51.008
+That is the number on our website.
+
+50
+00:02:52.483 --> 00:02:56.695
+Do the same for every pair, and you get the
+table behind our website:
+
+51
+00:02:56.735 --> 00:02:59.846
+forty-three regions, and nine hundred and
+three pairs.
+
+52
+00:03:00.750 --> 00:03:02.905
+To make a map, choose one region.
+
+53
+00:03:02.945 --> 00:03:06.919
+This is the row for the caudate, sorted from
+strongest to weakest.
+
+54
+00:03:06.959 --> 00:03:11.149
+The thalamus is first. Our inferior frontal
+gyrus is seventh.
+
+55
+00:03:11.189 --> 00:03:15.912
+Now give each value a color: white for zero,
+and dark red for the strongest.
+
+56
+00:03:17.617 --> 00:03:20.595
+Paint each region with its color, and you
+have the map.
+
+57
+00:03:20.635 --> 00:03:23.425
+The caudate itself is violet, because a
+region's
+
+58
+00:03:23.445 --> 00:03:26.029
+connection with itself is not measured.
+
+59
+00:03:26.069 --> 00:03:30.533
+Gray regions have no data. This is exactly
+what you see on our website.
+
+60
+00:03:33.617 --> 00:03:36.247
+When you read these maps, remember four
+things.
+
+61
+00:03:36.287 --> 00:03:38.730
+The lines are estimates, not fibers.
+
+62
+00:03:38.770 --> 00:03:41.343
+They cannot tell us which way signals
+travel.
+
+63
+00:03:41.383 --> 00:03:46.031
+Zero means that no reliable connection was
+found, not that there is none.
+
+64
+00:03:46.071 --> 00:03:50.700
+And our maps leave out connections between
+the left and right sides of the brain.
+
+65
+00:03:50.740 --> 00:03:53.710
+But behind every color, there are real
+people, and
+
+66
+00:03:53.730 --> 00:03:55.943
+real water, moving along real fibers.

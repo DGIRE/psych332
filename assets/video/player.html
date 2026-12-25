@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Video · PSYCH 332</title>
+  <meta name="description" content="Course video with captions, for embedding in Canvas.">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+    video { display: block; width: 100%; height: 100%; }
+    p { margin: 0; padding: 24px; }
+    a { color: #9cd0ff; }
+  </style>
+</head>
+<body>
+<!-- Embedded in Canvas with ?v=<name>. Served from this site so that the captions load:
+     browsers block caption files that come from another site. No site menu, because it fills an iframe. -->
+<noscript><p>This player needs JavaScript. Watch the video on the <a href="../../data/">course website</a>.</p></noscript>
+<script>
+  const VIDEOS = {
+    'tissue-to-brain-map': 'From tissue to brain map: how the Allen Human Brain Atlas became our gene maps',
+    'scanner-to-wiring-map': 'From scanner to wiring map: where the DTI maps on our website come from',
+    'tracer-to-receptor-map': 'From tracer to receptor map: where the PET maps on our website come from',
+    'resting-brain-to-connectivity-map': 'From resting brain to connectivity map: where the resting-state maps on our website come from',
+  };
+  const name = new URLSearchParams(location.search).get('v');
+  if (Object.hasOwn(VIDEOS, name || '')) {
+    const v = document.createElement('video');
+    Object.assign(v, { controls: true, playsInline: true, preload: 'none', poster: `${name}.jpg` });
+    v.setAttribute('aria-label', VIDEOS[name]);
+    const s = document.createElement('source'); s.src = `${name}.mp4`; s.type = 'video/mp4';
+    const t = document.createElement('track'); Object.assign(t, { kind: 'captions', src: `${name}.vtt`, srclang: 'en', label: 'English' });
+    v.append(s, t); document.body.append(v); document.title = `${VIDEOS[name]} · PSYCH 332`;
+  } else {
+    document.body.insertAdjacentHTML('beforeend', '<p>Video not found. See the <a href="../../data/" target="_top">data pages on the course website</a>.</p>');
+  }
+</script>
+</body>
+</html>

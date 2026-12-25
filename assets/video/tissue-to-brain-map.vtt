@@ -1,0 +1,236 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:06.105
+Every gene map on our website began as a
+small piece of frozen human brain.
+
+2
+00:00:06.145 --> 00:00:08.999
+Let's follow one piece, from the lab to the
+map.
+
+3
+00:00:09.883 --> 00:00:13.170
+The Allen Human Brain Atlas comes from six
+donors:
+
+4
+00:00:13.210 --> 00:00:18.670
+five men and one woman, aged twenty-four to
+fifty-seven, with no known psychiatric
+
+5
+00:00:18.690 --> 00:00:20.594
+or neurological disease.
+
+6
+00:00:20.634 --> 00:00:22.458
+Their families gave consent.
+
+7
+00:00:22.498 --> 00:00:27.028
+Each brain was scanned with MRI before it
+was cut, so that every sample could be
+
+8
+00:00:27.048 --> 00:00:29.281
+traced back to where it came from.
+
+9
+00:00:30.183 --> 00:00:34.714
+The cerebrum was cut from front to back into
+slabs, half a centimeter to one
+
+10
+00:00:34.734 --> 00:00:40.154
+centimeter thick. The slabs were frozen, and
+stored at minus eighty degrees Celsius.
+
+11
+00:00:41.050 --> 00:00:43.805
+Each slab was divided into smaller blocks.
+
+12
+00:00:43.845 --> 00:00:49.052
+A cryostat, a slicing machine inside a
+freezer, shaved very thin sections from each
+
+13
+00:00:49.072 --> 00:00:51.555
+block: twenty-five micrometers.
+
+14
+00:00:51.595 --> 00:00:54.373
+Some sections were stained to show the cell
+bodies.
+
+15
+00:00:55.250 --> 00:00:59.362
+These are real stained sections from one
+slab, fitted back together.
+
+16
+00:00:59.402 --> 00:01:01.276
+And this is one of its blocks.
+
+17
+00:01:01.316 --> 00:01:04.935
+Anatomists used sections like this to
+outline each structure.
+
+18
+00:01:04.975 --> 00:01:09.666
+Here is the piece we will follow: the head
+of the caudate nucleus, on the left side.
+
+19
+00:01:11.050 --> 00:01:14.371
+Large structures like this one were cut out
+with a scalpel.
+
+20
+00:01:14.411 --> 00:01:19.253
+Others, outlined in green, were small or
+hard to see, so they were cut out under a
+
+21
+00:01:19.273 --> 00:01:20.996
+microscope with a laser.
+
+22
+00:01:21.883 --> 00:01:24.614
+From each piece, the lab extracted RNA:
+
+23
+00:01:24.654 --> 00:01:26.787
+copies of the genes that were in use.
+
+24
+00:01:26.827 --> 00:01:32.239
+In general, the more RNA a gene has in a
+sample, the more active that gene is there.
+
+25
+00:01:33.117 --> 00:01:38.373
+The RNA was labeled with a fluorescent dye
+and washed over a microarray, a glass
+
+26
+00:01:38.393 --> 00:01:41.134
+slide printed with tiny spots of DNA.
+
+27
+00:01:41.174 --> 00:01:45.507
+There are more than sixty thousand spots for
+each sample, and each one catches a
+
+28
+00:01:45.527 --> 00:01:49.476
+single message. The brighter the spot, the
+more RNA it caught.
+
+29
+00:01:49.516 --> 00:01:52.645
+These are the real values from our piece of
+caudate.
+
+30
+00:01:53.950 --> 00:01:58.453
+Repeat that across six brains, and you get
+three thousand, seven hundred and two
+
+31
+00:01:58.473 --> 00:02:02.354
+samples. Here is every one of them, at the
+place it was taken.
+
+32
+00:02:02.394 --> 00:02:04.848
+Two donors were sampled on both sides.
+
+33
+00:02:04.888 --> 00:02:07.802
+The other four were sampled on the left side
+only.
+
+34
+00:02:08.683 --> 00:02:13.260
+Now pick one gene: DRD2, the dopamine D2
+receptor.
+
+35
+00:02:13.300 --> 00:02:16.639
+This is its level in every sample, donor by
+donor.
+
+36
+00:02:16.679 --> 00:02:18.191
+And here is our piece.
+
+37
+00:02:19.483 --> 00:02:24.048
+Next, each sample is compared with others
+from the same donor and the same part of
+
+38
+00:02:24.068 --> 00:02:27.588
+the brain: cerebrum, brainstem, or
+cerebellum.
+
+39
+00:02:27.628 --> 00:02:32.123
+Zero is the average. Plus one is one
+standard deviation above it.
+
+40
+00:02:32.163 --> 00:02:36.092
+This is called a z-score, and our piece
+scores plus two point five.
+
+41
+00:02:37.783 --> 00:02:41.646
+Then we average the samples in each of our
+sixty-two regions.
+
+42
+00:02:41.686 --> 00:02:44.584
+First within each donor, then across donors.
+
+43
+00:02:44.624 --> 00:02:49.606
+For the caudate, that is ninety-one samples
+from six brains, and the answer is plus
+
+44
+00:02:49.626 --> 00:02:50.769
+two point six.
+
+45
+00:02:52.650 --> 00:02:57.168
+Give every region a color, red for above
+average and blue for below, and you have
+
+46
+00:02:57.188 --> 00:03:00.573
+the map. This is exactly what you see on our
+website.
+
+47
+00:03:03.650 --> 00:03:06.339
+When you read these maps, remember what they
+show.
+
+48
+00:03:06.379 --> 00:03:09.614
+RNA, not protein. Six adult brains.
+
+49
+00:03:09.654 --> 00:03:14.041
+And one gene at a time: a value compares
+regions, not genes.
+
+50
+00:03:14.081 --> 00:03:18.104
+But behind every color, there are real
+pieces of brain, like this one.

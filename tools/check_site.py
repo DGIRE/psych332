@@ -15,6 +15,7 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'.git', 'node_modules', 'release', 'tools', 'tests', '.github', 'LICENSES', '_site'}
+EMBEDS = {'assets/video/player.html'}  # shown inside Canvas, so without the site menu
 BANNED = ['analytics.js', 'fonts.googleapis.com', 'cdn.tailwindcss.com', 'react.development.js', 'babel.min.js', 'script.google.com']
 
 class Page(HTMLParser):
@@ -44,7 +45,7 @@ for dirpath, dirs, files in os.walk(ROOT):
         if not p.lang: problems.append(f'{rel}: missing <html lang>')
         if not p.title: problems.append(f'{rel}: missing <title>')
         if not p.desc: problems.append(f'{rel}: missing meta description')
-        if 'assets/js/site.js' not in text: problems.append(f'{rel}: missing the site shell (assets/js/site.js)')
+        if rel not in EMBEDS and 'assets/js/site.js' not in text: problems.append(f'{rel}: missing the site shell (assets/js/site.js)')
         if p.imgs_no_alt: problems.append(f'{rel}: {p.imgs_no_alt} <img> without alt')
         if 'class="lede"' in text and p.h1 != 1: problems.append(f'{rel}: {p.h1} <h1> elements (expected 1)')
         for link in p.links:
