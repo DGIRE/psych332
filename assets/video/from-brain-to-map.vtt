@@ -1,0 +1,491 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:02.817
+This is a real human brain.
+
+2
+00:00:02.857 --> 00:00:07.361
+It belongs to a thirty-year-old woman, who
+took part in a research study.
+
+3
+00:00:07.401 --> 00:00:09.529
+We built it from her MRI scan.
+
+4
+00:00:09.569 --> 00:00:12.599
+And this is how we draw a brain on our
+website.
+
+5
+00:00:12.639 --> 00:00:16.187
+The two do not look the same. So what
+happened on the way?
+
+6
+00:00:16.227 --> 00:00:19.883
+What was changed, what is distorted, and
+what can we still trust?
+
+7
+00:00:21.783 --> 00:00:24.210
+A brain scan is made of small cubes.
+
+8
+00:00:24.250 --> 00:00:27.397
+In a standard brain, there are almost two
+million of them.
+
+9
+00:00:27.437 --> 00:00:29.775
+That is too many to name or to compare.
+
+10
+00:00:29.816 --> 00:00:31.755
+So we group them into regions.
+
+11
+00:00:31.795 --> 00:00:34.811
+Such a map of regions is called a
+parcellation.
+
+12
+00:00:34.851 --> 00:00:37.154
+But the brain has no printed borders.
+
+13
+00:00:37.194 --> 00:00:39.493
+People have to decide where to draw them.
+
+14
+00:00:40.983 --> 00:00:43.040
+There are several good ways to do it.
+
+15
+00:00:43.080 --> 00:00:47.483
+You can follow the folds. This map has
+thirty-four regions on each side.
+
+16
+00:00:47.523 --> 00:00:52.121
+You can look at the cells. In nineteen oh
+nine, Korbinian Brodmann used a
+
+17
+00:00:52.141 --> 00:00:55.082
+microscope, and found forty-three areas.
+
+18
+00:00:55.122 --> 00:00:57.656
+You can ask which places are active
+together.
+
+19
+00:00:57.696 --> 00:01:00.295
+This map has two hundred regions on each
+side.
+
+20
+00:01:00.335 --> 00:01:02.768
+Or you can combine many kinds of scans.
+
+21
+00:01:02.808 --> 00:01:04.915
+This one has one hundred and eighty.
+
+22
+00:01:07.017 --> 00:01:10.831
+It is the same brain every time, but the
+borders are different.
+
+23
+00:01:10.871 --> 00:01:14.909
+Which one is right? Researchers compared
+many of these methods.
+
+24
+00:01:14.949 --> 00:01:17.903
+No single one was the best for every task.
+
+25
+00:01:17.943 --> 00:01:20.051
+So the choice depends on your question.
+
+26
+00:01:21.950 --> 00:01:25.913
+Our website uses the regions of the Allen
+Human Brain Atlas.
+
+27
+00:01:25.953 --> 00:01:29.070
+Why did the Allen Institute divide the brain
+this way?
+
+28
+00:01:29.110 --> 00:01:31.246
+They explain it in their own report.
+
+29
+00:01:31.286 --> 00:01:34.073
+Their main goal was to guide the cutting, so
+that each
+
+30
+00:01:34.093 --> 00:01:36.420
+small sample came from the right place.
+
+31
+00:01:36.460 --> 00:01:39.694
+No single map was the standard for the whole
+brain.
+
+32
+00:01:39.734 --> 00:01:43.098
+So they took a leading source for each part,
+and put them together.
+
+33
+00:01:43.138 --> 00:01:46.310
+For the folds of the cortex, they used the
+names from
+
+34
+00:01:46.330 --> 00:01:49.341
+Gray's Anatomy, because doctors rely on
+them.
+
+35
+00:01:49.381 --> 00:01:53.463
+And they sampled folds that they could find
+again in different brains.
+
+36
+00:01:53.503 --> 00:01:56.454
+Sometimes they changed a border to fit their
+work.
+
+37
+00:01:56.494 --> 00:02:00.645
+They split the side of the occipital lobe
+into an upper and a lower part.
+
+38
+00:02:00.685 --> 00:02:03.223
+Each part then gave them several samples.
+
+39
+00:02:05.317 --> 00:02:09.911
+Why does this fit our course? First, our
+gene maps are made from these samples.
+
+40
+00:02:09.951 --> 00:02:14.002
+Each sample already has its region name, so
+we do not have to guess.
+
+41
+00:02:14.042 --> 00:02:17.173
+Second, most of the other maps stop at the
+cortex.
+
+42
+00:02:17.213 --> 00:02:21.520
+This one also covers the deep parts, the
+brainstem and the cerebellum.
+
+43
+00:02:21.560 --> 00:02:24.446
+And third, you can find these names in a
+textbook.
+
+44
+00:02:24.486 --> 00:02:29.100
+We joined more than one hundred of the atlas
+structures into sixty regions.
+
+45
+00:02:29.140 --> 00:02:32.989
+But there is a price. A fold is not the same
+as a function.
+
+46
+00:02:33.029 --> 00:02:35.263
+One region can do several jobs.
+
+47
+00:02:37.350 --> 00:02:39.592
+Now, how does a brain become flat?
+
+48
+00:02:39.632 --> 00:02:44.013
+A computer can do it. It blows up the folded
+surface like a balloon, and
+
+49
+00:02:44.033 --> 00:02:46.209
+then it can be cut and spread out.
+
+50
+00:02:46.249 --> 00:02:49.410
+But some places get stretched, and others
+get squeezed.
+
+51
+00:02:49.450 --> 00:02:52.532
+Our map was not made this way. It is a
+drawing.
+
+52
+00:02:52.572 --> 00:02:56.664
+The Allen Institute drew it, and used it to
+show its own results.
+
+53
+00:02:56.704 --> 00:03:00.955
+The Institute says that its drawings are
+based on its reference atlases.
+
+54
+00:03:00.995 --> 00:03:03.498
+But we found no details about the steps.
+
+55
+00:03:03.538 --> 00:03:05.916
+So we compared it with the brain in three D.
+
+56
+00:03:08.017 --> 00:03:11.103
+The drawing shows half of the brain, in four
+pictures.
+
+57
+00:03:11.143 --> 00:03:13.461
+First, the left side from the outside.
+
+58
+00:03:13.501 --> 00:03:16.500
+Then we turn it, and look at the same half
+from the middle.
+
+59
+00:03:16.540 --> 00:03:19.458
+The third picture is a cut through the deep
+parts.
+
+60
+00:03:19.498 --> 00:03:22.238
+And the last one shows the thalamus, the
+brainstem
+
+61
+00:03:22.258 --> 00:03:24.380
+and the cerebellum from the side.
+
+62
+00:03:26.483 --> 00:03:29.176
+Change number one: the folds are gone.
+
+63
+00:03:29.216 --> 00:03:32.337
+In this real brain, only about one third of
+the cortex
+
+64
+00:03:32.357 --> 00:03:34.983
+can be seen from the side or the middle.
+
+65
+00:03:35.023 --> 00:03:36.970
+The rest is hidden in the folds.
+
+66
+00:03:37.010 --> 00:03:40.068
+In the drawing, every region is one smooth
+patch.
+
+67
+00:03:40.108 --> 00:03:44.424
+The places are still good. In the side view,
+a typical region is about six
+
+68
+00:03:44.444 --> 00:03:47.056
+millimeters away from where it should be.
+
+69
+00:03:49.750 --> 00:03:53.112
+Change number two: hidden parts were pulled
+into view.
+
+70
+00:03:53.152 --> 00:03:55.413
+Let's follow one region, the insula.
+
+71
+00:03:55.453 --> 00:03:57.607
+From the side, you can hardly see it.
+
+72
+00:03:57.647 --> 00:04:00.853
+It lies deep inside, covered by other folds.
+
+73
+00:04:00.893 --> 00:04:03.199
+Open these folds, and there it is.
+
+74
+00:04:03.239 --> 00:04:05.399
+In the drawing, they are always open.
+
+75
+00:04:05.439 --> 00:04:08.675
+The insula fills almost seven percent of the
+side view.
+
+76
+00:04:08.715 --> 00:04:11.941
+In the real side view, it is less than one
+percent.
+
+77
+00:04:11.981 --> 00:04:15.085
+And it is drawn a second time, in the third
+picture.
+
+78
+00:04:15.125 --> 00:04:19.580
+So one region can have two places on the
+map, but it has only one value.
+
+79
+00:04:22.083 --> 00:04:25.434
+Change number three: the deep parts were put
+together.
+
+80
+00:04:25.474 --> 00:04:28.303
+The third picture looks like one cut through
+the brain.
+
+81
+00:04:28.343 --> 00:04:32.101
+But it is not. The nucleus accumbens lies in
+the front.
+
+82
+00:04:32.141 --> 00:04:35.410
+The hippocampus starts thirteen millimeters
+farther back.
+
+83
+00:04:35.450 --> 00:04:38.326
+No straight cut from side to side can show
+both.
+
+84
+00:04:38.366 --> 00:04:40.571
+The drawing puts them into one picture.
+
+85
+00:04:43.250 --> 00:04:45.699
+Change number four: the sizes.
+
+86
+00:04:45.719 --> 00:04:50.465
+The middle frontal gyrus is about twenty-
+four times bigger than the hypothalamus.
+
+87
+00:04:50.505 --> 00:04:53.589
+On the map, it is only one point six times
+bigger.
+
+88
+00:04:53.629 --> 00:04:55.893
+Small, deep parts were drawn large.
+
+89
+00:04:55.933 --> 00:04:57.870
+This helps us to see their color.
+
+90
+00:04:57.910 --> 00:05:00.255
+But a big patch does not mean a big region.
+
+91
+00:05:00.295 --> 00:05:02.362
+Neighbors can be separated, too.
+
+92
+00:05:02.402 --> 00:05:05.324
+The precuneus and the superior parietal
+lobule touch
+
+93
+00:05:05.344 --> 00:05:07.624
+each other at the top of the brain.
+
+94
+00:05:07.664 --> 00:05:10.153
+On the map, they are in two different
+pictures.
+
+95
+00:05:12.450 --> 00:05:15.877
+So what do we see on the map? One color for
+each region.
+
+96
+00:05:15.917 --> 00:05:19.309
+It stands for one number, the average of the
+whole region.
+
+97
+00:05:19.349 --> 00:05:21.810
+Differences inside a region are lost.
+
+98
+00:05:21.850 --> 00:05:24.999
+Here is the gene for the dopamine D2
+receptor.
+
+99
+00:05:25.039 --> 00:05:27.495
+The putamen and the caudate are the highest.
+
+100
+00:05:27.535 --> 00:05:30.529
+On a real brain, they would be hidden deep
+inside.
+
+101
+00:05:30.569 --> 00:05:32.698
+On the map, you find them right away.
+
+102
+00:05:32.738 --> 00:05:35.558
+And gray means: we have no data here.
+
+103
+00:05:37.850 --> 00:05:41.985
+Use the flat map to see all the regions at
+once, and to compare them.
+
+104
+00:05:42.025 --> 00:05:45.329
+Use the three-D brain viewer to see where a
+region really
+
+105
+00:05:45.349 --> 00:05:48.215
+is, how big it is, and what lies next to it.
+
+106
+00:05:48.255 --> 00:05:50.321
+A map is never the brain itself.
+
+107
+00:05:50.361 --> 00:05:52.920
+But if you know what was changed, you can
+read it well.

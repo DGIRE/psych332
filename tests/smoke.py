@@ -76,6 +76,11 @@ def main():
                     page.wait_for_selector(READY[path], timeout=30000, state='attached')
                 except Exception as e:
                     errors.append(f'not ready: {READY[path]} ({e.__class__.__name__})')
+            if path == 'data/explorer/' and not errors:
+                # Only real genes count as reference genes, and regions without fMRI data are left out, not set to zero.
+                n = page.evaluate('[anchorGenes.length, metadata.anchor_genes.length, fmriData.length, noFmriRegions.length]')
+                if n[0] != n[1] or n[2:] != [53, 7]:
+                    errors.append(f'Data Explorer: {n[0]} reference genes ({n[1]} listed), {n[2]} regions with and {n[3]} without fMRI data')
             page.wait_for_timeout(1500)
             if args.shots:
                 os.makedirs(args.shots, exist_ok=True)

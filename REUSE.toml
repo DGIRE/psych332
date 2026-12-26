@@ -51,6 +51,30 @@ SPDX-FileCopyrightText = "2026 DGIRE; function maps: Neurosynth (Yarkoni et al.,
 SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-MNI-ICBM152"
 
 [[annotations]]
+path = ["assets/video/pca-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; receptor maps: Hansen et al. (2022) and the original PET studies; topic maps: Neurosynth (Yarkoni et al., 2011); gene and wiring plots: Allen Institute; Human Connectome Project via the ENIGMA Toolbox; brain drawing: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-MNI-ICBM152 AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["assets/video/umap-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; topic maps: Neurosynth (Yarkoni et al., 2011); gene plots: Allen Institute; brain drawing: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
+path = ["assets/video/clustering-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; receptor maps: Hansen et al. (2022) and the original PET studies; topic maps: Neurosynth (Yarkoni et al., 2011); wiring and resting-state plots: Human Connectome Project via the ENIGMA Toolbox; brain drawing: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-MNI-ICBM152 AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["assets/video/from-brain-to-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing, region atlas and gene values: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
 path = ["assets/video/many-scans-to-standard-brain.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE; MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; scans: OpenNeuro ds002785 and ds001226 (CC0); other sources are credited at the end of the video"

@@ -20,6 +20,7 @@
 <script>
   const VIDEOS = {
     'one-brain-many-maps': 'One brain, many maps: an overview of the data sets on our website',
+    'from-brain-to-map': 'From brain to map: what the flat brain map changes, and what it keeps',
     'tissue-to-brain-map': 'From tissue to brain map: how the Allen Human Brain Atlas became our gene maps',
     'scanner-to-wiring-map': 'From scanner to wiring map: where the DTI maps on our website come from',
     'tracer-to-receptor-map': 'From tracer to receptor map: where the PET maps on our website come from',
@@ -29,6 +30,9 @@
     'scans-to-thickness-maps': 'From brain scans to thickness maps: where the cortical thickness maps on our website come from',
     'same-brain-same-moment': 'Same brain, same moment: how the recordings on the Human Neurophysiology page were made',
     'electrode-to-rhythm-map': 'From electrode to rhythm map: where the rhythm maps on our website come from',
+    'pca-explained': 'PCA explained: find the main patterns in many brain maps',
+    'umap-explained': 'UMAP explained: a map of neighbors',
+    'clustering-explained': 'Hierarchical clustering explained: distances, trees and clustergrams',
   };
   const name = new URLSearchParams(location.search).get('v');
   if (Object.hasOwn(VIDEOS, name || '')) {

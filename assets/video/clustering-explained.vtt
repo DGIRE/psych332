@@ -1,0 +1,474 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:02.811
+This is a real human brain.
+
+2
+00:00:02.851 --> 00:00:07.205
+Here is the fMRI map for music, and here is
+the map for speech.
+
+3
+00:00:07.245 --> 00:00:09.602
+Our website has fifty of these topics.
+
+4
+00:00:09.642 --> 00:00:11.449
+Which ones belong together?
+
+5
+00:00:11.489 --> 00:00:16.307
+Hierarchical clustering gives an answer that
+you can read like a family tree.
+
+6
+00:00:18.183 --> 00:00:19.992
+First, we need a distance.
+
+7
+00:00:20.032 --> 00:00:24.168
+Each topic is a profile, with one value for
+every brain region.
+
+8
+00:00:24.208 --> 00:00:28.102
+Here are music and speech. Their profiles
+are very similar.
+
+9
+00:00:28.142 --> 00:00:31.447
+Here are music and anxiety. They are very
+different.
+
+10
+00:00:31.487 --> 00:00:34.143
+The website offers four ways to measure
+this.
+
+11
+00:00:34.183 --> 00:00:37.787
+Euclidean distance is the straight line
+between two points.
+
+12
+00:00:37.827 --> 00:00:41.360
+Manhattan distance adds up all the single
+differences.
+
+13
+00:00:41.400 --> 00:00:44.996
+Correlation only asks if two profiles have
+the same shape.
+
+14
+00:00:45.036 --> 00:00:50.012
+And cosine compares the direction of two
+profiles, but keeps their average level.
+
+15
+00:00:51.717 --> 00:00:55.914
+The recipe is simple. Find the two closest
+items, and join them.
+
+16
+00:00:55.954 --> 00:01:00.078
+In these nine topics, the closest are
+anxiety and conditioning.
+
+17
+00:01:00.118 --> 00:01:04.126
+Next come sound and speech. Then music joins
+sound and speech.
+
+18
+00:01:04.166 --> 00:01:08.704
+So a single item can join a group, and later
+two groups can join each other.
+
+19
+00:01:08.744 --> 00:01:11.522
+We go on until everything hangs together.
+
+20
+00:01:11.562 --> 00:01:15.560
+Each time, we draw a bridge. The height of
+the bridge is the distance.
+
+21
+00:01:17.650 --> 00:01:19.880
+This picture is called a dendrogram.
+
+22
+00:01:19.920 --> 00:01:23.782
+How do you read it? Think of a mobile that
+hangs from the ceiling.
+
+23
+00:01:23.822 --> 00:01:25.438
+Every branch can turn.
+
+24
+00:01:25.478 --> 00:01:29.563
+So two topics can hang side by side, and
+still be very different.
+
+25
+00:01:29.603 --> 00:01:31.744
+The order at the bottom can fool you.
+
+26
+00:01:31.784 --> 00:01:34.521
+What counts is the height where two branches
+meet.
+
+27
+00:01:34.561 --> 00:01:36.892
+Music and speech meet at a low bridge.
+
+28
+00:01:36.932 --> 00:01:41.097
+They are alike. Music and anxiety only meet
+at the very top.
+
+29
+00:01:42.983 --> 00:01:46.783
+This is the tree of all fifty topics in our
+Data Explorer.
+
+30
+00:01:46.823 --> 00:01:50.706
+Type two names, or click on them, and the
+path between them lights up.
+
+31
+00:01:50.746 --> 00:01:54.450
+Here are music and speech. And here are
+music and anxiety.
+
+32
+00:01:54.490 --> 00:01:55.949
+You get two numbers:
+
+33
+00:01:55.989 --> 00:01:59.265
+the direct distance, and the height of the
+bridge where they meet.
+
+34
+00:02:01.150 --> 00:02:03.220
+But how far apart are two groups?
+
+35
+00:02:03.260 --> 00:02:05.172
+This rule is called the linkage.
+
+36
+00:02:05.212 --> 00:02:07.594
+Single linkage takes the closest pair.
+
+37
+00:02:07.634 --> 00:02:10.748
+Complete linkage takes the pair that is
+farthest apart.
+
+38
+00:02:10.788 --> 00:02:13.479
+Average linkage takes the mean of all pairs.
+
+39
+00:02:13.519 --> 00:02:17.459
+And Ward's method joins the two groups that
+stay the most compact.
+
+40
+00:02:17.499 --> 00:02:19.409
+This choice can change everything.
+
+41
+00:02:19.449 --> 00:02:23.742
+Here, we make three groups of brain regions
+from the fMRI topics.
+
+42
+00:02:23.782 --> 00:02:27.842
+With average linkage, they have twenty-six,
+twenty and seven regions.
+
+43
+00:02:27.882 --> 00:02:30.940
+With single linkage, they have fifty-one,
+one and one.
+
+44
+00:02:30.980 --> 00:02:33.197
+Single linkage builds long chains.
+
+45
+00:02:35.283 --> 00:02:37.473
+A tree is not yet a set of groups.
+
+46
+00:02:37.513 --> 00:02:41.340
+For this, we have to cut it. Cut high, and
+you get two groups.
+
+47
+00:02:41.380 --> 00:02:45.875
+Cut lower, and you get more. In Lesson 4,
+you can try this with the receptor
+
+48
+00:02:45.895 --> 00:02:48.392
+maps, and see the groups on the brain.
+
+49
+00:02:48.432 --> 00:02:51.299
+With two groups, the brainstem, the thalamus
+and the
+
+50
+00:02:51.319 --> 00:02:53.506
+cerebellum separate from the rest.
+
+51
+00:02:53.546 --> 00:02:57.098
+With three, the putamen and its neighbors
+get their own group.
+
+52
+00:02:57.138 --> 00:03:00.353
+How many groups are right? The tree does not
+tell you.
+
+53
+00:03:00.393 --> 00:03:02.780
+You have to decide, and give a reason.
+
+54
+00:03:04.883 --> 00:03:06.866
+Now we put everything together.
+
+55
+00:03:06.905 --> 00:03:11.957
+This table has fifty-three brain regions as
+rows, and fifty topics as columns.
+
+56
+00:03:11.997 --> 00:03:13.934
+Red means higher than average.
+
+57
+00:03:13.974 --> 00:03:18.335
+Blue means lower. In alphabetical order, it
+looks like confetti.
+
+58
+00:03:18.375 --> 00:03:21.476
+Now we sort the rows and the columns with
+their trees.
+
+59
+00:03:21.516 --> 00:03:25.388
+Suddenly, there are blocks. This picture is
+called a clustergram:
+
+60
+00:03:25.428 --> 00:03:27.512
+a heat map with two dendrograms.
+
+61
+00:03:30.017 --> 00:03:31.586
+Let's read one block.
+
+62
+00:03:31.626 --> 00:03:35.701
+These columns are the topics for music,
+hearing, sound and speech.
+
+63
+00:03:35.741 --> 00:03:37.368
+They are red in these rows:
+
+64
+00:03:37.408 --> 00:03:42.226
+the planum temporale, the transverse gyri,
+and the superior temporal gyrus.
+
+65
+00:03:42.266 --> 00:03:44.521
+This is where the brain processes sound.
+
+66
+00:03:44.561 --> 00:03:46.643
+But where are the other seven regions?
+
+67
+00:03:46.683 --> 00:03:50.261
+They have no fMRI data, so the website
+leaves them out.
+
+68
+00:03:50.301 --> 00:03:54.541
+If we filled the gaps with zeros, these
+seven would end up side by side.
+
+69
+00:03:54.581 --> 00:03:57.856
+They would look alike, only because their
+data are missing.
+
+70
+00:03:57.897 --> 00:04:00.389
+So always ask what is behind a group.
+
+71
+00:04:02.283 --> 00:04:06.461
+In the Data Explorer, you choose the data,
+the distance and the linkage.
+
+72
+00:04:06.501 --> 00:04:08.804
+Then you press Calculate Dendrogram.
+
+73
+00:04:08.844 --> 00:04:12.134
+Ward's method is made for the Euclidean
+distance, and the
+
+74
+00:04:12.154 --> 00:04:14.835
+page warns you if you choose another one.
+
+75
+00:04:14.875 --> 00:04:17.569
+For brain wiring, there are two more
+choices.
+
+76
+00:04:17.609 --> 00:04:20.716
+The data have no connection from a region to
+itself.
+
+77
+00:04:20.756 --> 00:04:23.111
+So you choose how to fill this diagonal.
+
+78
+00:04:23.151 --> 00:04:25.988
+And you can color the raw strength, or the
+z-scores.
+
+79
+00:04:26.028 --> 00:04:28.560
+The trees for genes and wiring are part of
+your
+
+80
+00:04:28.580 --> 00:04:31.051
+quizzes, so we do not explain them here.
+
+81
+00:04:32.950 --> 00:04:35.018
+The same method can sort signals.
+
+82
+00:04:35.058 --> 00:04:38.755
+In Lab 3, each row and each column is one
+eye movement.
+
+83
+00:04:38.795 --> 00:04:41.372
+Red means that two waves have the same
+shape.
+
+84
+00:04:41.412 --> 00:04:43.254
+You see five clear squares.
+
+85
+00:04:43.294 --> 00:04:46.519
+The silhouette score helps you to choose the
+number of groups.
+
+86
+00:04:46.559 --> 00:04:49.326
+It is high when groups are tight and far
+apart.
+
+87
+00:04:49.366 --> 00:04:53.762
+Here, five is the best. Below, you see the
+average wave of each group.
+
+88
+00:04:53.802 --> 00:04:56.159
+Lab 2 does the same with heartbeats.
+
+89
+00:04:56.199 --> 00:04:59.504
+And in the tutorial on hidden Markov models,
+a tree sorts
+
+90
+00:04:59.524 --> 00:05:02.682
+three hundred moments of a game into four
+groups.
+
+91
+00:05:04.583 --> 00:05:09.126
+One warning. Clustering always gives you
+groups, even in pure noise.
+
+92
+00:05:09.166 --> 00:05:11.547
+This tree was made from random numbers.
+
+93
+00:05:11.587 --> 00:05:13.044
+So test your groups.
+
+94
+00:05:13.084 --> 00:05:17.562
+In Lesson 5, we group brain regions by their
+resting-state connections.
+
+95
+00:05:17.602 --> 00:05:21.834
+Regions in the same group are fifty
+millimeters apart, on average.
+
+96
+00:05:21.874 --> 00:05:24.122
+In random groups, it is fifty-nine.
+
+97
+00:05:24.162 --> 00:05:26.690
+So these groups are partly just
+neighborhoods.
+
+98
+00:05:26.730 --> 00:05:29.026
+Then change the linkage and the distance.
+
+99
+00:05:29.066 --> 00:05:31.432
+If a group stays, you can trust it more.
+
+100
+00:05:33.317 --> 00:05:35.784
+So join the closest, again and again.
+
+101
+00:05:35.824 --> 00:05:39.387
+Read the heights, not the order. Cut the
+tree with a reason.
+
+102
+00:05:39.427 --> 00:05:41.494
+And check your groups with other settings.
+
+103
+00:05:41.534 --> 00:05:44.987
+Then a tree is a good way to see which parts
+of the brain work alike.

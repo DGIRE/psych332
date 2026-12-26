@@ -1,0 +1,398 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:02.817
+This is a real human brain.
+
+2
+00:00:02.857 --> 00:00:07.971
+Thousands of fMRI studies tell us which
+places become active, and when.
+
+3
+00:00:08.011 --> 00:00:11.501
+Here is the map for music. Here is the map
+for memory.
+
+4
+00:00:11.540 --> 00:00:13.458
+And this is the map for reward.
+
+5
+00:00:13.498 --> 00:00:15.856
+Our website has fifty of these topics.
+
+6
+00:00:15.896 --> 00:00:17.935
+Which of them are alike in the brain?
+
+7
+00:00:17.975 --> 00:00:20.225
+UMAP can draw a picture that shows it.
+
+8
+00:00:21.917 --> 00:00:25.047
+Each topic has one value for every brain
+region.
+
+9
+00:00:25.087 --> 00:00:28.636
+So each topic is a point in a space with
+many directions.
+
+10
+00:00:28.676 --> 00:00:31.514
+PCA looks at this space from the best angle.
+
+11
+00:00:31.554 --> 00:00:34.208
+But one flat shadow cannot show everything.
+
+12
+00:00:34.248 --> 00:00:37.738
+Here, sound and movement land almost on the
+same spot.
+
+13
+00:00:37.778 --> 00:00:41.865
+Yet in the full space, seventeen other
+topics are closer to sound.
+
+14
+00:00:41.905 --> 00:00:43.842
+UMAP works in a different way.
+
+15
+00:00:43.882 --> 00:00:45.874
+It does not look for the best angle.
+
+16
+00:00:45.914 --> 00:00:47.961
+It tries to keep neighbors together.
+
+17
+00:00:49.650 --> 00:00:51.980
+Step one: who are the neighbors?
+
+18
+00:00:52.020 --> 00:00:55.218
+For each topic, UMAP looks for the closest
+others.
+
+19
+00:00:55.258 --> 00:00:59.549
+We ask for fifteen. For music, the closest
+are hearing and sound.
+
+20
+00:00:59.589 --> 00:01:01.937
+Then UMAP ties a string to each of them.
+
+21
+00:01:01.977 --> 00:01:04.545
+The closest neighbor gets the strongest
+string.
+
+22
+00:01:04.585 --> 00:01:06.872
+The farther away, the weaker the string.
+
+23
+00:01:06.912 --> 00:01:09.228
+And every topic has its own ruler.
+
+24
+00:01:09.268 --> 00:01:11.947
+In a crowded place, near means very near.
+
+25
+00:01:11.987 --> 00:01:14.751
+In an empty place, near can be farther away.
+
+26
+00:01:16.650 --> 00:01:19.268
+Step two: put all the strings together.
+
+27
+00:01:19.308 --> 00:01:23.120
+If music chose sound, or sound chose music,
+they are connected.
+
+28
+00:01:23.160 --> 00:01:25.984
+If both chose each other, the string is
+stronger.
+
+29
+00:01:26.024 --> 00:01:30.244
+Now we have a network. This network is what
+UMAP wants to keep.
+
+30
+00:01:31.950 --> 00:01:34.104
+Step three: make it flat.
+
+31
+00:01:34.124 --> 00:01:37.394
+First, all topics are thrown onto the page
+at random.
+
+32
+00:01:37.434 --> 00:01:41.632
+Then the strings begin to pull. Topics that
+are connected move together.
+
+33
+00:01:41.672 --> 00:01:44.618
+At the same time, topics push each other
+away.
+
+34
+00:01:44.658 --> 00:01:48.971
+This is repeated five hundred times, in
+smaller and smaller steps.
+
+35
+00:01:49.011 --> 00:01:51.471
+And slowly, the picture finds its shape.
+
+36
+00:01:54.150 --> 00:01:58.382
+Here is the result. The topics for hearing
+and language are together.
+
+37
+00:01:58.422 --> 00:02:03.842
+So are the memory topics. Emotion, reward
+and body states share one large area.
+
+38
+00:02:03.882 --> 00:02:06.633
+And vision lies next to attention and
+action.
+
+39
+00:02:06.673 --> 00:02:09.404
+The colors are the topic groups of our
+website.
+
+40
+00:02:09.444 --> 00:02:12.574
+They were made from the same data, so this
+is not a proof.
+
+41
+00:02:12.614 --> 00:02:14.918
+But compare it with the PCA picture.
+
+42
+00:02:14.958 --> 00:02:17.173
+There, many of these groups overlap.
+
+43
+00:02:19.050 --> 00:02:22.752
+Now the settings. The most important one is
+n-neighbors.
+
+44
+00:02:22.792 --> 00:02:25.271
+It says how many neighbors each point looks
+at.
+
+45
+00:02:25.311 --> 00:02:29.078
+With five, UMAP cares about small groups,
+and they move apart.
+
+46
+00:02:29.118 --> 00:02:32.377
+With thirty, each point looks at more than
+half of the others.
+
+47
+00:02:32.417 --> 00:02:36.223
+The picture becomes one large cloud, and you
+see the big order.
+
+48
+00:02:36.263 --> 00:02:38.031
+Fifteen is a good start.
+
+49
+00:02:40.117 --> 00:02:42.580
+Min-dist says how close two points may lie.
+
+50
+00:02:42.620 --> 00:02:44.943
+At zero, the points are packed tightly.
+
+51
+00:02:44.983 --> 00:02:48.503
+At one, they spread out, and the picture is
+easier to read.
+
+52
+00:02:48.543 --> 00:02:51.034
+Spread sets how wide everything becomes.
+
+53
+00:02:51.074 --> 00:02:53.399
+And n-epochs is the number of rounds.
+
+54
+00:02:53.439 --> 00:02:56.839
+With only fifty rounds, the picture may not
+be finished.
+
+55
+00:02:58.917 --> 00:03:02.541
+Then there is the seed. This number starts
+the random throw.
+
+56
+00:03:02.581 --> 00:03:04.607
+A new seed gives a new picture.
+
+57
+00:03:04.647 --> 00:03:07.056
+The groups turn, and change their places.
+
+58
+00:03:07.096 --> 00:03:09.038
+But most neighbors stay neighbors.
+
+59
+00:03:09.078 --> 00:03:12.587
+So if you see a group with every seed, you
+can trust it more.
+
+60
+00:03:12.627 --> 00:03:15.426
+And if you want the same picture again, lock
+the seed.
+
+61
+00:03:17.317 --> 00:03:21.135
+In the Data Explorer, you find all these
+settings in one place.
+
+62
+00:03:21.175 --> 00:03:24.180
+You can map brain areas, topics or genes.
+
+63
+00:03:24.220 --> 00:03:26.733
+With the genes, UMAP helps the most.
+
+64
+00:03:26.773 --> 00:03:28.735
+Here is their PCA picture.
+
+65
+00:03:28.775 --> 00:03:31.531
+It keeps about one third of the closest
+neighbors.
+
+66
+00:03:31.571 --> 00:03:34.195
+This is the UMAP picture of the same genes.
+
+67
+00:03:34.235 --> 00:03:39.362
+It keeps more than four in ten. The UMAP
+tutorial also has a list of recipes:
+
+68
+00:03:39.402 --> 00:03:41.516
+good settings for different questions.
+
+69
+00:03:43.617 --> 00:03:45.627
+Does UMAP find the right groups?
+
+70
+00:03:45.667 --> 00:03:48.314
+Let's test it with eye movements from Lab 3.
+
+71
+00:03:48.354 --> 00:03:51.071
+These are simulated, so we know the answer.
+
+72
+00:03:51.111 --> 00:03:53.850
+There are ten looks to the left, ten to the
+right,
+
+73
+00:03:53.870 --> 00:03:55.992
+ten up, ten down, and ten blinks.
+
+74
+00:03:56.032 --> 00:03:58.022
+UMAP does not get these names.
+
+75
+00:03:58.062 --> 00:04:01.893
+But it draws five islands, and each one
+holds only one kind.
+
+76
+00:04:01.933 --> 00:04:04.797
+In Lab 2, you can do the same with
+heartbeats.
+
+77
+00:04:06.683 --> 00:04:11.088
+But be careful. The distance between two
+islands tells you very little.
+
+78
+00:04:11.128 --> 00:04:13.680
+The size of an island tells you little, too.
+
+79
+00:04:13.720 --> 00:04:17.846
+The axes have no meaning. And UMAP can show
+islands where there are none.
+
+80
+00:04:17.886 --> 00:04:20.778
+These points are pure noise, made by a
+computer.
+
+81
+00:04:20.818 --> 00:04:24.019
+With only three neighbors, it looks as if
+there were groups.
+
+82
+00:04:24.059 --> 00:04:26.908
+So try several settings and several seeds,
+and check
+
+83
+00:04:26.928 --> 00:04:29.048
+your groups with a second method.
+
+84
+00:04:30.950 --> 00:04:35.589
+So when do you use it? Use PCA when you want
+to know what the axes mean.
+
+85
+00:04:35.629 --> 00:04:38.461
+Use UMAP when you want to see who is close
+to whom.
+
+86
+00:04:38.501 --> 00:04:41.686
+And when you want groups with clear borders,
+use clustering.
+
+87
+00:04:41.726 --> 00:04:43.744
+UMAP is a map of neighbors.
+
+88
+00:04:43.784 --> 00:04:45.667
+Read it like that, and it will help you.

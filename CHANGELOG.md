@@ -2,6 +2,23 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Data Explorer corrected, and new videos on PCA, UMAP and clustering — 26 December 2026
+
+- **Reference genes**: the Data Explorer counted four label columns of `gene_structure_anchors.csv` as genes (104 instead of 100). It now uses only the 100 genes listed in `metadata.json`. In the PCA of brain areas on gene data, PC1 goes from 45.8% to 46.1%. In the PCA of the genes themselves, PC1 goes from 71.0% to 57.6%. The UMAP of the genes changes too.
+- **Regions without fMRI data**: seven of the 60 regions have no fMRI data. The Data Explorer filled the gaps with zeros. It now leaves these regions out of the fMRI plots and statistics and says so under the plots; they stay gray on the map. The PCA and UMAP of the topics do not change. The PCA and UMAP of brain areas and the clustergram do (for example, the distance between music and speech goes from 3.51 to 3.20).
+- **Three new videos** with captions replace the four older technique videos in the Data Explorer, in the PCA, UMAP and clustering tutorials, and on the References page: “PCA explained” (6:13), “UMAP explained” (4:59) and “Hierarchical clustering explained” (5:59). 720p, loaded only when played. The four older files were removed from `assets/video/`.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=pca-explained`, `?v=umap-explained` and `?v=clustering-explained`.
+- `tests/smoke.py` now checks the number of reference genes and of regions with fMRI data.
+- The data release is unchanged.
+
+## Video on the Course regions page: From brain to map — 25 December 2026
+
+- **New video** (6:05, captions) on the Course regions page, under “From the brain to our map”: four ways to divide a brain, why the Allen Institute chose its regions and why the course uses them, then four changes from the 3D brain to the flat drawing (folds, hidden parts, deep parts, sizes). 720p, 12 MB, loaded only when played.
+- **Video list**: now eleven videos. This one is number 2, after “From many scans to one standard brain”; the later ones move up by one. Lesson 1 and Lab 1 link to it.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=from-brain-to-map`.
+- **Source of the flat brain map**: the drawing is the brain schematic of the Allen Institute for Brain Science, used in Hawrylycz et al., 2015. The Course regions page now says so.
+- The data release is unchanged.
+
 ## Rhythm maps: 18 regions without data, not 20 — 25 December 2026
 
 - The “Read with care” note on the Rhythm maps page said that 20 regions have no data. That number counted all 62 regions of the data files. The site shows 60 regions, and 18 of them have no data. The note now says “18 of the 60 course regions”.

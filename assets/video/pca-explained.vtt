@@ -1,0 +1,482 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:02.817
+This is a real human brain.
+
+2
+00:00:02.857 --> 00:00:06.450
+We painted a map on it: the dopamine D1
+receptor.
+
+3
+00:00:06.490 --> 00:00:10.008
+Here is a second one, the serotonin 2A
+receptor.
+
+4
+00:00:10.048 --> 00:00:13.167
+And here is a third, the serotonin
+transporter.
+
+5
+00:00:13.207 --> 00:00:16.067
+Our course has eighteen of these maps, and
+each one
+
+6
+00:00:16.087 --> 00:00:18.476
+gives a value to sixty brain regions.
+
+7
+00:00:18.516 --> 00:00:20.816
+That makes more than one thousand numbers.
+
+8
+00:00:20.856 --> 00:00:24.285
+What are the main patterns in them? PCA can
+find them.
+
+9
+00:00:24.325 --> 00:00:27.371
+The letters stand for principal component
+analysis.
+
+10
+00:00:28.850 --> 00:00:31.707
+Put the maps side by side, and you have a
+table.
+
+11
+00:00:31.747 --> 00:00:33.710
+Every row is a brain region.
+
+12
+00:00:33.750 --> 00:00:36.730
+Every column is a receptor or a transporter.
+
+13
+00:00:36.770 --> 00:00:39.346
+But the columns use very different sizes.
+
+14
+00:00:39.386 --> 00:00:42.439
+The GABA-A map has values around six
+hundred.
+
+15
+00:00:42.479 --> 00:00:45.975
+The serotonin 6 map never goes much above
+one.
+
+16
+00:00:46.015 --> 00:00:48.965
+So first, we put all columns on the same
+scale.
+
+17
+00:00:49.005 --> 00:00:53.058
+Each column gets a mean of zero and a
+standard deviation of one.
+
+18
+00:00:53.098 --> 00:00:54.602
+These are z-scores.
+
+19
+00:00:54.642 --> 00:00:59.116
+Without this step, the GABA-A map alone
+would decide almost everything.
+
+20
+00:01:00.817 --> 00:01:02.804
+Now take three of the receptors.
+
+21
+00:01:02.844 --> 00:01:05.024
+Each one is a direction in a room.
+
+22
+00:01:05.064 --> 00:01:09.506
+Each brain region is a ball, and its three
+values say where the ball hangs.
+
+23
+00:01:09.546 --> 00:01:12.664
+Regions with similar values hang close
+together.
+
+24
+00:01:12.704 --> 00:01:16.335
+With eighteen receptors, the room has
+eighteen directions.
+
+25
+00:01:16.375 --> 00:01:19.969
+Nobody can draw that. But the math works in
+the same way.
+
+26
+00:01:21.450 --> 00:01:25.460
+Hold a lamp high above the balls, and look
+at the shadows on the floor.
+
+27
+00:01:25.500 --> 00:01:28.832
+From this angle, many shadows fall on top of
+each other.
+
+28
+00:01:28.873 --> 00:01:31.796
+Now turn the cloud. The shadows spread out.
+
+29
+00:01:31.836 --> 00:01:34.764
+PCA finds the angle with the widest shadow.
+
+30
+00:01:34.804 --> 00:01:39.680
+The direction with the most spread is the
+first principal component, or PC1.
+
+31
+00:01:39.720 --> 00:01:44.726
+PC2 is at a right angle to it, and has the
+most of the spread that is left.
+
+32
+00:01:44.766 --> 00:01:47.177
+So PCA does not invent anything.
+
+33
+00:01:47.217 --> 00:01:49.583
+It chooses the best angle to look from.
+
+34
+00:01:51.683 --> 00:01:54.436
+Here is the answer for all eighteen
+receptors.
+
+35
+00:01:54.476 --> 00:01:56.515
+Each dot is one brain region.
+
+36
+00:01:56.555 --> 00:02:02.181
+PC1 holds forty-three percent of the
+variation, and PC2 holds thirty-two.
+
+37
+00:02:02.221 --> 00:02:05.147
+So this flat picture keeps about three
+quarters of it.
+
+38
+00:02:05.187 --> 00:02:08.758
+And now look at the groups. The cortex sits
+close together.
+
+39
+00:02:08.798 --> 00:02:11.865
+The putamen and its neighbors lie far to the
+right.
+
+40
+00:02:11.905 --> 00:02:16.463
+The thalamus, the brainstem and the
+cerebellum form a third, wider group.
+
+41
+00:02:16.503 --> 00:02:18.680
+PCA did not know any anatomy.
+
+42
+00:02:18.720 --> 00:02:20.750
+We added the colors afterwards.
+
+43
+00:02:22.850 --> 00:02:26.461
+But what do the axes mean? For this, we need
+the loadings.
+
+44
+00:02:26.501 --> 00:02:30.433
+A loading says how strongly one receptor
+pulls on a component.
+
+45
+00:02:30.473 --> 00:02:34.292
+On PC1, almost all receptors pull to the
+same side.
+
+46
+00:02:34.332 --> 00:02:38.201
+D1, serotonin 6 and serotonin 4 pull the
+most.
+
+47
+00:02:38.241 --> 00:02:40.853
+So PC1 asks a simple question:
+
+48
+00:02:40.893 --> 00:02:43.806
+how much does this region have of most
+receptors?
+
+49
+00:02:43.846 --> 00:02:45.890
+The putamen has the highest score.
+
+50
+00:02:45.930 --> 00:02:47.618
+The medulla has the lowest.
+
+51
+00:02:49.317 --> 00:02:54.189
+PC2 is different. Here, some receptors pull
+up, and others pull down.
+
+52
+00:02:54.229 --> 00:02:57.447
+The serotonin and dopamine transporters pull
+up.
+
+53
+00:02:57.487 --> 00:03:00.968
+The serotonin 2A and GABA-A receptors pull
+down.
+
+54
+00:03:01.008 --> 00:03:05.006
+So PC2 is a contrast between two sets of
+receptors.
+
+55
+00:03:05.046 --> 00:03:08.573
+The deep parts of the brain are high, and
+the cortex is low.
+
+56
+00:03:10.250 --> 00:03:12.188
+How does a region get its place?
+
+57
+00:03:12.228 --> 00:03:17.222
+Take the putamen. For each receptor, we
+multiply its z-score by the loading.
+
+58
+00:03:17.262 --> 00:03:21.096
+For D1, this is four point three times zero
+point three three.
+
+59
+00:03:21.136 --> 00:03:25.523
+That gives one point four. We do this for
+all eighteen, and add them up.
+
+60
+00:03:25.563 --> 00:03:30.121
+The sum is nine point eight. This is the PC1
+score of the putamen.
+
+61
+00:03:30.161 --> 00:03:32.103
+Now every region has a score.
+
+62
+00:03:32.143 --> 00:03:35.665
+So we can paint PC1 on the brain, like any
+other map.
+
+63
+00:03:38.150 --> 00:03:41.173
+A biplot shows points and loadings in one
+picture.
+
+64
+00:03:41.213 --> 00:03:44.437
+The dots are the points. The arrows are the
+loadings.
+
+65
+00:03:44.477 --> 00:03:47.494
+A long arrow pulls strongly on these two
+components.
+
+66
+00:03:47.534 --> 00:03:51.194
+Arrows that point the same way tend to rise
+and fall together.
+
+67
+00:03:51.234 --> 00:03:53.868
+This is the biplot in our Data Explorer.
+
+68
+00:03:53.908 --> 00:03:56.998
+Here the dots are fifty topics from fMRI
+studies,
+
+69
+00:03:57.018 --> 00:03:59.413
+and the arrows are brain regions.
+
+70
+00:04:01.317 --> 00:04:04.147
+In the Data Explorer, you first choose the
+data:
+
+71
+00:04:04.187 --> 00:04:06.706
+genes, brain wiring, or fMRI.
+
+72
+00:04:06.746 --> 00:04:10.135
+Then you choose what a point is. It can be a
+brain area.
+
+73
+00:04:10.175 --> 00:04:14.280
+Or you turn the table around, and each point
+is a gene or a topic.
+
+74
+00:04:14.320 --> 00:04:17.561
+The colors show the brain structure, the
+gene family or
+
+75
+00:04:17.581 --> 00:04:20.491
+topic group, or a cluster found in the data.
+
+76
+00:04:20.531 --> 00:04:24.627
+The bar chart lists the fifteen strongest
+loadings on PC1.
+
+77
+00:04:24.667 --> 00:04:27.275
+Blue is positive, and gold is negative.
+
+78
+00:04:27.315 --> 00:04:31.713
+You will read the gene plot yourself in Quiz
+2, so we do not explain it here.
+
+79
+00:04:33.617 --> 00:04:36.646
+In Lesson 4, you will meet our receptors
+again.
+
+80
+00:04:36.686 --> 00:04:40.341
+You see the same plot, the loadings, and the
+map of PC1.
+
+81
+00:04:40.381 --> 00:04:43.374
+In another program, left and right may be
+switched.
+
+82
+00:04:43.414 --> 00:04:48.851
+This is not an error. A component has no
+natural plus or minus, so you may flip it.
+
+83
+00:04:48.891 --> 00:04:52.731
+The lesson also shows why PCA matters for
+your report.
+
+84
+00:04:52.771 --> 00:04:56.720
+These bars show how strongly all pairs of
+receptor maps correlate.
+
+85
+00:04:56.760 --> 00:04:59.647
+Sixty pairs are stronger than zero point
+five.
+
+86
+00:04:59.687 --> 00:05:03.099
+Take away the first two components, and only
+eight are left.
+
+87
+00:05:03.139 --> 00:05:06.869
+Many maps look alike because they share the
+same big patterns.
+
+88
+00:05:08.750 --> 00:05:11.139
+PCA also works on signals.
+
+89
+00:05:11.179 --> 00:05:13.891
+In Lab 2, each dot is one heartbeat.
+
+90
+00:05:13.931 --> 00:05:16.767
+In Lab 3, each dot is one eye movement.
+
+91
+00:05:16.807 --> 00:05:21.134
+This chart is a scree plot. It shows how
+much each component explains.
+
+92
+00:05:21.174 --> 00:05:23.241
+And here, the loadings are waves.
+
+93
+00:05:23.281 --> 00:05:26.640
+They show what changes when a dot moves
+along an axis.
+
+94
+00:05:26.680 --> 00:05:30.989
+In the tutorial on neural decoding, PCA
+turns 144 features
+
+95
+00:05:31.009 --> 00:05:34.519
+of a brain recording into a few components.
+
+96
+00:05:34.559 --> 00:05:37.345
+There, PC1 explains only ten percent.
+
+97
+00:05:39.250 --> 00:05:43.402
+Remember three things. First, PC1 is the
+biggest pattern.
+
+98
+00:05:43.442 --> 00:05:45.835
+It is not always the one you are looking
+for.
+
+99
+00:05:45.875 --> 00:05:48.391
+Second, always read the percentages.
+
+100
+00:05:48.431 --> 00:05:50.720
+They tell you how much the picture leaves
+out.
+
+101
+00:05:50.760 --> 00:05:53.397
+Third, PCA only uses straight lines.
+
+102
+00:05:53.437 --> 00:05:56.380
+When a pattern is bent, a flat shadow can
+hide it.
+
+103
+00:05:56.420 --> 00:05:59.309
+Then another method can help. It is called
+UMAP.
