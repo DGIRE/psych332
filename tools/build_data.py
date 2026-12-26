@@ -254,7 +254,7 @@ def main():
         page='data/rhythms/', unit='normalized log band power', scale='sequential', license='LicenseRef-see-rhythms-README',
         citation=CITE['taylor'], status='module-2',
         what='Resting power in each frequency band on a log10 scale, normalized so the five bands of each contact sum to 1 (Taylor et al., 2022), from 21,598 intracranial contacts in 234 people, mapped to the course regions. Not the fraction of power in each band.',
-        caution='Recorded in people with epilepsy, outside seizure-generating tissue. 20 regions have no data (gray).')
+        caution='Recorded in people with epilepsy, outside seizure-generating tissue. 18 of the 60 course regions have no data (gray).')
 
     # The brain map's label grid is numbered in released-region order, but the browser holds
     # values for the regions the site shows. Write the translation beside the grid so every

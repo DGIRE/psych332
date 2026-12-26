@@ -2,6 +2,11 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Rhythm maps: 18 regions without data, not 20 — 25 December 2026
+
+- The “Read with care” note on the Rhythm maps page said that 20 regions have no data. That number counted all 62 regions of the data files. The site shows 60 regions, and 18 of them have no data. The note now says “18 of the 60 course regions”.
+- Only this sentence changed in the data release (`datasets.json`, with its checksum in `MANIFEST.csv`). No data value changed, so the version stays v2027.3.
+
 ## Video on the Human Neurophysiology page: Same brain, same moment — 25 December 2026
 
 - **New video** (4:59, captions) on the Human Neurophysiology page, under “How these recordings were made”: the participants and electrodes, the memory game, contact positions, reference and hum, spectrum and spectrogram. The worked example compares PL5 on the brain with T5 on the scalp (sub-12, trial 44: 839 and 82 µV; median ratio 9.6 over 200 pieces of 2 s; coherence 0.77 at 6 Hz and near 0 above 30 Hz). The last part covers the limits. 720p, 11 MB, loaded only when played.
