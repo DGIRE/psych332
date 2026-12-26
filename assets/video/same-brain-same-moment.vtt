@@ -1,0 +1,370 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.570
+You can listen to one brain from two places.
+
+2
+00:00:03.610 --> 00:00:05.646
+This contact lies on the brain.
+
+3
+00:00:05.686 --> 00:00:07.819
+This one lies on the skin of the head.
+
+4
+00:00:07.859 --> 00:00:10.796
+Both record the same person, at the same
+moment.
+
+5
+00:00:10.836 --> 00:00:14.352
+On our Human Neurophysiology page, you can
+compare them.
+
+6
+00:00:14.392 --> 00:00:18.180
+Let's see where these recordings come from,
+and what they can teach us.
+
+7
+00:00:20.083 --> 00:00:23.006
+The recordings come from Zurich, in
+Switzerland.
+
+8
+00:00:23.046 --> 00:00:25.589
+Fifteen people with epilepsy took part.
+
+9
+00:00:25.629 --> 00:00:27.910
+Medicine did not stop their seizures.
+
+10
+00:00:27.950 --> 00:00:30.946
+So doctors placed electrodes inside the
+skull, to find
+
+11
+00:00:30.966 --> 00:00:33.221
+the place where the seizures start.
+
+12
+00:00:33.261 --> 00:00:36.543
+All fifteen people agreed to take part in
+the research.
+
+13
+00:00:38.417 --> 00:00:42.292
+These are the contacts of one person, a
+twenty-year-old man.
+
+14
+00:00:42.332 --> 00:00:46.368
+A strip with six metal contacts lies on the
+surface of his brain.
+
+15
+00:00:46.408 --> 00:00:50.709
+This is called ECoG. Thin depth electrodes
+reach the hippocampus.
+
+16
+00:00:50.749 --> 00:00:55.588
+And at the same time, he had twenty EEG
+contacts on the outside of his head.
+
+17
+00:00:57.883 --> 00:01:00.609
+During the recording, he played a memory
+game.
+
+18
+00:01:00.649 --> 00:01:04.855
+First, he looked at a square. Then some
+letters appeared for two seconds.
+
+19
+00:01:04.895 --> 00:01:07.286
+He kept them in memory for three seconds.
+
+20
+00:01:07.326 --> 00:01:10.994
+Then one letter came back. Was it in the
+list, or not?
+
+21
+00:01:11.034 --> 00:01:13.088
+Each round takes about eight seconds.
+
+22
+00:01:15.583 --> 00:01:17.630
+Where exactly is each contact?
+
+23
+00:01:17.670 --> 00:01:19.687
+A CT scan shows the metal.
+
+24
+00:01:19.727 --> 00:01:21.850
+An MRI scan shows the brain.
+
+25
+00:01:21.890 --> 00:01:24.598
+A computer puts the two together, and gives
+every
+
+26
+00:01:24.618 --> 00:01:27.200
+contact an address in the standard brain.
+
+27
+00:01:27.240 --> 00:01:29.451
+The scalp contacts were not measured.
+
+28
+00:01:29.491 --> 00:01:32.777
+They sit at fixed places, called the ten-
+twenty system.
+
+29
+00:01:35.483 --> 00:01:37.538
+The raw signals are not clean yet.
+
+30
+00:01:37.578 --> 00:01:40.858
+A voltage is always a difference between two
+places.
+
+31
+00:01:40.898 --> 00:01:44.593
+So part of the signal comes from the second
+place, the reference.
+
+32
+00:01:44.633 --> 00:01:47.527
+Here are three scalp contacts from another
+person.
+
+33
+00:01:47.567 --> 00:01:51.283
+They all look almost the same. Now we
+subtract the reference.
+
+34
+00:01:51.323 --> 00:01:55.689
+Then we remove the hum of the power lines,
+at fifty waves per second.
+
+35
+00:01:55.729 --> 00:02:00.219
+What is left is much smaller, but now it is
+mostly from the place we want.
+
+36
+00:02:03.117 --> 00:02:07.473
+Next, the computer measures how strong the
+slow and the fast waves are.
+
+37
+00:02:07.513 --> 00:02:10.478
+The spectrogram shows how this changes over
+time.
+
+38
+00:02:10.518 --> 00:02:13.830
+This contact lies over the visual part of
+the brain.
+
+39
+00:02:13.871 --> 00:02:17.891
+When the letters appear, its fast gamma
+activity more than doubles.
+
+40
+00:02:17.931 --> 00:02:21.434
+At the nearest scalp contact, the change is
+much smaller.
+
+41
+00:02:24.117 --> 00:02:28.804
+Now our worked example. This is PL5, a
+contact on the brain.
+
+42
+00:02:28.844 --> 00:02:33.508
+And this is T5, the nearest scalp contact,
+about two centimeters away.
+
+43
+00:02:33.548 --> 00:02:35.711
+We take the same two seconds from both.
+
+44
+00:02:37.817 --> 00:02:40.596
+First question: how big are the waves?
+
+45
+00:02:40.636 --> 00:02:43.424
+On the brain, the voltage moves up and down
+by eight
+
+46
+00:02:43.444 --> 00:02:45.634
+hundred and thirty-nine microvolts.
+
+47
+00:02:45.674 --> 00:02:47.949
+On the scalp, it is only eighty-two.
+
+48
+00:02:47.989 --> 00:02:51.970
+Eight hundred and thirty-nine, divided by
+eighty-two, is about ten.
+
+49
+00:02:52.010 --> 00:02:54.943
+So the signal on the brain is ten times
+bigger.
+
+50
+00:02:54.983 --> 00:02:59.040
+Is that just luck? We checked two hundred
+pieces from the whole session.
+
+51
+00:02:59.080 --> 00:03:01.573
+The typical value is nine point six.
+
+52
+00:03:04.450 --> 00:03:07.288
+Second question: are they the same waves?
+
+53
+00:03:07.328 --> 00:03:09.364
+Now each trace has its own scale.
+
+54
+00:03:09.404 --> 00:03:11.745
+The slow waves go up and down together.
+
+55
+00:03:11.785 --> 00:03:14.180
+We can measure this match for every speed.
+
+56
+00:03:14.220 --> 00:03:17.653
+Zero means no match. One means a perfect
+match.
+
+57
+00:03:17.693 --> 00:03:21.434
+At six waves per second, it is zero point
+seven seven.
+
+58
+00:03:21.474 --> 00:03:23.822
+But above thirty, it is almost zero.
+
+59
+00:03:23.862 --> 00:03:27.401
+And most scalp contacts that are farther
+away match much less.
+
+60
+00:03:30.283 --> 00:03:33.313
+Why is that? The skull makes the signals
+smaller.
+
+61
+00:03:33.353 --> 00:03:37.337
+And one scalp contact hears a large area of
+the brain at once.
+
+62
+00:03:37.377 --> 00:03:40.977
+Slow waves often cover a large area, so they
+get through.
+
+63
+00:03:41.017 --> 00:03:45.394
+Fast waves often come from small spots, and
+they get lost on the way.
+
+64
+00:03:45.434 --> 00:03:48.141
+Muscles in the head also make fast noise.
+
+65
+00:03:50.417 --> 00:03:52.703
+On our page, you can do this yourself.
+
+66
+00:03:52.743 --> 00:03:56.682
+Pick a moment to study. Turn the head, and
+click on a contact.
+
+67
+00:03:56.722 --> 00:04:00.764
+Its recording appears below, with the
+spectrum and the spectrogram.
+
+68
+00:04:00.804 --> 00:04:04.429
+And in the three-D brain viewer, you can put
+the EEG contacts on
+
+69
+00:04:04.449 --> 00:04:07.655
+top of the brain maps, and plan your own
+recording.
+
+70
+00:04:09.950 --> 00:04:11.837
+Please keep four things in mind.
+
+71
+00:04:11.877 --> 00:04:16.351
+First, these people have epilepsy, so some
+of their waves are not typical.
+
+72
+00:04:16.391 --> 00:04:20.612
+Second, we show the contacts on a standard
+head, not on their own heads.
+
+73
+00:04:20.652 --> 00:04:23.983
+Third, this was one pair of contacts in one
+person.
+
+74
+00:04:24.023 --> 00:04:25.899
+Other pairs give other numbers.
+
+75
+00:04:25.939 --> 00:04:30.212
+And fourth, a good match does not show that
+one place controls the other.
+
+76
+00:04:32.517 --> 00:04:35.587
+EEG is safe, and almost anyone can do it.
+
+77
+00:04:35.627 --> 00:04:40.043
+But it listens from a distance. Fifteen
+people let us listen from both sides at
+
+78
+00:04:40.063 --> 00:04:42.408
+once, in a hard time of their lives.
+
+79
+00:04:42.448 --> 00:04:45.275
+Because of them, we understand better what
+an EEG
+
+80
+00:04:45.295 --> 00:04:47.213
+can tell us, and what it can not.

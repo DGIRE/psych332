@@ -317,7 +317,7 @@
    "short": "Visual cortex answers the letters",
    "text": [
     "These spectrograms average 17 trials. Red means more power than while waiting at the fixation square, blue less. While the letters are on screen, from 1 to 3 s, power above about 40 Hz more than doubles at Grid H3, over the visual part of the brain. When the letters disappear, so does the gamma.",
-    "T5 is the nearest usable scalp contact and shows no matching change. Fast activity is small and local, and it cancels or drowns on its way to the scalp. The 2022 paper reports this gamma increase at the same contact."
+    "T5 is the nearest usable scalp contact. Its fast activity rises much less, about 1.3 times. Fast activity is small and local, and it cancels or drowns on its way to the scalp. The 2022 paper reports this gamma increase at the same contact."
    ],
    "ask": "Switch the spectrogram to <b>This trial</b>. Is the gamma visible in a single trial? Then try Grid G6 and Grid A1 in the average."
   },

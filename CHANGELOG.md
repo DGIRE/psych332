@@ -2,6 +2,21 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Video on the Human Neurophysiology page: Same brain, same moment — 25 December 2026
+
+- **New video** (4:59, captions) on the Human Neurophysiology page, under “How these recordings were made”: the participants and electrodes, the memory game, contact positions, reference and hum, spectrum and spectrogram. The worked example compares PL5 on the brain with T5 on the scalp (sub-12, trial 44: 839 and 82 µV; median ratio 9.6 over 200 pieces of 2 s; coherence 0.77 at 6 Hz and near 0 above 30 Hz). The last part covers the limits. 720p, 11 MB, loaded only when played.
+- **Video list**: now ten videos. This one is number 9; “From electrode to rhythm map” is number 10.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=same-brain-same-moment`.
+- **Corrected** in “Gamma the scalp misses”: T5 does show a small rise above 40 Hz while the letters are on screen (about 1.3 times, against 2.3 times at Grid H3). The text said that it showed no matching change.
+- The data release is unchanged.
+
+## Video on the Rhythm maps page: from electrode to rhythm map — 25 December 2026
+
+- **New video** (4:45, captions) on the Rhythm maps page, under “Where these maps come from”: from a real intracranial recording at rest to its power spectrum, five bands and their shares, the atlas of 234 people and the map for beta. The worked example combines the left and right values of the precentral gyrus (0.2094 from 102 people and 0.2056 from 82, giving 0.2077, the highest of 42 regions). The last part covers the limits. 720p, 14 MB, loaded only when played.
+- **Video list**: this one comes last, after the videos on EEG and intracranial recording; the others keep their numbers. Lesson 7 links to it (Lesson 6 does not, because Quiz 4 asks where some bands are strongest and the video says so).
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=electrode-to-rhythm-map`.
+- The data release is unchanged.
+
 ## Data release v2027.3: one probe per gene everywhere — 25 December 2026
 
 - **What was wrong:** since 13 December the gene repository used a different probe than `gene_expression.csv` for 23 of the 150 course genes, because its probes had been chosen again after the change of z-scores. The drug maps are built from the repository.

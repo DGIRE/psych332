@@ -27,6 +27,18 @@ SPDX-FileCopyrightText = "2026 DGIRE; map values: PSYCH 332 data release v2027.2
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-HCP-Open-Access-Data-Use-Terms AND LicenseRef-MNI-ICBM152 AND LicenseRef-ENIGMA-permission-requested"
 
 [[annotations]]
+path = ["assets/video/same-brain-same-moment.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; recordings and contact positions: OpenNeuro ds004752 (CC0; Dimakopoulos et al., 2022; Boran et al., 2019); beta map: Taylor et al., 2022 (Zenodo 6090368, CC-BY-4.0); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
+path = ["assets/video/electrode-to-rhythm-map.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; rhythm values: Taylor et al., 2022 (Zenodo 6090368, CC-BY-4.0); recordings and contact positions: OpenNeuro ds004789 (CC0); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
 path = ["assets/video/scans-to-thickness-maps.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE; thickness values: ENIGMA Consortium working groups, from the ENIGMA Toolbox (Lariviere et al., 2021); scans and surfaces: OpenNeuro ds000030 (CC0); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
