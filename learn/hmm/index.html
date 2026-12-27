@@ -78,6 +78,13 @@ a{color:#7fc0f0}
   <div class="subtitle-line"></div>
 </div>
 
+<div class="section" id="video" style="scroll-margin-top:110px">
+  <div class="section-label">Video guide</div>
+  <h2>Hidden Markov models explained (6:39)</h2>
+  <p>This video goes through the same simulated session: clustering, the flicker, the transition matrix, fitting, decoding, the number of states, and the test against the game. Watch it first, or use it to review the steps below. New to the MAZE game? Start with <a href="../../data/maze/#video">The MAZE game explained</a> (5:53).</p>
+  <video controls preload="none" playsinline poster="../../assets/video/hmm-explained.jpg" aria-label="Hidden Markov models explained: clustering with memory" style="display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:0 auto;border-radius:8px;background:#000;"><source src="../../assets/video/hmm-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/hmm-explained.vtt" srclang="en" label="English"></video>
+</div>
+
 <div class="section">
   <div class="section-label">The data</div>
   <h2>A simulated maze session with known states</h2>
@@ -224,7 +231,7 @@ a{color:#7fc0f0}
   <div class="section-label">Step 8 &middot; Testing</div>
   <h2>Do the states follow the game? Test against time-shifted data</h2>
   <p>The HMM never saw the game. We can now ask whether its states line up with the game&rsquo;s epochs (searching, the two seconds after a reward, returning) using Cram&eacute;r&rsquo;s V, a 0-to-1 measure of association between two categorical variables. The question is what V would be by chance.</p>
-  <p>Shuffling the bins is the wrong null: it destroys the persistence of both sequences, so chance looks smaller than it is, just as treating 60 regions as independent did in Module 1. The right null keeps each sequence intact and slides one against the other: <strong>circular shifts</strong> of the state sequence by a random offset, the time version of spatially matched random maps.</p>
+  <p>Shuffling the bins is the wrong null: it destroys the persistence of both sequences, so chance looks smaller than it is, just as treating 60 regions as independent did in Module 1. A fairer null keeps each sequence intact and slides one against the other: <strong>circular shifts</strong> of the state sequence by a random offset, the time version of spatially matched random maps.</p>
   <div class="fig">
     <div class="fig-title">Figure 12 &middot; State and game epoch against two nulls</div>
     <div class="controls"><button id="nullRun">Run 500 shifts and 500 shuffles</button><span class="muted" id="nullInfo"></span></div>
@@ -232,6 +239,7 @@ a{color:#7fc0f0}
     <div class="fig-cap">The yellow line is the observed Cram&eacute;r&rsquo;s V. Blue: V after shuffling bins. Orange: V after circularly shifting the state sequence by at least two rounds. The shifted null is wider, because two persistent sequences slid past each other still line up by chance for long stretches.</div>
   </div>
   <div class="callout"><p>In the real MAZE session the link was weaker (V = 0.12 against 0.06 for time-shifted data) but still beyond chance (p = 0.002). The simulated player follows the game more closely than a person does.</p></div>
+  <div class="callout warn"><p><strong>Shifting needs a steady session.</strong> The test is fair here because nothing in the simulated session changes slowly. A real player can get tired, or better at the game. If the states and the task both drift from the start of a session to its end, shifted data no longer show what chance looks like, and a link can seem real when it is not. In simulations of slowly drifting signals, <a href="https://doi.org/10.1101/2020.11.29.402719">Harris (2020, preprint)</a> found up to 100% false alarms for a group of methods that includes circular shifting. So first plot the share of time in each state round by round. If it drifts, do not rely on this p-value alone: ask whether the link also holds within the early rounds and within the late rounds. We checked the real-session result above in this way. One state (walk and look around) became somewhat more common over the session, but the link held within the early rounds, within the late rounds, and when the states were shifted only inside each round.</p></div>
 </div>
 
 <div class="section">

@@ -282,6 +282,9 @@ export class MazeGame {
   }
   py_Return_GL(T2, sPP, sTU, sRes) {
     T2.p.timer1 = this.globalDict.timer1; T2.p.now = this.globalDict.now; T2.p.Nums = this.globalDict.Nums;
+    // fixed: a new round starts at zero. The original resets the count only after comparing it with the new round's
+    // number of targets, so a full count from the last round could end the new one at once or too early.
+    if (!this.exact && sRes.state) T2.p.count = 0;
     // the original counts ticks with a pickup, so two targets reached on one tick count once; fixed counts each
     if (sPP.state) T2.p.count += this.exact ? 1 : sPP.bodies.length;
     if (T2.p.count >= T2.p.Nums) {

@@ -69,6 +69,12 @@ SPDX-FileCopyrightText = "2026 DGIRE; receptor maps: Hansen et al. (2022) and th
 SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-MNI-ICBM152 AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
 
 [[annotations]]
+path = ["assets/video/hmm-explained.*", "assets/video/maze-game-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["assets/video/from-brain-to-map.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE; brain drawing, region atlas and gene values: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); MNI-152 brain: 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"

@@ -2,6 +2,23 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Video on the MAZE game, and a correction to its "Fixed" rules — 27 December 2026
+
+- **New video** (5:53, captions) on the MAZE session page and the References page: “The MAZE game explained”. It compares the game with classic cognitive tasks and with foraging in animals, follows one round, and leads to the video on hidden Markov models. Linked from the game page, the hidden Markov model tutorial and Lesson 8 (Step 1). It shows no patient data. 720p, loaded only when played.
+- **MAZE game, “Fixed” rules**: the count of targets now starts at zero in each round. Before, a full count from the last round could end the next round at once or too early. In a simulated run in which the player finds every target, 39 of 92 rounds were skipped and 16 were cut short; now all 92 are played. The default rules (“Exact original”) do not change.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=maze-game-explained`.
+- The data release is unchanged.
+
+## Video on hidden Markov models, and a caution about shifted data — 27 December 2026
+
+- **New video** (6:39, captions) in the hidden Markov model tutorial, on the References page, and linked from Lesson 8: “Hidden Markov models explained”. It goes from clustering to a model with memory, using the simulated MAZE session of the tutorial. It shows no patient data. 720p, loaded only when played.
+- **Caution about circular shifts**: the tutorial (Step 8) and Lesson 8 (Step 5) now say that sliding one series against the other is fair only when the session is steady, and what to check when it is not (Harris, 2020, preprint). The numbers on the pages do not change.
+- **The same caution** is now in Lesson 10 (Step 3), the neural decoding tutorial (Step 3) and the Referencing notebook (6e and the final checklist), where shifted labels test a decoder.
+- **Drift check in the Referencing notebook**: a new cell after 6e plots the time spent returning and the band power round by round, and repeats the decoding test with labels shifted only inside each round. The other cells and their results do not change.
+- **Real session rechecked**: the hidden Markov model tutorial (Step 8) now says that the link between behavior states and the game also holds in the early rounds, in the late rounds and with shifts inside each round.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=hmm-explained`.
+- The data release is unchanged.
+
 ## Data Explorer corrected, and new videos on PCA, UMAP and clustering — 26 December 2026
 
 - **Reference genes**: the Data Explorer counted four label columns of `gene_structure_anchors.csv` as genes (104 instead of 100). It now uses only the 100 genes listed in `metadata.json`. In the PCA of brain areas on gene data, PC1 goes from 45.8% to 46.1%. In the PCA of the genes themselves, PC1 goes from 71.0% to 57.6%. The UMAP of the genes changes too.

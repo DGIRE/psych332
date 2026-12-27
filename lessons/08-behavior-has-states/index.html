@@ -122,7 +122,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="section">
   <div class="section-label">Block 1 &middot; Step 1</div>
   <h2>A session is a time series</h2>
-  <p>The MAZE game logs movement four times a second: walking speed, turning speed, where the view points and how fast it tilts. The colored band shows the true state the simulation was in.</p>
+  <p>The MAZE game logs movement four times a second: walking speed, turning speed, where the view points and how fast it tilts. The colored band shows the true state the simulation was in. For the game itself, and why it is used to study the brain, watch <a href="../../data/maze/#video">The MAZE game explained</a> (5:53).</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; the first rounds of a simulated session</div>
     <div class="controls"><label>Feature <select id="feat"></select></label> <label>Rounds shown <input type="range" id="nr" min="1" max="6" value="2"> <span id="nrL"></span></label></div>
@@ -148,7 +148,7 @@ input[type=checkbox]{vertical-align:middle}
 <div class="section">
   <div class="section-label">Block 2 &middot; Step 3</div>
   <h2>k-means against an HMM</h2>
-  <p>k-means groups time points by how alike they look, ignoring order. An HMM also learns how states follow one another, so a single odd time point does not flip the state. Both are fitted to z-scored features.</p>
+  <p>k-means groups time points by how alike they look, ignoring order. An HMM also learns how states follow one another, so a single odd time point does not flip the state. Both are fitted to z-scored features. To see the whole method on a simulated MAZE session, watch the <a href="../../learn/hmm/#video">video in the HMM tutorial</a> (6:39).</p>
   <div class="fig">
     <div class="fig-title">Interactive &middot; states found by each method</div>
     <div class="controls"><label>Number of states K <input type="range" id="K" min="2" max="6" value="4"> <span id="KL"></span></label></div>
@@ -183,6 +183,7 @@ input[type=checkbox]{vertical-align:middle}
     <svg id="shSvg" viewBox="0 0 700 240"></svg>
     <div class="readout" id="ro5"></div>
   </div>
+  <div class="callout warn"><p><strong>Shifting needs a steady session.</strong> It is fair here because the simulated player does not change over the session. A real player can get tired, or better at the game. If the states and the rewards both drift from the start to the end, shifted times no longer show what chance looks like, and a link can seem real when it is not (<a href="https://doi.org/10.1101/2020.11.29.402719">Harris, 2020, preprint</a>). On real data, first plot the share of time in each state round by round. If it drifts, also ask whether the link holds within the early rounds and within the late rounds.</p></div>
 </div>
 
 <div class="prep">

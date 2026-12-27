@@ -1,0 +1,541 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.274
+This is the MAZE game from our course.
+
+2
+00:00:03.314 --> 00:00:05.546
+The player searches for hidden rewards.
+
+3
+00:00:05.586 --> 00:00:07.852
+Clouds of fireflies show where they are.
+
+4
+00:00:07.892 --> 00:00:12.893
+Sometimes the player walks. Sometimes the
+player stands still, and looks around.
+
+5
+00:00:12.933 --> 00:00:15.782
+Can a computer find such behaviors on its
+own?
+
+6
+00:00:15.822 --> 00:00:19.151
+In the last video, clustering found groups
+of topics.
+
+7
+00:00:19.191 --> 00:00:21.283
+Today, we add one new idea:
+
+8
+00:00:21.323 --> 00:00:24.747
+time. The method is called a hidden Markov
+model.
+
+9
+00:00:26.850 --> 00:00:29.854
+Four times a second, we write down four
+numbers.
+
+10
+00:00:29.894 --> 00:00:33.565
+How fast the player walks. How fast the
+player turns.
+
+11
+00:00:33.605 --> 00:00:35.647
+How far the view points up or down.
+
+12
+00:00:35.687 --> 00:00:41.149
+And how fast it tilts. In the last video,
+each row of the table was a brain region.
+
+13
+00:00:41.189 --> 00:00:43.163
+Now, each row is one moment.
+
+14
+00:00:43.203 --> 00:00:45.313
+This session has ten thousand of them.
+
+15
+00:00:45.353 --> 00:00:50.051
+This player is simulated, and modeled on a
+real patient who played the game.
+
+16
+00:00:50.091 --> 00:00:53.141
+So we know the true answer. There are four
+states:
+
+17
+00:00:53.181 --> 00:00:57.514
+walk and look around, walk straight, start
+or stop, and stand and scan.
+
+18
+00:00:59.617 --> 00:01:01.445
+First, the method you know.
+
+19
+00:01:01.485 --> 00:01:05.519
+We take three hundred moments, and join the
+closest, again and again.
+
+20
+00:01:05.559 --> 00:01:07.884
+Then we cut the tree into four groups.
+
+21
+00:01:07.924 --> 00:01:11.208
+But with ten thousand moments, a tree gets
+very slow.
+
+22
+00:01:11.248 --> 00:01:14.046
+So we use a faster method, called k-means.
+
+23
+00:01:14.086 --> 00:01:18.136
+We put down four centers. Each moment goes
+to its nearest center.
+
+24
+00:01:18.176 --> 00:01:21.074
+Then each center moves to the middle of its
+group.
+
+25
+00:01:21.114 --> 00:01:23.721
+We repeat this, until nothing changes.
+
+26
+00:01:25.817 --> 00:01:29.937
+How good is it? Ninety percent of the
+moments are in the right group.
+
+27
+00:01:29.977 --> 00:01:32.106
+But now we put them back in order.
+
+28
+00:01:32.146 --> 00:01:34.871
+This is the truth, for one round of the
+game.
+
+29
+00:01:34.911 --> 00:01:37.484
+And this is k-means. It flickers.
+
+30
+00:01:37.504 --> 00:01:41.768
+In the whole session, the player changes the
+state about two thousand times.
+
+31
+00:01:41.808 --> 00:01:44.229
+K-means says two thousand seven hundred.
+
+32
+00:01:46.117 --> 00:01:49.747
+Why does this happen? Clustering does not
+know about time.
+
+33
+00:01:49.787 --> 00:01:52.693
+We can shuffle all the moments, like a deck
+of cards,
+
+34
+00:01:52.713 --> 00:01:55.057
+and the groups stay exactly the same.
+
+35
+00:01:55.097 --> 00:01:57.241
+But real behavior has an order.
+
+36
+00:01:57.281 --> 00:02:01.380
+The next moment has the same state in eighty
+percent of all cases.
+
+37
+00:02:01.420 --> 00:02:04.124
+After shuffling, it is only twenty-seven.
+
+38
+00:02:04.164 --> 00:02:06.213
+Clustering never uses this.
+
+39
+00:02:08.117 --> 00:02:11.599
+So let's use it. We go through the session,
+and count.
+
+40
+00:02:11.639 --> 00:02:14.072
+How often does one state follow another?
+
+41
+00:02:14.112 --> 00:02:17.558
+After stand and scan, the next moment is
+stand and scan
+
+42
+00:02:17.578 --> 00:02:20.210
+again in ninety percent of all cases.
+
+43
+00:02:20.250 --> 00:02:23.068
+In ten percent, the player starts to move.
+
+44
+00:02:23.108 --> 00:02:25.273
+And from standing straight into walking?
+
+45
+00:02:25.313 --> 00:02:27.977
+Never. We do this for all four states.
+
+46
+00:02:28.017 --> 00:02:30.774
+This table is called the transition matrix.
+
+47
+00:02:30.814 --> 00:02:33.488
+The diagonal tells you how long a state
+lasts.
+
+48
+00:02:33.528 --> 00:02:36.467
+Ninety percent means about ten moments in a
+row.
+
+49
+00:02:36.507 --> 00:02:38.334
+That is two and a half seconds.
+
+50
+00:02:40.417 --> 00:02:42.917
+Think of a marble on a board with four
+bowls.
+
+51
+00:02:42.957 --> 00:02:45.917
+In every step, the marble stays in its bowl,
+or it
+
+52
+00:02:45.937 --> 00:02:48.323
+rolls along a track to another one.
+
+53
+00:02:48.363 --> 00:02:50.748
+There is no track from standing to walking.
+
+54
+00:02:50.788 --> 00:02:52.883
+And the marble has a short memory.
+
+55
+00:02:52.923 --> 00:02:56.222
+Only the bowl it is in now decides what
+comes next.
+
+56
+00:02:56.262 --> 00:02:58.051
+This is the Markov rule.
+
+57
+00:02:59.950 --> 00:03:02.893
+But there is a problem. We can't see the
+marble.
+
+58
+00:03:02.933 --> 00:03:06.252
+The states are hidden. We only see the four
+measurements.
+
+59
+00:03:06.292 --> 00:03:08.768
+Still, each state leaves its own pattern.
+
+60
+00:03:08.808 --> 00:03:13.181
+Standing has a low speed, fast turns, and a
+view down to the floor.
+
+61
+00:03:13.221 --> 00:03:16.950
+This works like a cluster. It has a center,
+and a width.
+
+62
+00:03:16.990 --> 00:03:20.152
+So a hidden Markov model is a set of
+clusters, plus the
+
+63
+00:03:20.172 --> 00:03:22.613
+rules for how they follow each other.
+
+64
+00:03:24.917 --> 00:03:28.078
+Here is why the rules help. Look at this
+moment.
+
+65
+00:03:28.118 --> 00:03:30.823
+The player is walking, and slows down a
+little.
+
+66
+00:03:30.863 --> 00:03:34.394
+On its own, start or stop fits almost three
+times better.
+
+67
+00:03:34.434 --> 00:03:36.373
+So k-means changes the state.
+
+68
+00:03:36.413 --> 00:03:39.237
+But the player walked before, and walks
+after.
+
+69
+00:03:39.277 --> 00:03:41.913
+To leave, and come straight back, is thirty-
+eight
+
+70
+00:03:41.933 --> 00:03:44.347
+times less likely than to keep walking.
+
+71
+00:03:44.387 --> 00:03:47.732
+Put both together, and walking wins,
+fourteen to one.
+
+72
+00:03:50.217 --> 00:03:52.329
+But who tells the model these rules?
+
+73
+00:03:52.369 --> 00:03:54.945
+Nobody. It learns them from the data.
+
+74
+00:03:54.985 --> 00:03:57.387
+It starts with the clusters from k-means.
+
+75
+00:03:57.427 --> 00:04:00.820
+Step one: how likely is each state, at each
+moment?
+
+76
+00:04:00.860 --> 00:04:03.571
+For this, the model looks at the moment
+itself, and
+
+77
+00:04:03.591 --> 00:04:05.765
+at the moments before and after it.
+
+78
+00:04:05.805 --> 00:04:10.473
+Step two: update the centers, the widths,
+and the transition matrix.
+
+79
+00:04:10.513 --> 00:04:14.424
+Then do both steps again. Watch how the
+flicker disappears.
+
+80
+00:04:14.464 --> 00:04:17.509
+After twelve repeats, almost nothing
+changes.
+
+81
+00:04:17.549 --> 00:04:21.471
+At the end, the model picks the most likely
+path through all the moments.
+
+82
+00:04:23.750 --> 00:04:26.160
+Here is the result. The truth.
+
+83
+00:04:26.180 --> 00:04:28.950
+K-means. And the hidden Markov model.
+
+84
+00:04:28.990 --> 00:04:31.864
+Now, ninety-six percent of the moments are
+right.
+
+85
+00:04:31.904 --> 00:04:34.462
+And it finds about nineteen hundred changes.
+
+86
+00:04:34.502 --> 00:04:37.846
+That is close to the true number. It is not
+perfect.
+
+87
+00:04:37.886 --> 00:04:39.989
+It misses some very short visits.
+
+88
+00:04:40.029 --> 00:04:42.242
+Now look at the same round from above.
+
+89
+00:04:42.282 --> 00:04:45.715
+You can see long straight walks, and stops
+at the rewards.
+
+90
+00:04:48.417 --> 00:04:52.459
+How many states do we need? With a tree, you
+decide where to cut.
+
+91
+00:04:52.499 --> 00:04:54.388
+Here, we can also test it.
+
+92
+00:04:54.428 --> 00:04:58.508
+We fit the model on one half of the rounds,
+and score it on the other half.
+
+93
+00:04:58.548 --> 00:05:01.503
+From two to four states, the score rises a
+lot.
+
+94
+00:05:01.543 --> 00:05:03.306
+After that, only a little.
+
+95
+00:05:03.346 --> 00:05:06.772
+And with more than four, the two halves
+begin to disagree.
+
+96
+00:05:06.812 --> 00:05:08.522
+So four is a good choice.
+
+97
+00:05:08.562 --> 00:05:12.424
+In the tutorial on our website, you can run
+every step yourself.
+
+98
+00:05:12.464 --> 00:05:14.765
+Quiz 6 is about a real session.
+
+99
+00:05:14.805 --> 00:05:16.704
+So we do not show that one here.
+
+100
+00:05:18.583 --> 00:05:20.295
+Do the states follow the game?
+
+101
+00:05:20.335 --> 00:05:23.712
+We compare them with the search, the
+rewards, and the way back.
+
+102
+00:05:23.752 --> 00:05:26.744
+The strength of this link is zero point
+three seven.
+
+103
+00:05:26.784 --> 00:05:30.040
+Is that more than chance? Do not shuffle the
+moments.
+
+104
+00:05:30.080 --> 00:05:34.735
+This would destroy their memory. Instead,
+slide the whole sequence along the game.
+
+105
+00:05:34.775 --> 00:05:39.348
+In five hundred slides, the link never gets
+above zero point zero nine.
+
+106
+00:05:39.388 --> 00:05:41.433
+So the states really follow the game.
+
+107
+00:05:41.473 --> 00:05:42.662
+But be careful.
+
+108
+00:05:42.702 --> 00:05:46.468
+Sliding only works if the player stays the
+same for the whole session.
+
+109
+00:05:46.508 --> 00:05:50.023
+If a real player slowly gets tired, it can
+mislead you.
+
+110
+00:05:51.917 --> 00:05:55.115
+Three warnings. The number of a state means
+nothing.
+
+111
+00:05:55.155 --> 00:05:59.537
+Name it by what it looks like. The Markov
+rule is a simplification.
+
+112
+00:05:59.577 --> 00:06:02.888
+Real behavior can depend on more than the
+last moment.
+
+113
+00:06:02.928 --> 00:06:06.351
+And these are states of behavior, not states
+of the brain.
+
+114
+00:06:06.391 --> 00:06:09.901
+Whether the brain changes along with them is
+the next question.
+
+115
+00:06:11.783 --> 00:06:15.233
+So a hidden Markov model is clustering with
+a memory.
+
+116
+00:06:15.273 --> 00:06:18.050
+The clusters tell you what each moment looks
+like.
+
+117
+00:06:18.090 --> 00:06:21.266
+The transitions tell you what usually comes
+next.
+
+118
+00:06:21.306 --> 00:06:25.534
+Together, they turn thousands of moments
+into a behavior that you can read.
