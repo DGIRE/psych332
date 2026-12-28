@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design your EEG task · PSYCH 332</title>
+  <meta name="description" content="Choose your own question for your Module 2 EEG recording: how to write a reasoned hypothesis, build a well-structured task, and seven example tasks to adapt.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script type="module" src="../../assets/js/site.js"></script>
+  <script type="module" src="../../assets/js/eeg-task.js"></script>
+  <style>
+    .bld { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem 1.2rem; }
+    .bld label { display: block; font-weight: 600; }
+    .bld label.wide { grid-column: 1 / -1; }
+    .bld label small { display: block; font-weight: 400; }
+    .bld input, .bld select, .bld textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .45rem .5rem; margin-top: .25rem; }
+    .bld textarea { background: var(--et-field, #0d2137); color: inherit; border: 1px solid #3d5672; border-radius: 6px; font-weight: 400; }
+    .bld input { font-weight: 400; }
+    .table-wrap.all { max-height: none; }
+    #et-checks { list-style: none; padding-left: 0; }
+    #et-checks li { padding: .2rem 0; }
+    #et-out { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 1rem; }
+  </style>
+</head>
+<body>
+<main id="main">
+<p class="breadcrumbs"><a href="../../">Home</a> › <a href="../../labs/">Labs</a></p>
+<h1>Design your EEG task</h1>
+<p class="lede">Your group chooses its own question for Part B of the Module 2 report. The topic is open. What every group needs is a clear, reasoned hypothesis and a task built to test it.</p>
+<div class="callout">Draft for Winter 2027. Items marked <span class="badge soon">to confirm</span> will be settled before the EEG sessions start.</div>
+
+<div class="panel"><h2>The rules, in short</h2><ul>
+<li><strong>Any topic</strong> that is safe, fits in one session and changes brain rhythms for a few minutes at a time: movement, attention, music, memory, creativity, breathing, or something of your own.</li>
+<li><strong>Two to four conditions</strong>, at least 3 minutes each, with 3 minutes of rest before and after. One condition is the control for another.</li>
+<li><strong>One planned comparison</strong>: two conditions, one frequency band, a few contacts, and a direction. You choose it before you record.</li>
+<li><strong>A reason</strong> for your prediction, with at least one published source.</li>
+</ul></div>
+
+<h2>1. Write a reasoned hypothesis</h2>
+<p>A hypothesis says what you expect and why. For this project it has five parts: the two conditions, the band, where on the head, the direction, and the reason.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><caption>The same idea, before and after</caption><thead><tr><th>Too vague to test</th><th>Ready to test</th></tr></thead><tbody>
+<tr><td>Imagining movement will change brain waves.</td><td>Alpha power at C3 and CP3 will be lower while people imagine squeezing their right hand than while they imagine a still scene, because imagined movement reduces the rhythm of the sensorimotor cortex (McFarland et al., 2000).</td></tr>
+<tr><td>Music affects the brain.</td><td>Alpha power at Fz and FCz will be lower during familiar than unfamiliar music, because familiar music lowered alpha in an earlier study (Malekmohammadi et al., 2023), perhaps by holding attention more strongly.</td></tr>
+</tbody></table></div>
+<p>Then write one more sentence: <strong>what result would count against your idea?</strong> If no result could, the hypothesis is not ready. A clear test with a negative answer is still a good result: report it plainly.</p>
+
+<h2>2. Build a well-structured task</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><caption>Eight checks for a task that can test your hypothesis</caption><thead><tr><th>Check</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td><strong>1. Change one thing.</strong> Your two main conditions differ only in what your hypothesis is about.</td><td>Any other difference is another explanation. Match the screen, sound, posture, eyes (open or closed in both) and movement.</td></tr>
+<tr><td><strong>2. Use a real control.</strong> Compare your condition with another task condition, not only with rest.</td><td>Rest differs from a task in many ways at once: what is seen, eye movements, effort and boredom.</td></tr>
+<tr><td><strong>3. Keep one state going</strong> for at least 3 minutes per condition, in one file.</td><td>The course analysis averages power over whole recordings. It cannot follow a response to a single picture or sound.</td></tr>
+<tr><td><strong>4. Check that people did it.</strong> Use a score, a count or a 1–9 rating after each block.</td><td>If the task did not change behavior or experience, no change in the EEG says little.</td></tr>
+<tr><td><strong>5. Reverse the order</strong> for every second participant.</td><td>Tiredness, boredom and drying gel grow with time. Reversing keeps them from always falling on the same condition.</td></tr>
+<tr><td><strong>6. Rest at the start and at the end.</strong></td><td>The change from first to second rest shows what time alone does. Your effect should be larger.</td></tr>
+<tr><td><strong>7. Keep the body quiet.</strong> No talking, chewing, head movement or large hand movements during a block.</td><td>Muscle power depends on how much people move more than on how hard they think (Whitham et al., 2008). Answers can wait until the block ends.</td></tr>
+<tr><td><strong>8. Predict delta, theta or alpha</strong> if you can.</td><td>Above about 20 Hz, scalp recordings are heavily contaminated by muscle. A beta or gamma prediction needs an extra argument that it is not muscle.</td></tr>
+</tbody></table></div>
+
+<h2>3. Seven example tasks</h2>
+<p>Use one of these, change it, or bring your own idea. Each gives a pair of conditions, a prediction with its source, and the main thing that could fool you.</p>
+<div class="table-wrap all" tabindex="0" role="region" aria-label="Table"><table><caption>Examples to adapt</caption><thead><tr><th>Topic</th><th>Two conditions</th><th>Prediction, and why</th><th>Check that it worked</th><th>Watch out for</th></tr></thead><tbody>
+<tr><td><strong>Imagined movement</strong></td><td><code>imagine</code>: imagine squeezing your right hand, over and over. <code>still</code>: imagine a still scene you know well.</td><td>Alpha lower at <a href="../../data/brain-3d/?e=C3,CP3">C3 and CP3</a>. Real and imagined hand movements both reduce this rhythm over the sensorimotor cortex (McFarland et al., 2000).</td><td>Vividness rating, 1–9</td><td>Small real hand movements. Watch the hand, or record EMG from the forearm.</td></tr>
+<tr><td><strong>Watching actions</strong></td><td><code>hands</code>: videos of hands using objects. <code>shapes</code>: moving patterns with similar motion.</td><td>Alpha lower at <a href="../../data/brain-3d/?e=C3,C4">C3 and C4</a>. A meta-analysis of 85 studies found a small to medium effect (Fox et al., 2016).</td><td>Count a rare event in each video</td><td>One video may simply hold attention better. Check whether alpha at O1, Oz and O2 changes too (Hobson and Bishop, 2016).</td></tr>
+<tr><td><strong>Attention inward or outward</strong></td><td><code>inside</code>: replay a familiar walk in your mind, eyes on the cross. <code>outside</code>: watch the same cross and count its rare changes.</td><td>Alpha higher at <a href="../../data/brain-3d/?e=P3,Pz,P4">P3, Pz and P4</a> during <code>inside</code>. Alpha was larger when attention was turned inward (Cooper et al., 2003).</td><td>Count of changes; vividness rating</td><td>Eye movements during imagery. Compare the eye channels.</td></tr>
+<tr><td><strong>Breath focus</strong></td><td><code>breath</code>: attend to natural breathing. <code>plan</code>: think through tomorrow’s schedule.</td><td>Studies disagree, so pick a side and defend it. Mindfulness often goes with more alpha and theta (Lomas et al., 2015), but alpha also rises when the mind wanders (Compton et al., 2019).</td><td>Focus rating, 1–9</td><td>Do not change how fast or deeply you breathe. Keep the eyes the same in both.</td></tr>
+<tr><td><strong>Creative thinking</strong></td><td><code>uses</code>: silently think of unusual uses for an object. <code>facts</code>: silently list its ordinary features.</td><td>Alpha higher at <a href="../../data/brain-3d/?e=P3,Pz,P4">P3, Pz and P4</a> during <code>uses</code>. More alpha is among the most consistent findings on creative ideas (Fink and Benedek, 2014).</td><td>Write the ideas down <em>after</em> the block; count them</td><td>Speaking or writing during the block adds muscle activity.</td></tr>
+<tr><td><strong>Familiar music</strong></td><td><code>known</code>: music the participant knows well. <code>unknown</code>: new music of the same style, speed and loudness.</td><td>Alpha lower at <a href="../../data/brain-3d/?e=Fz,FCz">Fz and FCz</a> during <code>known</code>. Alpha was lower for familiar excerpts in a study of 20 people (Malekmohammadi et al., 2023). These two contacts are our suggestion.</td><td>Familiarity and liking ratings</td><td>Humming, tapping or nodding. Use a loudspeaker: headphones press on the edge contacts.</td></tr>
+<tr><td><strong>Working memory</strong></td><td><code>back2</code>: press when a letter matches the one two before. <code>back0</code>: press for one fixed letter.</td><td>Theta higher at <a href="../../data/brain-3d/?e=Fz,FCz">Fz and FCz</a> during <code>back2</code>. Frontal midline theta grew with memory load (Gevins et al., 1997).</td><td>Accuracy and reaction time; effort rating</td><td>Match the number of key presses. Frowning grows with effort in some people.</td></tr>
+</tbody></table></div>
+<p class="small muted">Most of these studies averaged many short trials, often with more people than your group. Expect small effects in long blocks, and report what you find.</p>
+
+<h2>4. Ideas that need a different plan</h2>
+<ul>
+<li><strong>Responses to single events</strong>, such as the brain’s reaction to each picture. These need markers sent to Curry <span class="badge soon">to confirm</span> and an analysis the course notebooks do not do. Talk to the instructor before you plan one.</li>
+<li><strong>Comparing kinds of people</strong>, such as musicians and non-musicians. A group of three is far too small. Compare conditions within each person.</li>
+<li><strong>Tasks full of movement</strong>, such as dancing, typing or talking. Muscle and cable movement will hide the brain signal.</li>
+<li><strong>Anything that could harm or upset someone.</strong> Not allowed: flashing or flickering lights, changing or holding the breath, skipping sleep, alcohol, drugs or extra caffeine, pain, or distressing images, sounds or topics. Do not mislead the participant about what they will do. See <a href="../safety-and-consent/">recording safely and with consent</a>.</li>
+</ul>
+
+<h2>5. Build your protocol</h2>
+<p>Fill this in with your group. The page checks your design, sets the block orders and file names, and writes a draft to edit for your task protocol. Nothing you type leaves your browser.</p>
+<div class="panel">
+<p><label for="et-ex">Start from an example: <select id="et-ex"></select></label></p>
+<div class="bld">
+<label class="wide">Our question<textarea id="et-q" rows="2"></textarea></label>
+<label class="wide">Conditions, one per line<small>A short file name (lower case, no spaces), a colon, then what the participant does</small><textarea id="et-c" rows="4"></textarea></label>
+<label>Condition of interest<select id="et-a"></select></label>
+<label>Its control<select id="et-b"></select></label>
+<label>Band<select id="et-band"><option>Delta</option><option>Theta</option><option selected>Alpha</option><option>Beta</option><option>Gamma</option></select></label>
+<label>We predict power will be<select id="et-dir"><option>lower</option><option>higher</option></select></label>
+<label>Contacts<small>Two to four, separated by commas</small><input id="et-s" type="text" autocomplete="off"></label>
+<label>Minutes per condition<input id="et-m" type="number" min="1" max="15" step="1" value="4"></label>
+<label class="wide">Because<small>Your reason, with its source</small><textarea id="et-r" rows="2"></textarea></label>
+<label class="wide">How we check that people did the task<input id="et-w" type="text" autocomplete="off"></label>
+<label class="wide">What is the same in both conditions<input id="et-k" type="text" autocomplete="off"></label>
+</div>
+<h3>Checks</h3>
+<ul id="et-checks" aria-live="polite"></ul>
+<h3>Your draft</h3>
+<div id="et-out"></div>
+<p><button type="button" id="et-copy">Copy the draft</button> <span id="et-ok" role="status"></span> <a id="et-plan" href="../eeg-planning/#optimizer">Plan a montage around these contacts</a></p>
+</div>
+
+<h2>6. What happens next</h2>
+<ol>
+<li><strong>Before Lab 6:</strong> agree on a question and draft your protocol here.</li>
+<li><strong>In <a href="../lab-6/">Lab 6</a> (Thu Feb 18):</strong> pilot the task without the cap, ask the instructor or TA to look at your hypothesis and conditions, and fix what did not work.</li>
+<li><strong>By Friday 19 February:</strong> <a href="https://canvas.uw.edu/courses/1949072/assignments/11954324">submit your task protocol in Canvas</a>.</li>
+<li><strong>In your session:</strong> follow <a href="../eeg-system/">Recording EEG with the lab system</a>.</li>
+<li><strong>In <a href="../lab-9/">Lab 9</a>:</strong> run your planned comparison in <a href="../../data/eeg-denoising/">Notebook 2</a> (Section 6b), with its muscle check and time check.</li>
+</ol>
+
+<h2>References</h2>
+<ul class="small">
+<li>Compton RJ, Gearinger D, Wild H (2019). The wandering mind oscillates: EEG alpha power is enhanced during moments of mind-wandering. <em>Cognitive, Affective, &amp; Behavioral Neuroscience</em> 19:1184–1191. <a href="https://doi.org/10.3758/s13415-019-00745-9">doi:10.3758/s13415-019-00745-9</a></li>
+<li>Cooper NR, Croft RJ, Dominey SJJ, Burgess AP, Gruzelier JH (2003). Paradox lost? Exploring the role of alpha oscillations during externally vs. internally directed attention and the implications for idling and inhibition hypotheses. <em>International Journal of Psychophysiology</em> 47:65–74. <a href="https://doi.org/10.1016/S0167-8760%2802%2900107-1">doi:10.1016/S0167-8760(02)00107-1</a></li>
+<li>Fink A, Benedek M (2014). EEG alpha power and creative ideation. <em>Neuroscience &amp; Biobehavioral Reviews</em> 44:111–123. <a href="https://doi.org/10.1016/j.neubiorev.2012.12.002">doi:10.1016/j.neubiorev.2012.12.002</a></li>
+<li>Fox NA, Bakermans-Kranenburg MJ, Yoo KH, et al. (2016). Assessing human mirror activity with EEG mu rhythm: a meta-analysis. <em>Psychological Bulletin</em> 142:291–313. <a href="https://doi.org/10.1037/bul0000031">doi:10.1037/bul0000031</a></li>
+<li>Gevins A, Smith ME, McEvoy L, Yu D (1997). High-resolution EEG mapping of cortical activation related to working memory: effects of task difficulty, type of processing, and practice. <em>Cerebral Cortex</em> 7:374–385. <a href="https://doi.org/10.1093/cercor/7.4.374">doi:10.1093/cercor/7.4.374</a></li>
+<li>Hobson HM, Bishop DVM (2016). Mu suppression – a good measure of the human mirror neuron system? <em>Cortex</em> 82:290–310. <a href="https://doi.org/10.1016/j.cortex.2016.03.019">doi:10.1016/j.cortex.2016.03.019</a></li>
+<li>Lomas T, Ivtzan I, Fu CHY (2015). A systematic review of the neurophysiology of mindfulness on EEG oscillations. <em>Neuroscience &amp; Biobehavioral Reviews</em> 57:401–410. <a href="https://doi.org/10.1016/j.neubiorev.2015.09.018">doi:10.1016/j.neubiorev.2015.09.018</a></li>
+<li>Malekmohammadi A, Ehrlich SK, Rauschecker JP, Cheng G (2023). Listening to familiar music induces continuous inhibition of alpha and low-beta power. <em>Journal of Neurophysiology</em> 129:1344–1358. <a href="https://doi.org/10.1152/jn.00269.2022">doi:10.1152/jn.00269.2022</a></li>
+<li>McFarland DJ, Miner LA, Vaughan TM, Wolpaw JR (2000). Mu and beta rhythm topographies during motor imagery and actual movements. <em>Brain Topography</em> 12:177–186. <a href="https://doi.org/10.1023/A:1023437823106">doi:10.1023/A:1023437823106</a></li>
+<li>Whitham EM, Lewis TW, Pope KJ, et al. (2008). Thinking activates EMG in scalp electrical recordings. <em>Clinical Neurophysiology</em> 119:1166–1175. <a href="https://doi.org/10.1016/j.clinph.2008.01.024">doi:10.1016/j.clinph.2008.01.024</a></li>
+</ul>
+<p class="small muted">These papers were read as abstracts for this page (not read in full). Read the one your hypothesis rests on before you cite it.</p>
+</main>
+</body>
+</html>

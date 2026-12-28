@@ -42,7 +42,7 @@
  <li>Choose your montage before you book: <a href="../eeg-planning/">Planning your EEG</a> compares the time a smaller set of contacts saves with what it costs in data quality, and recommends the best arrangement of the contacts you need. See any montage on the head, with the brain under it, in the <a href="../../data/brain-3d/?t=eeg">3D brain viewer</a>.</li>
  <li>Allow about 90 minutes per participant: 30 minutes to fit the cap, 30–40 minutes of recording, 15 minutes to clean up <span class="badge soon">to confirm</span>.</li>
  <li>Come as a group of three: participant, experimenter (runs Curry and the task) and note-taker (keeps the log). A trained operator <span class="badge soon">to confirm: TA or trained student</span> is present for every session.</li>
- <li>Your task protocol (due Friday 19 February) must be final before your session: the task, its load levels, block order and timing, and how each block is saved.</li>
+ <li>Your task protocol (due Friday 19 February) must be final before your session: your hypothesis, your conditions, their order and timing, and how each one is saved. Your group designs the task: see <a href="../../labs/eeg-task/">Design your EEG task</a>.</li>
  <li>Participant: come with clean, dry hair and no oil, gel or spray in it. Bring a towel if you want to wash your hair afterward.</li>
 </ul></div>
 
@@ -57,7 +57,7 @@
  <li><strong>Record.</strong> One file per condition, each at least 3 minutes long (90 two-second windows), in this order:
   <ol type="a">
    <li><code>rest</code>: 3 minutes, eyes open on a fixation cross, relaxed jaw and forehead, sitting as during the task and looking at the same screen.</li>
-   <li>Your task: one file per load level (<code>easy</code>, <code>medium</code>, <code>hard</code>), in the order your protocol sets. Reverse the order for every second participant.</li>
+   <li>Your task: one file for each of your two to four conditions, named after the condition (for example <code>imagine</code> and <code>still</code>), in the order your protocol sets. Reverse the order for every second participant.</li>
    <li><code>rest2</code>: 3 minutes, as at the start. Comparing the two rests shows how much changed with time alone.</li>
   </ol>
   Ask the participant not to talk during any block: talking works the jaw and temple muscles under the edge electrodes and adds slow tongue potentials. If the task uses a phone or tablet, hold or prop it near eye level: looking down works the neck muscles under the back electrodes (<a href="../../data/brain-3d/?mus=1">see the muscles and contacts in 3D</a>). If the task computer can send markers to Curry <span class="badge soon">to confirm</span>, record them too; one file per condition still keeps the analysis simple.</li>
@@ -67,14 +67,14 @@
 
 <div class="panel"><h2>Files and names</h2>
 <ul>
- <li>Name each file in Curry when you save it: <code>GroupCode_ParticipantCode_EEG_Condition</code>, for example <code>G3_P2_EEG_rest</code>, <code>G3_P2_EEG_hard</code>. Curry writes <code>G3_P2_EEG_rest.cdt</code> and <code>G3_P2_EEG_rest.cdt.dpa</code>.</li>
+ <li>Name each file in Curry when you save it: <code>GroupCode_ParticipantCode_EEG_Condition</code>, for example <code>G3_P2_EEG_rest</code>, <code>G3_P2_EEG_imagine</code>. Curry writes <code>G3_P2_EEG_rest.cdt</code> and <code>G3_P2_EEG_rest.cdt.dpa</code>.</li>
  <li>Keep the two files of a recording together. Analysis software finds the header by name, so if you must rename, rename both the same way.</li>
  <li>Curry stores the recording date and any participant details you type in the header file. Type only the participant code: never a name or a birth date.</li>
  <li>Copy the files to your group folder <span class="badge soon">to confirm: how files leave the lab computer</span>. More in <a href="../files-and-naming/">Files and naming</a>.</li>
 </ul></div>
 
 <div class="panel"><h2>Analyzing your recording</h2>
-<p>Start with the <a href="../../data/eeg-demo/">EEG demo data analysis</a> page: it walks through the notebook <code>Baseline_vs_Experiment_EEG.ipynb</code> step by step on two demo recordings from this system. Then run the same notebook on your files: your rest file as the baseline, each load level as an experiment. Lab 8 is set aside for checking your files and Lab 9 for finishing your figures. <a href="../../data/eeg-denoising/">Denoising the EEG demo</a> shows how to go further, removing eye and muscle activity with ICA while keeping every channel, with two Google Colab notebooks you can run on your files.</p>
+<p>Start with the <a href="../../data/eeg-demo/">EEG demo data analysis</a> page: it walks through the notebook <code>Baseline_vs_Experiment_EEG.ipynb</code> step by step on two demo recordings from this system. Then run the same notebook on your files: your control condition as the baseline, your condition of interest as the experiment. Lab 8 is set aside for checking your files and Lab 9 for finishing your figures. <a href="../../data/eeg-denoising/">Denoising the EEG demo</a> shows how to go further, removing eye and muscle activity with ICA while keeping every channel, with two Google Colab notebooks you can run on your files.</p>
 </div>
 </main>
 </body>

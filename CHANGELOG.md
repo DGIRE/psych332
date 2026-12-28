@@ -2,6 +2,14 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Design your own EEG task — 28 December 2026
+
+- **New page**: [Design your EEG task](labs/eeg-task/). Each group now chooses its own question for Part B of the Module 2 report. The page explains what a reasoned hypothesis and a well-structured task are, gives seven example tasks with their sources, says what is not allowed, and has a protocol builder that checks a design and writes a draft to copy.
+- **The three-load-level task is now one option of many**: Labs 6 and 9, Recording EEG with the lab system, Files and naming, the Module 2 report page, Lesson 10 (Step 4), the syllabus and the safety page describe two to four conditions of the group’s own choice, with one planned comparison. Lab 7 (muscle under load) keeps its load levels, because muscle under load is its subject.
+- **Notebook 2** has a new Section 6b, “Your planned comparison”: two conditions, one band and the contacts the group named, with a muscle check and a time check. New settings: `COMPARE`, `BAND`, `SITES`. The contact groups now include the frontal midline (Fz, FCz). Notebook 1 changes only in its examples of file names.
+- The Week 10 Thursday lecture is now “Testing your own hypothesis: conditions, controls and time on task; what scalp EEG can and cannot say”.
+- The data release is unchanged.
+
 ## Video on the MAZE game, and a correction to its "Fixed" rules — 27 December 2026
 
 - **New video** (5:53, captions) on the MAZE session page and the References page: “The MAZE game explained”. It compares the game with classic cognitive tasks and with foraging in animals, follows one round, and leads to the video on hidden Markov models. Linked from the game page, the hidden Markov model tutorial and Lesson 8 (Step 1). It shows no patient data. 720p, loaded only when played.
