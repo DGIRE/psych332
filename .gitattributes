@@ -3,6 +3,7 @@
 *.png binary
 *.jpg binary
 *.pdf binary
+*.docx binary
 *.xlsx binary
 *.npz binary
 *.wav binary

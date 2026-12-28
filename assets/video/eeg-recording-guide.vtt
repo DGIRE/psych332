@@ -1,0 +1,434 @@
+WEBVTT
+
+00:00.900 --> 00:06.316
+This is a guide to recording EEG with the
+system we use in PSYCH 332.
+
+00:06.656 --> 00:10.017
+You will learn how to fit the net, how to
+get a clean signal,
+
+00:10.017 --> 00:12.057
+and how to record a whole experiment.
+
+00:12.397 --> 00:15.747
+One example runs from start to finish: the
+Stroop task.
+
+00:16.597 --> 00:17.788
+Here is what you need.
+
+00:18.128 --> 00:20.306
+A net that holds thirty-two contacts.
+
+00:20.646 --> 00:25.357
+An amplifier, called SynAmps, that turns
+very small voltages into numbers.
+
+00:25.697 --> 00:28.623
+A computer that runs Curry, the recording
+program.
+
+00:28.963 --> 00:30.812
+And a second screen, for the task.
+
+00:31.152 --> 00:35.502
+You also need conductive gel, a syringe with
+a blunt tip, a tape measure,
+
+00:35.502 --> 00:36.217
+and a towel.
+
+00:37.067 --> 00:38.499
+Three people share the work.
+
+00:38.839 --> 00:43.280
+The participant wears the net. The
+experimenter runs Curry and the task.
+
+00:43.280 --> 00:45.131
+The note-taker writes the log.
+
+00:45.471 --> 00:47.385
+A trained operator is there to help.
+
+00:48.235 --> 00:49.748
+First, know your experiment.
+
+00:50.088 --> 00:52.454
+In the Stroop task, a color word appears.
+
+00:52.454 --> 00:57.245
+The participant presses the key for the
+color of the letters, and ignores the word.
+
+00:57.585 --> 00:59.970
+When the word and the color match, this is
+easy.
+
+01:00.310 --> 01:04.371
+When they do not match, the word gets in the
+way, and most people are slower.
+
+01:05.221 --> 01:09.496
+So we have two conditions. In one, the words
+always match. In the other,
+
+01:09.496 --> 01:10.505
+they never match.
+
+01:10.845 --> 01:14.590
+Everything else stays the same: the screen,
+the keys, and the speed.
+
+01:14.930 --> 01:19.222
+The answer is a key press, not a spoken
+word. Speaking moves the jaw,
+
+01:19.222 --> 01:22.767
+and muscle signals can be much larger than
+brain signals.
+
+01:23.617 --> 01:24.988
+Now the hypothesis.
+
+01:25.328 --> 01:28.350
+When the words do not match, the brain needs
+more control.
+
+01:28.690 --> 01:32.439
+So theta, a rhythm of four to eight cycles
+per second,
+
+01:32.439 --> 01:36.743
+should be stronger at two contacts near the
+front: Fz and FCz.
+
+01:37.593 --> 01:38.751
+Here is one session.
+
+01:39.091 --> 01:42.664
+Three minutes of rest. Then three runs of
+both conditions,
+
+01:42.664 --> 01:46.423
+four minutes for each block. The order flips
+from run to run.
+
+01:46.423 --> 01:48.395
+Then three more minutes of rest.
+
+01:48.735 --> 01:53.772
+Each run is one experiment. Three people do
+three runs each, so a group has nine.
+
+01:54.112 --> 01:57.865
+That is thirty minutes of recording. With
+the setup and the cleaning,
+
+01:57.865 --> 01:59.279
+plan about ninety minutes.
+
+02:00.129 --> 02:02.677
+Before you touch the net, talk to the
+participant.
+
+02:03.017 --> 02:07.066
+Say that taking part is voluntary, and that
+they can stop at any time.
+
+02:07.406 --> 02:10.776
+Ask about skin problems and allergies. For
+this task,
+
+02:10.776 --> 02:13.828
+also ask if they can tell the four colors
+apart.
+
+02:14.168 --> 02:15.759
+The hair should be clean and dry.
+
+02:16.609 --> 02:17.690
+Now measure the head.
+
+02:18.030 --> 02:21.938
+First, all the way around. This number tells
+you the size of the net.
+
+02:22.278 --> 02:25.656
+Next, find the nasion, the dip above the
+nose, and the inion,
+
+02:25.656 --> 02:27.483
+the bump at the back of the head.
+
+02:27.823 --> 02:31.047
+Measure from one to the other, over the top.
+Mark the middle.
+
+02:31.387 --> 02:36.151
+The middle must also be halfway between the
+two ears. This is the place for Cz.
+
+02:37.001 --> 02:40.816
+Put the net on, from the front to the back.
+Cz goes on your mark.
+
+02:41.156 --> 02:44.817
+Check that Fz, Cz and Pz make one straight
+line.
+
+02:45.157 --> 02:48.623
+Then fasten the chin strap, and plug the net
+into the amplifier.
+
+02:49.473 --> 02:51.405
+Now look closely at one contact.
+
+02:51.745 --> 02:55.615
+The metal does not touch the skin. Gel fills
+the space between them,
+
+02:55.615 --> 02:56.924
+and carries the signal.
+
+02:57.264 --> 03:01.607
+Put the blunt tip into the hole. Move the
+hair to the side. Then fill slowly,
+
+03:01.607 --> 03:02.565
+from the skin up.
+
+03:03.415 --> 03:07.787
+Start with two special contacts: the ground,
+at the front, in green,
+
+03:07.787 --> 03:10.681
+and the reference, just behind Cz, in
+purple.
+
+03:11.021 --> 03:15.347
+Every channel is measured against the
+reference. If this contact is bad,
+
+03:15.347 --> 03:16.789
+every channel looks bad.
+
+03:17.639 --> 03:19.086
+But do not use too much gel.
+
+03:19.426 --> 03:24.318
+If the gel spreads from one contact to the
+next, both record the same signal.
+
+03:24.318 --> 03:25.652
+This is a gel bridge.
+
+03:25.992 --> 03:30.041
+In our demo recordings, three pairs of
+contacts were joined in this way.
+
+03:30.891 --> 03:33.493
+The net also has leads for the eyes, in
+pink.
+
+03:33.833 --> 03:37.464
+One pair sits above and below one eye, and
+catches blinks.
+
+03:37.464 --> 03:41.408
+The other pair sits beside the eyes, and
+catches eye movements.
+
+03:41.748 --> 03:43.898
+Ask your operator where your lab puts them.
+
+03:44.748 --> 03:49.975
+Next, check the impedance. It shows how well
+each contact is connected to the skin.
+
+03:49.975 --> 03:50.983
+Lower is better.
+
+03:51.323 --> 03:55.068
+These numbers are real. They come from our
+demo recording.
+
+03:55.068 --> 03:58.361
+Orange means above ten kilo-ohms. Blue means
+below.
+
+03:58.701 --> 04:01.709
+In the first check, twenty-two contacts are
+below ten.
+
+04:02.049 --> 04:06.999
+The operator works on the orange ones. Six
+minutes later, thirty are below ten.
+
+04:06.999 --> 04:08.002
+Then thirty-one.
+
+04:08.852 --> 04:12.713
+If all the contacts look bad, suspect the
+ground or the reference.
+
+04:13.053 --> 04:16.467
+If only one looks bad, move the hair again,
+and add a little gel.
+
+04:16.807 --> 04:19.839
+If one does not improve, write it in the
+log, and go on.
+
+04:20.179 --> 04:22.868
+Your operator will tell you the target for
+our lab.
+
+04:23.718 --> 04:24.926
+Now test the signal.
+
+04:25.266 --> 04:28.578
+Ask for a few blinks. You should see large
+waves at the front.
+
+04:28.918 --> 04:33.034
+Ask for a clenched jaw. You should see fast,
+rough noise at the sides.
+
+04:33.374 --> 04:37.181
+Then ask for closed eyes, for ten seconds.
+In most people,
+
+04:37.181 --> 04:42.236
+a smooth wave appears at the back, about ten
+times per second. This is alpha.
+
+04:42.576 --> 04:44.477
+If you see all three, you are ready.
+
+04:45.327 --> 04:46.542
+Now you can record.
+
+04:46.882 --> 04:51.214
+Be careful: in Curry, you can see the
+signals before anything is saved.
+
+04:51.554 --> 04:56.277
+First, type the file name: group,
+participant, EEG, and condition.
+
+04:56.277 --> 04:59.067
+Never type a real name or a birth date.
+
+04:59.407 --> 05:04.078
+Start the recording, and check that the time
+is running. Only then, start the task.
+
+05:04.418 --> 05:07.963
+When the block ends, stop the recording. One
+block, one file.
+
+05:08.813 --> 05:13.381
+The first file is rest. The participant
+looks at a small cross for three minutes,
+
+05:13.381 --> 05:14.340
+with a loose jaw.
+
+05:15.190 --> 05:16.756
+Then the first run begins.
+
+05:17.096 --> 05:21.040
+The participant answers with the keys, sits
+still, and does not talk.
+
+05:21.380 --> 05:23.404
+The experimenter watches the channels.
+
+05:23.744 --> 05:28.674
+The note-taker writes down the file name,
+the start time, and anything unusual:
+
+05:28.674 --> 05:30.734
+a cough, a yawn, a loose contact.
+
+05:31.074 --> 05:35.648
+After each block, ask how hard it was, from
+one to nine. After each run,
+
+05:35.648 --> 05:36.918
+offer a short break.
+
+05:37.768 --> 05:39.893
+What if one channel suddenly looks wild?
+
+05:40.233 --> 05:43.373
+Finish the block, unless the participant
+wants to stop.
+
+05:43.373 --> 05:46.457
+Fix the contact in the break, and write it
+in the log.
+
+05:47.307 --> 05:49.382
+After the last rest, check your files.
+
+05:49.722 --> 05:54.549
+For each recording, Curry writes two files
+with the same name. Keep them together:
+
+05:54.549 --> 05:57.316
+one holds the data, and the other describes
+it.
+
+05:57.656 --> 05:59.610
+Copy everything to your group folder.
+
+06:00.460 --> 06:04.275
+Then take off the net, gently. The gel
+washes out with water.
+
+06:04.615 --> 06:09.325
+Clean and disinfect the net the way your
+operator shows you, and keep the plug dry.
+
+06:09.665 --> 06:12.479
+Never put it on the next person before it is
+clean.
+
+06:13.329 --> 06:15.231
+Now you can test the hypothesis.
+
+06:15.571 --> 06:20.877
+Notebook 1 cleans each file. Notebook 2
+compares the two conditions in every run.
+
+06:21.217 --> 06:25.585
+Is theta stronger when the words do not
+match? And do all three people show it?
+
+06:25.925 --> 06:30.479
+The answer may be no. A clear test with a
+clear answer is a good experiment.
+
+06:31.329 --> 06:32.513
+Remember six things.
+
+06:32.853 --> 06:33.683
+Talk first.
+
+06:34.023 --> 06:35.126
+Cz in the middle.
+
+06:35.466 --> 06:37.354
+Ground and reference before the rest.
+
+06:37.694 --> 06:39.619
+Low impedance, and no bridges.
+
+06:39.959 --> 06:41.891
+Test the signal before you record.
+
+06:42.231 --> 06:43.691
+And one block, one file.

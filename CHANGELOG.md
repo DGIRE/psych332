@@ -2,6 +2,12 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Video and checklist for an EEG recording session — 28 December 2026
+
+- **New video** (6:56, captions) on [Recording EEG with the lab system](labs/eeg-system/#video): “Making an EEG recording”. It follows one session step by step, with a Stroop task as the example. It shows real impedance values and signals from the demo recordings; the Curry screens are simplified drawings. 720p, loaded only when played.
+- **New session checklist and log** on the same page, as a PDF to print and a Word file to edit.
+- The data release is unchanged.
+
 ## Statistics by experiment: nine per group — 28 December 2026
 
 - **The unit of analysis for Part B is now the experiment**: one full run of a group’s conditions. Each of three people does three runs in one session, so a group has nine paired values, tested with a Wilcoxon signed-rank test. Students report both numbers (9 experiments, 3 people), say whether all three people show the effect, and keep the conclusion to those people.
