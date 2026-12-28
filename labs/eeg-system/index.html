@@ -54,20 +54,20 @@
  <li><strong>Extra channels.</strong> Attach the eye (VEOG, HEOG), EKG and EMG electrodes if your protocol uses them <span class="badge soon">to confirm: placements</span>.</li>
  <li><strong>Impedance check.</strong> In Curry’s impedance view, bring every channel below the target <span class="badge soon">to confirm: target, for example 10 kΩ</span>. Write down any channel you could not bring down: you will likely leave it out of the analysis.</li>
  <li><strong>Check the signal.</strong> Ask the participant to blink, clench the jaw, and close the eyes for 10 seconds. You should see blinks at the front, broadband muscle noise at the edges, and alpha (about 10 Hz) at the back with the eyes closed. These are the same signals you met with the SpikerBox in class. See examples first: <a href="../../data/human-neurophysiology/?m=blink">blinks</a>, <a href="../../data/human-neurophysiology/?m=muscle">muscle</a> and <a href="../../data/human-neurophysiology/?m=alpha">alpha</a>.</li>
- <li><strong>Record.</strong> One file per condition, each at least 3 minutes long (90 two-second windows), in this order:
+ <li><strong>Record.</strong> One file for each condition in each run, each at least 3 minutes long (90 two-second windows), in this order:
   <ol type="a">
    <li><code>rest</code>: 3 minutes, eyes open on a fixation cross, relaxed jaw and forehead, sitting as during the task and looking at the same screen.</li>
-   <li>Your task: one file for each of your two to four conditions, named after the condition (for example <code>imagine</code> and <code>still</code>), in the order your protocol sets. Reverse the order for every second participant.</li>
+   <li>Your task: three runs of your two or three conditions. Each run is one experiment, so a group of three has nine. Record one file for each condition in each run, named after the condition and the run (for example <code>imagine_1</code>, <code>still_1</code>, then <code>still_2</code>, <code>imagine_2</code>). Reverse the order from one run to the next; the second participant starts with the other order. Offer a short break between runs.</li>
    <li><code>rest2</code>: 3 minutes, as at the start. Comparing the two rests shows how much changed with time alone.</li>
   </ol>
-  Ask the participant not to talk during any block: talking works the jaw and temple muscles under the edge electrodes and adds slow tongue potentials. If the task uses a phone or tablet, hold or prop it near eye level: looking down works the neck muscles under the back electrodes (<a href="../../data/brain-3d/?mus=1">see the muscles and contacts in 3D</a>). If the task computer can send markers to Curry <span class="badge soon">to confirm</span>, record them too; one file per condition still keeps the analysis simple.</li>
+  Ask the participant not to talk during any block: talking works the jaw and temple muscles under the edge electrodes and adds slow tongue potentials. If the task uses a phone or tablet, hold or prop it near eye level: looking down works the neck muscles under the back electrodes (<a href="../../data/brain-3d/?mus=1">see the muscles and contacts in 3D</a>). If the task computer can send markers to Curry <span class="badge soon">to confirm</span>, record them too; one file for each condition in each run still keeps the analysis simple.</li>
  <li><strong>Save and log.</strong> Name every file when you save it (see below). The note-taker logs file names, start times, block order, impedance problems and anything unusual: blinks, yawns, talking, movement, a sneeze.</li>
  <li><strong>Clean up.</strong> Remove the cap and electrodes, rinse the gel out, clean and disinfect them as the lab’s procedure says <span class="badge soon">to confirm</span>, and hang them to dry. Never put a cap on a second person without cleaning it.</li>
 </ol></div>
 
 <div class="panel"><h2>Files and names</h2>
 <ul>
- <li>Name each file in Curry when you save it: <code>GroupCode_ParticipantCode_EEG_Condition</code>, for example <code>G3_P2_EEG_rest</code>, <code>G3_P2_EEG_imagine</code>. Curry writes <code>G3_P2_EEG_rest.cdt</code> and <code>G3_P2_EEG_rest.cdt.dpa</code>.</li>
+ <li>Name each file in Curry when you save it: <code>GroupCode_ParticipantCode_EEG_Condition</code>, for example <code>G3_P2_EEG_rest</code>, <code>G3_P2_EEG_imagine_1</code>. Curry writes <code>G3_P2_EEG_rest.cdt</code> and <code>G3_P2_EEG_rest.cdt.dpa</code>.</li>
  <li>Keep the two files of a recording together. Analysis software finds the header by name, so if you must rename, rename both the same way.</li>
  <li>Curry stores the recording date and any participant details you type in the header file. Type only the participant code: never a name or a birth date.</li>
  <li>Copy the files to your group folder <span class="badge soon">to confirm: how files leave the lab computer</span>. More in <a href="../files-and-naming/">Files and naming</a>.</li>

@@ -32,7 +32,8 @@
 
 <div class="panel"><h2>The rules, in short</h2><ul>
 <li><strong>Any topic</strong> that is safe, fits in one session and changes brain rhythms for a few minutes at a time: movement, attention, music, memory, creativity, breathing, or something of your own.</li>
-<li><strong>Two to four conditions</strong>, at least 3 minutes each, with 3 minutes of rest before and after. One condition is the control for another.</li>
+<li><strong>Two or three conditions</strong>, at least 3 minutes each. One is the control for another.</li>
+<li><strong>Nine experiments per group.</strong> One experiment is one full run of your conditions. Each of the three people does three runs in their session, with 3 minutes of rest before the first run and after the last.</li>
 <li><strong>One planned comparison</strong>: two conditions, one frequency band, a few contacts, and a direction. You choose it before you record.</li>
 <li><strong>A reason</strong> for your prediction, with at least one published source.</li>
 </ul></div>
@@ -49,13 +50,17 @@
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table><caption>Eight checks for a task that can test your hypothesis</caption><thead><tr><th>Check</th><th>Why it matters</th></tr></thead><tbody>
 <tr><td><strong>1. Change one thing.</strong> Your two main conditions differ only in what your hypothesis is about.</td><td>Any other difference is another explanation. Match the screen, sound, posture, eyes (open or closed in both) and movement.</td></tr>
 <tr><td><strong>2. Use a real control.</strong> Compare your condition with another task condition, not only with rest.</td><td>Rest differs from a task in many ways at once: what is seen, eye movements, effort and boredom.</td></tr>
-<tr><td><strong>3. Keep one state going</strong> for at least 3 minutes per condition, in one file.</td><td>The course analysis averages power over whole recordings. It cannot follow a response to a single picture or sound.</td></tr>
+<tr><td><strong>3. Keep one state going</strong> for at least 3 minutes each time, in one file.</td><td>The course analysis averages power over whole recordings. It cannot follow a response to a single picture or sound.</td></tr>
 <tr><td><strong>4. Check that people did it.</strong> Use a score, a count or a 1–9 rating after each block.</td><td>If the task did not change behavior or experience, no change in the EEG says little.</td></tr>
-<tr><td><strong>5. Reverse the order</strong> for every second participant.</td><td>Tiredness, boredom and drying gel grow with time. Reversing keeps them from always falling on the same condition.</td></tr>
+<tr><td><strong>5. Reverse the order</strong> from one run to the next. The second participant starts with the other order.</td><td>Tiredness, boredom and drying gel grow with time. Reversing keeps them from always falling on the same condition.</td></tr>
 <tr><td><strong>6. Rest at the start and at the end.</strong></td><td>The change from first to second rest shows what time alone does. Your effect should be larger.</td></tr>
 <tr><td><strong>7. Keep the body quiet.</strong> No talking, chewing, head movement or large hand movements during a block.</td><td>Muscle power depends on how much people move more than on how hard they think (Whitham et al., 2008). Answers can wait until the block ends.</td></tr>
 <tr><td><strong>8. Predict delta, theta or alpha</strong> if you can.</td><td>Above about 20 Hz, scalp recordings are heavily contaminated by muscle. A beta or gamma prediction needs an extra argument that it is not muscle.</td></tr>
 </tbody></table></div>
+
+<h3>Your statistics: nine experiments</h3>
+<p>Three people with three runs each give <strong>n = 9 experiments</strong>. Each experiment gives one number: your condition minus its control in the same run. A Wilcoxon signed-rank test asks whether those nine numbers go the same way. With nine, a consistent effect can reach p = .004; with only three values, no result could reach .05.</p>
+<p><strong>What nine experiments cannot tell you.</strong> They come from three people, and runs from one person resemble each other. So the test is about your three people, not about people in general. In your report, give both numbers (“9 experiments, 3 people”), show every experiment as its own line, colored by person, and say whether all three people show the effect. The 2-second windows inside a recording are never counted as experiments.</p>
 
 <h2>3. Seven example tasks</h2>
 <p>Use one of these, change it, or bring your own idea. Each gives a pair of conditions, a prediction with its source, and the main thing that could fool you.</p>
@@ -73,7 +78,7 @@
 <h2>4. Ideas that need a different plan</h2>
 <ul>
 <li><strong>Responses to single events</strong>, such as the brain’s reaction to each picture. These need markers sent to Curry <span class="badge soon">to confirm</span> and an analysis the course notebooks do not do. Talk to the instructor before you plan one.</li>
-<li><strong>Comparing kinds of people</strong>, such as musicians and non-musicians. A group of three is far too small. Compare conditions within each person.</li>
+<li><strong>Comparing kinds of people</strong>, such as musicians and non-musicians. A group of three is far too small. Compare conditions within each run.</li>
 <li><strong>Tasks full of movement</strong>, such as dancing, typing or talking. Muscle and cable movement will hide the brain signal.</li>
 <li><strong>Anything that could harm or upset someone.</strong> Not allowed: flashing or flickering lights, changing or holding the breath, skipping sleep, alcohol, drugs or extra caffeine, pain, or distressing images, sounds or topics. Do not mislead the participant about what they will do. See <a href="../safety-and-consent/">recording safely and with consent</a>.</li>
 </ul>
@@ -90,7 +95,8 @@
 <label>Band<select id="et-band"><option>Delta</option><option>Theta</option><option selected>Alpha</option><option>Beta</option><option>Gamma</option></select></label>
 <label>We predict power will be<select id="et-dir"><option>lower</option><option>higher</option></select></label>
 <label>Contacts<small>Two to four, separated by commas</small><input id="et-s" type="text" autocomplete="off"></label>
-<label>Minutes per condition<input id="et-m" type="number" min="1" max="15" step="1" value="4"></label>
+<label>Minutes for each condition, each run<input id="et-m" type="number" min="1" max="15" step="1" value="4"></label>
+<label>Runs per person<small>The course plan is three</small><input id="et-n" type="number" min="1" max="5" step="1" value="3"></label>
 <label class="wide">Because<small>Your reason, with its source</small><textarea id="et-r" rows="2"></textarea></label>
 <label class="wide">How we check that people did the task<input id="et-w" type="text" autocomplete="off"></label>
 <label class="wide">What is the same in both conditions<input id="et-k" type="text" autocomplete="off"></label>
@@ -108,7 +114,7 @@
 <li><strong>In <a href="../lab-6/">Lab 6</a> (Thu Feb 18):</strong> pilot the task without the cap, ask the instructor or TA to look at your hypothesis and conditions, and fix what did not work.</li>
 <li><strong>By Friday 19 February:</strong> <a href="https://canvas.uw.edu/courses/1949072/assignments/11954324">submit your task protocol in Canvas</a>.</li>
 <li><strong>In your session:</strong> follow <a href="../eeg-system/">Recording EEG with the lab system</a>.</li>
-<li><strong>In <a href="../lab-9/">Lab 9</a>:</strong> run your planned comparison in <a href="../../data/eeg-denoising/">Notebook 2</a> (Section 6b), with its muscle check and time check.</li>
+<li><strong>In <a href="../lab-9/">Lab 9</a>:</strong> run your planned comparison in <a href="../../data/eeg-denoising/">Notebook 2</a> (Sections 6b and 7): one value per experiment, with a muscle check and a time check.</li>
 </ol>
 
 <h2>References</h2>

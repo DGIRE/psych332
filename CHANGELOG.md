@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Statistics by experiment: nine per group — 28 December 2026
+
+- **The unit of analysis for Part B is now the experiment**: one full run of a group’s conditions. Each of three people does three runs in one session, so a group has nine paired values, tested with a Wilcoxon signed-rank test. Students report both numbers (9 experiments, 3 people), say whether all three people show the effect, and keep the conclusion to those people.
+- **Protocol**: two or three conditions, three runs, the order reversed from one run to the next, one file for each condition in each run (`G3_P2_EEG_imagine_1`), and one rest at each end of the session. The protocol builder on [Design your EEG task](labs/eeg-task/) plans the runs, the files and the recording time.
+- **Notebook 1** drops the run number when it reads a condition from a file name. **Notebook 2** pairs the runs, tests across experiments, draws one line per experiment, checks that every person shows the same direction, and saves `experiment_values.csv` and `tests_across_experiments.csv` (in place of `tests_across_participants.csv`).
+- Labs 6 and 9, Recording EEG with the lab system, Files and naming, the Module 2 report page, Lessons 8 and 10 and the EEG pages say the same.
+
 ## Design your own EEG task — 28 December 2026
 
 - **New page**: [Design your EEG task](labs/eeg-task/). Each group now chooses its own question for Part B of the Module 2 report. The page explains what a reasoned hypothesis and a well-structured task are, gives seven example tasks with their sources, says what is not allowed, and has a protocol builder that checks a design and writes a draft to copy.

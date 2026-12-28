@@ -645,7 +645,7 @@
    "assigned": "2027-03-09",
    "due": "2027-03-12",
    "module": 2,
-   "focus": "Event-locked averages and decoding at individual contacts; statistics on EEG band power, one value per participant.",
+   "focus": "Event-locked averages and decoding at individual contacts; statistics on EEG band power, one value per experiment.",
    "tools": [
     [
      "MAZE session",
