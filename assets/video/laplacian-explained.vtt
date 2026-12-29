@@ -1,0 +1,490 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.890
+Here is the back of a head, with an EEG net.
+
+2
+00:00:03.930 --> 00:00:06.230
+The person rests, with open eyes.
+
+3
+00:00:06.270 --> 00:00:08.106
+Look at these five contacts.
+
+4
+00:00:08.146 --> 00:00:12.038
+They all show a very similar wave, about ten
+times a second.
+
+5
+00:00:12.078 --> 00:00:15.822
+Are there five sources in the brain, one
+below each contact?
+
+6
+00:00:15.862 --> 00:00:18.956
+Or is it one source, and all five contacts
+see it?
+
+7
+00:00:18.996 --> 00:00:21.131
+The voltage alone cannot tell us.
+
+8
+00:00:21.171 --> 00:00:23.773
+But there is a simple calculation that
+helps.
+
+9
+00:00:23.813 --> 00:00:26.001
+It is called the surface Laplacian.
+
+10
+00:00:27.883 --> 00:00:30.518
+First, why do neighbors look so much alike?
+
+11
+00:00:30.558 --> 00:00:34.477
+A signal from the brain must pass through
+fluid, skull and scalp.
+
+12
+00:00:34.517 --> 00:00:36.922
+The skull conducts electricity badly.
+
+13
+00:00:36.962 --> 00:00:39.964
+So on its way out, the current spreads to
+the sides.
+
+14
+00:00:40.004 --> 00:00:41.621
+We can calculate this.
+
+15
+00:00:41.661 --> 00:00:46.565
+Here is one small source in the brain, less
+than two centimeters below the scalp.
+
+16
+00:00:46.605 --> 00:00:50.180
+On the scalp, the red spot is about five
+centimeters wide.
+
+17
+00:00:50.220 --> 00:00:54.246
+Several contacts see it. This spread is
+called volume conduction.
+
+18
+00:00:56.550 --> 00:01:01.551
+There is a second problem. A voltage is
+always a difference between two places.
+
+19
+00:01:01.591 --> 00:01:03.945
+So every EEG needs a reference.
+
+20
+00:01:03.985 --> 00:01:06.241
+Here is one moment of our recording.
+
+21
+00:01:06.281 --> 00:01:08.928
+Red is positive, and blue is negative.
+
+22
+00:01:08.968 --> 00:01:12.852
+This map uses the average of all contacts as
+the reference.
+
+23
+00:01:12.892 --> 00:01:16.222
+And this map uses the two contacts behind
+the ears.
+
+24
+00:01:16.262 --> 00:01:18.754
+It is the same brain, and the same moment.
+
+25
+00:01:18.794 --> 00:01:21.782
+But the zero has moved, so the colors have
+changed.
+
+26
+00:01:21.822 --> 00:01:24.043
+Which map is right? Both.
+
+27
+00:01:24.063 --> 00:01:25.741
+The reference is a choice.
+
+28
+00:01:28.017 --> 00:01:30.411
+The Laplacian asks a different question.
+
+29
+00:01:30.451 --> 00:01:33.221
+Not: how high is the voltage here?
+
+30
+00:01:33.261 --> 00:01:36.100
+But: is it higher here than around here?
+
+31
+00:01:36.140 --> 00:01:41.189
+Think of a landscape. A person stands in the
+middle, with one neighbor on each side.
+
+32
+00:01:41.229 --> 00:01:44.054
+On flat ground, all three have the same
+height.
+
+33
+00:01:44.094 --> 00:01:47.019
+The middle minus the average of the
+neighbors is zero.
+
+34
+00:01:47.059 --> 00:01:50.395
+On an even slope, one neighbor is higher,
+and one is lower.
+
+35
+00:01:50.435 --> 00:01:52.405
+Again, the result is zero.
+
+36
+00:01:52.445 --> 00:01:55.938
+But on top of a hill, the middle is higher
+than both neighbors.
+
+37
+00:01:55.978 --> 00:01:59.980
+Now the result is positive. And in a valley,
+it is negative.
+
+38
+00:02:00.019 --> 00:02:03.776
+So the Laplacian finds hills and valleys,
+and ignores slopes.
+
+39
+00:02:06.050 --> 00:02:08.917
+On the head, there are neighbors in all
+directions.
+
+40
+00:02:08.957 --> 00:02:13.729
+So we take four of them. Here is contact P3,
+at the back, on the left.
+
+41
+00:02:13.769 --> 00:02:16.780
+At this moment, it shows twenty-nine
+microvolts.
+
+42
+00:02:16.820 --> 00:02:20.971
+Its neighbors show fifteen, eleven, twenty-
+three, and twenty-seven.
+
+43
+00:02:21.011 --> 00:02:25.102
+Their average is nineteen. Twenty-nine minus
+nineteen is ten.
+
+44
+00:02:25.142 --> 00:02:29.323
+So of the twenty-nine microvolts, nineteen
+are shared with the neighbors.
+
+45
+00:02:29.363 --> 00:02:31.608
+Only ten are special for this place.
+
+46
+00:02:31.648 --> 00:02:34.452
+This is the Laplacian in its simplest form.
+
+47
+00:02:36.750 --> 00:02:38.659
+And now, change the reference.
+
+48
+00:02:38.699 --> 00:02:41.687
+Every contact goes up by twenty microvolts.
+
+49
+00:02:41.727 --> 00:02:44.366
+The contact in the middle goes up by twenty.
+
+50
+00:02:44.405 --> 00:02:47.595
+The average of the neighbors also goes up by
+twenty.
+
+51
+00:02:47.635 --> 00:02:52.395
+The difference is still ten. So the
+Laplacian does not depend on the reference.
+
+52
+00:02:54.683 --> 00:02:56.272
+What about the wide spots?
+
+53
+00:02:56.312 --> 00:02:59.931
+Here is the calculation again, now with two
+small sources.
+
+54
+00:02:59.971 --> 00:03:02.000
+They are three centimeters apart.
+
+55
+00:03:02.040 --> 00:03:04.982
+In the voltage map, they melt into one spot.
+
+56
+00:03:05.022 --> 00:03:07.245
+In the Laplacian map, we see two.
+
+57
+00:03:07.285 --> 00:03:11.603
+The spot of one source shrinks from about
+five centimeters to about two.
+
+58
+00:03:11.643 --> 00:03:15.003
+But this is the ideal case, with contacts
+everywhere.
+
+59
+00:03:15.043 --> 00:03:18.141
+With thirty-two contacts, the picture is
+less sharp.
+
+60
+00:03:20.417 --> 00:03:22.880
+The result also has a physical meaning.
+
+61
+00:03:22.920 --> 00:03:25.789
+Where the voltage makes a hill, current
+comes out through
+
+62
+00:03:25.809 --> 00:03:28.087
+the skull, and flows away in the scalp.
+
+63
+00:03:28.127 --> 00:03:30.588
+This is a source, and we draw it in red.
+
+64
+00:03:30.628 --> 00:03:33.692
+Where the voltage makes a valley, current
+goes back in.
+
+65
+00:03:33.732 --> 00:03:36.190
+This is a sink, and we draw it in blue.
+
+66
+00:03:36.230 --> 00:03:40.179
+So the Laplacian map is an estimate of the
+current through the skull.
+
+67
+00:03:40.219 --> 00:03:43.630
+This is why many programs call it current
+source density.
+
+68
+00:03:45.917 --> 00:03:48.939
+Real programs do not use only four
+neighbors.
+
+69
+00:03:48.979 --> 00:03:53.354
+They lay a smooth, elastic surface through
+the values of all contacts.
+
+70
+00:03:53.394 --> 00:03:55.000
+This is called a spline.
+
+71
+00:03:55.040 --> 00:03:58.981
+Then they calculate, at every point, how
+strongly the surface bends.
+
+72
+00:03:59.021 --> 00:04:01.861
+Where it bends down on all sides, there is a
+hill.
+
+73
+00:04:01.901 --> 00:04:05.757
+The idea is the same: a point, compared with
+its surroundings.
+
+74
+00:04:08.050 --> 00:04:10.183
+Now we do this with our recording.
+
+75
+00:04:10.223 --> 00:04:13.184
+First, we cleaned the data, also with ICA.
+
+76
+00:04:13.224 --> 00:04:17.045
+On the left is the voltage, and on the right
+is the Laplacian.
+
+77
+00:04:17.085 --> 00:04:19.521
+The broad pattern becomes smaller spots.
+
+78
+00:04:19.561 --> 00:04:21.739
+And the contacts become less alike.
+
+79
+00:04:21.779 --> 00:04:24.968
+P3 and O1 are about six centimeters apart.
+
+80
+00:04:25.008 --> 00:04:28.426
+The correlation between them was zero point
+six five.
+
+81
+00:04:28.466 --> 00:04:31.563
+After the Laplacian, it is zero point two
+four.
+
+82
+00:04:34.050 --> 00:04:39.104
+Does it change a result? In our course, we
+compared scrolling on a phone with rest.
+
+83
+00:04:39.144 --> 00:04:41.643
+Over the center of the head, the alpha
+rhythm was
+
+84
+00:04:41.663 --> 00:04:44.123
+forty-two percent weaker during scrolling.
+
+85
+00:04:44.163 --> 00:04:47.297
+After the Laplacian, it was fifty percent
+weaker.
+
+86
+00:04:47.337 --> 00:04:49.187
+So the effect became clearer.
+
+87
+00:04:49.227 --> 00:04:53.668
+Fast activity, above thirty hertz, was
+thirty-seven percent stronger.
+
+88
+00:04:53.708 --> 00:04:57.481
+After the Laplacian, it was only twenty-
+three percent stronger.
+
+89
+00:04:57.521 --> 00:05:01.351
+Such fast activity often spreads from the
+muscles of the head.
+
+90
+00:05:01.391 --> 00:05:04.198
+But at the back of the head, near the neck
+muscles,
+
+91
+00:05:04.218 --> 00:05:06.624
+the fast activity did not get smaller.
+
+92
+00:05:06.664 --> 00:05:08.860
+The Laplacian removes what is shared.
+
+93
+00:05:08.900 --> 00:05:12.196
+It can't remove a muscle directly below a
+contact.
+
+94
+00:05:14.483 --> 00:05:16.432
+So the Laplacian has limits.
+
+95
+00:05:16.472 --> 00:05:20.316
+At the edge of the net, a contact has no
+neighbors on one side.
+
+96
+00:05:20.356 --> 00:05:22.313
+There, the result is less certain.
+
+97
+00:05:22.353 --> 00:05:26.526
+A deep or very wide source reaches all
+contacts almost equally.
+
+98
+00:05:26.566 --> 00:05:30.332
+The Laplacian removes a large part of it,
+although it is brain.
+
+99
+00:05:30.372 --> 00:05:33.949
+A single noisy contact also disturbs its
+neighbors.
+
+100
+00:05:33.989 --> 00:05:38.526
+And if gel connects two contacts, their
+difference is zero, and this is false.
+
+101
+00:05:38.566 --> 00:05:41.856
+So first clean the data, and repair bad
+contacts.
+
+102
+00:05:41.896 --> 00:05:44.011
+And always look at the voltage, too.
+
+103
+00:05:46.317 --> 00:05:48.726
+So, this is the surface Laplacian.
+
+104
+00:05:48.766 --> 00:05:52.253
+Take a contact, and subtract the average of
+its neighbors.
+
+105
+00:05:52.293 --> 00:05:56.062
+What is shared goes away: the reference, and
+much of the spread.
+
+106
+00:05:56.102 --> 00:06:00.311
+What is local stays. It does not show you
+the source inside the brain.
+
+107
+00:06:00.351 --> 00:06:02.044
+But it shows you where to look on the head.

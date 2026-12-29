@@ -2,6 +2,13 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Videos on ICA and the surface Laplacian — 29 December 2026
+
+- **Two new videos** (captions) on [Denoising the EEG demo](data/eeg-denoising/) and the References page: “ICA explained” (6:31, in Step 3) and “The surface Laplacian explained” (6:16, in Step 5). Both use the demo recordings and the numbers of that page. 720p, loaded only when played.
+- **Links to them** from Lesson 9 (referencing) and [Planning your EEG](labs/eeg-planning/).
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=ica-explained` and `?v=laplacian-explained`.
+- The data release is unchanged.
+
 ## Video and checklist for an EEG recording session — 28 December 2026
 
 - **New video** (6:56, captions) on [Recording EEG with the lab system](labs/eeg-system/#video): “Making an EEG recording”. It follows one session step by step, with a Stroop task as the example. It shows real impedance values and signals from the demo recordings; the Curry screens are simplified drawings. 720p, loaded only when played.

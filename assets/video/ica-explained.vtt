@@ -1,0 +1,488 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.490
+This is a real recording from our course.
+
+2
+00:00:03.530 --> 00:00:06.916
+A person rests, with open eyes, and looks at
+a cross.
+
+3
+00:00:06.956 --> 00:00:09.325
+Each line is one contact on the head.
+
+4
+00:00:09.365 --> 00:00:11.618
+Look at the top line, from the forehead.
+
+5
+00:00:11.658 --> 00:00:14.410
+Every few seconds, there is a huge wave.
+
+6
+00:00:14.450 --> 00:00:17.676
+It does not come from the brain. The person
+blinked.
+
+7
+00:00:17.716 --> 00:00:20.395
+We could throw away every second with a
+blink.
+
+8
+00:00:20.435 --> 00:00:23.576
+But then we also lose the brain signal in
+that second.
+
+9
+00:00:23.616 --> 00:00:26.317
+Can we take out only the blink? Yes.
+
+10
+00:00:26.337 --> 00:00:30.640
+The method is called independent component
+analysis, or ICA.
+
+11
+00:00:32.517 --> 00:00:34.810
+First, why is this a problem at all?
+
+12
+00:00:34.850 --> 00:00:37.730
+Every contact on the head records a mixture.
+
+13
+00:00:37.770 --> 00:00:42.929
+The eyes are electric: the front of each eye
+is positive, and the back is negative.
+
+14
+00:00:42.969 --> 00:00:47.140
+So when you blink, or look to the side, the
+voltage on the skin changes.
+
+15
+00:00:47.180 --> 00:00:51.040
+The muscles of the face, jaw and neck make
+fast, rough signals.
+
+16
+00:00:51.080 --> 00:00:52.866
+And then, there is the brain.
+
+17
+00:00:52.906 --> 00:00:57.114
+All these signals travel through the head
+almost instantly, and they add up.
+
+18
+00:00:57.154 --> 00:01:00.068
+A contact near the eyes gets a lot of the
+blink.
+
+19
+00:01:00.108 --> 00:01:03.226
+A contact at the back of the head gets only
+a little.
+
+20
+00:01:05.317 --> 00:01:10.188
+Think of a party. Two people talk at the
+same time, and there are two microphones.
+
+21
+00:01:10.228 --> 00:01:16.244
+Listen to microphone one. [Microphone 1: two
+people talk at the same time]
+
+22
+00:01:16.264 --> 00:01:22.071
+And now microphone two. [Microphone 2: the
+same two people]
+
+23
+00:01:22.091 --> 00:01:26.145
+Both microphones heard the same two voices,
+but in different amounts.
+
+24
+00:01:26.185 --> 00:01:29.188
+Now we give only these two recordings to
+ICA.
+
+25
+00:01:29.228 --> 00:01:33.355
+[A man: I grew these tomatoes on my balcony.
+It took me the whole summer.]
+
+26
+00:01:33.375 --> 00:01:37.501
+[A woman: We missed the last bus, so we
+walked home in the rain.]
+
+27
+00:01:37.521 --> 00:01:42.972
+Two separate voices. ICA never heard them
+alone, and nobody told it what they said.
+
+28
+00:01:44.650 --> 00:01:47.064
+How can this work? Let's draw it.
+
+29
+00:01:47.084 --> 00:01:49.465
+For each moment, we take two numbers:
+
+30
+00:01:49.505 --> 00:01:53.256
+the value at microphone one, and the value
+at microphone two.
+
+31
+00:01:53.296 --> 00:01:55.210
+Together, they make one dot.
+
+32
+00:01:55.250 --> 00:01:58.393
+After many moments, we see a cloud with two
+arms.
+
+33
+00:01:58.433 --> 00:02:00.072
+Each arm is one voice.
+
+34
+00:02:00.112 --> 00:02:04.447
+The gold arm belongs to the man, and the
+blue arm belongs to the woman.
+
+35
+00:02:04.487 --> 00:02:08.597
+ICA has to find these two directions,
+without knowing the colors.
+
+36
+00:02:10.683 --> 00:02:15.354
+First, it stretches the cloud, until it is
+equally wide in every direction.
+
+37
+00:02:15.394 --> 00:02:20.130
+Then it turns the axes, and looks at the
+shape of the signal along each axis.
+
+38
+00:02:20.170 --> 00:02:25.313
+A mixture looks more like a bell. A single
+voice has a sharp peak, and long tails.
+
+39
+00:02:25.353 --> 00:02:28.431
+It is quiet most of the time, and sometimes
+loud.
+
+40
+00:02:28.471 --> 00:02:33.123
+So ICA turns, until both shapes are as far
+from the bell as possible.
+
+41
+00:02:33.163 --> 00:02:37.284
+Here. Now the two signals are as independent
+as possible.
+
+42
+00:02:37.324 --> 00:02:40.589
+If you know one, it tells you almost nothing
+about the other.
+
+43
+00:02:42.883 --> 00:02:48.096
+Back to our recording. Now we have thirty-
+two contacts instead of two microphones.
+
+44
+00:02:48.136 --> 00:02:51.331
+We can't draw this cloud, but the idea is
+the same.
+
+45
+00:02:51.371 --> 00:02:55.329
+ICA finds as many components as there are
+separate signals.
+
+46
+00:02:55.369 --> 00:02:57.902
+Here, there are twenty-seven, not thirty-
+two.
+
+47
+00:02:57.942 --> 00:03:00.556
+We had repaired three contacts from their
+neighbors.
+
+48
+00:03:00.596 --> 00:03:04.620
+Two others were joined by gel. And we had
+subtracted the average.
+
+49
+00:03:04.660 --> 00:03:07.045
+All of this leaves fewer separate signals.
+
+50
+00:03:09.150 --> 00:03:12.704
+Each component has two parts. The first part
+is a map.
+
+51
+00:03:12.744 --> 00:03:16.197
+It shows how strongly the component reaches
+each contact.
+
+52
+00:03:16.238 --> 00:03:19.923
+Red is one direction, and blue is the
+opposite direction.
+
+53
+00:03:19.963 --> 00:03:22.074
+This one is strongest on the forehead.
+
+54
+00:03:22.114 --> 00:03:24.514
+The second part is a line over time.
+
+55
+00:03:24.554 --> 00:03:27.606
+It shows how active the component is at each
+moment.
+
+56
+00:03:27.646 --> 00:03:30.179
+Look: it jumps with every blink.
+
+57
+00:03:30.219 --> 00:03:32.374
+ICA does not know what an eye is.
+
+58
+00:03:32.414 --> 00:03:34.543
+It found this only from the numbers.
+
+59
+00:03:36.817 --> 00:03:39.070
+But ICA does not give us names.
+
+60
+00:03:39.110 --> 00:03:43.845
+This is our job. We look at the map, at the
+line, and at the rhythms inside it.
+
+61
+00:03:43.885 --> 00:03:48.351
+This one jumps like stairs, and its map is
+strongest near the left temple.
+
+62
+00:03:48.391 --> 00:03:52.792
+The person was reading on a phone, and the
+eyes moved from side to side.
+
+63
+00:03:52.832 --> 00:03:55.562
+This one sits at a single place above the
+ear.
+
+64
+00:03:55.602 --> 00:03:59.187
+It is rough and very fast. This is probably
+muscle.
+
+65
+00:03:59.227 --> 00:04:02.106
+And this one is at the back of the head, on
+the left,
+
+66
+00:04:02.126 --> 00:04:04.396
+with a clear peak near eleven hertz.
+
+67
+00:04:04.436 --> 00:04:06.681
+This is the alpha rhythm of the brain.
+
+68
+00:04:06.721 --> 00:04:07.936
+So we keep it.
+
+69
+00:04:10.117 --> 00:04:13.651
+A computer program can help. It is called
+ICLabel.
+
+70
+00:04:13.691 --> 00:04:16.745
+It learned from thousands of components with
+labels.
+
+71
+00:04:16.785 --> 00:04:20.095
+In our data, it marked five components as
+artifacts.
+
+72
+00:04:20.135 --> 00:04:24.628
+But it can be wrong. It said that the eye
+movement component was brain, with
+
+73
+00:04:24.648 --> 00:04:26.982
+a probability of eighty-six percent.
+
+74
+00:04:27.022 --> 00:04:30.993
+So we compared every component with the
+electrodes beside the eyes.
+
+75
+00:04:31.033 --> 00:04:35.028
+This one followed them closely. The
+correlation was zero point nine.
+
+76
+00:04:35.068 --> 00:04:37.630
+We also looked for the fast signals of
+muscle.
+
+77
+00:04:37.670 --> 00:04:41.075
+In the end, nine of the twenty-seven
+components had to go.
+
+78
+00:04:43.350 --> 00:04:48.459
+Now comes the cleaning. We do not delete a
+contact, and we do not cut out any time.
+
+79
+00:04:48.499 --> 00:04:50.467
+We set the nine lines to zero.
+
+80
+00:04:50.507 --> 00:04:53.785
+Then we mix everything back together, with
+the same maps.
+
+81
+00:04:53.825 --> 00:04:56.220
+And we get our thirty-two contacts again.
+
+82
+00:04:56.260 --> 00:04:58.742
+Orange is before, and blue is after.
+
+83
+00:04:58.782 --> 00:05:00.880
+On the forehead, the blinks are gone.
+
+84
+00:05:00.920 --> 00:05:03.762
+In the center of the head, very little has
+changed.
+
+85
+00:05:06.250 --> 00:05:08.121
+Does this matter for a result?
+
+86
+00:05:08.161 --> 00:05:11.472
+In our course, we compared rest with
+scrolling on a phone.
+
+87
+00:05:11.512 --> 00:05:14.835
+Before ICA, slow waves near the temples
+looked a hundred
+
+88
+00:05:14.855 --> 00:05:17.781
+and sixty percent stronger during scrolling.
+
+89
+00:05:17.821 --> 00:05:20.657
+After ICA, it was seventy-three percent.
+
+90
+00:05:20.697 --> 00:05:24.422
+So more than half of this difference
+disappeared with the artifacts.
+
+91
+00:05:24.462 --> 00:05:26.772
+It was mostly eye movement, not brain.
+
+92
+00:05:26.812 --> 00:05:29.967
+And even the rest is not proof of a change
+in the brain.
+
+93
+00:05:32.250 --> 00:05:35.718
+ICA has limits. It needs many minutes of
+data.
+
+94
+00:05:35.758 --> 00:05:40.257
+It assumes that each source stays in the
+same place, so the net must not move.
+
+95
+00:05:40.297 --> 00:05:44.014
+Slow drifts disturb it, so we filter them
+out before we fit it.
+
+96
+00:05:44.054 --> 00:05:46.587
+And the separation is never perfect.
+
+97
+00:05:46.627 --> 00:05:50.217
+A component that we remove can contain some
+brain signal.
+
+98
+00:05:50.257 --> 00:05:53.248
+A component that we keep can contain some
+muscle.
+
+99
+00:05:53.288 --> 00:05:57.917
+So always compare the signal before and
+after, and write down what you removed.
+
+100
+00:06:00.217 --> 00:06:04.098
+So, this is ICA. Every contact records a
+mixture.
+
+101
+00:06:04.138 --> 00:06:08.794
+ICA finds the parts of the mixture that are
+as independent as possible.
+
+102
+00:06:08.834 --> 00:06:10.974
+We decide which parts are not brain.
+
+103
+00:06:11.014 --> 00:06:14.145
+We set them to zero, and mix the rest back
+together.
+
+104
+00:06:14.185 --> 00:06:17.054
+The blink is gone, and the seconds around it
+are saved.

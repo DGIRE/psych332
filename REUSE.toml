@@ -117,6 +117,18 @@ SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Ce
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["assets/video/ica-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["assets/video/laplacian-explained.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); skull in the opened head: MNI ICBM152, 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
 path = ["assets/video/eeg-recording-guide.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); other sources are credited at the end of the video"
