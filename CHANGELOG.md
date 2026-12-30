@@ -2,6 +2,19 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Spectra notebook — 30 December 2026
+
+- **New notebook**: [Spectra: brain signal or noise?](data/human-neurophysiology/#notebook), in Google Colab. It uses the simultaneous scalp and intracranial recordings already on the site to show the sloping background of brain activity, rhythms, mains, muscle and blinks, what reaches the scalp, the effect of the reference, and time against frequency. It ends with six mystery spectra.
+- Linked from Human Neurophysiology, Lesson 6, Signal processing and the Module 2 report.
+- **Two notebooks on the patient’s MAZE session** (MAZE behavior; MAZE behavior and brain) are shared with enrolled students in Canvas, not on this site. The MAZE session page, Lessons 8 and 10, the HMM tutorial and the Module 2 report now say where to find them.
+- The data release is unchanged.
+
+## Old report wording removed — 30 December 2026
+
+- **Quiz 8**: the unit for the EEG statistics is now stated the same way on the quiz page and in the schedule: one value per participant (the class example) or per experiment (a group’s own project).
+- **Your EMG**: no longer tells students to compute report statistics from EMG over two days. EMG recordings are practice; the Module 2 report uses each group’s EEG.
+- The data release is unchanged.
+
 ## Course videos on tree diagrams — 30 December 2026
 
 - **New page**: [Course videos](learn/videos/), at the top of Learn. All 23 videos, each with a thumbnail and its title, on tree diagrams that show which one to watch first. Structural MRI is the common trunk of the DTI and fMRI videos; genes, PET, electrical recordings and data analysis have starts of their own.
