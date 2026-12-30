@@ -2,6 +2,12 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## All course videos on the References page — 30 December 2026
+
+- The [References page](info/references/) now has all 23 course videos, the same set as [Course videos](learn/videos/), in five groups and in watching order. It had 11. The 12 added are the overview, the videos on how each dataset was made, and the two on EEG and intracranial recording.
+- Each video names the page it belongs to. Videos load only when played.
+- The data release is unchanged.
+
 ## Spectra notebook — 30 December 2026
 
 - **New notebook**: [Spectra: brain signal or noise?](data/human-neurophysiology/#notebook), in Google Colab. It uses the simultaneous scalp and intracranial recordings already on the site to show the sloping background of brain activity, rhythms, mains, muscle and blinks, what reaches the scalp, the effect of the reference, and time against frequency. It ends with six mystery spectra.

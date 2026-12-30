@@ -205,9 +205,14 @@
 
     .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px 20px;
     }
+    .video-grid .video-item { margin-bottom: 0; scroll-margin-top: 80px; }
+    .section p a, .section li a { color: #7cc4f5; }
+    .video-grid video { background: #000; }
+    .video-grid .video-caption { text-align: left; line-height: 1.5; }
+    .video-grid .video-caption strong { color: #e8eef5; }
 
     /* Callout */
     .callout {
@@ -400,7 +405,7 @@
     <header>
       <div class="course-label">PSYCH 332</div>
       <h1>References &amp; Reading</h1>
-      <div class="subtitle">Key references, AI study tools, video tutorials, and supplementary resources for Module 1</div>
+      <div class="subtitle">Key references, AI study tools, course videos, and supplementary resources</div>
     </header>
 
     <!-- ====== NotebookLM Section ====== -->
@@ -523,142 +528,172 @@
     <div class="section">
       <div class="section-label">Video Tutorials</div>
       <h2>Tutorial Videos</h2>
-      <p>These videos walk through the experimental and computational methods used in the course, explaining how each technique works and how to interpret the results in the context of brain organization data. For how each dataset on this site was made, from the recording to the map, see <a href="../../data/#videos">Where the data come from: videos</a>. To see all course videos and which one to watch first, open <a href="../../learn/videos/">Course videos</a>.</p>
+      <p>All 23 course videos, in the order that makes them easiest to follow. The videos about each dataset show how it was made, from the recording to the map. To see which video builds on which, open <a href="../../learn/videos/">Course videos</a>.</p>
 
-      <h3 style="font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #5a7d9e; margin: 20px 0 14px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">Experimental Techniques</h3>
-
-      <!-- Transcriptomics Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#129516;</span> Transcriptomics (Gene Expression)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+      <div class="topic-group" id="videos-overview">
+        <h3><span class="icon">&#129517;</span> Start here</h3>
+        <div class="video-grid">
+          <div class="video-item" id="video-one-brain-many-maps">
             <div class="video-wrapper">
-              <video controls preload="metadata" playsinline poster="../../assets/video/allen-brain-atlas.jpg" aria-label="Mapping the Mind: The Biology of the Allen Human Brain Atlas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/allen-brain-atlas.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1sizP_A1YDZSHMXhpN7UU_bQzOCEz051M/view">Watch in Google Drive</a></video>
+              <video controls preload="none" playsinline poster="../../assets/video/one-brain-many-maps.jpg" aria-label="One brain, many maps"><source src="../../assets/video/one-brain-many-maps.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/one-brain-many-maps.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">Transcriptomics: Gene Expression Across the Brain</p>
+            <p class="video-caption"><strong>One brain, many maps</strong> (5:01). One region, the precentral gyrus, in all eight kinds of maps on this site. On the site: <a href="../../data/#overview">Data page</a>.</p>
           </div>
         </div>
       </div>
 
-      <!-- DTI Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#128268;</span> Diffusion Tensor Imaging (DTI)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+      <div class="topic-group" id="videos-mri">
+        <h3><span class="icon">&#129504;</span> Pictures of the brain: MRI, DTI and fMRI</h3>
+        <div class="video-grid">
+          <div class="video-item" id="video-many-scans-to-standard-brain">
             <div class="video-wrapper">
-              <video controls preload="metadata" playsinline poster="../../assets/video/dti-invisible-highways.jpg" aria-label="The Invisible Highways: Decoding the Brain with DTI" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/dti-invisible-highways.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1MsWtLsfI36QioIVmPJD6uVmxi61ZhdqP/view">Watch in Google Drive</a></video>
+              <video controls preload="none" playsinline poster="../../assets/video/many-scans-to-standard-brain.jpg" aria-label="From many scans to one standard brain"><source src="../../assets/video/many-scans-to-standard-brain.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/many-scans-to-standard-brain.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">Diffusion Tensor Imaging: Mapping White Matter Connectivity</p>
+            <p class="video-caption"><strong>From many scans to one standard brain</strong> (4:59). How an MRI scanner takes a picture of the brain, and how 152 scans became the MNI-152 standard brain. On the site: <a href="../../data/brain-3d/#video">3D brain viewer</a>.</p>
+          </div>
+          <div class="video-item" id="video-from-brain-to-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/from-brain-to-map.jpg" aria-label="From brain to map"><source src="../../assets/video/from-brain-to-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/from-brain-to-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From brain to map</strong> (6:05). How the brain is divided into regions, and what changes from the 3D brain to our flat map. On the site: <a href="../../data/regions/#video">Brain regions</a>.</p>
+          </div>
+          <div class="video-item" id="video-scans-to-thickness-maps">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/scans-to-thickness-maps.jpg" aria-label="From brain scans to thickness maps"><source src="../../assets/video/scans-to-thickness-maps.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/scans-to-thickness-maps.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From brain scans to thickness maps</strong> (5:10). Measuring the cortex on MRI scans, in eight disorders, and the limits of these maps. On the site: <a href="../../data/disorders/#video">Disorders</a>.</p>
+          </div>
+          <div class="video-item" id="video-dti-invisible-highways">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/dti-invisible-highways.jpg" aria-label="The Invisible Highways: Decoding the Brain with DTI"><source src="../../assets/video/dti-invisible-highways.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1MsWtLsfI36QioIVmPJD6uVmxi61ZhdqP/view">Watch in Google Drive</a></video>
+            </div>
+            <p class="video-caption"><strong>The Invisible Highways</strong> (6:50). How diffusion MRI follows water to find the paths of nerve fibers.</p>
+          </div>
+          <div class="video-item" id="video-scanner-to-wiring-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/scanner-to-wiring-map.jpg" aria-label="From scanner to wiring map"><source src="../../assets/video/scanner-to-wiring-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/scanner-to-wiring-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From scanner to wiring map</strong> (4:07). From one volunteer’s scan to the wiring maps on this site, with one value worked out. On the site: <a href="../../data/wiring/#video">Wiring</a>.</p>
+          </div>
+          <div class="video-item" id="video-fmri-supply-chain">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/fmri-supply-chain.jpg" aria-label="The Supply Chain of Thought: How fMRI Really Works"><source src="../../assets/video/fmri-supply-chain.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1AZKopdv_medNink4dXgEkuFSfBDjntB2/view">Watch in Google Drive</a></video>
+            </div>
+            <p class="video-caption"><strong>The Supply Chain of Thought</strong> (5:55). How fMRI works: active cells, fresh blood and the BOLD signal.</p>
+          </div>
+          <div class="video-item" id="video-scans-to-function-maps">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/scans-to-function-maps.jpg" aria-label="From brain scans to function maps"><source src="../../assets/video/scans-to-function-maps.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/scans-to-function-maps.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From brain scans to function maps</strong> (4:56). From one experiment to maps that combine more than 14,000 studies. On the site: <a href="../../data/functions/#video">Functions</a>.</p>
+          </div>
+          <div class="video-item" id="video-resting-brain-to-connectivity-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/resting-brain-to-connectivity-map.jpg" aria-label="From resting brain to connectivity map"><source src="../../assets/video/resting-brain-to-connectivity-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/resting-brain-to-connectivity-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From resting brain to connectivity map</strong> (4:22). Regions that rise and fall together while a person rests. On the site: <a href="../../data/connectivity/#video">Connectivity</a>.</p>
           </div>
         </div>
       </div>
 
-      <!-- fMRI Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#129504;</span> fMRI (Functional Magnetic Resonance Imaging)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+      <div class="topic-group" id="videos-molecules">
+        <h3><span class="icon">&#129516;</span> Genes and receptors</h3>
+        <div class="video-grid">
+          <div class="video-item" id="video-allen-brain-atlas">
             <div class="video-wrapper">
-              <video controls preload="metadata" playsinline poster="../../assets/video/fmri-supply-chain.jpg" aria-label="The Supply Chain of Thought: How fMRI Really Works" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/fmri-supply-chain.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1AZKopdv_medNink4dXgEkuFSfBDjntB2/view">Watch in Google Drive</a></video>
+              <video controls preload="none" playsinline poster="../../assets/video/allen-brain-atlas.jpg" aria-label="Mapping the Mind: The Biology of the Allen Human Brain Atlas"><source src="../../assets/video/allen-brain-atlas.mp4" type="video/mp4"><a href="https://drive.google.com/file/d/1sizP_A1YDZSHMXhpN7UU_bQzOCEz051M/view">Watch in Google Drive</a></video>
             </div>
-            <p class="video-caption">fMRI: Functional Imaging of the Brain</p>
+            <p class="video-caption"><strong>Mapping the Mind</strong> (6:08). The biology of the Allen Human Brain Atlas: how to measure which genes are active.</p>
+          </div>
+          <div class="video-item" id="video-tissue-to-brain-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/tissue-to-brain-map.jpg" aria-label="From tissue to brain map"><source src="../../assets/video/tissue-to-brain-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/tissue-to-brain-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From tissue to brain map</strong> (3:27). From donated tissue to the gene maps on this site. On the site: <a href="../../data/genes/#video">Genes</a>.</p>
+          </div>
+          <div class="video-item" id="video-tracer-to-receptor-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/tracer-to-receptor-map.jpg" aria-label="From tracer to receptor map"><source src="../../assets/video/tracer-to-receptor-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/tracer-to-receptor-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From tracer to receptor map</strong> (4:33). How a PET scan shows where receptor proteins are in a living brain. On the site: <a href="../../data/receptors/#video">Receptors</a>.</p>
           </div>
         </div>
       </div>
 
-      <h3 style="font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #5a7d9e; margin: 24px 0 14px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">Computational Techniques</h3>
-
-      <!-- PCA Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#128202;</span> PCA (Principal Component Analysis)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+      <div class="topic-group" id="videos-electric">
+        <h3><span class="icon">&#129506;</span> Electrical signals: EEG and intracranial recording</h3>
+        <div class="video-grid">
+          <div class="video-item" id="video-intracranial-vs-eeg">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/pca-explained.jpg" aria-label="PCA explained: find the main patterns in many brain maps" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/pca-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/pca-explained.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/intracranial-vs-eeg.jpg" aria-label="EEG and intracranial recording"><source src="../../assets/video/intracranial-vs-eeg.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/intracranial-vs-eeg.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">PCA explained (6:13)</p>
+            <p class="video-caption"><strong>EEG and intracranial recording</strong> (2:36). Two ways to listen to the brain, from outside the head and from inside the skull. On the site: <a href="../../data/human-neurophysiology/#video">Human Neurophysiology</a>.</p>
+          </div>
+          <div class="video-item" id="video-electrode-to-rhythm-map">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/electrode-to-rhythm-map.jpg" aria-label="From electrode to rhythm map"><source src="../../assets/video/electrode-to-rhythm-map.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/electrode-to-rhythm-map.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>From electrode to rhythm map</strong> (4:45). From one intracranial contact to maps of five rhythms, from 234 people. On the site: <a href="../../data/rhythms/#video">Rhythms</a>.</p>
+          </div>
+          <div class="video-item" id="video-same-brain-same-moment">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/same-brain-same-moment.jpg" aria-label="Same brain, same moment"><source src="../../assets/video/same-brain-same-moment.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/same-brain-same-moment.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>Same brain, same moment</strong> (4:59). EEG and intracranial signals from one person at the same time, cleaned and compared. On the site: <a href="../../data/human-neurophysiology/#recordings-video">Human Neurophysiology</a>.</p>
+          </div>
+          <div class="video-item" id="video-eeg-recording-guide">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/eeg-recording-guide.jpg" aria-label="Making an EEG recording: a guide with the Stroop task as the example"><source src="../../assets/video/eeg-recording-guide.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/eeg-recording-guide.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>Making an EEG recording</strong> (6:56). One session step by step, from the net and gel to the saved files. On the site: <a href="../../labs/eeg-system/#video">Recording EEG with the lab system</a>, with the session checklist.</p>
+          </div>
+          <div class="video-item" id="video-ica-explained">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/ica-explained.jpg" aria-label="ICA explained: how to take a blink out of the EEG"><source src="../../assets/video/ica-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/ica-explained.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>ICA explained</strong> (6:31). How to take a blink out of the EEG and keep the brain signal. On the site: <a href="../../data/eeg-denoising/#ica-video">Denoising the EEG demo</a>.</p>
+          </div>
+          <div class="video-item" id="video-laplacian-explained">
+            <div class="video-wrapper">
+              <video controls preload="none" playsinline poster="../../assets/video/laplacian-explained.jpg" aria-label="The surface Laplacian explained: what is local, and what is shared"><source src="../../assets/video/laplacian-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/laplacian-explained.vtt" srclang="en" label="English"></video>
+            </div>
+            <p class="video-caption"><strong>The surface Laplacian explained</strong> (6:16). Subtract the neighbors to see what is local, and what is shared. On the site: <a href="../../data/eeg-denoising/#laplacian-video">Denoising the EEG demo</a>.</p>
           </div>
         </div>
       </div>
 
-      <!-- UMAP Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#127760;</span> UMAP (Uniform Manifold Approximation and Projection)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+      <div class="topic-group" id="videos-patterns">
+        <h3><span class="icon">&#128202;</span> Finding patterns in data</h3>
+        <div class="video-grid">
+          <div class="video-item" id="video-pca-explained">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/umap-explained.jpg" aria-label="UMAP explained: a map of neighbors" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/umap-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/umap-explained.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/pca-explained.jpg" aria-label="PCA explained: find the main patterns in many brain maps"><source src="../../assets/video/pca-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/pca-explained.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">UMAP explained (4:59)</p>
+            <p class="video-caption"><strong>PCA explained</strong> (6:13). The best angle on a cloud of points: scores, loadings and the biplot. On the site: <a href="../../learn/pca/">PCA tutorial</a>.</p>
           </div>
-        </div>
-      </div>
-
-      <!-- Clustergram Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#127795;</span> Hierarchical Clustering &amp; Clustergrams</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+          <div class="video-item" id="video-umap-explained">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/clustering-explained.jpg" aria-label="Hierarchical clustering explained: distances, trees and clustergrams" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/clustering-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/clustering-explained.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/umap-explained.jpg" aria-label="UMAP explained: a map of neighbors"><source src="../../assets/video/umap-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/umap-explained.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">Hierarchical clustering explained (5:59)</p>
+            <p class="video-caption"><strong>UMAP explained</strong> (4:59). A map of neighbors, compared with the PCA picture of the same data. On the site: <a href="../../learn/umap/">UMAP tutorial</a>.</p>
           </div>
-        </div>
-      </div>
-
-      <!-- MAZE game Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#127918;</span> The MAZE Game (Module 2)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+          <div class="video-item" id="video-clustering-explained">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/maze-game-explained.jpg" aria-label="The MAZE game explained: from simple tasks to natural behavior" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/maze-game-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/maze-game-explained.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/clustering-explained.jpg" aria-label="Hierarchical clustering explained: distances, trees and clustergrams"><source src="../../assets/video/clustering-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/clustering-explained.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">The MAZE game explained (5:53)</p>
+            <p class="video-caption"><strong>Hierarchical clustering explained</strong> (5:59). Join the closest, again and again: distances, trees and clustergrams. On the site: <a href="../../learn/clustering/">Clustering tutorial</a>.</p>
           </div>
-        </div>
-      </div>
-
-      <!-- HMM Video -->
-      <div class="topic-group">
-        <h3><span class="icon">&#127922;</span> Hidden Markov Models (Module 2)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+          <div class="video-item" id="video-maze-game-explained">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/hmm-explained.jpg" aria-label="Hidden Markov models explained: clustering with memory" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/hmm-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/hmm-explained.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/maze-game-explained.jpg" aria-label="The MAZE game explained: from simple tasks to natural behavior"><source src="../../assets/video/maze-game-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/maze-game-explained.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">Hidden Markov models explained (6:39)</p>
+            <p class="video-caption"><strong>The MAZE game explained</strong> (5:53). Why study the brain with a game? From simple tasks to natural behavior. On the site: <a href="../../data/maze/#video">MAZE session</a>.</p>
           </div>
-        </div>
-      </div>
-
-      <div class="topic-group">
-        <h3><span class="icon">&#129506;</span> Recording EEG (Module 2)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
+          <div class="video-item" id="video-hmm-explained">
             <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/eeg-recording-guide.jpg" aria-label="Making an EEG recording: a guide with the Stroop task as the example" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/eeg-recording-guide.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/eeg-recording-guide.vtt" srclang="en" label="English"></video>
+              <video controls preload="none" playsinline poster="../../assets/video/hmm-explained.jpg" aria-label="Hidden Markov models explained: clustering with memory"><source src="../../assets/video/hmm-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/hmm-explained.vtt" srclang="en" label="English"></video>
             </div>
-            <p class="video-caption">Making an EEG recording (6:56). The <a href="../../labs/eeg-system/#video">session checklist</a> goes with it.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="topic-group">
-        <h3><span class="icon">&#129529;</span> Cleaning EEG (Module 2)</h3>
-        <div style="max-width: 640px;">
-          <div class="video-item">
-            <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/ica-explained.jpg" aria-label="ICA explained: how to take a blink out of the EEG" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/ica-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/ica-explained.vtt" srclang="en" label="English"></video>
-            </div>
-            <p class="video-caption">ICA explained (6:31)</p>
-          </div>
-          <div class="video-item">
-            <div class="video-wrapper">
-              <video controls preload="none" playsinline poster="../../assets/video/laplacian-explained.jpg" aria-label="The surface Laplacian explained: what is local, and what is shared" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000;"><source src="../../assets/video/laplacian-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/laplacian-explained.vtt" srclang="en" label="English"></video>
-            </div>
-            <p class="video-caption">The surface Laplacian explained (6:16)</p>
+            <p class="video-caption"><strong>Hidden Markov models explained</strong> (6:39). Clustering with memory: find the parts of a player’s behavior in the MAZE game. On the site: <a href="../../learn/hmm/#video">Hidden Markov model tutorial</a>.</p>
           </div>
         </div>
       </div>
