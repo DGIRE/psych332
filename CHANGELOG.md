@@ -2,6 +2,19 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Course videos on tree diagrams — 30 December 2026
+
+- **New page**: [Course videos](learn/videos/), at the top of Learn. All 23 videos, each with a thumbnail and its title, on tree diagrams that show which one to watch first. Structural MRI is the common trunk of the DTI and fMRI videos; genes, PET, electrical recordings and data analysis have starts of their own.
+- A video plays on the page, with links to the videos before and after it and to its page on this site. A link such as `learn/videos/?v=hmm-explained` opens one video.
+- Linked from the References page and from “Where the data come from” on the Data page.
+- The data release is unchanged.
+
+## EEG recording video on the References page — 30 December 2026
+
+- “Making an EEG recording” (6:56) is now also on the [References page](info/references/), with a link to its session checklist.
+- **Player for Canvas**: `assets/video/player.html` now also takes `?v=eeg-recording-guide`.
+- The data release is unchanged.
+
 ## Videos on ICA and the surface Laplacian — 29 December 2026
 
 - **Two new videos** (captions) on [Denoising the EEG demo](data/eeg-denoising/) and the References page: “ICA explained” (6:31, in Step 3) and “The surface Laplacian explained” (6:16, in Step 5). Both use the demo recordings and the numbers of that page. 720p, loaded only when played.
