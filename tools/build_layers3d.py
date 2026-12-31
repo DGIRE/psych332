@@ -9,6 +9,7 @@ Output, in data/brain-3d/: layers.json and
     pet/<map>.vol.gz        18 PET maps as published, voxel by voxel (Hansen et al., 2022), at 3 mm (PET resolves about 5 mm)
     fmri/<term>.vol.gz      the 20 release terms that had no voxel map: association maps computed here from the reported
                             coordinates in Neurosynth v7, as Neurosynth does (6 mm spheres, two-way chi-square, FDR 0.01)
+    fmri/<term>.low.vol.gz  the values below 0 of all 51 maps, computed the same way (the downloads hold only values above 0)
     genes/samples.gz        where each of the 3,702 Allen tissue samples was taken (MNI, corrected coordinates of alleninf)
     genes/<n>.gz            z of the 150 course genes in every sample, ten genes a file, by the release's own method
     atlas.vol.gz            which course region each 1 mm voxel belongs to, both hemispheres
@@ -122,9 +123,17 @@ def neurosynth(work, terms, mask):
         on = np.asarray((F[:, voc.index(term)] > .001).todense()).ravel(); n1, n0 = on.sum(), (~on).sum(); N = n1 + n0
         a, b = (np.asarray(A[k].sum(0)).ravel().astype('f8') for k in (on, ~on)); t = a + b
         with np.errstate(all='ignore'): c2 = np.nan_to_num(N * (a * (n0 - b) - b * (n1 - a)) ** 2 / (n1 * n0 * t * (N - t)))
-        p = chi2.sf(c2, 1); s = np.sort(p); k = np.flatnonzero(s <= .01 * np.arange(1, len(p) + 1) / len(p)); z = np.sqrt(c2) * (a / n1 > b / n0)
+        p = chi2.sf(c2, 1); s = np.sort(p); k = np.flatnonzero(s <= .01 * np.arange(1, len(p) + 1) / len(p)); z = np.sqrt(c2) * np.where(a / n1 > b / n0, 1, -1)      # below 0: reported less often than in other studies
         z[p > (s[k[-1]] if len(k) else -1)] = 0
         v = np.zeros(S2, 'f4'); v[mask] = z; yield term, v, int(n1)
+
+
+def low(J, key, z):
+    """The part of a map below 0, as fmri/<term>.low.vol.gz: 0-255 = 0 to its most negative z, which goes into layers.json."""
+    m = float(-z.min())
+    if (z < 0).sum() < 5: return 0                          # none, or a speck too small to see
+    J['fmriLow'][key] = -round(m, 2)
+    return put(f'fmri/{key}.low.vol.gz', np.round(np.maximum(-z, 0) / m * 255).astype('u1').transpose(2, 1, 0).tobytes())
 
 
 def genes(work):
@@ -200,12 +209,16 @@ def main(src, allen, work):
 
     # ---- the fMRI terms that had no voxel map
     info = load(REL, 'fmri_term_info.json'); have = {m['id'] for m in index['fmri']['maps']}; want = {t['neurosynth_term']: k for k, t in info.items() if k not in have}
+    J['fmriLow'] = {}; every = {info.get(m['id'], {}).get('neurosynth_term', m['id']): m['id'] for m in index['fmri']['maps']}   # term: map, for the maps from neurosynth.org
     test = [m for m in index['fmri']['maps'] if m['id'] in ('memory', 'reward', 'face', 'pain', 'language', 'vision', 'movement')]; r = []
     labels2 = np.frombuffer(gzip.open(os.path.join(OUT, 'labels.vol.gz')).read(), 'u1').reshape(S2[::-1]).transpose(2, 1, 0); both = np.where(labels2 > 0, labels2, labels2[::-1])
     g = np.stack(np.meshgrid(*[np.arange(n) * 2 for n in S2], indexing='ij')); keep = ndi.binary_dilation(mask2); fs = 0
-    for term, z, n in neurosynth(work, [info[m['id']]['neurosynth_term'] for m in test] + list(want), keep):
+    for term, z, n in neurosynth(work, list(every) + list(want), keep):
+        # The files from neurosynth.org hold only values above 0, so the values below 0 of every map come from here.
+        fs += low(J, every.get(term) or want[term], z); z = np.maximum(z, 0)
         if term not in want:
-            old = np.frombuffer(gzip.open(os.path.join(OUT, 'fmri', next(m['id'] for m in test if info[m['id']]['neurosynth_term'] == term) + '.vol.gz')).read(), 'u1').reshape(S2[::-1]).transpose(2, 1, 0)
+            if every[term] not in [m['id'] for m in test]: continue
+            old = np.frombuffer(gzip.open(os.path.join(OUT, 'fmri', every[term] + '.vol.gz')).read(), 'u1').reshape(S2[::-1]).transpose(2, 1, 0)
             r.append(np.corrcoef(old[keep].astype(float), z[keep])[0, 1]); continue
         key = want[term]; assert n == info[key]['n_studies'], (term, n); top = float(z.max()); peaks, left = [], z.copy()
         while len(peaks) < 6 and left.max() >= 3:

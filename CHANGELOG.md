@@ -2,6 +2,19 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Course videos: two fewer — 30 December 2026
+
+- *The Invisible Highways* and *Mapping the Mind* are no longer on [Course videos](learn/videos/). It now has 21 videos, about 110 minutes. Both stay on the References page.
+- “From scanner to wiring map” now follows structural MRI directly, and “From tissue to brain map” is the place to start for genes. Genes and receptors take a narrower panel, one above the other.
+
+## Values below 0 in the 3D brain viewer — 30 December 2026
+
+- **The threshold goes below 0** wherever a map has values below 0: genes, drug targets and classes, antipsychotics, rhythms, disorders, connectivity, and fMRI. At its lowest point every value is shown. “Hide near 0, ±” is now a separate slider.
+- **Same colors as the 2D maps**: the blue–white–red scale of `brainmap.js`, with white at 0 and the same range.
+- **fMRI voxel maps** held only values above 0. The values below 0 are added for the 22 functions that have any (27 KB, loaded only when needed), computed from Neurosynth v7 by `tools/build_layers3d.py` with the same test and FDR 0.01.
+- **New in the Data menu: “fMRI functions, by region”**, the region scores of the 2D maps, which are not cut off at significance.
+- The data release is unchanged.
+
 ## All course videos on the References page — 30 December 2026
 
 - The [References page](info/references/) now has all 23 course videos, the same set as [Course videos](learn/videos/), in five groups and in watching order. It had 11. The 12 added are the overview, the videos on how each dataset was made, and the two on EEG and intracranial recording.

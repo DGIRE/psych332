@@ -41,7 +41,7 @@ const COLORMAPS = {
   plasma: ['Plasma', ['#0d0887', '#6a00a8', '#b12a90', '#e16462', '#fca636', '#f0f921']],
 };
 const SIGNED = { // for values above and below zero: the middle color is always 0
-  rdbu: ['Blue–white–red', ['#2166ac', '#67a9cf', '#d1e5f0', '#f7f7f7', '#fddbc7', '#ef8a62', '#b2182b']],
+  rdbu: ['Blue–white–red', ['#2166ac', '#4393c3', '#92c5de', '#d1e5f0', '#f7f7f7', '#fddbc7', '#f4a582', '#d6604d', '#b2182b']], // the 2D maps' own scale (brainmap.js)
   puor: ['Purple–white–orange', ['#542788', '#998ec3', '#d8daeb', '#f7f7f7', '#fee0b6', '#f1a340', '#b35806']],
   brbg: ['Teal–white–brown', ['#01665e', '#5ab4ac', '#c7eae5', '#f5f5f5', '#f6e8c3', '#d8b365', '#8c510a']],
   piyg: ['Green–white–pink', ['#4d9221', '#a1d76a', '#e6f5d0', '#f7f7f7', '#fde0ef', '#e9a3c9', '#c51b7d']],
@@ -53,6 +53,7 @@ const cmaps = signed => Object.keys(COLORMAPS).filter(k => (k in SIGNED) === !!s
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const SETS = {
   fmri: { menu: 'fMRI functions', voxel: true, page: 'functions/', about: 'Where studies about a topic report activity more often than other studies do (Neurosynth).', where: 'Placed voxel by voxel at the reported MNI coordinates.' },
+  functions: { menu: 'fMRI functions, by region', page: 'functions/', about: 'The same functions with one score per region. Above 0: studies about the topic report the region more often than other studies do. Below 0: less often.', where: 'One value per course region.' },
   pet: { menu: 'Receptors and transporters (PET)', voxel: true, page: 'receptors/', about: 'Where a tracer binds to a receptor or transporter protein in living people.', where: 'Placed voxel by voxel from the published MNI maps.' },
   genes: { menu: 'Gene expression', page: 'genes/', about: 'How strongly a gene is expressed, above (+) or below (−) its average for that part of the brain.', where: 'Region averages, or the 3,702 tissue samples at their own MNI coordinates.' },
   drugs: { menu: 'Drug targets', page: 'drugs/', about: 'Average expression of the genes for a drug’s targets. Not where the drug itself goes.', where: 'One value per course region.' },
@@ -150,7 +151,7 @@ precision highp float; precision highp sampler3D;
 uniform sampler3D volA, volB;
 uniform sampler2D lut;
 uniform int uN;
-uniform float uThr[8], uHi[8], uOp[8];
+uniform float uThr[8], uCap[8], uHi[8], uOp[8];   // a channel shows its values from uThr to uCap
 uniform vec3 uCut, uCutSign, uCam;   // sign 0 = that plane does not cut
 const vec3 LO = vec3(-78., -112., -72.), DIM = vec3(79., 95., 79.);
 void values(vec3 p, out float v[8]) {
@@ -162,6 +163,7 @@ void values(vec3 p, out float v[8]) {
   v[0] = a.r; v[1] = a.g; v[2] = a.b; v[3] = a.a;
   if (uN > 4) { a = textureLod(volB, q, 0.); v[4] = a.r; v[5] = a.g; v[6] = a.b; v[7] = a.a; }
 }
+bool shows(int k, float v) { return v >= uThr[k] && v <= uCap[k]; }
 vec3 mapColor(int k, float v) {
   float t = clamp((v - uThr[k]) / max(uHi[k] - uThr[k], 1e-4), 0., 1.);
   return textureLod(lut, vec2((t * 255. + .5) / 256., (float(k) + .5) / 8.), 0.).rgb;
@@ -186,7 +188,7 @@ void main() {
   vec3 c = vec3(pow(g, 1.15));
   if (uAtlas > .5 && inBrain) { float id = texture(atlas, q).r * 255.; vec4 t = texelFetch(regionColors, ivec2(int(id + .5), 0), 0); c = mix(c, t.rgb * (.55 + .45 * g), t.a); }
   float v[8]; values(vP, v);
-  for (int k = 0; k < uN; k++) if (v[k] >= uThr[k]) c = mix(c, mapColor(k, v[k]), uOp[k]);
+  for (int k = 0; k < uN; k++) if (shows(k, v[k])) c = mix(c, mapColor(k, v[k]), uOp[k]);
   o = vec4(c, 1.);
 }`;
 const REGION_FRAG = /* glsl */`
@@ -219,10 +221,10 @@ void main() {
     values(p, v);
     bool cut = cutAway(p);
     for (int k = 0; k < uN; k++) {
-      if (v[k] >= uThr[k] && !cut) {
+      if (shows(k, v[k]) && !cut) {
         if (top[k] == 0.) {                      // entering: find the edge, light it by its slope
           float lo = max(t - uStep, t0), hi = min(t, t1);
-          for (int j = 0; j < 4; j++) { float m = .5 * (lo + hi); if (one(uCam + dir * m, k) >= uThr[k]) hi = m; else lo = m; }
+          for (int j = 0; j < 4; j++) { float m = .5 * (lo + hi); if (shows(k, one(uCam + dir * m, k))) hi = m; else lo = m; }
           vec3 e = uCam + dir * hi; vec2 h = vec2(1.6, 0.);
           vec3 g = vec3(one(e + h.xyy, k) - one(e - h.xyy, k), one(e + h.yxy, k) - one(e - h.yxy, k), one(e + h.yyx, k) - one(e - h.yyx, k));
           float s = length(g);
@@ -230,7 +232,7 @@ void main() {
         }
         top[k] = max(top[k], v[k]);
       }
-      if (top[k] > 0. && (v[k] < uThr[k] || cut || end)) {
+      if (top[k] > 0. && (!shows(k, v[k]) || cut || end)) {
         col += left * uOp[k] * mapColor(k, top[k]) * lit[k]; left *= 1. - uOp[k]; top[k] = 0.;
       }
     }
@@ -250,7 +252,7 @@ void main() {
   if (uRegion) { c = c * (1. - vPaint.a) + vPaint.rgb * mix(1., .74, vFold); a = max(a, vPaint.a); solid = max(solid, vPaint.a); }
   if (uPaint && uN > 0) {
     float m[8], v[8]; for (int k = 0; k < 8; k++) m[k] = 0.;
-    for (int s = 0; s < 5; s++) { values(vP - n * float(s) * 1.6, v); for (int k = 0; k < uN; k++) m[k] = max(m[k], v[k]); }
+    for (int s = 0; s < 5; s++) { values(vP - n * float(s) * 1.6, v); for (int k = 0; k < uN; k++) if (v[k] <= uCap[k]) m[k] = max(m[k], v[k]); }
     for (int k = 0; k < uN; k++) c = mix(c, mapColor(k, m[k]), uOp[k] * smoothstep(uThr[k] - .012, uThr[k] + .006, m[k]));
   }
   c *= mix(.8 + .25 * d, .42 + .62 * d, solid);
@@ -344,7 +346,7 @@ class Viewer {
     this.lut = new THREE.DataTexture(new Uint8Array(256 * MAX * 4), 256, MAX); this.lut.minFilter = this.lut.magFilter = THREE.LinearFilter; this.lut.needsUpdate = true;
     this.shared = {
       volA: { value: this.packA }, volB: { value: this.packB }, lut: { value: this.lut }, uN: { value: 0 },
-      uThr: { value: new Array(MAX).fill(1) }, uHi: { value: new Array(MAX).fill(1) }, uOp: { value: new Array(MAX).fill(0) },
+      uThr: { value: new Array(MAX).fill(1) }, uCap: { value: new Array(MAX).fill(2) }, uHi: { value: new Array(MAX).fill(1) }, uOp: { value: new Array(MAX).fill(0) },
       uCut: { value: new THREE.Vector3() }, uCutSign: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() },
     };
     this.rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -482,12 +484,14 @@ class Viewer {
   repack() {
     const on = this.maps.filter(m => m.visible), n = N;
     this.active = on;
-    if (on.length > 4 && this.packB.image.data.length === 4) {
+    // A map shown below 0 takes two channels: its values above 0, and those below 0 as sizes.
+    const ch = this.channels = on.flatMap(m => isTwo(m) ? [{ m, d: m.data, max: m.max, s: 1 }, { m, d: m.neg, max: -m.low, s: -1 }] : [{ m, d: m.data, max: m.max, s: 0 }]);
+    if (ch.length > 4 && this.packB.image.data.length === 4) {
       this.packB.dispose(); this.packB = this.tex3(new Uint8Array(n * 4), D, THREE.RGBAFormat); this.shared.volB.value = this.packB;
     }
     [this.packA, this.packB].forEach((t, s) => {
       const d = t.image.data; if (d.length === 4) return;
-      for (let c = 0; c < 4; c++) { const v = on[s * 4 + c]?.data; for (let i = 0, j = c; i < n; i++, j += 4) d[j] = v ? v[i] : 0; }
+      for (let c = 0; c < 4; c++) { const v = ch[s * 4 + c]?.d; for (let i = 0, j = c; i < n; i++, j += 4) d[j] = v ? v[i] : 0; }
       t.needsUpdate = true;
     });
     this.restyle();
@@ -495,13 +499,14 @@ class Viewer {
 
   /** Thresholds, opacity and colormaps. */
   restyle() {
-    const S = this.shared, on = this.active || [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    const S = this.shared, on = this.channels || [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     S.uN.value = on.length;
-    on.forEach((m, k) => {
-      S.uThr.value[k] = Math.max(m.thr / m.max, 0.004); S.uHi.value[k] = m.hi / m.max; S.uOp.value[k] = m.opacity;
-      for (let i = 0; i < 256; i++) { const c = colorAt(m.cmap, i / 255), j = (k * 256 + i) * 4; this.lut.image.data.set([c[0], c[1], c[2], 255], j); }
-      if (m.boxAt !== m.thr) { m.box = extent(m.data, m.thr / m.max * 255); m.boxAt = m.thr; }
-      for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], m.box[0][a]); hi[a] = Math.max(hi[a], m.box[1][a]); }
+    on.forEach(({ m, d, max, s }, k) => {
+      const from = m.thr < 0 ? m.near : m.thr, thr = Math.max(from / max, 0.004); S.uThr.value[k] = thr; S.uHi.value[k] = Math.max(m.hi / max, thr + 1e-3); S.uOp.value[k] = m.opacity;
+      S.uCap.value[k] = s < 0 && m.thr > m.low + m.step / 2 ? -m.thr / max : 2;
+      for (let i = 0; i < 256; i++) { const u = i / 255, c = colorAt(m.cmap, s ? 0.5 + s * (from + u * (m.hi - from)) / m.hi / 2 : u), j = (k * 256 + i) * 4; this.lut.image.data.set([c[0], c[1], c[2], 255], j); }
+      const B = (m.boxes ||= {})[s < 0 ? 'low' : 'high'] ||= {}; if (B.at !== from) { B.box = extent(d, from / max * 255); B.at = from; }
+      for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], B.box[0][a]); hi[a] = Math.max(hi[a], B.box[1][a]); }
     });
     this.lut.needsUpdate = true;
     this.vol.uniforms.uMin.value.set(...lo); this.vol.uniforms.uMax.value.set(...hi);
@@ -538,7 +543,7 @@ class Viewer {
   }
   /** Color of one value: [r, g, b, a] from 0 to 1, or null where the map has nothing to show. */
   shade(v, L = this.layer) {
-    if (v === null || v === undefined || (L.signed ? Math.abs(v) : v) < L.thr) return null;
+    if (v === null || v === undefined || v < L.from || L.signed && Math.abs(v) < L.thr) return null;
     return colorAt(L.cmap, L.signed ? 0.5 + v / L.hi / 2 : (v - L.lo) / (L.hi - L.lo)).map(c => c / 255);
   }
   styleLayer() {
@@ -668,8 +673,8 @@ class Viewer {
         for (let t = b.containsPoint(o) ? 0 : s.distanceTo(o); t < near; t += 0.5) {
           const p = at(t); if (!b.containsPoint(p.clone().clamp(b.min, b.max)) || p.distanceTo(p.clone().clamp(b.min, b.max)) > 1) break;
           const out = this.cutAway(p);
-          m ||= !out && this.active.find(a => a.opacity > 0.05 && a.z(p) >= a.thr);
-          if (m) { const z = out ? 0 : m.z(p); if (z < m.thr) break; if (!top || z > top.z) top = { t: top ? top.t : t, z, p, kind: 'activity' }; }
+          m ||= !out && this.active.find(a => a.opacity > 0.05 && showsZ(a, a.z(p)));
+          if (m) { const z = out ? 0 : m.z(p); if (out || !showsZ(m, z)) break; if (!top || Math.abs(z) > Math.abs(top.z)) top = { t: top ? top.t : t, z, p, kind: 'activity' }; }
         }
         if (top) hits.push(top);
       }
@@ -733,6 +738,12 @@ function sample(d, max, p) {
   return s / 255 * max;
 }
 
+/** Is this map shown below 0 as well? */
+const isTwo = m => m.thr < 0 && !!m.neg;
+const showsZ = (m, z) => z >= m.thr && (m.thr >= 0 || Math.abs(z) >= Math.max(m.near, 0.02));
+/** Color of a value of a voxel map. With values below 0, the middle of the scale is 0, as on the 2D maps. */
+const colorZ = (m, z) => colorAt(m.cmap, isTwo(m) ? 0.5 + z / m.hi / 2 : (z - m.thr) / (m.hi - m.thr));
+
 // ------------------------------------------------------------------ the page
 let view, labels = null, marker = null;
 const fmt = n => String(n).replace('-', '−');
@@ -757,20 +768,34 @@ const three = v => v >= 100 ? Math.round(v).toString() : v >= 10 ? v.toFixed(1) 
 async function addMap(key, o = {}) {
   const pet = key.startsWith('pet.'), id = pet ? key.slice(4) : key, info = pet ? layers.pet.find(m => m.id === id) : voxelMaps().find(m => m.id === id);
   if (!info || view.maps.some(m => m.id === key)) return;
-  if (view.maps.length >= MAX) { status(`Up to ${MAX} voxel maps can be shown at once. Remove one first.`, true); return; }
+  if (room() < 1) { status(`Up to ${MAX} voxel maps can be shown at once. Remove one first.`, true); return; }
   const used = new Set(view.maps.map(m => m.cmap)), kind = pet ? { pet, min: 0, step: info.max / 200, say: three, thr: info.mid, top: info.hi } : { pet, min: 1, step: 0.1, say: v => v.toFixed(1), thr: 3, top: Math.round(info.max * 7.5) / 10 };
-  const m = { ...info, ...kind, id: key, visible: true, opacity: o.opacity ?? 0.85, thr: clamp(o.thr ?? kind.thr, kind.min, info.max - 2 * kind.step), hi: kind.top, cmap: cmaps(false).includes(o.cmap) ? o.cmap : ADD_ORDER.find(c => !used.has(c)) || 'reds', data: null };
+  const low = pet ? 0 : layers.fmriLow[id] || 0;
+  const m = { ...info, ...kind, id: key, visible: true, opacity: o.opacity ?? 0.85, thr: clamp(o.thr ?? kind.thr, low || kind.min, info.max - 2 * kind.step), near: clamp(o.near ?? kind.thr, kind.min, info.max / 2), low, neg: null, hi: kind.top, cmap: cmaps(false).includes(o.cmap) ? o.cmap : ADD_ORDER.find(c => !used.has(c)) || 'reds', other: 'rdbu', data: null };
+  if (m.thr < 0 && room() < 2) m.thr = m.near;
+  if (m.thr < 0) [m.cmap, m.other] = [o.cmap in SIGNED ? o.cmap : 'rdbu', m.cmap];
   m.hi = Math.max(m.hi, m.thr + kind.step);
-  m.z = p => sample(m.data, m.max, p);
+  m.z = p => sample(m.data, m.max, p) - (isTwo(m) ? sample(m.neg, -m.low, p) : 0);
   view.maps.push(m); chips();
-  try { m.data = pet ? fromPet(await once(`pet/${id}.vol.gz`), await once('mask.vol.gz')) : await once(`fmri/${id}.vol.gz`); } catch (e) { view.maps = view.maps.filter(x => x !== m); chips(); failed(e); return; }
+  try { m.data = pet ? fromPet(await once(`pet/${id}.vol.gz`), await once('mask.vol.gz')) : await once(`fmri/${id}.vol.gz`); if (m.thr < 0) m.neg = await once(`fmri/${id}.low.vol.gz`); } catch (e) { view.maps = view.maps.filter(x => x !== m); chips(); failed(e); return; }
   if (!view.maps.includes(m)) return;
   view.repackReady(); mapCard(m); status('');
+}
+/** Channels left: a map shown below 0 uses two of the eight. */
+const room = () => MAX - view.maps.reduce((n, m) => n + (m.thr < 0 ? 2 : 1), 0);
+/** The threshold of a voxel map. Crossing 0 brings in the values below 0, with a scale centered on 0. */
+async function setThreshold(m, v, redraw) {
+  if (v < 0 && m.thr >= 0 && room() < 1) { status('Remove a map first: a map shown below 0 takes two of the eight places.', true); return false; }
+  const cross = (v < 0) !== (m.thr < 0); m.thr = v;
+  if (!cross) { view.restyle(); redraw(); return true; }
+  [m.cmap, m.other] = [m.other, m.cmap];
+  if (v < 0 && !m.neg) { try { m.neg = await once(`fmri/${m.id}.low.vol.gz`); } catch (e) { m.thr = m.near; [m.cmap, m.other] = [m.other, m.cmap]; failed(e); redraw(true); return false; } if (!view.maps.includes(m)) return true; }
+  view.repackReady(); redraw(true); return true;
 }
 function removeMap(m) { view.maps = view.maps.filter(x => x !== m); $('card-f-' + m.id)?.remove(); view.repackReady(); chips(); }
 
 // ---- the region map
-const drugName = (set, n) => set === 'drugs' || set === 'antipsychotics' ? n.toLowerCase().replace(/(^|[ -])[a-z]/g, c => c.toUpperCase()) : n; // the release has them in capitals
+const drugName = (set, n) => set === 'functions' ? voxelMaps().find(m => m.id === n)?.name || cap(n) : set === 'drugs' || set === 'antipsychotics' ? n.toLowerCase().replace(/(^|[ -])[a-z]/g, c => c.toUpperCase()) : n; // the release has them in capitals
 const favorite = {}; // colormap last chosen for each dataset, kept while the page is open
 let release = null, asked = 0;
 async function showLayer(set, name, o = {}) {
@@ -785,8 +810,8 @@ async function showLayer(set, name, o = {}) {
     const v = values.filter(x => x !== null && x !== undefined), signed = v.some(x => x < 0), lo = Math.min(...v), top = Math.max(...v.map(Math.abs)), key = set + (signed ? '±' : '');
     const label = SETS[set].seed ? `${set === 'wiring' ? 'Wiring from' : 'Resting state,'} ${name.replace(' (average removed)', '')}` : ds.map_labels?.[name] || (set === 'rhythms' ? cap(name) : drugName(set, name));
     const seed = SETS[set].seed ? release.regions.indexOf(name.replace(' (average removed)', '')) : -1;
-    view.layer = { set, name, label, note: / \(average removed\)$/.test(name) ? 'average removed' : '', values, signed, lo, top, seed, unit: ds.unit, info: ds.map_info?.[name], extra, key, step: top / 200, samples: null, visible: true, style: 'surface', opacity: o.opacity ?? 1,
-      cmap: cmaps(signed).includes(o.cmap) ? o.cmap : favorite[key] || (signed ? 'rdbu' : 'reds'), thr: o.thr ?? (signed ? top * 0.25 : lo), hi: o.hi ?? top }; // near-zero cortex would hide the deep structures
+    view.layer = { set, name, label, note: / \(average removed\)$/.test(name) ? 'average removed' : set === 'functions' ? 'by region' : '', values, signed, lo, top, seed, unit: ds.unit, info: ds.map_info?.[name], extra, key, step: top / 200, samples: null, visible: true, style: 'surface', opacity: o.opacity ?? 1,
+      cmap: cmaps(signed).includes(o.cmap) ? o.cmap : favorite[key] || (signed ? 'rdbu' : 'reds'), from: o.from ?? lo, auto: o.thr === undefined, thr: o.thr ?? (signed ? top * 0.25 : lo), hi: o.hi ?? top }; // near-zero cortex would hide the deep structures
     if (o.style) await setStyle(o.style, true); if (turnId !== asked) return;
     view.styleLayer(); layerPanel(); status('');
   } catch (e) { failed(e); }
@@ -804,7 +829,7 @@ async function setStyle(style, quiet) {
     }
   } catch (e) { failed(e); return; }
   if (L !== view.layer) return;
-  if ((style === 'samples') !== (L.style === 'samples') && L.set === 'genes') { L.hi = style === 'samples' ? 2.5 : L.top; L.thr = style === 'samples' ? 0.5 : L.top * 0.25; }
+  if ((style === 'samples') !== (L.style === 'samples') && L.set === 'genes') { L.hi = style === 'samples' ? 2.5 : L.top; L.thr = style === 'samples' ? 0.5 : L.top * 0.25; L.from = style === 'samples' ? -4.2 : L.lo; L.auto = true; }
   L.style = style; if (!quiet) { view.styleLayer(); layerPanel(); }
 }
 function clearLayer() { asked++; view.layer = null; view.styleLayer(); layerPanel(); }
@@ -819,11 +844,14 @@ function layerPanel() {
   const seg = document.createElement('div'); seg.className = 'b3-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Draw as');
   seg.innerHTML = [['surface', 'On the brain'], ['solid', 'As solids'], ...(L.set === 'genes' && layers.genes.names.includes(L.name) ? [['samples', 'Tissue samples']] : [])].map(([k, t]) => `<button type="button" data-style="${k}" aria-pressed="${L.style === k}">${t}</button>`).join('');
   seg.addEventListener('click', e => { const k = e.target.dataset.style; if (k && k !== L.style) setStyle(k); });
-  const max = L.style === 'samples' ? 4 : L.top, low = L.signed ? 0 : L.lo, step = (max - low) / 200;
+  const dots = L.style === 'samples', max = dots ? 4 : L.top, low = L.signed ? 0 : L.lo, step = (max - low) / 200;
+  const bottom = dots ? -4 : L.lo, most = dots ? 4 : Math.max(...L.values.filter(v => v !== null && v !== undefined)), all = v => v <= bottom + 1e-9;
   const hi = slider('Full color at', low + step, max, step, L.hi, v => three2(v), v => { L.hi = Math.max(v, low + step); view.styleLayer(); redraw(); });
   c.append(bar, seg, colorSelect(L.cmap, cmaps(L.signed), k => { L.cmap = favorite[L.key] = k; view.styleLayer(); redraw(); }),
     slider('Opacity', 5, 100, 1, L.opacity * 100, pct, v => { L.opacity = v / 100; view.styleLayer(); }),
-    slider(L.signed ? 'Hide below ±' : 'Hide below', low, max - step, step, L.thr, v => three2(v), v => { L.thr = v; view.styleLayer(); }));
+    slider('Threshold', bottom, most - step, step, L.signed ? Math.max(L.from, bottom) : L.thr, v => fmt(three2(v)), v => { if (L.signed) L.from = all(v) ? -Infinity : v; else L.thr = L.from = v; if (L.signed && L.auto) { L.auto = false; L.thr = 0; near.set(0); } view.styleLayer(); }));   // the first look hides values near 0; moving the threshold ends that
+  const near = slider('Hide near 0, ±', 0, max - step, step, L.thr, v => three2(v), v => { L.thr = v; L.auto = false; view.styleLayer(); });
+  if (L.signed) c.append(near);
   const more = document.createElement('details'); more.innerHTML = '<summary>Values and source</summary>'; more.append(hi);
   const rows = L.values.map((v, i) => [release.regions[i], v, i]).filter(x => x[1] !== null && x[1] !== undefined).sort((a, b) => b[1] - a[1]), t = document.createElement('div'); t.className = 'b3-peaks';
   const row = ([n, v, i]) => `<tr><td>${layers.regions[i].parts.length ? `<button type="button" class="b3-go" data-i="${i}">${esc(cap(n))}</button>` : `${esc(cap(n))} <span class="muted">(not drawn)</span>`}</td><td class="num">${fmt(three2(v))}</td></tr>`;
@@ -915,9 +943,14 @@ function mapCard(m) {
   const c = document.createElement('div'); c.className = 'b3-card'; c.id = 'card-f-' + m.id;
   cardHead(c, m.pet ? `${m.name} (PET)` : m.name, '', m, () => removeMap(m));
   const bar = document.createElement('div'); bar.className = 'b3-bar';
-  const u = m.pet ? '' : 'z ', say = v => u + m.say(v), redraw = () => { bar.innerHTML = `<span>${say(m.thr)}</span><i style="background:${gradient(m.cmap)}"></i><span>${m.say(m.hi)}${m.hi < m.max - m.step / 2 ? '+' : ''}</span>`; legend(); };
-  const sel = colorSelect(m.cmap, cmaps(false), k => { m.cmap = k; view.restyle(); redraw(); });
-  const hi = slider('Full color at', m.min + m.step, m.max, m.step, m.hi, say, v => { m.hi = Math.max(v, m.thr + m.step); view.restyle(); redraw(); });
+  const u = m.pet ? '' : 'z ', say = v => u + fmt(m.say(v)), redraw = swap => { if (swap) { const n = pick(); sel.replaceWith(n); sel = n; near.hidden = m.thr >= 0; } bar.innerHTML = `<span>${isTwo(m) ? u + fmt('-' + m.say(m.hi)) : say(m.thr)}</span><i style="background:${gradient(m.cmap)}"></i><span>${m.say(m.hi)}${m.hi < m.max - m.step / 2 ? '+' : ''}</span>`; legend(); };
+  const pick = () => colorSelect(m.cmap, cmaps(m.thr < 0), k => { m.cmap = k; view.restyle(); redraw(); }); let sel = pick();
+  const near = slider('Hide near 0, ±', m.min, Math.round(m.max * 5) / 10, m.step, m.near, say, v => { m.near = v; if (m.hi < v + m.step) { m.hi = v + m.step; hi.set(m.hi); } view.restyle(); redraw(); }); near.hidden = m.thr >= 0;
+  const hi = slider('Full color at', m.min + m.step, m.max, m.step, m.hi, say, v => { m.hi = Math.max(v, (m.thr < 0 ? m.near : m.thr) + m.step); view.restyle(); redraw(); });
+  const thr = slider('Threshold', m.low ? Math.floor(m.low * 10) / 10 : m.min, Math.floor((m.max - 2 * m.step) / m.step) * m.step, m.step, m.thr, say, async v => {
+    if (m.hi < v + m.step) { m.hi = v + m.step; hi.set(m.hi); }
+    if (!await setThreshold(m, v, redraw)) thr.set(m.thr);
+  });
   const more = document.createElement('details');
   more.innerHTML = `<summary>${m.pet ? 'Scale and source' : 'Strongest points and source'}</summary>`;
   more.append(hi);
@@ -930,7 +963,8 @@ function mapCard(m) {
   more.append(t);
   c.append(bar, sel,
     slider('Opacity', 0, 100, 1, m.opacity * 100, pct, v => { m.opacity = v / 100; view.restyle(); }),
-    slider('Threshold', m.min, Math.floor((m.max - 2 * m.step) / m.step) * m.step, m.step, m.thr, say, v => { m.thr = v; if (m.hi < v + m.step) { m.hi = v + m.step; hi.set(m.hi); } view.restyle(); redraw(); }));
+    thr, near);
+  if (!m.pet && !m.low) { const w = document.createElement('p'); w.className = 'small'; w.innerHTML = 'No place in this map is reported significantly less often than in other studies, so nothing lies below 0. Scores below 0 for whole regions: choose “fMRI functions, by region”.'; more.append(w); }
   if (m.kept < 0.9) { const w = document.createElement('p'); w.className = 'b3-warn'; w.textContent = `${Math.round((1 - m.kept) * 100)}% of this map’s signal lies outside the base brain and is not shown.`; c.append(w); }
   c.append(more); $('b3-maps').prepend(c); redraw();
 }
@@ -1065,7 +1099,7 @@ function chooseContact(i, look) {
   if (look) { const n = c.n; turn(Math.hypot(n.x, n.y) > 0.25 ? Math.atan2(n.y, n.x) * 180 / Math.PI : view.az, clamp(Math.asin(clamp(n.z, -1, 1)) * 180 / Math.PI * 0.75, -20, 70)); }
 }
 
-const legendRows = () => { const L = view.layer && view.layer.visible ? view.layer : null; return [...(L ? [[L.label, L.cmap, L.signed ? `±${three2(L.hi)}` : `${three2(L.lo)}–${three2(L.hi)}`]] : []), ...(view.active || []).map(m => [m.name, m.cmap, `${m.pet ? '' : 'z '}${m.say(m.thr)}–${m.say(m.hi)}`])]; };
+const legendRows = () => { const L = view.layer && view.layer.visible ? view.layer : null; return [...(L ? [[L.label, L.cmap, L.signed ? `±${three2(L.hi)}` : `${three2(L.lo)}–${three2(L.hi)}`]] : []), ...(view.active || []).map(m => [m.name, m.cmap, isTwo(m) ? `z ±${m.say(m.hi)}` : `${m.pet ? '' : 'z '}${m.say(m.thr)}–${m.say(m.hi)}`])]; };
 function legend() {
   $('b3-legend').innerHTML = legendRows().map(([n, c, t]) => `<div><b>${esc(n)}</b><i style="background:${gradient(c)}"></i><small>${t}</small></div>`).join('');
   view.canvas.setAttribute('aria-label', `3D brain. Maps shown: ${legendRows().map(x => x[0]).join(', ') || 'none'}. Regions outlined: ${[...shownRegions.values()].map(r => r.name).join(', ') || 'none'}. EEG contacts: ${view.eeg.visible ? 'shown' : 'hidden'}. Muscles: ${view.muscles.visible ? 'shown' : 'hidden'}. Intracranial contacts: ${view.ecog.visible ? 'shown' : 'hidden'}. Arrow keys rotate, plus and minus zoom.`);
@@ -1105,8 +1139,8 @@ async function readout(hit) {
   const p = hit.p, side = Math.abs(p.x) < 3 ? 'midline' : p.x < 0 ? 'left' : 'right';
   const z = (view.active || []).map(m => {
     let v = m.z(p);
-    if (hit.kind === 'surface' && hit.n) for (let s = 1; s < 5; s++) v = Math.max(v, m.z(p.clone().addScaledVector(hit.n, -1.6 * s)));
-    return `<span class="b3-val"><i style="background:rgb(${colorAt(m.cmap, (v - m.thr) / (m.hi - m.thr)).map(Math.round)})"></i>${esc(m.name)} ${m.pet ? '' : 'z '}${m.say(v)}${v < m.thr ? ' (below threshold)' : ''}</span>`;
+    if (hit.kind === 'surface' && hit.n) for (let s = 1; s < 5; s++) { const w = m.z(p.clone().addScaledVector(hit.n, -1.6 * s)); if (isTwo(m) ? Math.abs(w) > Math.abs(v) : w > v) v = w; }
+    return `<span class="b3-val"><i style="background:rgb(${colorZ(m, v).map(Math.round)})"></i>${esc(m.name)} ${m.pet ? '' : 'z '}${fmt(m.say(v))}${showsZ(m, v) ? '' : ' (not shown at this threshold)'}</span>`;
   }).join('') + regionValue(hit);
   const head = `<strong>${mm(p)}</strong> mm, ${side}${hit.kind === 'surface' ? view.active?.length ? ', on the surface (z: largest within 6 mm beneath)' : ', on the surface' : ''}`;
   box.innerHTML = `${head} ${z}`;
@@ -1178,8 +1212,8 @@ function compass() {
 
 function link() {
   const q = new URLSearchParams();
-  q.set('f', view.maps.map(m => [m.id, m.cmap, Math.round(m.opacity * 100), +m.thr.toFixed(4)].join(':')).join(','));
-  const L = view.layer; if (L) q.set('g', [L.set, L.name, L.cmap, Math.round(L.opacity * 100), +L.thr.toFixed(4), +L.hi.toFixed(4), L.style].join('~'));
+  q.set('f', view.maps.map(m => [m.id, m.cmap, Math.round(m.opacity * 100), +m.thr.toFixed(4), ...(m.thr < 0 ? [+m.near.toFixed(4)] : [])].join(':')).join(','));
+  const L = view.layer; if (L) q.set('g', [L.set, L.name, L.cmap, Math.round(L.opacity * 100), +L.thr.toFixed(4), +L.hi.toFixed(4), L.style, ...(L.signed && L.from > (L.style === 'samples' ? -4 : L.lo) ? [+L.from.toFixed(4)] : [])].join('~'));
   q.set('r', [...shownRegions.values()].map(r => `${r.id}:${Math.round(r.opacity * 100)}`).join(','));
   q.set('h', [...Object.values(view.layers), { id: 'eeg', ...view.eeg }].map(l => `${l.id}:${l.visible ? Math.round(l.opacity * 100) : 0}:${l.color.slice(1)}`).join(','));
   const M = view.muscles; if (M.visible) q.set('mus', `${M.hidden.size ? index.muscles.filter((m, i) => !M.hidden.has(i)).map(m => m.id).join(',') : 1}${M.opacity < 0.995 ? ':' + Math.round(M.opacity * 100) : ''}`);
@@ -1286,10 +1320,10 @@ async function start() {
   const ec = q.get('ecog'), wantEcog = ec && ec !== '0' ? showEcog(true).then(() => { const X = view.ecog, l = ec.split(','); if (!X.list) return; if (X.list.some(e => l.includes(e.id))) X.list.forEach((e, n) => { if (!l.includes(e.id)) X.hidden.add(n); }); if (q.get('en') === '0') X.tags = false; }) : null;
   const first = mus[0] && mus[0] !== '0' ? [showMuscles(true)] : [];
   if (wantEcog) first.push(wantEcog);
-  for (const s of (q.has('f') ? q.get('f') : q.has('g') || q.has('r') || wantEcog || forEEG ? '' : 'memory').split(',').filter(Boolean)) { const [id, c, o, t] = s.split(':'); first.push(addMap(id, { cmap: c, opacity: o && +o >= 0 ? clamp(+o, 0, 100) / 100 : undefined, thr: +t || undefined })); }
+  for (const s of (q.has('f') ? q.get('f') : q.has('g') || q.has('r') || wantEcog || forEEG ? '' : 'memory').split(',').filter(Boolean)) { const [id, c, o, t, w] = s.split(':'); first.push(addMap(id, { cmap: c, opacity: o && +o >= 0 ? clamp(+o, 0, 100) / 100 : undefined, thr: +t || undefined, near: +w || undefined })); }
   for (const s of (q.get('r') || '').split(',').filter(Boolean)) { const [id, o] = s.split(':'); first.push(addRegion(id, { opacity: +o ? clamp(+o, 5, 100) / 100 : undefined })); }
   const g = (q.get('g') || '').split('~'), set = SETS[q.get('set')] ? q.get('set') : SETS[g[0]] ? g[0] : wantEcog ? 'ecog' : first.length && (q.get('f') || '').startsWith('pet.') ? 'pet' : 'fmri', n = i => g[i] && Number.isFinite(+g[i]) ? +g[i] : undefined;
-  if (SETS[g[0]] && !SETS[g[0]].voxel && g[1]) first.push(brain.then(() => showLayer(g[0], g[1], { cmap: g[2], opacity: n(3) === undefined ? undefined : clamp(n(3), 5, 100) / 100, thr: n(4), hi: n(5), style: g[6] })));
+  if (SETS[g[0]] && !SETS[g[0]].voxel && g[1]) first.push(brain.then(() => showLayer(g[0], g[1], { cmap: g[2], opacity: n(3) === undefined ? undefined : clamp(n(3), 5, 100) / 100, thr: n(4), hi: n(5), style: g[6], from: n(7) })));
   openData(set); chips(); if (['data', 'regions', 'eeg', 'view'].includes(q.get('t'))) tab(q.get('t')); else if (q.has('e') || q.has('mus')) tab('eeg');
   try { await Promise.all([brain, ...shells, ...first]); $('b3-loading').hidden = true; view.draw(); const c = view.contacts.findIndex(c => c.name === q.get('c')); if (c >= 0) { chooseContact(c); tab('eeg'); } if (wantEcog) { syncEcog(); const w = view.ecog.all.findIndex(c => c.id === q.get('ep')); if (w >= 0) chooseEcog(w); } $('b3').dataset.ready = '1'; } catch (e) { $('b3-loading').textContent = 'The brain could not be loaded. Reload the page to try again.'; failed(e); }
   window.brain3d = view; // for tests and the curious

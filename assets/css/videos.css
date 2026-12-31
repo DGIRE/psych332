@@ -22,7 +22,7 @@
 .lines .on polygon { fill: var(--gold); }
 .g.hot .v:not(.on) a { opacity: .38; }
 .g.hot .lines g:not(.on) { opacity: .3; }
-.pair { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 3fr; gap: 16px; }
 .pair .panel { margin: 0; min-width: 0; }
 .overview { display: flex; align-items: center; gap: 24px; }
 .ov { list-style: none; margin: 0; padding: 0; flex: 0 0 300px; }
