@@ -4,7 +4,7 @@ All notable changes to the site and its data release. Dates are when the change 
 
 ## Course videos: two fewer — 30 December 2026
 
-- *The Invisible Highways* and *Mapping the Mind* are no longer on [Course videos](learn/videos/). It now has 21 videos, about 110 minutes. Both stay on the References page.
+- *The Invisible Highways* and *Mapping the Mind* are no longer on [Course videos](learn/videos/) or the [References page](info/references/). Both pages now have the same 21 videos, about 110 minutes.
 - “From scanner to wiring map” now follows structural MRI directly, and “From tissue to brain map” is the place to start for genes. Genes and receptors take a narrower panel, one above the other.
 
 ## Values below 0 in the 3D brain viewer — 30 December 2026
