@@ -1,0 +1,413 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:04.529
+Here are two maps of the brain. The first
+one shows a gene.
+
+2
+00:00:04.569 --> 00:00:07.535
+It makes a receptor for dopamine, called D2.
+
+3
+00:00:07.575 --> 00:00:09.674
+The second one shows the word sad.
+
+4
+00:00:09.714 --> 00:00:13.870
+It comes from more than one hundred and
+sixty fMRI studies.
+
+5
+00:00:13.910 --> 00:00:18.358
+Where the gene is more active, the word is
+often linked more strongly, too.
+
+6
+00:00:18.398 --> 00:00:20.875
+So, did we just find a gene for sadness?
+
+7
+00:00:20.915 --> 00:00:23.085
+This video shows how to test that.
+
+8
+00:00:23.125 --> 00:00:27.153
+The question is simple. Do two maps really
+match, or is it luck?
+
+9
+00:00:29.250 --> 00:00:33.152
+First, we measure the match. Each dot is one
+brain region.
+
+10
+00:00:33.192 --> 00:00:35.509
+To the right, the gene is more active.
+
+11
+00:00:35.549 --> 00:00:38.150
+Higher up, the link with the word is
+stronger.
+
+12
+00:00:38.190 --> 00:00:41.205
+There are fifty-three regions that have both
+values.
+
+13
+00:00:41.245 --> 00:00:43.386
+Now we calculate the correlation.
+
+14
+00:00:43.426 --> 00:00:45.787
+It can go from minus one to plus one.
+
+15
+00:00:45.827 --> 00:00:49.199
+Zero means no match. Here it is zero point
+four.
+
+16
+00:00:49.239 --> 00:00:50.737
+That looks interesting.
+
+17
+00:00:52.617 --> 00:00:56.500
+But is it luck? You know a test for this
+from statistics class.
+
+18
+00:00:56.540 --> 00:01:00.885
+It says: if the two maps had nothing to do
+with each other, a match this
+
+19
+00:01:00.905 --> 00:01:04.155
+strong would come up only three times in one
+thousand.
+
+20
+00:01:04.195 --> 00:01:06.916
+The p-value is zero point zero zero three.
+
+21
+00:01:06.956 --> 00:01:09.538
+Many people would stop here, and publish it.
+
+22
+00:01:09.578 --> 00:01:12.645
+But this test makes a mistake. Let's find
+it.
+
+23
+00:01:14.450 --> 00:01:16.939
+The test imagines what luck looks like.
+
+24
+00:01:16.979 --> 00:01:20.873
+It does this as if we shuffled the regions,
+like a deck of cards.
+
+25
+00:01:20.913 --> 00:01:23.428
+Every value lands in a random place.
+
+26
+00:01:23.468 --> 00:01:28.666
+Look at the shuffled map. High and low
+values are mixed everywhere, like confetti.
+
+27
+00:01:28.706 --> 00:01:32.262
+Now look at the real map. It has large,
+smooth areas.
+
+28
+00:01:32.302 --> 00:01:34.933
+No real brain map looks like the confetti.
+
+29
+00:01:34.973 --> 00:01:38.475
+So the test compares our map with maps that
+can't exist.
+
+30
+00:01:40.350 --> 00:01:43.690
+Why are real maps smooth? Because neighbors
+are alike.
+
+31
+00:01:43.730 --> 00:01:47.709
+We can measure this with the one hundred and
+fifty genes of our course.
+
+32
+00:01:47.749 --> 00:01:50.876
+We take two regions, and ask how similar
+they are.
+
+33
+00:01:50.916 --> 00:01:54.433
+If they are close together, they are more
+similar than average.
+
+34
+00:01:54.473 --> 00:01:56.925
+If they are far apart, they are less
+similar.
+
+35
+00:01:56.965 --> 00:02:00.045
+This is true for every kind of map on our
+website.
+
+36
+00:02:00.085 --> 00:02:02.938
+It has a name: spatial autocorrelation.
+
+37
+00:02:05.017 --> 00:02:07.068
+This changes how much we really know.
+
+38
+00:02:07.108 --> 00:02:10.752
+Imagine that you ask fifty-three people
+about their favorite food.
+
+39
+00:02:10.792 --> 00:02:15.091
+But they come from only thirteen families,
+and each family eats together.
+
+40
+00:02:15.131 --> 00:02:17.897
+Then you don't have fifty-three separate
+opinions.
+
+41
+00:02:17.937 --> 00:02:21.472
+You have about thirteen. It's the same with
+our two maps.
+
+42
+00:02:21.512 --> 00:02:25.776
+The fifty-three regions are worth only about
+thirteen separate facts.
+
+43
+00:02:25.816 --> 00:02:28.604
+And with thirteen facts, luck is much
+stronger.
+
+44
+00:02:30.683 --> 00:02:34.493
+Let's watch luck at work. The computer makes
+a random map.
+
+45
+00:02:34.533 --> 00:02:37.637
+It is as smooth as a real one, but it means
+nothing.
+
+46
+00:02:37.677 --> 00:02:41.966
+Then it makes a second one. The two have
+nothing to do with each other.
+
+47
+00:02:42.006 --> 00:02:43.608
+Still, they can look alike.
+
+48
+00:02:43.648 --> 00:02:46.773
+Here are twelve pairs, in the order in which
+they were made.
+
+49
+00:02:46.813 --> 00:02:51.419
+Look at pair number seven. The correlation
+is minus zero point six.
+
+50
+00:02:51.459 --> 00:02:54.873
+That is stronger than our result, and it
+means nothing at all.
+
+51
+00:02:57.150 --> 00:02:59.419
+Now we do this one thousand times.
+
+52
+00:02:59.459 --> 00:03:01.738
+In blue, you see the shuffled maps.
+
+53
+00:03:01.778 --> 00:03:03.994
+Their correlations stay close to zero.
+
+54
+00:03:04.034 --> 00:03:06.414
+In orange, you see the smooth maps.
+
+55
+00:03:06.454 --> 00:03:07.972
+They spread much wider.
+
+56
+00:03:08.012 --> 00:03:12.521
+The usual test should give a false alarm in
+five of one hundred cases.
+
+57
+00:03:12.561 --> 00:03:16.889
+For the smooth maps, it gives a false alarm
+in twenty-three of one hundred.
+
+58
+00:03:19.383 --> 00:03:22.985
+So here is the fair test. We keep our two
+real maps.
+
+59
+00:03:23.025 --> 00:03:28.284
+Then we ask: how often does a random map,
+just as smooth, match equally well?
+
+60
+00:03:28.324 --> 00:03:32.351
+We make one thousand random maps that are as
+smooth as the word map.
+
+61
+00:03:32.391 --> 00:03:36.625
+About fourteen of one hundred match the gene
+as well as the real one.
+
+62
+00:03:36.665 --> 00:03:39.541
+So the fair p-value is zero point one four.
+
+63
+00:03:39.581 --> 00:03:42.092
+Our gene for sadness could easily be luck.
+
+64
+00:03:44.383 --> 00:03:47.110
+Does any match pass this test? Yes.
+
+65
+00:03:47.130 --> 00:03:49.999
+Here is the same gene, and next to it, the
+D2
+
+66
+00:03:50.019 --> 00:03:53.078
+receptor itself, measured in living people.
+
+67
+00:03:53.118 --> 00:03:55.674
+The correlation is zero point six nine.
+
+68
+00:03:55.714 --> 00:03:59.184
+Of two hundred random maps, only one matched
+as well.
+
+69
+00:03:59.224 --> 00:04:03.062
+This makes sense, because the gene is the
+plan for the receptor.
+
+70
+00:04:05.150 --> 00:04:08.008
+We did the fair test for all the genes in
+our course.
+
+71
+00:04:08.048 --> 00:04:11.313
+That is eleven thousand, four hundred
+comparisons.
+
+72
+00:04:11.353 --> 00:04:14.929
+With the usual test, forty-four percent look
+significant.
+
+73
+00:04:14.969 --> 00:04:17.881
+With the fair test, it is twenty-seven
+percent.
+
+74
+00:04:17.921 --> 00:04:20.084
+Weak matches almost never pass.
+
+75
+00:04:20.124 --> 00:04:24.850
+Below zero point two five, it was only three
+out of more than five thousand.
+
+76
+00:04:24.890 --> 00:04:27.915
+Above zero point five, nine out of ten
+passed.
+
+77
+00:04:30.217 --> 00:04:32.148
+You don't have to do this by hand.
+
+78
+00:04:32.188 --> 00:04:35.615
+On our website, open the page called Compare
+two maps.
+
+79
+00:04:35.655 --> 00:04:38.043
+Choose two maps, and look at the summary.
+
+80
+00:04:38.083 --> 00:04:40.964
+The line called spatial p is the fair test.
+
+81
+00:04:41.004 --> 00:04:44.095
+The line called ordinary p is the usual one.
+
+82
+00:04:44.135 --> 00:04:48.781
+Report the spatial one, together with the
+correlation and the number of regions.
+
+83
+00:04:50.883 --> 00:04:53.964
+So, before you believe a match, remember
+three things.
+
+84
+00:04:54.004 --> 00:04:57.808
+Neighbors repeat each other, so many regions
+can be few facts.
+
+85
+00:04:57.848 --> 00:05:01.216
+Compare your match with random maps that are
+just as smooth.
+
+86
+00:05:01.256 --> 00:05:03.960
+And even a match that passes is not a cause.
+
+87
+00:05:04.000 --> 00:05:06.160
+It is a good reason to look closer.
+
+88
+00:05:06.200 --> 00:05:09.608
+But if a match fails, that does not prove
+there is no link.
+
+89
+00:05:09.648 --> 00:05:11.922
+It only means that these maps cannot show
+it.

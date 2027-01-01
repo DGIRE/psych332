@@ -25,6 +25,7 @@
 
 <div class="panel">
  <h2>Why go further than the notebook?</h2>
+ <p>To recognize what has to be removed, watch <a href="../../learn/signal-processing/#artifact-video">Brain, or not brain?</a> (5:06) first.</p>
  <p>The <a href="../eeg-demo/">EEG demo data analysis</a> page cleans the data the way the course notebook does: it leaves out five channels (Fp1, Fp2, M1, M2, T7) and drops 2-s windows that swing more than 150 µV. That removes the worst artifacts, but the eye and muscle activity inside the kept windows stays in every average. Step 6 of that page could only <em>argue</em> that the delta increase was eye movement and the gamma increase was muscle. Here we try to <em>remove</em> them, and see which results survive.</p>
  <p>The rule throughout: after cleaning, channel Fz should still estimate the brain signal at Fz, not a blend from elsewhere. Methods that keep this “contact identity” are preferred; a contact is replaced (interpolated from its neighbors) only when it is truly broken, and then it is flagged.</p>
  <div class="table-wrap" tabindex="0" role="region" aria-label="The two recordings"><table><caption>The two recordings</caption>

@@ -1,0 +1,414 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.799
+This is EEG from the back of a person's
+head.
+
+2
+00:00:03.839 --> 00:00:06.592
+The line goes up and down, and it looks
+messy.
+
+3
+00:00:06.632 --> 00:00:09.787
+But there is a rhythm in it, about ten times
+a second.
+
+4
+00:00:09.827 --> 00:00:11.842
+How can we find it, and measure it?
+
+5
+00:00:11.882 --> 00:00:13.391
+With a power spectrum.
+
+6
+00:00:13.431 --> 00:00:18.012
+Almost every brain rhythm that you will see
+in this course was found with one.
+
+7
+00:00:18.052 --> 00:00:20.220
+This video shows you how to read it.
+
+8
+00:00:22.317 --> 00:00:25.343
+Let's start with music. Listen to this
+sound.
+
+9
+00:00:25.383 --> 00:00:27.363
+[three notes together]
+
+10
+00:00:27.383 --> 00:00:30.106
+It is one sound, but it holds three notes.
+
+11
+00:00:30.146 --> 00:00:32.926
+[low note] [middle note]
+
+12
+00:00:32.946 --> 00:00:37.075
+[high note] Together, they make one
+complicated wave.
+
+13
+00:00:37.115 --> 00:00:40.428
+Your ear can take this wave apart, and hear
+the notes again.
+
+14
+00:00:40.468 --> 00:00:43.712
+A power spectrum does the same with a brain
+signal.
+
+15
+00:00:43.752 --> 00:00:47.684
+It asks: which notes are inside, and how
+loud is each one?
+
+16
+00:00:49.783 --> 00:00:52.143
+The notes of the brain are simple waves.
+
+17
+00:00:52.183 --> 00:00:56.765
+Each one has a speed. This wave goes up and
+down two times a second.
+
+18
+00:00:56.805 --> 00:00:58.714
+We say: two hertz.
+
+19
+00:00:58.734 --> 00:01:01.374
+Here is ten hertz, and here is twenty-five.
+
+20
+00:01:01.414 --> 00:01:03.365
+Each wave also has a size.
+
+21
+00:01:03.405 --> 00:01:07.001
+The power of a wave is its size, multiplied
+by itself.
+
+22
+00:01:07.041 --> 00:01:10.516
+So a wave that is twice as big has four
+times the power.
+
+23
+00:01:12.617 --> 00:01:14.588
+Now comes the surprising part.
+
+24
+00:01:14.628 --> 00:01:18.593
+Any signal can be built from simple waves,
+if you use enough of them.
+
+25
+00:01:18.633 --> 00:01:21.421
+Here are two seconds of our EEG, in blue.
+
+26
+00:01:21.461 --> 00:01:23.608
+We start with only the biggest wave.
+
+27
+00:01:23.648 --> 00:01:25.670
+We add a second one, and a third.
+
+28
+00:01:25.710 --> 00:01:28.340
+With ten waves, the shape is almost there.
+
+29
+00:01:28.380 --> 00:01:33.094
+With all ninety, it fits. So these waves are
+the recipe for our signal.
+
+30
+00:01:35.383 --> 00:01:38.939
+The power spectrum is this recipe, drawn as
+a picture.
+
+31
+00:01:38.979 --> 00:01:41.240
+For every wave, we draw one bar.
+
+32
+00:01:41.280 --> 00:01:44.664
+Slow waves are on the left, and fast waves
+are on the right.
+
+33
+00:01:44.704 --> 00:01:46.776
+The higher the bar, the more power.
+
+34
+00:01:46.816 --> 00:01:51.178
+But two seconds of EEG are not much, so the
+bars jump up and down.
+
+35
+00:01:51.218 --> 00:01:54.421
+So we do it again for the next two seconds,
+and the next.
+
+36
+00:01:54.461 --> 00:01:56.924
+After ten minutes, we take the average.
+
+37
+00:01:56.964 --> 00:01:58.606
+Now the picture is smooth.
+
+38
+00:02:00.883 --> 00:02:05.946
+One more step. The slow waves have so much
+power that we can't see the fast ones.
+
+39
+00:02:05.986 --> 00:02:08.134
+So we change the axis on the left.
+
+40
+00:02:08.174 --> 00:02:10.809
+Now each step up means ten times more power.
+
+41
+00:02:10.849 --> 00:02:13.050
+This is called a logarithmic scale.
+
+42
+00:02:13.090 --> 00:02:16.669
+We do the same at the bottom. Nothing in the
+data has changed.
+
+43
+00:02:16.709 --> 00:02:20.775
+But now we can see everything: big and
+small, slow and fast.
+
+44
+00:02:23.050 --> 00:02:26.140
+Now let's read it. There are three things to
+find.
+
+45
+00:02:26.180 --> 00:02:30.016
+First, the slope. From left to right, the
+line goes down.
+
+46
+00:02:30.056 --> 00:02:33.742
+Slow waves have a lot of power, and fast
+waves have little.
+
+47
+00:02:33.782 --> 00:02:37.898
+Every brain signal looks like this, even
+when there is no rhythm at all.
+
+48
+00:02:37.938 --> 00:02:39.934
+You may see the name one over f.
+
+49
+00:02:39.974 --> 00:02:42.730
+So high power on the left is not a surprise.
+
+50
+00:02:42.770 --> 00:02:44.209
+It is just the slope.
+
+51
+00:02:46.283 --> 00:02:50.136
+Second, the bumps. Here, the line rises
+above the slope.
+
+52
+00:02:50.176 --> 00:02:54.523
+This is a real rhythm. The top of this bump
+is at ten and a half hertz.
+
+53
+00:02:54.563 --> 00:02:57.394
+It is the alpha rhythm, and it is almost
+fifty times
+
+54
+00:02:57.414 --> 00:03:00.016
+stronger than the slope at the same place.
+
+55
+00:03:00.056 --> 00:03:03.017
+To find a rhythm, don't ask how high the
+line is.
+
+56
+00:03:03.057 --> 00:03:05.378
+Ask how far it rises above the slope.
+
+57
+00:03:07.683 --> 00:03:12.388
+Third, the needle. It is very thin, and it
+is at exactly sixty hertz.
+
+58
+00:03:12.428 --> 00:03:16.973
+That is not the brain. It is the electricity
+in the walls of the building.
+
+59
+00:03:17.013 --> 00:03:21.045
+In North America, it changes direction sixty
+times a second.
+
+60
+00:03:21.085 --> 00:03:23.524
+A brain rhythm is never so exact.
+
+61
+00:03:23.564 --> 00:03:26.934
+It gets a little faster and slower, so its
+bump is wide.
+
+62
+00:03:26.974 --> 00:03:31.110
+In Europe, and in many other places, the
+needle is at fifty hertz.
+
+63
+00:03:33.217 --> 00:03:35.596
+We often cut the spectrum into bands:
+
+64
+00:03:35.636 --> 00:03:38.487
+delta, theta, alpha, beta, and gamma.
+
+65
+00:03:38.527 --> 00:03:40.701
+Then we add up the power in each band.
+
+66
+00:03:40.741 --> 00:03:42.879
+This is useful, but be careful.
+
+67
+00:03:42.919 --> 00:03:45.862
+Look at the theta band, from four to eight
+hertz.
+
+68
+00:03:45.902 --> 00:03:48.404
+It has power. But there is no bump.
+
+69
+00:03:48.444 --> 00:03:51.765
+So this is theta power, but it is not a
+theta rhythm.
+
+70
+00:03:51.805 --> 00:03:55.419
+Always look at the spectrum before you trust
+the number of a band.
+
+71
+00:03:57.717 --> 00:04:02.209
+Now you can compare. In blue, the person
+rests and looks at a cross.
+
+72
+00:04:02.249 --> 00:04:05.188
+In orange, the same person scrolls on a
+phone.
+
+73
+00:04:05.228 --> 00:04:09.688
+The alpha bump is smaller. In this band, the
+power fell by about half.
+
+74
+00:04:09.728 --> 00:04:13.385
+Above thirty hertz, the orange line is
+higher, but without a bump.
+
+75
+00:04:13.425 --> 00:04:15.491
+It is raised over a wide range.
+
+76
+00:04:15.531 --> 00:04:18.545
+That often comes from muscles, not from the
+brain.
+
+77
+00:04:20.850 --> 00:04:22.803
+A spectrum has one weakness.
+
+78
+00:04:22.843 --> 00:04:26.291
+It is an average, so it cannot tell you when
+something happened.
+
+79
+00:04:26.331 --> 00:04:28.502
+For this, there is the spectrogram.
+
+80
+00:04:28.542 --> 00:04:32.998
+We make one spectrum for every second, and
+turn it into a column of colors.
+
+81
+00:04:33.038 --> 00:04:35.122
+Dark is weak, and bright is strong.
+
+82
+00:04:35.162 --> 00:04:37.288
+Then we put the columns side by side.
+
+83
+00:04:37.328 --> 00:04:39.433
+Now time goes from left to right.
+
+84
+00:04:39.473 --> 00:04:41.748
+This bright band is the alpha rhythm.
+
+85
+00:04:41.788 --> 00:04:43.463
+You can see it come and go.
+
+86
+00:04:45.950 --> 00:04:48.821
+So, when you see a spectrum, look for three
+things.
+
+87
+00:04:48.861 --> 00:04:51.902
+The slope is the background, and it is
+always there.
+
+88
+00:04:51.942 --> 00:04:54.128
+A bump above the slope is a rhythm.
+
+89
+00:04:54.168 --> 00:04:58.328
+And a thin needle at fifty or sixty hertz is
+the power supply.
+
+90
+00:04:58.368 --> 00:05:02.433
+Then ask where the bump is, how high it
+rises, and what makes it change.
+
+91
+00:05:02.473 --> 00:05:04.808
+That is how we listen to the notes of the
+brain.

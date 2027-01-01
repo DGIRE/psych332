@@ -424,7 +424,10 @@
 
   <!-- ── Section 1: What is a spectrogram ── -->
   <div class="section">
-    <h2>What is a Spectrogram?</h2>
+    <h2>Start with the power spectrum</h2>
+      <p id="video" style="scroll-margin-top:110px"><strong>Video: Reading a power spectrum (5:18).</strong> A spectrogram is a power spectrum for each moment. So learn to read one spectrum first: the slope, the bumps, and the needle at 60&nbsp;Hz. The last part shows how a spectrogram is made from many spectra.</p>
+      <video controls preload="none" playsinline poster="../../assets/video/power-spectrum-explained.jpg" aria-label="Reading a power spectrum: the slope, the bumps and the needle" style="display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:0 auto 20px;border-radius:8px;background:#000;"><source src="../../assets/video/power-spectrum-explained.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/power-spectrum-explained.vtt" srclang="en" label="English"></video>
+      <h2 style="margin-top:34px">What is a Spectrogram?</h2>
     <p>Raw EEG data is a voltage signal that varies over time. While it's possible to look at that raw waveform directly, the most informative way to analyze EEG is to ask: <em>which frequencies are present, and when?</em> A spectrogram answers exactly that question.</p>
     <p>A spectrogram is produced by dividing the recording into short overlapping windows, computing the frequency content of each window using a Fast Fourier Transform (FFT), and then stacking those frequency snapshots side by side. The result is a two-dimensional image where you can see how spectral power changes across the entire recording at once.</p>
 
@@ -560,6 +563,8 @@
   <!-- ── Brain rhythm or artifact ── -->
   <div class="section" id="brain-or-artifact">
     <h2>Brain Rhythm or Artifact?</h2>
+      <p id="artifact-video" style="scroll-margin-top:110px"><strong>Video: Brain, or not brain? (5:06).</strong> The fingerprints of blinks, muscle, the heart and mains power: what shape, how fast, and where on the head. At the end, test yourself with three real signals. The figure below lets you mix the same signals yourself.</p>
+      <video controls preload="none" playsinline poster="../../assets/video/brain-or-not-brain.jpg" aria-label="Brain, or not brain? How to recognize signals that do not come from the brain" style="display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:0 auto 20px;border-radius:8px;background:#000;"><source src="../../assets/video/brain-or-not-brain.mp4" type="video/mp4"><track kind="captions" src="../../assets/video/brain-or-not-brain.vtt" srclang="en" label="English"></video>
     <p>Where the contact sits is half of the answer: see the <a href="../../data/brain-3d/?e=F11,F12,FT11,FT12,T7,T8,P7,P8,O1,Oz,O2&mus=1">edge sites</a> and the <a href="../../data/brain-3d/?e=Fz,FCz,Cz,CPz,Pz,Oz">midline</a> in 3D. A band-power change tells you <em>that</em> something changed, not <em>what</em> changed it. Each source leaves its own fingerprint in three places: the shape of the spectrum, the shape of the change (task divided by rest, frequency by frequency), and where on the head it is largest. The spectra below are synthetic: a 1/f background, an alpha peak and a small theta peak, plus as much eye, muscle and mains signal as you choose.</p>
     <div id="artifactSim" class="eas" style="margin:18px 0"></div>
     <div class="callout">
@@ -618,8 +623,7 @@
     <div class="callout">
       <div class="callout-icon">🎥</div>
       <div class="callout-body">
-        <strong>New to spectral analysis?</strong> The Module 2 Tutorials page includes a video walkthrough of spectral analysis methods — including what FFT windows are, how to choose smoothing parameters, and how to avoid common misinterpretations.
-        <br><br>
+        <strong>New to spectral analysis?</strong> Watch <a href="#video" style="color:#7fc1ff">Reading a power spectrum</a> (5:18) at the top of this page.<br><br>
         <a href="../../learn/">→ Watch: Spectral Analysis</a>
       </div>
     </div>

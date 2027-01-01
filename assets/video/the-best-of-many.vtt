@@ -1,0 +1,359 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.598
+Sixty people each flip a coin ten times.
+
+2
+00:00:03.638 --> 00:00:07.131
+One of them gets nine heads. Is this person
+gifted?
+
+3
+00:00:07.171 --> 00:00:11.114
+Of course not. When enough people try,
+someone will look special.
+
+4
+00:00:11.154 --> 00:00:13.447
+The same thing can happen in your report.
+
+5
+00:00:13.487 --> 00:00:17.894
+You compare one brain map with fifty others,
+and you write about the best one.
+
+6
+00:00:17.934 --> 00:00:21.601
+This video shows why the best of many needs
+its own test.
+
+7
+00:00:23.683 --> 00:00:28.364
+Let's look at the coin first. For one
+person, nine or ten heads are rare:
+
+8
+00:00:28.404 --> 00:00:30.670
+only about one chance in one hundred.
+
+9
+00:00:30.710 --> 00:00:33.739
+So if you choose one person before the game,
+and she
+
+10
+00:00:33.759 --> 00:00:36.287
+gets nine heads, you may be surprised.
+
+11
+00:00:36.327 --> 00:00:38.376
+But we did not choose before the game.
+
+12
+00:00:38.416 --> 00:00:41.452
+We looked at all sixty, and then we picked
+the best one.
+
+13
+00:00:43.450 --> 00:00:45.242
+So we need a different question.
+
+14
+00:00:45.282 --> 00:00:50.221
+In a room of sixty people, how often does at
+least one person get nine or more?
+
+15
+00:00:50.261 --> 00:00:53.711
+We can calculate it: almost every second
+time.
+
+16
+00:00:53.751 --> 00:00:56.557
+So the same nine heads are rare for one
+person, and
+
+17
+00:00:56.577 --> 00:00:58.817
+quite normal for the best of sixty.
+
+18
+00:00:58.857 --> 00:01:00.896
+Nothing about the coin has changed.
+
+19
+00:01:00.936 --> 00:01:03.108
+Only the way that we choose has changed.
+
+20
+00:01:05.283 --> 00:01:09.708
+Now the brain. Our course website has fifty
+maps of brain functions,
+
+21
+00:01:09.728 --> 00:01:12.423
+such as memory, fear, music, and pain.
+
+22
+00:01:12.462 --> 00:01:14.725
+We also have a map to compare them with.
+
+23
+00:01:14.765 --> 00:01:16.322
+This one means nothing.
+
+24
+00:01:16.362 --> 00:01:21.404
+The computer made it from random numbers,
+but it is as smooth as a real gene map.
+
+25
+00:01:21.444 --> 00:01:24.871
+So there is no true answer here. Every match
+is luck.
+
+26
+00:01:26.950 --> 00:01:30.379
+We compare it with all fifty maps, one after
+the other.
+
+27
+00:01:30.419 --> 00:01:33.499
+Many of the matches are weak, and a few are
+stronger.
+
+28
+00:01:33.539 --> 00:01:37.739
+The best one is music, with a correlation of
+zero point four six.
+
+29
+00:01:37.779 --> 00:01:40.387
+Now it is very tempting to tell a story.
+
+30
+00:01:40.427 --> 00:01:43.333
+Perhaps this map shows the brain's love of
+music?
+
+31
+00:01:43.373 --> 00:01:46.550
+You can always find a story, after you have
+seen the winner.
+
+32
+00:01:48.650 --> 00:01:50.114
+Is this match strong?
+
+33
+00:01:50.154 --> 00:01:53.988
+If we had asked only about music, we would
+compare it with random
+
+34
+00:01:54.008 --> 00:01:57.629
+maps, and the limit would be about zero
+point four four.
+
+35
+00:01:57.669 --> 00:02:01.179
+So music would pass. It would look like a
+real result.
+
+36
+00:02:01.219 --> 00:02:03.465
+But we did not ask only about music.
+
+37
+00:02:03.505 --> 00:02:06.686
+We asked fifty times, and then we kept the
+best one.
+
+38
+00:02:08.883 --> 00:02:12.661
+So let's do it fairly. We make one thousand
+random maps.
+
+39
+00:02:12.701 --> 00:02:15.484
+Each one is compared with all fifty
+functions.
+
+40
+00:02:15.524 --> 00:02:18.251
+And each time, we keep only the best match.
+
+41
+00:02:18.291 --> 00:02:23.448
+This is the important step: we treat luck in
+the same way as we treated our own map.
+
+42
+00:02:23.488 --> 00:02:25.334
+We let luck pick its winner too.
+
+43
+00:02:27.417 --> 00:02:30.577
+Here are the winners of all one thousand
+random maps.
+
+44
+00:02:30.617 --> 00:02:33.632
+A typical winner has a correlation of about
+zero point
+
+45
+00:02:33.652 --> 00:02:36.032
+four, and there is nothing behind it.
+
+46
+00:02:36.072 --> 00:02:38.862
+To be better than ninety-five percent of
+them, a
+
+47
+00:02:38.882 --> 00:02:41.465
+match must be above zero point six one.
+
+48
+00:02:41.505 --> 00:02:44.273
+Our music map is at zero point four six.
+
+49
+00:02:44.313 --> 00:02:46.285
+So it is just a normal winner.
+
+50
+00:02:46.325 --> 00:02:48.061
+There is nothing to report.
+
+51
+00:02:50.350 --> 00:02:52.842
+How often would we be fooled without this
+step?
+
+52
+00:02:52.882 --> 00:02:56.208
+In our one thousand random maps, the best
+match passed the
+
+53
+00:02:56.228 --> 00:02:59.067
+easy limit thirty-nine times in one hundred.
+
+54
+00:02:59.107 --> 00:03:00.451
+We wanted five.
+
+55
+00:03:00.491 --> 00:03:04.699
+So imagine that you search through fifty
+maps, and use the easy test.
+
+56
+00:03:04.739 --> 00:03:09.140
+Then pure noise will give you a discovery in
+more than every third case.
+
+57
+00:03:11.217 --> 00:03:13.360
+There is a famous warning about this.
+
+58
+00:03:13.400 --> 00:03:15.874
+Some scientists put a dead salmon into a
+brain
+
+59
+00:03:15.894 --> 00:03:18.471
+scanner, and showed it pictures of people.
+
+60
+00:03:18.511 --> 00:03:23.765
+A scanner measures many thousands of small
+boxes, and each box gets its own test.
+
+61
+00:03:23.805 --> 00:03:28.350
+Without a correction, some boxes inside the
+dead fish seemed to be active.
+
+62
+00:03:28.390 --> 00:03:30.304
+With a correction, they were gone.
+
+63
+00:03:32.383 --> 00:03:35.155
+Sometimes you do not want only one winner.
+
+64
+00:03:35.195 --> 00:03:39.140
+You want a list, for example all contacts
+that react to a reward.
+
+65
+00:03:39.180 --> 00:03:42.560
+Then you can use another rule, the false
+discovery rate.
+
+66
+00:03:42.600 --> 00:03:45.515
+It lets you keep several results, and it
+controls how
+
+67
+00:03:45.535 --> 00:03:47.938
+many of them are expected to be false.
+
+68
+00:03:47.978 --> 00:03:52.224
+Five percent means: in a list of twenty,
+about one may be wrong.
+
+69
+00:03:54.417 --> 00:03:58.133
+The best solution is free. Choose your
+question before you look.
+
+70
+00:03:58.173 --> 00:04:00.767
+If you plan to test only one pair, and you
+have a
+
+71
+00:04:00.787 --> 00:04:03.381
+reason for it, then you need no correction.
+
+72
+00:04:03.421 --> 00:04:08.258
+But be honest about it. If you looked at
+fifty maps, say that you looked at fifty.
+
+73
+00:04:08.298 --> 00:04:11.763
+A reader can only judge your result when
+this number is there.
+
+74
+00:04:13.850 --> 00:04:17.214
+So, when you find a strong match, ask how
+many you looked at.
+
+75
+00:04:17.254 --> 00:04:20.091
+Was it one? Then the easy test is fine.
+
+76
+00:04:20.131 --> 00:04:24.454
+Was it many? Then compare your winner with
+the best that luck can find.
+
+77
+00:04:24.494 --> 00:04:26.732
+And in your report, give three numbers:
+
+78
+00:04:26.772 --> 00:04:30.989
+how strong the match is, how many you tried,
+and how often luck does as well.

@@ -135,6 +135,54 @@ SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Ce
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = ["assets/video/maps-match-or-luck.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing and gene values: Allen Institute for Brain Science; topic maps: Neurosynth (Yarkoni et al., 2011); brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["assets/video/the-best-of-many.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing and gene values: Allen Institute for Brain Science; topic maps: Neurosynth (Yarkoni et al., 2011); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["assets/video/two-modules-one-brain.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing and gene values: Allen Institute for Brain Science; topic maps: Neurosynth (Yarkoni et al., 2011); brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["assets/video/gene-to-drug.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing and gene values: Allen Institute for Brain Science; receptor maps: Hansen et al. (2022) and the original PET studies; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["assets/video/linked-in-time-or-luck.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; brain drawing and gene values: Allen Institute for Brain Science; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use"
+
+[[annotations]]
+path = ["assets/video/wired-and-active-together.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; connection values: Human Connectome Project via the ENIGMA Toolbox; brain drawing: Allen Institute for Brain Science; brain scan: OpenNeuro ds000030 (CC0; Poldrack et al., 2016); scans: OpenNeuro ds001226 (CC0); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-Allen-Institute-Terms-of-Use AND LicenseRef-HCP-Open-Access-Data-Use-Terms"
+
+[[annotations]]
+path = ["assets/video/where-brain-waves-come-from.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); skull in the opened head: MNI ICBM152, 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0 AND LicenseRef-MNI-ICBM152"
+
+[[annotations]]
+path = ["assets/video/power-spectrum-explained.*", "assets/video/brain-or-not-brain.*", "assets/video/plan-your-eeg-experiment.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 DGIRE; head anatomy: BodyParts3D, The Database Center for Life Science (CC BY 4.0); other sources are credited at the end of the video"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["labs/eeg-system/eeg-session-checklist.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 DGIRE"

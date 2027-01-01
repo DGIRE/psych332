@@ -75,6 +75,7 @@
 
 <div class="panel">
  <h2>Step 3: The power spectrum</h2>
+<p>How to read one: watch <a href="../../learn/signal-processing/#video">Reading a power spectrum</a> (5:18).</p>
  <p>For every kept window the notebook computes a power spectrum with Welch’s method: one 2,000-point segment, so frequencies come in 0.5 Hz steps from 1 to 45 Hz. It then averages the spectra over windows. Power is in µV² per Hz, on a log scale, because it falls steeply with frequency (the 1/f shape).</p>
  <div class="controls"><div><label for="chSel">Channel</label><select id="chSel"><option value="all">Average of all 27 channels</option></select></div></div>
  <div id="spec" class="plot"></div>
@@ -103,6 +104,7 @@
 
 <div class="panel">
  <h2>Step 6: Reading the maps: brain, eyes or muscles?</h2>
+<p>The fingerprints of each source are explained in the video <a href="../../learn/signal-processing/#artifact-video">Brain, or not brain?</a> (5:06).</p>
  <div class="grid-2">
   <div><ul>
    <li><strong>Alpha down</strong>, most over the center and back of the head: the usual sign of an engaged, alert brain. Both recordings had the eyes open, so here it reflects going from a still fixation cross to a moving, attention-grabbing feed. The largest drops are at CP3, P3 and P4 (about −50%).</li>

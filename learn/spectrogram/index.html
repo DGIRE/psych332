@@ -108,6 +108,7 @@ a{color:#7fc0f0}
 <div class="section">
   <div class="section-label">Step 1 &middot; Cut the recording into windows</div>
   <h2>The short-time spectrum and its trade-off</h2>
+  <p>New to power spectra? Watch <a href="../../learn/signal-processing/#video">Reading a power spectrum</a> (5:18) first.</p>
   <p>To see change over time, slide a window along the recording, compute a spectrum inside each window, and stack the spectra side by side: time across, frequency up, power as color. That is a <strong>spectrogram</strong> (more exactly, a short-time Fourier transform).</p>
   <p>The window length <em>T</em> sets both resolutions. Anything that happens inside one window is blurred together in time, so time is resolved to about <em>T</em>. And a window of <em>T</em> seconds can only tell frequencies apart if they differ by at least about 1/<em>T</em> Hz, because a shorter stretch holds fewer cycles to compare. In practice, with the tapered (Hann) windows used here, two rhythms need to be about 2/<em>T</em> apart to show as separate lines. So the product of the two resolutions is fixed: shorten the window to sharpen time, and frequency blurs by the same factor.</p>
   <div class="fig">

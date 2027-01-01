@@ -2,9 +2,27 @@
 
 All notable changes to the site and its data release. Dates are when the change was merged.
 
+## Ten new course videos — 31 December 2026
+
+- **[Course videos](learn/videos/) now has 31 videos, about 160 minutes.** The new ones join parts of the course that had no link, and show how to tell a real result from luck:
+  - [Do two maps really match?](learn/spatial-nulls/#video) (5:25): Two smooth maps often look alike by luck. See why, and how to test a match fairly.
+  - [Reading a power spectrum](learn/signal-processing/#video) (5:18): How a signal becomes a spectrum, and three things to look for: the slope, the bumps and the needle at 60 Hz.
+  - [From gene to receptor to drug](data/drugs/#video) (4:53): Follow the D2 receptor from its gene to a medicine, and see why a gene map and a receptor map can differ.
+  - [Where brain waves come from](data/human-neurophysiology/#source-video) (5:07): From one synapse to one EEG contact: why many cells must work in step before we can see a wave.
+  - [Brain, or not brain?](learn/signal-processing/#artifact-video) (5:06): The fingerprints of blinks, muscle, heart and mains power, with three real signals to test yourself.
+  - [Linked in time, or luck?](learn/neural-decoding/#video) (5:04): Slow signals often rise and fall together by luck. Shift the events, and test on rounds never seen before.
+  - [The best of many](lessons/space-and-time/#best-of-many-video) (4:44): Search through 50 maps, and the best match looks strong even in pure noise. How to test a winner fairly.
+  - [Two modules, one brain](data/rhythms/#bridge-video) (4:55): Does a rhythm follow a gene, or a brain function? Two worked examples with beta waves.
+  - [Wired together, active together?](data/connectivity/#wired-video) (5:01): Are regions that are wired together also active together? Three examples, before and after taking out distance.
+  - [Plan your EEG experiment](labs/eeg-task/#video) (5:06): Turn a vague idea into a test: five boxes, a real control, the order of the runs, and nine experiments.
+- **Each new video plays on one page of the site**, and lessons, tutorials, data pages and labs link to it where it helps. They are also on the [References page](info/references/).
+- **The tree diagrams changed**: “Finding patterns” has a new branch on testing, “Electrical signals” starts with where the signals come from, and “Two modules, one brain” closes the page.
+- No patient data is shown. Examples in the videos avoid the maps that the quizzes ask about.
+- The data release is unchanged.
+
 ## Course videos: two fewer — 30 December 2026
 
-- *The Invisible Highways* and *Mapping the Mind* are no longer on [Course videos](learn/videos/) or the [References page](info/references/). Both pages now have the same 21 videos, about 110 minutes.
+- *The Invisible Highways* and *Mapping the Mind* are no longer on [Course videos](learn/videos/) or the [References page](info/references/). Both pages now have the same 21 videos, about 110 minutes. Their files are removed from `assets/video/`.
 - “From scanner to wiring map” now follows structural MRI directly, and “From tissue to brain map” is the place to start for genes. Genes and receptors take a narrower panel, one above the other.
 
 ## Values below 0 in the 3D brain viewer — 30 December 2026

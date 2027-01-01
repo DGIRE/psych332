@@ -1,0 +1,389 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.987
+Two lines move up and down together for ten
+minutes.
+
+2
+00:00:04.027 --> 00:00:06.829
+Their correlation is high. Are they linked?
+
+3
+00:00:06.869 --> 00:00:11.919
+No. We made both of them from random
+numbers, and neither knows about the other.
+
+4
+00:00:11.959 --> 00:00:16.512
+In brain research, we often ask whether two
+things happen together in time:
+
+5
+00:00:16.552 --> 00:00:20.457
+a brain signal and a reward, or a brain
+signal and a movement.
+
+6
+00:00:20.497 --> 00:00:24.165
+This video shows how luck can fool us, and
+how to test for it.
+
+7
+00:00:26.150 --> 00:00:30.024
+Why does this happen? Because a slow signal
+repeats itself.
+
+8
+00:00:30.064 --> 00:00:34.057
+If you know its value now, you can guess its
+value a moment later.
+
+9
+00:00:34.097 --> 00:00:36.495
+So the next point brings almost nothing new.
+
+10
+00:00:36.535 --> 00:00:38.896
+We have two thousand four hundred points
+here.
+
+11
+00:00:38.936 --> 00:00:42.052
+But they are not two thousand four hundred
+separate facts.
+
+12
+00:00:42.092 --> 00:00:44.126
+They are worth only about twenty.
+
+13
+00:00:46.217 --> 00:00:47.824
+Let's see how bad it is.
+
+14
+00:00:47.864 --> 00:00:51.546
+We made one thousand pairs of random lines,
+all of them slow.
+
+15
+00:00:51.587 --> 00:00:53.014
+No pair is linked.
+
+16
+00:00:53.054 --> 00:00:57.665
+Then we used the ordinary test, which treats
+every point as a new fact.
+
+17
+00:00:57.705 --> 00:01:01.102
+It should raise a false alarm five times in
+one hundred.
+
+18
+00:01:01.142 --> 00:01:03.686
+It did so eighty-six times in one hundred.
+
+19
+00:01:03.726 --> 00:01:07.710
+So for slow signals, the ordinary test is
+almost useless.
+
+20
+00:01:09.883 --> 00:01:12.077
+Maybe you have seen this problem before.
+
+21
+00:01:12.117 --> 00:01:16.391
+On a brain map, regions that are close
+together have similar values.
+
+22
+00:01:16.431 --> 00:01:19.031
+So sixty regions are not sixty facts.
+
+23
+00:01:19.071 --> 00:01:22.834
+Here, moments that are close together have
+similar values.
+
+24
+00:01:22.874 --> 00:01:26.507
+It is the same problem, once in space, and
+once in time.
+
+25
+00:01:26.547 --> 00:01:28.652
+And the solution is also the same:
+
+26
+00:01:28.692 --> 00:01:31.733
+compare your result with luck that is just
+as smooth.
+
+27
+00:01:33.817 --> 00:01:35.712
+Let's do this with an example.
+
+28
+00:01:35.752 --> 00:01:39.242
+A player searches a maze, and sometimes
+finds a reward.
+
+29
+00:01:39.282 --> 00:01:43.212
+We simulated ten minutes of this game, with
+thirty-nine rewards.
+
+30
+00:01:43.252 --> 00:01:46.124
+We also simulated two contacts in the brain.
+
+31
+00:01:46.164 --> 00:01:48.552
+One of them really answers to rewards.
+
+32
+00:01:48.592 --> 00:01:52.342
+The other one does not. We know this,
+because we built them.
+
+33
+00:01:52.382 --> 00:01:53.884
+Can a test find out?
+
+34
+00:01:55.883 --> 00:01:59.205
+First, we cut out a piece around every
+reward, from three
+
+35
+00:01:59.225 --> 00:02:01.987
+seconds before it to six seconds after it.
+
+36
+00:02:02.027 --> 00:02:06.505
+Then we place all the pieces on top of each
+other, with the reward at time zero.
+
+37
+00:02:06.545 --> 00:02:10.416
+And we take the average. What comes again
+and again will stay.
+
+38
+00:02:10.456 --> 00:02:12.434
+What is random becomes smaller.
+
+39
+00:02:12.474 --> 00:02:14.762
+This is called an event-locked average.
+
+40
+00:02:16.850 --> 00:02:21.442
+Here are the two averages. The first contact
+rises after the reward.
+
+41
+00:02:21.482 --> 00:02:23.859
+The second one rises too, but less.
+
+42
+00:02:23.899 --> 00:02:27.613
+If we treat every point as a new fact, both
+of them look real.
+
+43
+00:02:27.653 --> 00:02:30.710
+For the second contact, the ordinary test
+says:
+
+44
+00:02:30.750 --> 00:02:32.982
+less than one chance in one thousand.
+
+45
+00:02:33.022 --> 00:02:36.415
+But we know that this contact does not care
+about rewards.
+
+46
+00:02:38.717 --> 00:02:42.846
+Now the fair test. We take the times of all
+rewards, and slide them
+
+47
+00:02:42.866 --> 00:02:45.358
+along the recording by a random amount.
+
+48
+00:02:45.398 --> 00:02:48.106
+What runs off the end comes back at the
+start.
+
+49
+00:02:48.146 --> 00:02:52.740
+The signal stays the same. The distances
+between the rewards stay the same.
+
+50
+00:02:52.780 --> 00:02:55.005
+Only the link between them is broken.
+
+51
+00:02:55.045 --> 00:02:57.069
+Whatever we find now, is luck.
+
+52
+00:02:59.150 --> 00:03:01.183
+We do this one thousand times.
+
+53
+00:03:01.223 --> 00:03:04.786
+Each time, we compute the average after the
+shifted rewards.
+
+54
+00:03:04.826 --> 00:03:07.355
+This gives us a picture of what luck can do.
+
+55
+00:03:07.395 --> 00:03:09.699
+The first contact lies far outside.
+
+56
+00:03:09.739 --> 00:03:12.456
+Not one of the one thousand shifts did as
+well.
+
+57
+00:03:12.496 --> 00:03:14.770
+The second contact lies inside.
+
+58
+00:03:14.810 --> 00:03:18.577
+About seventeen in one hundred shifts did as
+well, or better.
+
+59
+00:03:18.617 --> 00:03:20.556
+So that one is not evidence.
+
+60
+00:03:22.850 --> 00:03:26.657
+One warning. Sliding is only fair when the
+session is steady.
+
+61
+00:03:26.697 --> 00:03:30.089
+But people get tired, and they also get
+better at the game.
+
+62
+00:03:30.129 --> 00:03:33.339
+If the signal and the behavior both drift
+from start to end,
+
+63
+00:03:33.359 --> 00:03:36.190
+then the shifts do not show real luck any
+more.
+
+64
+00:03:36.230 --> 00:03:38.954
+So first, plot both of them, round by round.
+
+65
+00:03:38.994 --> 00:03:42.567
+If both drift, slide the events only inside
+each round.
+
+66
+00:03:44.650 --> 00:03:48.199
+The same trap waits when a computer learns
+to read the brain.
+
+67
+00:03:48.239 --> 00:03:52.602
+We gave it brain signals that were pure
+noise, and four kinds of behavior.
+
+68
+00:03:52.642 --> 00:03:54.985
+Then we chose the test moments at random.
+
+69
+00:03:55.025 --> 00:03:57.519
+It was right ninety-three percent of the
+time.
+
+70
+00:03:57.559 --> 00:04:00.434
+That is magic, because there was nothing to
+learn!
+
+71
+00:04:00.474 --> 00:04:04.268
+How did it do that? Almost every test moment
+had a neighbor in the
+
+72
+00:04:04.288 --> 00:04:06.605
+training set, and neighbors look alike.
+
+73
+00:04:08.783 --> 00:04:13.223
+So we changed one thing. This time, we kept
+whole rounds for the test.
+
+74
+00:04:13.263 --> 00:04:16.012
+The computer never saw any moment from them.
+
+75
+00:04:16.052 --> 00:04:19.183
+And now it was right in twenty-six percent
+of cases.
+
+76
+00:04:19.223 --> 00:04:22.513
+With four choices, a blind guess gives
+twenty-five.
+
+77
+00:04:22.553 --> 00:04:24.457
+So this is the honest answer:
+
+78
+00:04:24.497 --> 00:04:29.786
+there was nothing to find. Always test on
+rounds that the computer has never seen.
+
+79
+00:04:31.983 --> 00:04:35.394
+So, linked in time, or luck? Remember three
+things.
+
+80
+00:04:35.434 --> 00:04:40.115
+Moments close together repeat each other, so
+many points are only a few facts.
+
+81
+00:04:40.155 --> 00:04:43.138
+Slide the event times, and see what luck can
+do.
+
+82
+00:04:43.178 --> 00:04:45.821
+And if a computer makes predictions, test it
+on
+
+83
+00:04:45.841 --> 00:04:48.180
+whole rounds that it has never seen.
+
+84
+00:04:48.220 --> 00:04:51.326
+If your result survives this, it is worth
+writing about.

@@ -1,0 +1,387 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:04.006
+Some parts of the brain are joined by thick
+cables.
+
+2
+00:00:04.046 --> 00:00:07.854
+And some parts are active at the same time,
+even when you do nothing.
+
+3
+00:00:07.894 --> 00:00:12.126
+It sounds simple: what is wired together
+should be active together.
+
+4
+00:00:12.166 --> 00:00:14.763
+We have both maps for the same brain
+regions.
+
+5
+00:00:14.803 --> 00:00:19.687
+So in this video, we put one on top of the
+other, and we find out if it is true.
+
+6
+00:00:21.783 --> 00:00:23.596
+The first map shows wiring.
+
+7
+00:00:23.636 --> 00:00:28.358
+It comes from diffusion MRI, which follows
+water along the nerve fibers.
+
+8
+00:00:28.398 --> 00:00:30.312
+We choose one region, the seed.
+
+9
+00:00:30.352 --> 00:00:35.175
+Then we ask: how many of the computer's
+lines join it to every other region?
+
+10
+00:00:35.215 --> 00:00:39.037
+The map shows the average of two hundred and
+seven healthy adults.
+
+11
+00:00:39.077 --> 00:00:41.538
+It is like a map of the roads in a country.
+
+12
+00:00:43.617 --> 00:00:45.690
+The second map shows activity.
+
+13
+00:00:45.730 --> 00:00:47.792
+People lie in the scanner and rest.
+
+14
+00:00:47.832 --> 00:00:51.131
+In every region, the signal goes slowly up
+and down.
+
+15
+00:00:51.171 --> 00:00:54.880
+If two regions go up and down together, we
+call them connected.
+
+16
+00:00:54.920 --> 00:00:57.982
+But this does not mean that there is a cable
+between them.
+
+17
+00:00:58.022 --> 00:01:02.153
+It is like a map of the phone calls in a
+country, and not of the roads.
+
+18
+00:01:04.250 --> 00:01:09.030
+Let's begin with the superior parietal
+lobule, high up at the back of the brain.
+
+19
+00:01:09.070 --> 00:01:12.789
+Here is its wiring map. And here is its
+activity map.
+
+20
+00:01:12.829 --> 00:01:17.068
+They look quite alike. Each point in this
+picture is one other region.
+
+21
+00:01:17.108 --> 00:01:19.678
+The correlation is zero point six five.
+
+22
+00:01:19.718 --> 00:01:23.526
+So it seems to be true: wired together,
+active together.
+
+23
+00:01:23.566 --> 00:01:24.561
+But wait.
+
+24
+00:01:26.650 --> 00:01:30.386
+There is a third thing in this picture, and
+we have not looked at it yet:
+
+25
+00:01:30.426 --> 00:01:33.378
+distance. Near regions have more wiring.
+
+26
+00:01:33.418 --> 00:01:36.119
+Short fibers are common in the brain, and
+they are
+
+27
+00:01:36.139 --> 00:01:38.562
+also easier for the computer to follow.
+
+28
+00:01:38.602 --> 00:01:41.806
+And near regions are often active together
+too.
+
+29
+00:01:41.846 --> 00:01:45.039
+So distance can make both maps look alike,
+even if the
+
+30
+00:01:45.059 --> 00:01:47.918
+wires have nothing to do with the activity.
+
+31
+00:01:50.117 --> 00:01:52.401
+Here is an example from daily life.
+
+32
+00:01:52.441 --> 00:01:54.731
+Children with bigger feet read better.
+
+33
+00:01:54.771 --> 00:01:57.333
+Do big feet help you read? No.
+
+34
+00:01:57.353 --> 00:02:01.327
+Older children have bigger feet, and older
+children read better.
+
+35
+00:02:01.367 --> 00:02:04.582
+To be fair, you must compare children of the
+same age.
+
+36
+00:02:04.622 --> 00:02:06.824
+Here, we do the same with distance.
+
+37
+00:02:06.864 --> 00:02:07.801
+We ask:
+
+38
+00:02:07.821 --> 00:02:12.995
+among regions that are equally far away, do
+wiring and activity still go together?
+
+39
+00:02:15.183 --> 00:02:18.481
+So we take distance out of both maps, and we
+look again.
+
+40
+00:02:18.521 --> 00:02:21.741
+Now the correlation is only zero point three
+six.
+
+41
+00:02:21.781 --> 00:02:23.466
+Almost half of it is gone.
+
+42
+00:02:23.506 --> 00:02:27.722
+In the fair test, twenty-nine of two hundred
+random maps did as well.
+
+43
+00:02:27.762 --> 00:02:31.337
+So for this region, we can't be sure that
+anything is left.
+
+44
+00:02:31.377 --> 00:02:34.012
+A large part of the match was only distance.
+
+45
+00:02:36.317 --> 00:02:38.667
+Does this always happen? No.
+
+46
+00:02:38.687 --> 00:02:41.555
+Now we start from the inferior frontal
+gyrus.
+
+47
+00:02:41.595 --> 00:02:44.102
+It helps us to speak, and to understand.
+
+48
+00:02:44.142 --> 00:02:47.129
+Here, the correlation is zero point five
+six.
+
+49
+00:02:47.169 --> 00:02:49.697
+We take distance out, and it does not fall.
+
+50
+00:02:49.737 --> 00:02:52.309
+It rises, to zero point seven four.
+
+51
+00:02:52.349 --> 00:02:55.388
+And not one of two hundred random maps did
+as well.
+
+52
+00:02:57.683 --> 00:03:00.924
+How can it rise? Look at its strongest
+partners.
+
+53
+00:03:00.964 --> 00:03:05.385
+Some of them are far away, near the back of
+the temporal and parietal lobes.
+
+54
+00:03:05.425 --> 00:03:09.659
+Long cables join them to the front, and the
+whole group is active together.
+
+55
+00:03:09.699 --> 00:03:12.516
+In the first picture, distance was hiding
+this.
+
+56
+00:03:12.556 --> 00:03:15.296
+When we compare regions that are equally far
+away,
+
+57
+00:03:15.316 --> 00:03:17.713
+the long cables can show what they do.
+
+58
+00:03:19.917 --> 00:03:22.166
+And one more seed, deep in the brain:
+
+59
+00:03:22.206 --> 00:03:25.651
+the caudate. We know its wiring from an
+earlier video.
+
+60
+00:03:25.691 --> 00:03:29.206
+Here the correlation is weak: zero point
+three three.
+
+61
+00:03:29.246 --> 00:03:33.314
+Without distance, it stays about the same,
+at zero point three two.
+
+62
+00:03:33.354 --> 00:03:35.712
+But random maps reach this too often.
+
+63
+00:03:35.752 --> 00:03:39.125
+So for the caudate, our data do not give a
+clear answer.
+
+64
+00:03:39.165 --> 00:03:42.009
+That is also a result, and you can write it
+down.
+
+65
+00:03:44.183 --> 00:03:46.212
+Why is the match never perfect?
+
+66
+00:03:46.252 --> 00:03:48.627
+First, activity can take a detour.
+
+67
+00:03:48.667 --> 00:03:51.874
+Two regions without a cable can still be
+active together,
+
+68
+00:03:51.894 --> 00:03:54.402
+because both are joined to a third one.
+
+69
+00:03:54.442 --> 00:03:57.170
+Second, the wiring map is not perfect.
+
+70
+00:03:57.210 --> 00:04:00.777
+The computer misses some long fibers, and
+some that cross.
+
+71
+00:04:00.817 --> 00:04:05.502
+And third, the same wires can be used in
+different ways, at different times.
+
+72
+00:04:07.683 --> 00:04:09.888
+Here is a plan for your own report.
+
+73
+00:04:09.928 --> 00:04:11.898
+Choose one seed, and say why.
+
+74
+00:04:11.938 --> 00:04:16.561
+Look at both maps. Then take distance out,
+and report both numbers:
+
+75
+00:04:16.601 --> 00:04:18.706
+the one before, and the one after.
+
+76
+00:04:18.746 --> 00:04:21.065
+Test it against smooth random maps.
+
+77
+00:04:21.105 --> 00:04:23.980
+And remember that this is not the one true
+answer.
+
+78
+00:04:24.020 --> 00:04:28.858
+It tells you if wiring and activity agree,
+beyond what distance can explain.
+
+79
+00:04:30.950 --> 00:04:33.349
+So, wired together, active together?
+
+80
+00:04:33.389 --> 00:04:35.042
+Often, but not always.
+
+81
+00:04:35.081 --> 00:04:39.565
+Wiring makes it easier to work together, but
+it does not decide everything.
+
+82
+00:04:39.605 --> 00:04:42.425
+And before you believe a match between two
+maps, look for
+
+83
+00:04:42.445 --> 00:04:44.988
+the third thing that could push both of
+them.
+
+84
+00:04:45.028 --> 00:04:48.036
+In the brain, this third thing is very often
+distance.

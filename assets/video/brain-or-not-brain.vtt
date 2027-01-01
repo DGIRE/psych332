@@ -1,0 +1,392 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:04.536
+An EEG contact does not know what it is
+listening to.
+
+2
+00:00:04.576 --> 00:00:07.103
+It records every voltage that reaches it.
+
+3
+00:00:07.143 --> 00:00:09.487
+Some of that voltage comes from the brain.
+
+4
+00:00:09.527 --> 00:00:13.659
+Some comes from the eyes, the muscles, the
+heart, and the wires in the wall.
+
+5
+00:00:13.699 --> 00:00:16.318
+These other signals are often much larger.
+
+6
+00:00:16.358 --> 00:00:19.083
+In this video, we learn to tell them apart.
+
+7
+00:00:19.123 --> 00:00:22.487
+At the end, you can test yourself with three
+real signals.
+
+8
+00:00:24.483 --> 00:00:26.793
+Each source leaves a kind of fingerprint.
+
+9
+00:00:26.833 --> 00:00:28.956
+To find it, ask three questions.
+
+10
+00:00:28.996 --> 00:00:31.014
+What shape does the signal have?
+
+11
+00:00:31.054 --> 00:00:34.487
+How fast is it? And where on the head is it
+strongest?
+
+12
+00:00:34.527 --> 00:00:36.510
+One answer alone can fool you.
+
+13
+00:00:36.550 --> 00:00:38.784
+But all three together are hard to fake.
+
+14
+00:00:38.824 --> 00:00:41.236
+Let's meet four signals that are not brain.
+
+15
+00:00:43.217 --> 00:00:45.136
+Number one: the eyes.
+
+16
+00:00:45.156 --> 00:00:49.483
+The front of each eye is a little positive,
+and the back is a little negative.
+
+17
+00:00:49.523 --> 00:00:51.822
+So each eye is like a small battery.
+
+18
+00:00:51.862 --> 00:00:54.444
+When you blink, the eyelid slides over it,
+and the
+
+19
+00:00:54.464 --> 00:00:56.794
+voltage at the front of the head jumps.
+
+20
+00:00:56.834 --> 00:01:01.510
+Here is a real blink. It is a smooth hill,
+about a quarter of a second long.
+
+21
+00:01:01.550 --> 00:01:04.347
+It is much larger than the brain waves
+around it.
+
+22
+00:01:06.450 --> 00:01:10.990
+Now the speed. Blinks are slow, so they add
+power at the left end of the
+
+23
+00:01:11.010 --> 00:01:13.632
+spectrum, in the delta and theta bands.
+
+24
+00:01:13.672 --> 00:01:14.719
+And the place:
+
+25
+00:01:14.739 --> 00:01:18.860
+blinks are strongest just above the eyes,
+and they fade toward the back.
+
+26
+00:01:18.900 --> 00:01:22.815
+So if delta grows at the front of the head,
+think of the eyes first.
+
+27
+00:01:24.917 --> 00:01:26.931
+Number two: the muscles.
+
+28
+00:01:26.951 --> 00:01:29.791
+When you bite, frown, or talk, many muscle
+fibers
+
+29
+00:01:29.811 --> 00:01:32.096
+fire, and each has its own timing.
+
+30
+00:01:32.136 --> 00:01:35.426
+The result is rough and fast, like the noise
+of rain.
+
+31
+00:01:35.466 --> 00:01:38.700
+You have seen it in the lab, when you
+recorded from the forehead.
+
+32
+00:01:38.740 --> 00:01:43.254
+A contact on the head picks up the same
+signal, when there is a muscle below it.
+
+33
+00:01:45.250 --> 00:01:48.072
+In the spectrum, muscle has no narrow bump.
+
+34
+00:01:48.112 --> 00:01:52.687
+It lifts the whole right side, from about
+twenty hertz to far above one hundred.
+
+35
+00:01:52.727 --> 00:01:55.165
+So it covers the beta and gamma bands.
+
+36
+00:01:55.205 --> 00:01:59.173
+And the place: it is strongest near the
+muscles themselves, at the
+
+37
+00:01:59.193 --> 00:02:02.070
+temples, the jaw, the forehead, and the
+neck.
+
+38
+00:02:02.110 --> 00:02:04.508
+Muscle is weakest at the top of the head.
+
+39
+00:02:06.583 --> 00:02:08.528
+How serious is this problem?
+
+40
+00:02:08.568 --> 00:02:13.597
+In one study, volunteers let doctors relax
+all their muscles for a short time.
+
+41
+00:02:13.637 --> 00:02:16.275
+Even the small muscles of the head could not
+move.
+
+42
+00:02:16.315 --> 00:02:18.975
+Above twenty hertz, the power at the scalp
+became
+
+43
+00:02:18.995 --> 00:02:21.099
+ten to two hundred times smaller.
+
+44
+00:02:21.139 --> 00:02:24.778
+So most of that fast activity was muscle,
+and not brain.
+
+45
+00:02:24.818 --> 00:02:27.381
+This is why we are careful with beta and
+gamma.
+
+46
+00:02:29.483 --> 00:02:31.433
+Number three: the heart.
+
+47
+00:02:31.453 --> 00:02:34.371
+Its signal is strong, and it is very
+regular:
+
+48
+00:02:34.411 --> 00:02:36.326
+one sharp peak for each beat.
+
+49
+00:02:36.366 --> 00:02:39.523
+It reaches the head only weakly, and not in
+everyone.
+
+50
+00:02:39.563 --> 00:02:41.961
+How do you find it? By the rhythm.
+
+51
+00:02:41.981 --> 00:02:45.299
+If a small peak comes back about once every
+second, and it
+
+52
+00:02:45.319 --> 00:02:48.036
+always matches the pulse, it is the heart.
+
+53
+00:02:48.076 --> 00:02:50.653
+That's why it helps to record the heart as
+well.
+
+54
+00:02:52.750 --> 00:02:54.885
+Number four: mains power.
+
+55
+00:02:54.905 --> 00:02:58.078
+The wires in the building swing sixty times
+a second.
+
+56
+00:02:58.118 --> 00:03:01.272
+The body and the cables pick this up, like
+an antenna.
+
+57
+00:03:01.312 --> 00:03:04.169
+In the spectrum, it is the easiest one to
+see:
+
+58
+00:03:04.209 --> 00:03:06.698
+a thin spike at exactly sixty hertz.
+
+59
+00:03:06.738 --> 00:03:08.675
+No brain rhythm is that narrow.
+
+60
+00:03:08.715 --> 00:03:12.476
+In Europe, and in many other places, the
+spike is at fifty.
+
+61
+00:03:14.550 --> 00:03:18.342
+And what does the brain look like? Here is
+the clearest example:
+
+62
+00:03:18.382 --> 00:03:22.374
+the alpha rhythm. It comes in waves of about
+ten per second.
+
+63
+00:03:22.414 --> 00:03:26.862
+They grow, and they fade. In the spectrum,
+alpha makes a rounded bump.
+
+64
+00:03:26.902 --> 00:03:29.141
+And it is strongest at the back of the head.
+
+65
+00:03:29.181 --> 00:03:33.689
+It also reacts: when you open your eyes, it
+usually becomes smaller.
+
+66
+00:03:33.729 --> 00:03:35.983
+Shape, speed, place, and a reason:
+
+67
+00:03:36.023 --> 00:03:37.362
+everything fits.
+
+68
+00:03:39.550 --> 00:03:44.189
+Now it is your turn. Here are three real
+signals from our demo recordings.
+
+69
+00:03:44.229 --> 00:03:48.229
+Signal A is slow, it is large, and it is
+strongest at the front.
+
+70
+00:03:48.269 --> 00:03:53.079
+Signal B is rough and fast, and its spectrum
+stays high on the right side.
+
+71
+00:03:53.119 --> 00:03:57.784
+Signal C comes in waves, ten per second, and
+it is strongest at the back.
+
+72
+00:03:57.824 --> 00:04:01.156
+Which one is brain? Stop the video, and
+decide.
+
+73
+00:04:06.150 --> 00:04:09.478
+Signal A is a blink. Signal B is muscle.
+
+74
+00:04:09.518 --> 00:04:12.509
+And signal C is brain: the alpha rhythm.
+
+75
+00:04:12.549 --> 00:04:15.086
+In real recordings, they are mixed together.
+
+76
+00:04:15.126 --> 00:04:17.220
+So first, prevent what you can:
+
+77
+00:04:17.260 --> 00:04:20.491
+a relaxed jaw, a quiet face, and still
+cables.
+
+78
+00:04:20.531 --> 00:04:25.120
+Then remove the rest, for example with
+independent component analysis.
+
+79
+00:04:25.160 --> 00:04:29.438
+And in your report, always say which other
+source could explain your result.
+
+80
+00:04:31.517 --> 00:04:34.563
+So, before you call it brain, ask three
+questions.
+
+81
+00:04:34.603 --> 00:04:37.348
+What shape is it? How fast is it?
+
+82
+00:04:37.388 --> 00:04:40.563
+And where is it strongest? Slow and at the
+front:
+
+83
+00:04:40.603 --> 00:04:43.459
+think of the eyes. Fast and at the sides:
+
+84
+00:04:43.499 --> 00:04:46.544
+think of muscle. One peak for each
+heartbeat:
+
+85
+00:04:46.584 --> 00:04:49.131
+the heart. A thin spike at sixty:
+
+86
+00:04:49.171 --> 00:04:52.786
+the wires. If none of these fits, you may be
+looking at the brain.
